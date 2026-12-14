@@ -281,6 +281,96 @@ const SETTLED = [
   ],
 ]
 
+/**
+ * What the settings of a configuration giving a rule options answer: the
+ * configuration, the problems its options draw, and the way it gives them.
+ * Options go to one check named exactly, which takes them, and each key and
+ * value it does not take is a problem rather than silence (#1172).
+ * @type {Array.<Array>}
+ */
+const OPTIONED = [
+  ['options/parent.yml', [], 'a pair the check takes'],
+  [
+    'options/foreign.yml',
+    [`Rule 'short-names' in configuration takes no options, ignoring them`],
+    'a check that takes none',
+  ],
+  [
+    'options/globbed.yml',
+    [
+      [
+        `Options of rule 'unabbreviated-*' in configuration need a check`,
+        'named exactly, ignoring them',
+      ].join(' '),
+    ],
+    'a glob',
+  ],
+  [
+    'options/nameless.yml',
+    [`Rule 'no-such-rule' in configuration does not exist`],
+    'a rule naming no check',
+  ],
+  [
+    'options/unknown.yml',
+    [
+      [
+        `Option 'bogus' of rule 'unabbreviated-axis' in configuration does not`,
+        'exist, use one of prefer',
+      ].join(' '),
+    ],
+    'an option the check lacks',
+  ],
+  [
+    'options/self.yml',
+    [
+      [
+        `Option 'prefer.self' of rule 'unabbreviated-axis' in configuration`,
+        'does not exist, use one of child, attribute, parent',
+      ].join(' '),
+    ],
+    'the self pair',
+  ],
+  [
+    'options/unvalued.yml',
+    [
+      [
+        `Option 'prefer.parent' of rule 'unabbreviated-axis' in configuration`,
+        `cannot be 'long', use one of abbreviated, verbose`,
+      ].join(' '),
+    ],
+    'a value the pair lacks',
+  ],
+  [
+    'options/unmapped.yml',
+    [
+      [
+        `Option 'prefer' of rule 'unabbreviated-axis' in configuration must be`,
+        'a mapping of child, attribute, parent',
+      ].join(' '),
+    ],
+    'a value where a mapping stands',
+  ],
+]
+
+/**
+ * What of the options a configuration gives the settings hand `lint`: the
+ * configuration, the options by check, and the way it gives them. What a check
+ * does not take is dropped whole, leaving no key behind (#1172).
+ * @type {Array.<Array>}
+ */
+const KEPT = [
+  [
+    'options/self.yml', {'unabbreviated-axis': {prefer: {parent: 'verbose'}}},
+    'a pair the check takes beside one it lacks',
+  ],
+  [
+    'options/unvalued.yml', {'unabbreviated-axis': {prefer: {}}},
+    'a value the pair lacks',
+  ],
+  ['options/foreign.yml', {}, 'a check that takes none'],
+  ['options/globbed.yml', {}, 'a glob'],
+]
+
 describe('lint (programmatic API)', function() {
   PRESETED.forEach(([options, expected, what]) => {
     it(`reports what ${what} runs`, function() {
@@ -311,6 +401,34 @@ describe('lint (programmatic API)', function() {
         ].join(' '),
       )
     })
+  })
+  OPTIONED.forEach(([config, expected, what]) => {
+    it(`answers the problems of options given to ${what}`, function() {
+      assert.deepEqual(
+        settingsOf(configured(config)).problems, expected,
+        `did not answer the options given to ${what} as the problems they are`,
+      )
+    })
+  })
+  KEPT.forEach(([config, expected, what]) => {
+    it(`hands lint what it takes of the options given to ${what}`, function() {
+      assert.deepStrictEqual(
+        settingsOf(configured(config)).options, expected,
+        `did not hand lint exactly what it takes of the options given to ${what}`,
+      )
+    })
+  })
+  it('reports an abbreviation the configuration prefers spelled out', function() {
+    assert.deepEqual(
+      lint(
+        [source('options/parent-step.xsl')],
+        settingsOf(configured('options/parent.yml')),
+      ).map((defect) => [
+        defect.name, defect.line, defect.pos, defect.fix.replacement,
+      ]),
+      [['unabbreviated-axis', 8, 27, 'parent::node()']],
+      'cannot leave the parent step abbreviated where the configuration prefers it spelled out',
+    )
   })
   it('names the configuration file the settings were read from', function() {
     const dir = configured('presets/regraded.yml')

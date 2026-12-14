@@ -202,11 +202,13 @@ preset: all
 rules:
   short-names: off
   "unused-*": error
+  unabbreviated-axis: [warning, {prefer: {parent: verbose}}]
 exclude:
   - "test/**"
 ```
 
-The [configuration guide][configuration] explains every key.
+A rule takes options beside its severity, in ESLint's shape. The
+[configuration guide][configuration] explains every key.
 
 ## Inline suppression
 

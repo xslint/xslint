@@ -158,7 +158,25 @@
         "severity": "warning",
         "preset": "all",
         "message": "Verbose axis specifiers child::, attribute::, parent::node(), or self::node() are used. Replace them with the node name alone, @, .., or . respectively.",
-        "fix": "safe"
+        "verbose": "An abbreviated step is used where the configuration prefers the longhand. Spell out a bare step x as child::x, @x as attribute::x, and .. as parent::node().",
+        "summary": "An axis is spelled in the form the configuration does not prefer. Write it the preferred way, abbreviated unless the configuration chooses the longhand.",
+        "fix": "safe",
+        "options": {
+          "prefer": {
+            "child": [
+              "abbreviated",
+              "verbose"
+            ],
+            "attribute": [
+              "abbreviated",
+              "verbose"
+            ],
+            "parent": [
+              "abbreviated",
+              "verbose"
+            ]
+          }
+        }
       },
       "undefined-variable": {
         "severity": "error",

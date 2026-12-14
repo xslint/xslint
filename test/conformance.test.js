@@ -454,7 +454,7 @@ const stylish = function(xsl) {
  * written once rather than once per linter (#660).
  * @type {RegExp}
  */
-const EXPECTS = /found\.(amount|positions|fixes|values)/
+const EXPECTS = /found\.(amount|positions|fixes|values|wordings)/
 
 /**
  * The pack directory a harness call names. One call per directory and one
@@ -516,13 +516,14 @@ const SHAPED = {
 }
 
 /**
- * The keys a check words a message under: `message` on every check, and
+ * The keys a check words a message under: `message` on every check,
  * `namespace` on `malformed-stylesheet`, what a prefix nothing binds earns in
- * place of a syntax fault (#1019), with the `summary` its SARIF rule reads,
- * covering both (#1214).
+ * place of a syntax fault (#1019), `verbose` on `unabbreviated-axis`, what an
+ * abbreviation a project prefers spelled out earns (#1172), and the `summary`
+ * a SARIF rule reads where a check is worded two ways (#1214).
  * @type {Array.<string>}
  */
-const WORDINGS = ['message', 'namespace', 'summary']
+const WORDINGS = ['message', 'namespace', 'verbose', 'summary']
 
 /**
  * Every way one message departs from `SHAPED`.

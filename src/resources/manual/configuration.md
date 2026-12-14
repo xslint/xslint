@@ -10,6 +10,7 @@ preset: all              # default for --preset: recommended or all
 rules:
   short-names: off       # turn one check off
   "unused-*": error      # or a family, by glob
+  unabbreviated-axis: [warning, {prefer: {parent: verbose}}]  # or give options
 exclude:
   - "test/**"                           # globs to skip, relative to this file
 only:
@@ -27,7 +28,12 @@ baseline: xslint-baseline.json          # default for --baseline
   `warning` and `error` re-grade its severity. A check named exactly also runs
   where the preset leaves it out, which is how one style check joins a
   `recommended` run; a glob re-grades only the checks already in the run, so
-  `"*": warning` or `"unused-*": error` adds none.
+  `"*": warning` or `"unused-*": error` adds none. A check named exactly may
+  also take options, written as ESLint writes them:
+  `[severity, {option: value}]`. A check that takes options lists them on its
+  own page. `unabbreviated-axis` takes `prefer`, which sets `child`,
+  `attribute`, or `parent` to `verbose`; the check then reports that pair's
+  abbreviation and spells it out, and each pair left unset stays abbreviated.
 - **`exclude`** lists globs, relative to the config file's own directory, whose
   matching files are not linted. A pattern covering everything under a
   directory — `dir/**` — also stops the walk descending it, so an exclusion
@@ -43,10 +49,11 @@ baseline: xslint-baseline.json          # default for --baseline
 - **`baseline`** names the [baseline](baseline.html) file a run compares
   against, relative to this file. Passing `--baseline` replaces it.
 
-Unknown top-level keys, rule names that match no check, and values of the wrong
-type (a non-numeric `max-warnings`, a non-list `exclude` or `only`, a
-non-boolean `quiet`, a non-string `log-level`, `preset`, or `baseline`) are reported and
-ignored, so typos do not pass silently. A preset that does not exist, or an
+Unknown top-level keys, rule names that match no check, options a check does
+not take or given to a glob, and values of the wrong type (a non-numeric
+`max-warnings`, a non-list `exclude` or `only`, a non-boolean `quiet`, a
+non-string `log-level`, `preset`, or `baseline`) are reported and ignored, so
+typos do not pass silently. A preset that does not exist, or an
 `only` entry no check name holds, fails the run instead, before a file is read,
 since a run over the wrong checks would read as a clean report. An
 `exclude` glob is named the same way when a run walks a directory and the glob

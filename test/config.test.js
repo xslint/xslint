@@ -122,6 +122,52 @@ const CASES = [
     field: 'problems',
     expected: [`Value of 'quiet' in .xslint.yml must be a boolean, ignoring it`],
   },
+  {
+    name: 'reads the severity a rule gives beside its options',
+    content: 'rules:\n  unabbreviated-axis: [error, {prefer: {parent: verbose}}]\n',
+    field: 'rules',
+    expected: {'unabbreviated-axis': 'error'},
+  },
+  {
+    name: 'reads the options a rule gives beside its severity',
+    content: 'rules:\n  unabbreviated-axis: [error, {prefer: {child: verbose}}]\n',
+    field: 'options',
+    expected: {'unabbreviated-axis': {prefer: {child: 'verbose'}}},
+  },
+  {
+    name: 'reads a severity given alone in a list',
+    content: 'rules:\n  short-names: [warning]\n',
+    field: 'rules',
+    expected: {'short-names': 'warning'},
+  },
+  {
+    name: 'drops options graded to an unknown severity with their rule',
+    content: 'rules:\n  short-names: [loud, {prefer: {self: verbose}}]\n',
+    field: 'options',
+    expected: {},
+  },
+  {
+    name: 'answers options that are no mapping as a problem',
+    content: 'rules:\n  short-names: [warning, verbose]\n',
+    field: 'problems',
+    expected: [
+      [
+        `Options of rule 'short-names' in .xslint.yml must be a single mapping,`,
+        'ignoring them',
+      ].join(' '),
+    ],
+  },
+  {
+    name: 'answers a rule listing more than a severity and options as a problem',
+    content: 'rules:\n  short-names: [warning, {}, {}]\n',
+    field: 'problems',
+    expected: [
+      [
+        `Options of rule 'short-names' in .xslint.yml must be a single mapping,`,
+        'ignoring them',
+      ].join(' '),
+    ],
+  },
 ]
 
 describe('config', function() {
@@ -131,6 +177,7 @@ describe('config', function() {
     fs.rmSync(dir, {recursive: true, force: true})
     assert.deepStrictEqual(config, {
       rules: {},
+      options: {},
       exclude: [],
       only: [],
       preset: null,

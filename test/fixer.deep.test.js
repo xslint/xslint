@@ -59,8 +59,10 @@ const REWRITTEN = fs
   .filter((name) => suffixed(name) && name.includes(FIXED))
 
 /**
- * Cases where a flag rewrites the `before` fixture into the `after` one.
- * @type {Array.<{name: string, flag: string, before: string, after: string}>}
+ * Cases where a flag rewrites the `before` fixture into the `after` one, under
+ * the configuration a row names beside it, or none (#1172).
+ * @type {Array.<{name: string, flag: string, before: string, after: string,
+ *  config: (string|undefined)}>}
  */
 const APPLIED = [
   {
@@ -80,6 +82,16 @@ const APPLIED = [
     flag: '--fix',
     before: 'unabbreviated-axis-in-a-wrapped-value.xsl',
     after: 'unabbreviated-axis-in-a-wrapped-value.fixed.xsl',
+  },
+  {
+    name: [
+      'should spell out the pairs a configuration prefers verbose, and',
+      'abbreviate the rest, with --fix',
+    ].join(' '),
+    flag: '--fix',
+    config: 'unabbreviated-axis-spelled-out.yml',
+    before: 'unabbreviated-axis-spelled-out.xsl',
+    after: 'unabbreviated-axis-spelled-out.fixed.xsl',
   },
   {
     name: [
@@ -917,35 +929,54 @@ const DROPPED = [
 const ROWS = [...APPLIED, ...UNCHANGED, ...DROPPED]
 
 /**
- * A directory per flag, holding every stylesheet that flag is asked about.
+ * The arguments a row's run takes: its flag, and the configuration it names
+ * beside it, read from the fixtures, where it names one.
+ * @param {{flag: string, config: (string|undefined)}} row - A row
+ * @return {string} - The arguments as JSON, which keys the yard of the run
+ */
+const argued = function(row) {
+  return JSON.stringify([row.flag].concat(
+    [row.config].filter(Boolean).flatMap(
+      (config) => ['--config', path.resolve(__dirname, 'resources', 'fix', config)],
+    ),
+  ))
+}
+
+/**
+ * A directory per flag and configuration, holding every stylesheet the run
+ * they make is asked about, keyed by the arguments of that run.
  * @type {Map.<string, string>}
  */
 const YARDS = new Map()
 
 /**
  * The scratch file each row is seeded into, keyed by the row. One directory per
- * flag means one process per flag rather than one per row, and 79 rows spending
+ * run means one process per flag rather than one per row, and 79 rows spending
  * a node startup each is where 15 of the suite's 16 seconds went (#689). The
- * rows of a flag do share a corpus this way, so a cross-file check reads all of
+ * rows of a run do share a corpus this way, so a cross-file check reads all of
  * them at once, which the first test below is what keeps honest.
  * @type {Map.<object, string>}
  */
 const SEEDED = new Map(ROWS.map((row, index) => {
-  if (!YARDS.has(row.flag)) {
-    YARDS.set(row.flag, fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-fix-')))
+  const key = argued(row)
+  if (!YARDS.has(key)) {
+    YARDS.set(key, fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-fix-')))
   }
-  const file = path.join(YARDS.get(row.flag), `sheet-${index}.xsl`)
+  const file = path.join(YARDS.get(key), `sheet-${index}.xsl`)
   fs.writeFileSync(file, fixture(row.before ?? row.sheet))
   return [row, file]
 }))
 
 /**
- * What each flag printed, from the single run that fixed everything it held.
+ * What each run printed, from the single one that fixed everything it held,
+ * keyed by its arguments.
  * @type {Map.<string, string>}
  */
 const REPORTED = new Map(
   [...YARDS].map(
-    ([flag, yard]) => [flag, xslintStreams([flag, '--preset', 'all', yard]).stdout],
+    ([key, yard]) => [
+      key, xslintStreams(JSON.parse(key).concat(['--preset', 'all', yard])).stdout,
+    ],
   ),
 )
 
@@ -1003,7 +1034,7 @@ describe('fixer', function() {
   DROPPED.forEach((row) => {
     it(row.name, function() {
       assert.ok(
-        !about(REPORTED.get(row.flag), SEEDED.get(row)).includes(row.check),
+        !about(REPORTED.get(argued(row)), SEEDED.get(row)).includes(row.check),
       )
     })
   })

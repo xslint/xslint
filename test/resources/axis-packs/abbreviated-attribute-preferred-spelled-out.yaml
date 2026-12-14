@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: unabbreviated-axis
+options:
+  prefer:
+    attribute: verbose
+found:
+  amount: 5
+  positions: [ [ 3, 24 ], [ 5, 36 ], [ 9, 34 ], [ 9, 38 ], [ 9, 42 ] ]
+  fixes: [ "attribute::", "attribute::", "attribute::", "attribute::", "attribute::" ]
+  wordings: [ verbose, verbose, verbose, verbose, verbose ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">
+    <xsl:template match="@*|node()">
+      <xsl:copy>
+        <xsl:apply-templates select="@* | node()"/>
+      </xsl:copy>
+    </xsl:template>
+    <xsl:template match="item">
+      <xsl:value-of select="concat(@a, @b, @c[. = 'x'], attribute::d)"/>
+      <xsl:value-of select="a/."/>
+    </xsl:template>
+  </xsl:stylesheet>

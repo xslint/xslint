@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: unabbreviated-axis
+options:
+  prefer:
+    self: verbose
+found:
+  amount: 2
+  positions: [ [ 4, 26 ], [ 5, 33 ] ]
+  fixes: [ ".", "." ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="2.0">
+    <xsl:template match="/">
+      <xsl:copy-of select="self::node()"/>
+      <xsl:copy-of select="(., ., self::node())"/>
+    </xsl:template>
+  </xsl:stylesheet>

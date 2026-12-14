@@ -77,34 +77,58 @@ const typed = function(raw, key, ok, expected, fallback, problems) {
 }
 
 /**
+ * Whether a parsed YAML value is a mapping, which is what options are.
+ * @param {*} value - The value
+ * @return {boolean} - True for a mapping, false for a scalar or a list
+ */
+const mapping = function(value) {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+/**
  * Normalize the parsed YAML into the configuration the linter consumes,
  * answering any unknown top-level key, any rule graded to an unknown severity,
- * and any known key holding the wrong type as a problem rather than dropping
- * them silently, for the caller to print or show where it will (#1128).
+ * any options beside a severity that are not one mapping, and any known key
+ * holding the wrong type as a problem rather than dropping them silently, for
+ * the caller to print or show where it will (#1128, #1172).
  * @param {object|null} raw - Parsed YAML, or null when there is no file
- * @return {{rules: object, exclude: Array.<string>, only: Array.<string>,
- *  preset: ?string, maxWarnings: ?number, logLevel: ?string, quiet: ?boolean,
- *  baseline: ?string, problems: Array.<string>}} - Normalized configuration
+ * @return {{rules: object, options: object, exclude: Array, only: Array,
+ *  preset: ?string, maxWarnings: ?number, logLevel: ?string,
+ *  quiet: ?boolean, baseline: ?string, problems: Array}} - Configuration
  */
 const normalized = function(raw) {
   const problems = Object.keys(raw || {})
     .filter((key) => !KEYS.includes(key))
     .map((key) => `Unknown key '${key}' in ${NAME}`)
   const rules = {}
-  for (const [name, severity] of Object.entries(raw && raw.rules || {})) {
-    if (SEVERITIES.includes(severity)) {
-      rules[name] = severity
-    } else {
+  const options = {}
+  for (const [name, given] of Object.entries(raw && raw.rules || {})) {
+    const [severity, ...rest] = [given].flat()
+    if (!SEVERITIES.includes(severity)) {
       problems.push(
         [
           `Invalid severity '${severity}' for rule '${name}' in ${NAME},`,
           `use one of ${SEVERITIES.join(', ')}`,
         ].join(' '),
       )
+    } else if (rest.length > 1 || (rest.length === 1 && !mapping(rest[0]))) {
+      rules[name] = severity
+      problems.push(
+        [
+          `Options of rule '${name}' in ${NAME} must be a single mapping,`,
+          'ignoring them',
+        ].join(' '),
+      )
+    } else {
+      rules[name] = severity
+      if (rest.length === 1) {
+        options[name] = rest[0]
+      }
     }
   }
   return {
     rules: rules,
+    options: options,
     exclude: typed(
       raw, 'exclude',
       (val) => Array.isArray(val) && val.every((it) => typeof it === 'string'),
@@ -141,6 +165,56 @@ const normalized = function(raw) {
 }
 
 /**
+ * What of the options a configuration gives one check the check takes, each
+ * part it does not take answered as a problem and dropped: a key it names no
+ * option or pair by, a value outside those a pair may hold, a value where a
+ * mapping stands (#1172).
+ * @param {*} given - What the configuration gives at this depth
+ * @param {(object|Array.<string>)} declared - What the check takes there: the
+ *  keys it names, or the values one may hold
+ * @param {string} check - Name of the check
+ * @param {Array.<string>} problems - Where each problem is noted
+ * @param {Array.<string>} path - The keys leading here, none at the top
+ * @return {*} - What the check takes of it, undefined for nothing
+ */
+const optioned = function(given, declared, check, problems, path = []) {
+  const option = `Option '${path.join('.')}' of rule '${check}' in configuration`
+  let taken
+  if (Array.isArray(declared) && declared.includes(given)) {
+    taken = given
+  } else if (Array.isArray(declared)) {
+    problems.push(
+      `${option} cannot be '${given}', use one of ${declared.join(', ')}`,
+    )
+  } else if (!mapping(given)) {
+    problems.push(
+      `${option} must be a mapping of ${Object.keys(declared).join(', ')}`,
+    )
+  } else {
+    taken = {}
+    for (const [key, value] of Object.entries(given)) {
+      if (Object.hasOwn(declared, key)) {
+        const held = optioned(
+          value, declared[key], check, problems, path.concat([key]),
+        )
+        if (held !== undefined) {
+          taken[key] = held
+        }
+      } else {
+        problems.push(
+          [
+            `Option '${path.concat([key]).join('.')}' of rule '${check}' in`,
+            'configuration does not exist, use one of',
+            Object.keys(declared).join(', '),
+          ].join(' '),
+        )
+      }
+    }
+  }
+  return taken
+}
+
+/**
  * Resolve the configuration: the file named by '--config' when given, otherwise
  * the nearest '.xslint.yml' from the working directory upward, otherwise the
  * empty defaults. The 'file' is the one read, absent when there is none, and
@@ -148,9 +222,8 @@ const normalized = function(raw) {
  * or the search origin when there is no file (#1136).
  * @param {string|undefined} explicit - Path from '--config', if any
  * @param {string} from - Directory the search starts in
- * @return {{rules: object, exclude: Array, only: Array, preset: ?string,
- *  maxWarnings: ?number, logLevel: ?string, quiet: ?boolean, baseline: ?string,
- *  problems: Array, base: string, file: (string|undefined)}} - Configuration
+ * @return {object} - What {@link normalized} answers, with the `base` the
+ *  globs resolve against and the `file` read, absent where there is none
  */
 const configFrom = function(explicit, from = process.cwd()) {
   let file
@@ -171,4 +244,5 @@ const configFrom = function(explicit, from = process.cwd()) {
 
 module.exports = {
   configFrom,
+  optioned,
 }

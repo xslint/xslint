@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: MIT
  */
 
-const {tokenized, TOKENS} = require('../tokens')
+const {tokenized, TOKENS, TRIVIA} = require('../tokens')
+const {gathered, tokensOf} = require('../syntax')
 const {metaOf, suppressed, defect} = require('../checks')
 const {MODERN, since} = require('../xsl-version')
 const {logger} = require('../logger')
@@ -21,6 +22,22 @@ const CHECK = 'unabbreviated-axis'
 const META = metaOf(CHECK)
 
 /**
+ * Defect metadata of an abbreviation the configuration prefers spelled out,
+ * which reads the check's `verbose` wording, the fault running the other way
+ * (#1172).
+ * @type {{severity: string, message: string}}
+ */
+const SPELLED = {...META, message: META.verbose}
+
+/**
+ * The pairs a configuration may prefer spelled out, read off the `prefer`
+ * option the check declares. `self` is not one: from 2.0 `.` may be an atomic
+ * item, where `self::node()` is a type error (#1172).
+ * @type {Array.<string>}
+ */
+const PAIRS = Object.keys(META.options.prefer)
+
+/**
  * Names of the checks this linter owns.
  * @type {Array.<string>}
  */
@@ -32,11 +49,11 @@ const names = [CHECK]
  * the token: the token carries the gap in front of the colons and `spans`
  * reaches the one behind them, so a spaced `child ::  a` is stripped in full
  * from either side.
- * @type {{[type: string]: {replacement: string}}}
+ * @type {{[type: string]: {replacement: string, pair: string}}}
  */
 const SHORT = {
-  [TOKENS.CHILD]: {replacement: ''},
-  [TOKENS.ATTRIBUTE]: {replacement: '@'},
+  [TOKENS.CHILD]: {replacement: '', pair: 'child'},
+  [TOKENS.ATTRIBUTE]: {replacement: '@', pair: 'attribute'},
 }
 
 /**
@@ -44,12 +61,41 @@ const SHORT = {
  * is `node()`, in which case the whole step goes. The same axis before any
  * other node test names a kind of node rather than every one, so it keeps its
  * longhand.
- * @type {{[type: string]: {replacement: string}}}
+ * @type {{[type: string]: {replacement: string, pair: string}}}
  */
 const STEP = {
-  [TOKENS.PARENT]: {replacement: '..'},
-  [TOKENS.SELF]: {replacement: '.'},
+  [TOKENS.PARENT]: {replacement: '..', pair: 'parent'},
+  [TOKENS.SELF]: {replacement: '.', pair: 'self'},
 }
+
+/**
+ * The longhand each abbreviated step opening with one of these spells out to.
+ * XPath defines `..` as `parent::node()`, so a predicate behind it filters the
+ * same nodes either way.
+ * @type {{[type: string]: {replacement: string, pair: string}}}
+ */
+const LONG = {
+  [TOKENS.AT]: {replacement: 'attribute::', pair: 'attribute'},
+  [TOKENS.DOUBLE_DOT]: {replacement: 'parent::node()', pair: 'parent'},
+}
+
+/**
+ * The token kinds a node test opens with: a name, a wildcard, or the braced
+ * URI of a name XPath 3.0 writes inline. A step opening with one names no axis.
+ * @type {Array.<string>}
+ */
+const TESTS = [TOKENS.NAME, TOKENS.MULTI, TOKENS.URI]
+
+/**
+ * The kind tests a step naming no axis does not take the child axis by. XPath
+ * 2.0 gives an attribute test the attribute axis and 3.0 a namespace test the
+ * namespace one, and a pattern opening with a document test matches by the self
+ * axis, so `child::` before any of them would select nothing.
+ * @type {Array.<string>}
+ */
+const UNCHILDED = [
+  'attribute', 'schema-attribute', 'namespace-node', 'document-node',
+]
 
 /**
  * How many significant tokens a `node()` test and the bracket that may follow
@@ -116,7 +162,8 @@ const afterNode = function(tokens, index) {
  * @param {boolean} modern - Whether the stylesheet declares XSLT 2.0 or later
  * @param {boolean} pattern - Whether the expression is a pattern, which has no
  *  abbreviated step to offer, so a longhand one there is not a defect at all
- * @return {Array.<{offset: number, fix: ?object}>} - Axes and their fixes
+ * @return {Array.<{offset: number, fix: ?object, pair: string}>} - Axes,
+ *  their fixes, and the pair each belongs to
  */
 const abbreviable = function(expression, modern, pattern) {
   const tokens = tokenized(expression)
@@ -133,6 +180,7 @@ const abbreviable = function(expression, modern, pattern) {
           value: expression.slice(token.start, spans(tokens, index)),
           replacement: SHORT[token.type].replacement,
         },
+        pair: SHORT[token.type].pair,
       })
     } else if (step !== null && !pattern) {
       let fix
@@ -142,35 +190,91 @@ const abbreviable = function(expression, modern, pattern) {
           replacement: STEP[token.type].replacement,
         }
       }
-      found.push({offset: token.start, fix: fix})
+      found.push({offset: token.start, fix: fix, pair: STEP[token.type].pair})
     }
   })
   return found
 }
 
 /**
- * Lint the valid expressions for axis specifiers that have a shorter form,
- * reporting one defect per occurrence with the fix that abbreviates it.
+ * The longhand a step spells out to, or none where it names its axis already or
+ * is `.`. A step opening with a node test takes `child::` before it, unless the
+ * test is one of `UNCHILDED` and so takes another axis.
+ * @param {Array.<{type: string, value: string}>} solid - The step's tokens
+ *  that carry meaning, the first two of which decide it
+ * @return {?{replacement: string, pair: string}} - The longhand, or null
+ */
+const longhandOf = function(solid) {
+  const [first, second] = solid
+  let long = LONG[first.type] ?? null
+  const unchilded = UNCHILDED.includes(first.value) &&
+    second?.type === TOKENS.LPAREN
+  if (TESTS.includes(first.type) && !unchilded) {
+    long = {replacement: `child::${first.value}`, pair: 'child'}
+  }
+  return long
+}
+
+/**
+ * The abbreviated steps of an expression whose pair the configuration prefers
+ * spelled out, read off its tree, each with the fix rewriting the token the
+ * step opens with into its longhand. `..` in a pattern is held back wherever
+ * `parent::node()` is, so the two directions agree on what a pattern holds. A
+ * run preferring no pair spelled out walks no tree.
+ * @param {{node: Node, expression: string, pattern: boolean}} found - The
+ *  expression, whole, as `expressionsOf` yields it
+ * @param {Array.<string>} verbose - The pairs preferred spelled out
+ * @return {Array.<{offset: number, fix: object}>} - Steps and their fixes
+ */
+const spelled = function(found, verbose) {
+  const steps = []
+  if (verbose.length > 0) {
+    for (const step of gathered(found, ['step'])) {
+      const solid = tokensOf(found, step)
+        .filter((token) => !TRIVIA.includes(token.type))
+      const long = longhandOf(solid)
+      if (long !== null && verbose.includes(long.pair) &&
+        !(found.pattern && long.pair === 'parent')) {
+        steps.push({
+          offset: solid[0].start,
+          fix: {value: solid[0].value, replacement: long.replacement},
+        })
+      }
+    }
+  }
+  return steps
+}
+
+/**
+ * Lint the valid expressions for axes spelled in the form the configuration
+ * does not prefer, one defect per occurrence with the fix that rewrites it: a
+ * longhand with a shorter form by default, and an abbreviation where the
+ * check's `prefer` option sets its pair to `verbose` (#1172).
  * @param {Array.<{source: object, found: object}>} expressions - The valid
  *  expressions the validator kept, each paired with the file it came from
  * @param {Array.<string>} suppressions - Array of suppressed checks
+ * @param {{[check: string]: object}} options - The options of each check
  * @return {{name: string, severity: string, message: string, file: string,
  *  line: number, pos: number, fix: object}[]} - Defects found
  */
-const lintByAxis = function(expressions, suppressions = []) {
+const lintByAxis = function(expressions, suppressions = [], options = {}) {
   logger.debug(`Axis linting started`)
   const defects = []
+  const prefer = options[CHECK]?.prefer ?? {}
+  const verbose = PAIRS.filter((pair) => prefer[pair] === 'verbose')
   if (!suppressed(CHECK, suppressions)) {
     for (const {source, found} of expressions) {
-      const {expression} = found
-      for (const {offset, fix} of abbreviable(
-        expression, since(found.version, MODERN), found.pattern,
-      )) {
-        defects.push(
-          defect(
-            CHECK, META, source, found, offset, fix,
-          ),
+      const axes = abbreviable(
+        found.expression, since(found.version, MODERN), found.pattern,
+      )
+        .filter((axis) => !verbose.includes(axis.pair))
+        .map((axis) => ({...axis, meta: META}))
+        .concat(
+          spelled(found, verbose).map((step) => ({...step, meta: SPELLED})),
         )
+        .sort((one, two) => one.offset - two.offset)
+      for (const {offset, fix, meta} of axes) {
+        defects.push(defect(CHECK, meta, source, found, offset, fix))
       }
     }
   }

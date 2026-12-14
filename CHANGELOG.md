@@ -7,6 +7,19 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Entries for releases before this file was introduced record their npm
 publication date only; detailed notes begin with the Unreleased section.
 
+## Unreleased
+
+- Let a rule in `.xslint.yml` take options beside its severity, ESLint's
+  `[severity, options]` shape, and give `unabbreviated-axis` a `prefer` option.
+  The check only ever reported the longhand, so a project writing
+  `parent::node()` on purpose could only turn it off. Setting `child`,
+  `attribute` or `parent` to `verbose` now reports the abbreviation of that
+  pair and rewrites it to the longhand, the other pairs staying abbreviated.
+  `self` takes no such setting, since from XSLT 2.0 `.` may be an atomic item,
+  where `self::node()` is a type error. Options on a check that takes none, on
+  a glob, or naming a key or value the check does not declare are reported and
+  ignored (#1172).
+
 ## 0.8.0 - 2026-10-12
 
 - Export `baselined` and `ledgerOf`, the baseline the command line applies. An

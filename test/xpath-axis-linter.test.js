@@ -11,6 +11,8 @@ describe('xpath-axis-linter', function() {
   harness({
     dir: 'axis-packs',
     noun: 'unabbreviated axes',
-    run: (corpus, off) => lintByAxis(validate(corpus).expressions, off),
+    run: (corpus, off, options) => lintByAxis(
+      validate(corpus).expressions, off, options,
+    ),
   })
 })

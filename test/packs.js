@@ -6,13 +6,13 @@
 /*
  * The one harness every pack directory is read through, which
  * `test/conformance.test.js` holds one-to-one: `harness({dir, noun, run})`
- * asserts the amount, position, name, severity and message of every defect a
- * pack expects, the `fixes` and `values` it declares, and that each check
- * goes quiet when the run suppresses it. It was twenty-two files of one loop,
- * so one assertion written twenty-one times failed nowhere (#660).
- * Suppression is asked under a prefix of the check's name, so a linter
- * comparing the two for identity fails, and which checks to ask is derived
- * twice and compared, since a harness asking nothing reads as one that passed.
+ * asserts the amount, position, name, severity and wording of every defect a
+ * pack expects under the `options` it gives, the `fixes` and `values` it
+ * declares, and that each check goes quiet when the run suppresses it (#660,
+ * #1172). Suppression is asked under a prefix of the check's name, so a
+ * linter comparing the two for identity fails, and which checks to ask is
+ * derived twice and compared, since a harness asking nothing reads as one
+ * that passed.
  */
 
 const {allFilesFrom, yaml} = require('../src/helpers')
@@ -70,12 +70,14 @@ const spread = function(yml) {
 /**
  * Assert that a defect stands where the pack puts it, and answers to the check
  * the pack names — or to the one a single-file position names third, which is
- * how a pack pins a neighbour firing on the same construct.
+ * how a pack pins a neighbour firing on the same construct — in the wording the
+ * pack expects of it, `message` unless its `wordings` names another (#1172).
  * @param {object} defect - The defect the linter reported
  * @param {Array.<number|string>} place - The position the pack spells
  * @param {object} yml - The parsed pack
+ * @param {string} wording - The key of the check the message is read off
  */
-const stands = function(defect, place, yml) {
+const stands = function(defect, place, yml, wording) {
   let line = place[0]
   let column = place[1]
   let called = place[2] ?? yml.pack
@@ -115,12 +117,23 @@ const stands = function(defect, place, yml) {
     ].join(' '),
   )
   assert.equal(
-    defect.message, check.message,
+    defect.message, check[wording],
     [
       `the defect reads "${defect.message}" where ${called} says`,
-      `"${check.message}"`,
+      `"${check[wording]}"`,
     ].join(' '),
   )
+}
+
+/**
+ * The options a run hands its linters for a pack: the ones the pack gives its
+ * check, keyed by the check's name the way a configuration's settings key
+ * them, and none where it gives none (#1172).
+ * @param {object} yml - The parsed pack
+ * @return {{[check: string]: object}} - The options, by check
+ */
+const optioned = function(yml) {
+  return {[yml.pack]: yml.options ?? {}}
 }
 
 /**
@@ -177,9 +190,9 @@ const expecting = function(packs) {
  * is not free the way duplication of a fixture is: `import-packs` asserted no
  * fix while `redundant-import` attached a real deletion, unseen from #519 to
  * #607. Each assertion lives here once now (#660).
- * @param {{dir: string, noun: string,
- *  run: function(Array, Array): Array}} what - The directory, the noun its
- *  titles count, and how to get defects from a corpus and suppressions
+ * @param {{dir: string, noun: string, run: function(Array, Array, object):
+ *  Array}} what - The directory, the noun its titles count, and how to get
+ *  defects from a corpus, suppressions and options
  */
 const harness = function(what) {
   const packs = allFilesFrom(path.resolve(__dirname, 'resources', what.dir))
@@ -202,7 +215,7 @@ const harness = function(what) {
       function() {
         const term = shortened(loud.yml.pack)
         assert.equal(
-          what.run(corpusOf(loud.yml), [term])
+          what.run(corpusOf(loud.yml), [term], optioned(loud.yml))
             .filter((defect) => defect.name === loud.yml.pack).length,
           0,
           [
@@ -218,7 +231,7 @@ const harness = function(what) {
     ({at, yml}) => {
       describe(`testing ${path.basename(at)} pack`, function() {
         it(`should find ${yml.found.amount} ${what.noun}`, function() {
-          const defects = what.run(corpusOf(yml), [])
+          const defects = what.run(corpusOf(yml), [], optioned(yml))
           assert.equal(
             defects.length, yml.found.amount,
             [
@@ -227,7 +240,10 @@ const harness = function(what) {
             ].join(' '),
           )
           yml.found.positions.forEach(
-            (place, index) => stands(defects[index], place, yml),
+            (place, index) => stands(
+              defects[index], place, yml,
+              (yml.found.wordings ?? [])[index] ?? 'message',
+            ),
           )
           const fixes = yml.found.fixes ?? []
           fixes.forEach((expected, index) => assert.equal(

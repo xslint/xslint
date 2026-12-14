@@ -75,7 +75,7 @@ const {lintByFormat, names: formatChecks} =
 const {fixed} = require('./fixer')
 const {logger, levels} = require('./logger')
 const {reporterOf} = require('./reporters')
-const {configFrom} = require('./config')
+const {configFrom, optioned} = require('./config')
 const {directivesFrom, suppresses, unused} = require('./directives')
 const {minimatch} = require('minimatch')
 
@@ -105,10 +105,9 @@ const LINTERS = [
  * Expression linters paired with their checks, each given the valid
  * expressions the validator kept, so a fault the validator has already
  * reported draws one defect rather than a second from every check that reads
- * the same text (#750). Ten of them scanned the whole corpus; the exclusion is
- * structural now, with no gate to remember.
+ * the same text (#750), and the options of every check, by name (#1172).
  * @type {Array.<{run: function(Array.<{source: object, found: object}>,
- *  Array.<string>): Array.<object>, checks: Array.<string>}>}
+ *  Array.<string>, object): Array.<object>, checks: Array.<string>}>}
  */
 const EXPRESSION_LINTERS = [
   {run: lintByAxis, checks: axisChecks},
@@ -153,6 +152,18 @@ const CHECKS = [
 const TIERED = new Map(
   Object.values(kinds).flatMap((kind) => Object.entries(kind))
     .map(([name, check]) => [name, [check.fix ?? []].flat()]),
+)
+
+/**
+ * The options each check that takes any declares under its `options:`, every
+ * one a mapping of the keys it takes to the values each may hold. A rule in a
+ * configuration gives them beside its severity, ESLint's shape (#1172).
+ * @type {Map.<string, object>}
+ */
+const OPTIONED = new Map(
+  Object.values(kinds).flatMap((kind) => Object.entries(kind))
+    .filter(([, check]) => check.options)
+    .map(([name, check]) => [name, check.options]),
 )
 
 /**
@@ -510,14 +521,14 @@ const ranked = function(one, two) {
  * @param {Array.<{file: string, content: string, subsets: Map,
  *  absent: Set}>} sources - Raw stylesheets, what their parameter entities
  *  name, and the hrefs no file stands behind, read by the caller (#1010, #209)
- * @param {{suppress: Array.<string>, overrides: {[check: string]: string},
- *  only: Array, preset: string}} options - Skips, re-grades, choices and the
- *  preset a run starts from, `recommended` unless named (#1094)
+ * @param {{suppress: Array.<string>, overrides: object, only: Array,
+ *  preset: string, options: object}} settings - Skips, re-grades, choices, the
+ *  preset, `recommended` unless named, and each check's options (#1094, #1172)
  * @return {Array.<object>} - The defects that survive suppression
  */
-const lint = function(
-  sources, {suppress = [], overrides = {}, only = [], preset = PRESET} = {},
-) {
+const lint = function(sources, {
+  suppress = [], overrides = {}, only = [], preset = PRESET, options = {},
+} = {}) {
   const chosen = chosenOf(only, presetted(preset), Object.keys(overrides))
   const suppressions = [
     ...validatedSuppressions(suppress), ...unchosenOf(chosen),
@@ -533,7 +544,9 @@ const lint = function(
     ...malformed,
     ...invalid,
     ...LINTERS.flatMap(({run}) => run(corpus, suppressions)),
-    ...EXPRESSION_LINTERS.flatMap(({run}) => run(expressions, suppressions)),
+    ...EXPRESSION_LINTERS.flatMap(
+      ({run}) => run(expressions, suppressions, options),
+    ),
   ]
   for (const defect of defects) {
     if (overrides[defect.name]) {
@@ -571,17 +584,17 @@ const lint = function(
 
 /**
  * What a run under one configuration hands `lint`: the preset, the choice, the
- * suppressions and the re-grades it spells with the flags laid over it,
- * whether its `exclude:` keeps a file out, the baseline it names, and a rule
- * naming no check as a problem. An exact name in `rules` adds its check to the
- * run while a glob re-grades only what already runs (#1094, #1128, #1210).
+ * suppressions, re-grades and options it spells with the flags laid over it,
+ * whether `exclude:` keeps a file out, its baseline (#1210), and a rule naming
+ * no check as a problem. An exact name in `rules` adds its check to the run and
+ * alone takes options; a glob re-grades only what runs (#1094, #1128, #1172).
  * @param {object} config - The configuration, as `configFrom` resolves it
  * @param {{preset: string, only: Array.<string>, suppress: Array.<string>,
  *  baseline: string}} flags - What the caller says over the file
  * @param {string} from - Directory a relative baseline flag resolves against
- * @return {{suppress: Array, overrides: object, preset: string, only: Array,
- *  excluded: function(string): boolean, exclude: Array, base: string,
- *  file?: string, baseline?: string, problems: Array}} - What `lint` takes
+ * @return {{suppress: Array, overrides: object, options: object, only: Array,
+ *  preset: string, excluded: function(string): boolean, exclude: Array,
+ *  base: string, file?: string, baseline?: string, problems: Array}} - Settings
  */
 const settingsFrom = function(config, flags, from) {
   const preset = flags.preset ?? config.preset ?? PRESET
@@ -615,9 +628,29 @@ const settingsFrom = function(config, flags, from) {
       }
     }
   }
+  const options = {}
+  for (const [pattern, given] of Object.entries(config.options)) {
+    if (OPTIONED.has(pattern)) {
+      options[pattern] = optioned(
+        given, OPTIONED.get(pattern), pattern, problems,
+      )
+    } else if (CHECKS.includes(pattern)) {
+      problems.push(
+        `Rule '${pattern}' in configuration takes no options, ignoring them`,
+      )
+    } else if (CHECKS.some((check) => minimatch(check, pattern))) {
+      problems.push(
+        [
+          `Options of rule '${pattern}' in configuration need a check named`,
+          'exactly, ignoring them',
+        ].join(' '),
+      )
+    }
+  }
   return {
     suppress: [...flags.suppress ?? [], ...disabled],
     overrides: overrides,
+    options: options,
     only: only,
     preset: preset,
     excluded: (file) => excluded(file, config.exclude, config.base),
@@ -638,9 +671,9 @@ const settingsFrom = function(config, flags, from) {
  * @param {{config: string, preset: string, only: Array.<string>,
  *  suppress: Array.<string>, baseline: string}} flags - What the caller says
  *  over the file
- * @return {{suppress: Array, overrides: object, preset: string, only: Array,
- *  excluded: function(string): boolean, exclude: Array, base: string,
- *  file?: string, baseline?: string, problems: Array}} - What `lint` takes
+ * @return {{suppress: Array, overrides: object, options: object, only: Array,
+ *  preset: string, excluded: function(string): boolean, exclude: Array,
+ *  base: string, file?: string, baseline?: string, problems: Array}} - Settings
  * @throws {Error} - On a preset naming no check list, a choice naming no
  *  check, or a file no YAML parser reads, as the command line fails on each
  *  before it lints

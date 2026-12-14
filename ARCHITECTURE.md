@@ -28,7 +28,7 @@ src/index.mjs             CLI entry (commander.js, ESM)
 An expression linter is handed the `expressionsOf` records the XPath validator
 kept, so a refused expression reaches no check at all.
 
-`lint(sources, {suppress, overrides, only, preset}) => defects` in
+`lint(sources, {suppress, overrides, only, preset, options}) => defects` in
 `src/xslint.js` is the whole staging as a pure function: no file I/O, no
 output, no exit, and the defects in one total order. The command-line
 `xslint(paths, options)` wraps it: it resolves config, reads the files, calls
@@ -44,9 +44,8 @@ and config globs match are derived from those entries.
 
 ## Expressions
 
-`expressionsOf` in `src/attributes.js` yields one `found` record,
-`{node, start, expression, pattern, version}`, for every expression a
-stylesheet carries:
+`expressionsOf` (`src/attributes.js`) yields, for every expression a stylesheet
+carries, one `found` record `{node, start, expression, pattern, version}`:
 
 - an XPath or pattern attribute of an XSLT element, whole, and one of the same
   names in the XSLT namespace on any other element (`xsl:use-when`);
@@ -188,10 +187,9 @@ one harness, `test/packs.js`. A pack is `pack` (the check name), `found`, and
 `file<index>.xsl`; an import pack's `absent` lists missing hrefs. `found`
 carries `amount` and `positions`: `[line, col]`, `[fileIndex, line, col]` for
 cross-file packs, or `[line, col, other-check]` for a co-firing check. A format
-check's pack carries `fixes` aligned with `positions`, the expected
-replacement or `null` for report-only. `test/conformance.test.js` holds a pack
-to one position per defect, and every pack directory to exactly one harness
-call.
+check's pack carries `fixes` aligned with `positions`, the expected replacement
+or `null` for report-only. `test/conformance.test.js` holds a pack to one
+position per defect, and every pack directory to exactly one harness call.
 
 `test/xcop.deep.test.js` writes every pack's inline XSL into one temporary
 directory and runs xcop over it once. A fixture deliberately non-canonical goes
@@ -214,10 +212,12 @@ The nightly `corpora` budgets, read off the wall clock, are the only timing.
   a re-grade naming a check exactly adds to it, and `off` outranks both.
 - `.xslint.yml`, found by walking up or named by `--config`, turns checks
   `off`, re-grades severity, excludes globs, and defaults `max-warnings`,
-  `log-level`, `quiet` and `baseline`. Flags override the file, which
-  overrides the defaults. Unknown keys and patterns matching nothing are
-  reported. A `dir/**` exclusion is not walked at all, nor is what the
-  project's `.gitignore` files name, unless git's index holds the path.
+  `log-level`, `quiet` and `baseline`. A rule naming a check exactly may give
+  it the options its YAML declares under `options:`, as `[severity, options]`.
+  Flags override the file, which overrides the defaults. Unknown keys, options
+  a check does not declare, and patterns matching nothing are reported. A
+  `dir/**` exclusion is not walked at all, nor is what the project's
+  `.gitignore` files name, unless git's index holds the path.
 - Comments `xslint-disable-next-line`, `xslint-disable-line` and
   `xslint-disable-file` take optional rule names; an unused one is reported.
 
@@ -235,7 +235,7 @@ left-most, then the wider, wins, and the other waits for the next run.
 | --- | --- |
 | `src/index.mjs` | CLI entry (commander.js, ESM); imports the pipeline inside the command action |
 | `src/xslint.js` | Discovery, config, staging, output; exports `lint`, `fixed`, `settingsOf`, `ranOf`, `stylesheetsOf`, `sourceOf`, `ledgerOf`, `baselined` |
-| `src/config.js` | Resolves `.xslint.yml` (severities, `off`, excludes, `max-warnings`) |
+| `src/config.js` | Resolves `.xslint.yml` (severities, options, `off`, excludes, `max-warnings`); `optioned`: what of a rule's options its check declares |
 | `src/baseline.js` | `recorded`, `baselined`, `matched`, `lapsed`, `trimmed`, `counted` and `ledgerOf`: the defects a baseline file holds counted by file and check, a run's defects split into fresh and known, the stale entries that fail a run and the errors of the baseline file they are reported as, the file with them dropped, over the files read and the checks `ranOf` names, the refusal of a file in the old line-hash shape, and the file read |
 | `src/gitignore.js` | `ignoring(start)`: what the project's `.gitignore` files refuse |
 | `src/directives.js` | Parses inline `xslint-disable-*` comments |
