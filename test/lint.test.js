@@ -350,6 +350,16 @@ const OPTIONED = [
     ],
     'a value where a mapping stands',
   ],
+  [
+    'options/listed.yml',
+    [
+      [
+        `Option 'prefer' of rule 'unabbreviated-axis' in configuration must be`,
+        'a mapping of child, attribute, parent',
+      ].join(' '),
+    ],
+    'a list where a mapping stands',
+  ],
 ]
 
 /**

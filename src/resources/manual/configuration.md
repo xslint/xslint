@@ -31,9 +31,7 @@ baseline: xslint-baseline.json          # default for --baseline
   `"*": warning` or `"unused-*": error` adds none. A check named exactly may
   also take options, written as ESLint writes them:
   `[severity, {option: value}]`. A check that takes options lists them on its
-  own page. `unabbreviated-axis` takes `prefer`, which sets `child`,
-  `attribute`, or `parent` to `verbose`; the check then reports that pair's
-  abbreviation and spells it out, and each pair left unset stays abbreviated.
+  own page.
 - **`exclude`** lists globs, relative to the config file's own directory, whose
   matching files are not linted. A pattern covering everything under a
   directory — `dir/**` — also stops the walk descending it, so an exclusion

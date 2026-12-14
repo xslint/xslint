@@ -6,13 +6,13 @@ options:
   prefer:
     child: verbose
 found:
-  amount: 11
-  positions: [ [ 3, 24 ], [ 3, 32 ], [ 7, 36 ], [ 7, 41 ], [ 7, 50 ], [ 7, 58 ], [ 8, 26 ], [ 8, 35 ], [ 8, 47 ], [ 8, 54 ], [ 9, 75 ] ]
-  fixes: [ "child::section", "child::title", "child::para", "child::note", "child::text", "child::*", "child::node", "child::comment", "child::ns", "child::Q{urn:ns}", "child::attribute" ]
-  wordings: [ verbose, verbose, verbose, verbose, verbose, verbose, verbose, verbose, verbose, verbose, verbose ]
+  amount: 17
+  positions: [ [ 3, 24 ], [ 3, 32 ], [ 7, 36 ], [ 7, 41 ], [ 7, 50 ], [ 7, 58 ], [ 8, 26 ], [ 8, 35 ], [ 8, 47 ], [ 8, 54 ], [ 9, 75 ], [ 11, 33 ], [ 11, 40 ], [ 11, 43 ], [ 11, 94 ], [ 11, 102 ], [ 11, 109 ] ]
+  fixes: [ "child::section", "child::title", "child::para", "child::note", "child::text", "child::*", "child::node", "child::comment", "child::ns", "child::Q{urn:ns}", "child::attribute", "child::x", "child::y", "child::z", "child::a", "child::b", "child::c" ]
+  wordings: [ verbose, verbose, verbose, verbose, verbose, verbose, verbose, verbose, verbose, verbose, verbose, verbose, verbose, verbose, verbose, verbose, verbose ]
 input: |-
   <?xml version="1.0"?>
-  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:ns="urn:ns" version="3.0">
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:ns="urn:ns" xmlns:xs="http://www.w3.org/2001/XMLSchema" version="3.0">
     <xsl:template match="section/title"/>
     <xsl:template match="document-node()"/>
     <xsl:template match="attribute(id)|namespace-node()|schema-attribute(id)"/>
@@ -20,5 +20,7 @@ input: |-
       <xsl:apply-templates select="//para[note and text()]/*"/>
       <xsl:copy-of select="node() | comment() | ns:* | Q{urn:ns}item"/>
       <xsl:sequence select="(1 to 3)!(. + 1), 'title', child::kept, @id/.., attribute"/>
+      <xsl:variable name="v" select="/"/>
+      <xsl:sequence select="count(x), $v/y, z cast as xs:string, . instance of element(w), if (a) then b else c"/>
     </xsl:template>
   </xsl:stylesheet>

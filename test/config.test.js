@@ -4,6 +4,7 @@
  */
 
 const {configFrom} = require('../src/config')
+const {kinds} = require('../src/resources/checks.json')
 const assert = require('assert')
 const fs = require('fs')
 const path = require('path')
@@ -158,6 +159,28 @@ const CASES = [
     ],
   },
   {
+    name: 'answers options left empty as a problem',
+    content: 'rules:\n  unabbreviated-axis: [warning, ~]\n',
+    field: 'problems',
+    expected: [
+      [
+        `Options of rule 'unabbreviated-axis' in .xslint.yml must be a single`,
+        'mapping, ignoring them',
+      ].join(' '),
+    ],
+  },
+  {
+    name: 'answers options given as a list as a problem',
+    content: 'rules:\n  unabbreviated-axis: [error, [parent, child]]\n',
+    field: 'problems',
+    expected: [
+      [
+        `Options of rule 'unabbreviated-axis' in .xslint.yml must be a single`,
+        'mapping, ignoring them',
+      ].join(' '),
+    ],
+  },
+  {
     name: 'answers a rule listing more than a severity and options as a problem',
     content: 'rules:\n  short-names: [warning, {}, {}]\n',
     field: 'problems',
@@ -170,7 +193,33 @@ const CASES = [
   },
 ]
 
+/**
+ * The prose of every manual page, its fenced code left out, where an option
+ * a check takes may be shown in an example and never explained (#898, #1172).
+ * @return {string} - The prose of the pages, joined
+ */
+const manual = function() {
+  const pages = path.resolve(__dirname, '..', 'src', 'resources', 'manual')
+  return fs.readdirSync(pages)
+    .map((page) => fs.readFileSync(path.join(pages, page), 'utf-8'))
+    .flatMap((text) => text.split(/^```/m).filter((part, index) => index % 2 === 0))
+    .join('\n')
+}
+
 describe('config', function() {
+  it('leaves what an option of a check does to the check\'s own page', function() {
+    assert.deepStrictEqual(
+      Object.values(kinds).flatMap((kind) => Object.values(kind))
+        .flatMap((check) => Object.keys(check.options ?? {}))
+        .filter((option) => manual().includes(`\`${option}\``)),
+      [],
+      [
+        'the manual says what an option of a check does, which the check\'s',
+        'own page says, so every check given an option grows the manual by',
+        'a clause and the two spellings drift apart (#898, #1172)',
+      ].join(' '),
+    )
+  })
   it('returns empty defaults when there is no file', function() {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-cfg-'))
     const config = configFrom(undefined, dir)
