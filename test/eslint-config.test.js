@@ -265,6 +265,26 @@ describe('eslint-config', function() {
         ].join(' '),
       )
     })
+  it('narrows in eslint.config.mjs only a ban its own definition would draw',
+    async function() {
+      const named = 'eslint.config.mjs'
+      assert.deepEqual(
+        (await new ESLint({cwd: ROOT}).calculateConfigForFile(
+          path.join(ROOT, named),
+        ))
+          .rules['no-restricted-syntax']
+          .slice(1)
+          .filter((ban) => unwrapped(ban).selector !== ban.selector)
+          .filter((ban) => !restricts(named, unwrapped(ban)))
+          .map((ban) => ban.message),
+        [],
+        [
+          'eslint.config.mjs narrows a ban its own text never draws, so the',
+          'exemption stands over nothing and spares the file a ban it never',
+          'needed sparing (#789)',
+        ].join(' '),
+      )
+    })
   it('holds eslint-local-rules.js to every rule Gruntfile.js is held to',
     async function() {
       const eslint = new ESLint({cwd: ROOT})
