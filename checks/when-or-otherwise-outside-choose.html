@@ -110,14 +110,10 @@
   </div>
   <div class="check-content">
 <h1>When or otherwise outside choose</h1>
-<p><code>xsl:when</code> and <code>xsl:otherwise</code> mean something only inside an <code>xsl:choose</code> —
-they are its branches. With any other parent they are invalid XSLT, which a
-processor rejects and XML well-formedness never catches, since the element is
-still well-formed on its own. The mistake is usually a stray branch left
-outside its <code>xsl:choose</code>, or an <code>xsl:when</code> written where an <code>xsl:if</code> was meant.</p>
-<p>The check is report-only: the right correction — wrapping the branch in an
-<code>xsl:choose</code>, or rewriting an <code>xsl:when</code> as an <code>xsl:if</code> — is a judgement call,
-not a single mechanical edit.</p>
+<p>A processor rejects an <code>xsl:when</code> or <code>xsl:otherwise</code> standing anywhere but
+inside an <code>xsl:choose</code>, though the file is well-formed XML and nothing short
+of compiling it shows the fault. The mistake is usually a branch left outside
+its <code>xsl:choose</code>, or an <code>xsl:when</code> written where an <code>xsl:if</code> was meant.</p>
 <p>Incorrect:</p>
 <pre><code class="language-xsl">&lt;xsl:template match=&quot;/&quot;&gt;
   &lt;xsl:when test=&quot;@enabled&quot;&gt;on&lt;/xsl:when&gt;

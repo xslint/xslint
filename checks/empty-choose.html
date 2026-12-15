@@ -110,15 +110,10 @@
   </div>
   <div class="check-content">
 <h1>Empty choose</h1>
-<p>An <code>xsl:choose</code> exists to pick among <code>xsl:when</code> branches, so one with no
-<code>xsl:when</code> is degenerate. XSLT requires at least one <code>xsl:when</code>, so a processor
-rejects it; and even read loosely, an <code>xsl:choose</code> holding only an
-<code>xsl:otherwise</code> is a wrapper that always runs its single branch — the
-<code>xsl:choose</code> adds nothing.</p>
-<p>The check is report-only until the full-fidelity parser (#228). Both
-corrections — dropping the <code>xsl:choose</code> and keeping its <code>xsl:otherwise</code>
-content, or adding the missing <code>xsl:when</code> — rewrite element structure, which
-the fixer, editing one attribute or text span at a time, cannot express.</p>
+<p>A processor rejects an <code>xsl:choose</code> holding no <code>xsl:when</code>, since XSLT requires
+at least one. Read loosely, an <code>xsl:choose</code> holding only an <code>xsl:otherwise</code>
+always runs that branch, so the <code>xsl:choose</code> adds nothing: keep the content
+and drop the wrapper, or add the <code>xsl:when</code> that was meant.</p>
 <p>Incorrect:</p>
 <pre><code class="language-xsl">&lt;xsl:template match=&quot;/objects&quot;&gt;
   &lt;xsl:choose&gt;

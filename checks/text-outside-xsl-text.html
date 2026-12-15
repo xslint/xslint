@@ -113,69 +113,24 @@
   stylesheet does, or is one of several the check would accept.</p>
   <div class="check-content">
 <h1>Literal text outside <code>xsl:text</code></h1>
-<p>Literal text (other than whitespace) must not sit directly inside an <code>xsl:</code>
-instruction. Wrap it in <code>xsl:text</code>. The text can also be wrapped in
-<code>xsl:variable</code>, <code>xsl:param</code>, <code>xsl:with-param</code>, <code>xsl:attribute</code>,<code>xsl:comment</code>,
-<code>xsl:processing-instruction</code> and <code>xsl:message</code>. You can also use text inside
-html-tags or in other non-XSL elements.</p>
+<p>Text typed straight into an instruction comes out with the line breaks and
+indentation around it, since a stylesheet drops a text node only when it is
+whitespace alone: the incorrect example below writes <code>By</code> indented on a line
+of its own, ahead of the name. <code>xsl:text</code> writes exactly what it holds. Text
+inside <code>xsl:variable</code>, <code>xsl:param</code>, <code>xsl:with-param</code>, <code>xsl:attribute</code>,
+<code>xsl:comment</code>, <code>xsl:processing-instruction</code>, <code>xsl:message</code>, or an element
+outside the XSLT namespace is left alone.</p>
 <p>Incorrect:</p>
-<pre><code class="language-xsl">&lt;xsl:if test=&quot;.!=&#39;&#39;&quot;&gt;
-  Hello!
+<pre><code class="language-xsl">&lt;xsl:if test=&quot;@author&quot;&gt;
+  By
+  &lt;xsl:value-of select=&quot;@author&quot;/&gt;
 &lt;/xsl:if&gt;
 </code></pre>
 <p>Correct:</p>
-<pre><code class="language-xsl">&lt;xsl:if test=&quot;.!=&#39;&#39;&quot;&gt;
-  &lt;xsl:text&gt;Hello!&lt;/xsl:text&gt;
+<pre><code class="language-xsl">&lt;xsl:if test=&quot;@author&quot;&gt;
+  &lt;xsl:text&gt;By &lt;/xsl:text&gt;
+  &lt;xsl:value-of select=&quot;@author&quot;/&gt;
 &lt;/xsl:if&gt;
-</code></pre>
-<p>or:</p>
-<pre><code class="language-xsl">&lt;xsl:variable name=&quot;Lord Byron&quot;&gt;
-  1788-1824
-&lt;/xsl:variable&gt;
-</code></pre>
-<p>or:</p>
-<pre><code class="language-xsl">&lt;xsl:param name=&quot;William Shakespeare&quot;&gt;
-  1564-1616
-&lt;/xsl:param&gt;
-</code></pre>
-<p>or:</p>
-<pre><code class="language-xsl">&lt;xsl:with-param name=&quot;Robert Burns&quot;&gt;
-  1759-1796
-&lt;/xsl:with-param&gt;
-</code></pre>
-<p>or:</p>
-<pre><code class="language-xsl">&lt;xsl:attribute-set name=&quot;font&quot;&gt;
-  &lt;xsl:attribute name=&quot;fname&quot;&gt; 
-    Arial 
-  &lt;/xsl:attribute&gt;
-&lt;/xsl:attribute-set&gt;
-</code></pre>
-<p>or:</p>
-<pre><code class="language-xsl">&lt;xsl:comment&gt;
-  Text of comment.
-&lt;/xsl:comment&gt;
-</code></pre>
-<p>or:</p>
-<pre><code class="language-xsl">&lt;xsl:processing-instruction name=&quot;xml-stylesheet&quot;&gt;
-    href=&quot;style.css&quot; type=&quot;text/css&quot;
-&lt;/xsl:processing-instruction&gt;
-</code></pre>
-<p>or:</p>
-<pre><code class="language-xsl">&lt;xsl:message terminate=&quot;yes&quot;&gt;
-  text of message
-&lt;/xsl:message&gt;
-</code></pre>
-<p>or:</p>
-<pre><code class="language-xsl">&lt;ul&gt;
-  &lt;li&gt;William Shakespeare&lt;/li&gt;
-  &lt;li&gt;Robert Burns&lt;/li&gt;
-  &lt;li&gt;Lord Byron&lt;/li&gt;
-&lt;/ul&gt;
-</code></pre>
-<p>or:</p>
-<pre><code class="language-xsl">&lt;ex:note xmlns:ex=&quot;https://example.com&quot;&gt;
-  some text
-&lt;/ex:note&gt;
 </code></pre>
 
   </div>

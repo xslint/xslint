@@ -117,12 +117,12 @@ sequence only to learn whether it holds anything. Test existence directly, so
 the engine can stop at the first item: <code>exists()</code> and <code>empty()</code> on XSLT 2.0
 and later, the bare sequence and <code>not()</code> on 1.0.</p>
 <p>Incorrect:</p>
-<pre><code class="language-xsl">&lt;xsl:if test=&quot;count($items) &amp;gt; 0&quot;&gt;
-&lt;xsl:if test=&quot;count($items) = 0&quot;&gt;
+<pre><code class="language-xsl">&lt;xsl:if test=&quot;count($items) &amp;gt; 0&quot;&gt;listed&lt;/xsl:if&gt;
+&lt;xsl:if test=&quot;count($items) = 0&quot;&gt;empty&lt;/xsl:if&gt;
 </code></pre>
 <p>Correct:</p>
-<pre><code class="language-xsl">&lt;xsl:if test=&quot;exists($items)&quot;&gt;
-&lt;xsl:if test=&quot;empty($items)&quot;&gt;
+<pre><code class="language-xsl">&lt;xsl:if test=&quot;exists($items)&quot;&gt;listed&lt;/xsl:if&gt;
+&lt;xsl:if test=&quot;empty($items)&quot;&gt;empty&lt;/xsl:if&gt;
 </code></pre>
 <p>Each comparison that asks only whether it is empty is flagged:
 <code>&amp;gt; 0</code>, <code>!= 0</code>, <code>= 0</code>, <code>&amp;lt;= 0</code>, <code>&amp;gt;= 1</code>, and <code>&amp;lt; 1</code>, in either operand

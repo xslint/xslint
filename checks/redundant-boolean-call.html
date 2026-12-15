@@ -120,12 +120,12 @@ operand of <code>and</code> or <code>or</code>, the argument of <code>not()</cod
 <p>Where the value is used, as in a comparison, a predicate, or an attribute
 value template, the call changes the result and is left alone.</p>
 <p>Incorrect:</p>
-<pre><code class="language-xsl">&lt;xsl:if test=&quot;boolean(@enabled)&quot;&gt;
+<pre><code class="language-xsl">&lt;xsl:if test=&quot;boolean(@enabled)&quot;&gt;on&lt;/xsl:if&gt;
 &lt;xsl:value-of select=&quot;not(boolean(@enabled))&quot;/&gt;
 &lt;xsl:value-of select=&quot;boolean(@enabled) and normalize-space(title)&quot;/&gt;
 </code></pre>
 <p>Correct:</p>
-<pre><code class="language-xsl">&lt;xsl:if test=&quot;@enabled&quot;&gt;
+<pre><code class="language-xsl">&lt;xsl:if test=&quot;@enabled&quot;&gt;on&lt;/xsl:if&gt;
 &lt;xsl:value-of select=&quot;not(@enabled)&quot;/&gt;
 &lt;xsl:value-of select=&quot;@enabled and normalize-space(title)&quot;/&gt;
 </code></pre>

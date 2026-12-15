@@ -110,14 +110,11 @@
   </div>
   <div class="check-content">
 <h1>Param after content</h1>
-<p><code>xsl:param</code> declares a parameter of its <code>xsl:template</code> or <code>xsl:function</code>, so it
-must come first — before any variable, instruction, or literal result. A param
-that follows real content is invalid XSLT, which a processor rejects and XML
-well-formedness never catches, since the element is well-formed on its own.
-(An <code>xsl:context-item</code>, and other <code>xsl:param</code> siblings, are the only things
-allowed before it.)</p>
-<p>The check is report-only: moving the param ahead of the content is a
-structural reorder that waits on the full-fidelity parser (#228).</p>
+<p>A processor rejects an <code>xsl:param</code> that follows other content of its
+<code>xsl:template</code> or <code>xsl:function</code>, though the file is well-formed XML and
+nothing short of compiling it shows the fault. A parameter is declared before
+any variable, instruction or literal result: only an <code>xsl:context-item</code> and
+other <code>xsl:param</code> elements may stand ahead of it.</p>
 <p>Incorrect:</p>
 <pre><code class="language-xsl">&lt;xsl:template name=&quot;t&quot;&gt;
   &lt;xsl:variable name=&quot;v&quot; select=&quot;1&quot;/&gt;

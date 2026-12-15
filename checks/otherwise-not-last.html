@@ -110,12 +110,10 @@
   </div>
   <div class="check-content">
 <h1>Otherwise not last</h1>
-<p><code>xsl:otherwise</code> is the default branch of an <code>xsl:choose</code>, chosen only when no
-<code>xsl:when</code> matches, so it belongs last. Anything after it — another <code>xsl:when</code>,
-a second <code>xsl:otherwise</code> — is invalid: a processor rejects the misplaced
-<code>xsl:otherwise</code>, and a reader is misled into thinking a later branch can run.</p>
-<p>The check is report-only: reordering the branches so <code>xsl:otherwise</code> comes last
-is a structural move that waits on the full-fidelity parser (#228).</p>
+<p>A processor rejects an <code>xsl:choose</code> whose <code>xsl:otherwise</code> has another branch
+after it, and a reader is misled into thinking that later branch can run.
+<code>xsl:otherwise</code> is the default branch, taken only when no <code>xsl:when</code> matches,
+so it comes last.</p>
 <p>Incorrect:</p>
 <pre><code class="language-xsl">&lt;xsl:choose&gt;
   &lt;xsl:otherwise&gt;none&lt;/xsl:otherwise&gt;

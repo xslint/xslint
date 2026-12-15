@@ -117,12 +117,12 @@ has to cancel the two <code>not</code>s in their head and then wonder whether th
 meant something subtler. Write <code>boolean(x)</code>, or plain <code>x</code> where only a truth is
 taken: a <code>test</code>, a <code>use-when</code>, an operand of <code>and</code> or <code>or</code>, or a condition.</p>
 <p>Incorrect:</p>
-<pre><code class="language-xsl">&lt;xsl:if test=&quot;not(not(@enabled))&quot;&gt;
+<pre><code class="language-xsl">&lt;xsl:if test=&quot;not(not(@enabled))&quot;&gt;on&lt;/xsl:if&gt;
 &lt;xsl:value-of select=&quot;@a and not(not(@enabled))&quot;/&gt;
 &lt;xsl:value-of select=&quot;not(not(@enabled))&quot;/&gt;
 </code></pre>
 <p>Correct:</p>
-<pre><code class="language-xsl">&lt;xsl:if test=&quot;@enabled&quot;&gt;
+<pre><code class="language-xsl">&lt;xsl:if test=&quot;@enabled&quot;&gt;on&lt;/xsl:if&gt;
 &lt;xsl:value-of select=&quot;@a and @enabled&quot;/&gt;
 &lt;xsl:value-of select=&quot;boolean(@enabled)&quot;/&gt;
 </code></pre>

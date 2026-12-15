@@ -116,11 +116,17 @@ held to the same bar as a stylesheet or a transform. Split it into smaller modul
 and pull them together with <code>xsl:import</code> or <code>xsl:include</code>, so each file holds a
 cohesive handful of templates.</p>
 <p>Incorrect:</p>
-<pre><code class="language-xsl">&lt;!-- one file declaring ten or more templates --&gt;
-&lt;xsl:stylesheet version=&quot;2.0&quot; xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot;&gt;
-  &lt;xsl:template match=&quot;a&quot;&gt;...&lt;/xsl:template&gt;
-  &lt;xsl:template match=&quot;b&quot;&gt;...&lt;/xsl:template&gt;
-  &lt;!-- ... eight or more further templates ... --&gt;
+<pre><code class="language-xsl">&lt;xsl:stylesheet version=&quot;2.0&quot; xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot;&gt;
+  &lt;xsl:template match=&quot;title&quot;&gt;&lt;h1&gt;&lt;xsl:apply-templates/&gt;&lt;/h1&gt;&lt;/xsl:template&gt;
+  &lt;xsl:template match=&quot;subtitle&quot;&gt;&lt;h2&gt;&lt;xsl:apply-templates/&gt;&lt;/h2&gt;&lt;/xsl:template&gt;
+  &lt;xsl:template match=&quot;table&quot;&gt;&lt;table&gt;&lt;xsl:apply-templates/&gt;&lt;/table&gt;&lt;/xsl:template&gt;
+  &lt;xsl:template match=&quot;row&quot;&gt;&lt;tr&gt;&lt;xsl:apply-templates/&gt;&lt;/tr&gt;&lt;/xsl:template&gt;
+  &lt;xsl:template match=&quot;cell&quot;&gt;&lt;td&gt;&lt;xsl:apply-templates/&gt;&lt;/td&gt;&lt;/xsl:template&gt;
+  &lt;xsl:template match=&quot;quote&quot;&gt;&lt;q&gt;&lt;xsl:apply-templates/&gt;&lt;/q&gt;&lt;/xsl:template&gt;
+  &lt;xsl:template match=&quot;emphasis&quot;&gt;&lt;em&gt;&lt;xsl:apply-templates/&gt;&lt;/em&gt;&lt;/xsl:template&gt;
+  &lt;xsl:template match=&quot;code&quot;&gt;&lt;code&gt;&lt;xsl:apply-templates/&gt;&lt;/code&gt;&lt;/xsl:template&gt;
+  &lt;xsl:template match=&quot;link&quot;&gt;&lt;a href=&quot;{@href}&quot;&gt;&lt;xsl:apply-templates/&gt;&lt;/a&gt;&lt;/xsl:template&gt;
+  &lt;xsl:template match=&quot;image&quot;&gt;&lt;img src=&quot;{@src}&quot;/&gt;&lt;/xsl:template&gt;
 &lt;/xsl:stylesheet&gt;
 </code></pre>
 <p>Correct:</p>
