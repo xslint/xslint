@@ -202,7 +202,10 @@ const REFUSED = {
   'undefined-variable':
     'XPST0008, a variable reference no binding in scope declares',
   'undefined-named-template':
-    'XTSE0650, an xsl:call-template naming a template no module declares',
+    [
+      'XTSE0650, an xsl:call-template naming a template no module of its',
+      'stylesheet declares',
+    ].join(' '),
 }
 
 /**

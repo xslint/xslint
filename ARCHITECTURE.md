@@ -259,7 +259,7 @@ left-most, then the wider, wins, and the other waits for the next run.
 | `src/xsl-version.js` | `versionOf`, `numbered` and `since`; `ELEMENTS`, `CONTENT`, `LITERALS` and `FUNCTIONS`, what each version defines, read through `rowsOf`, `accepts`, `required` and `admits` |
 | `src/conditions.js` | `excluded`, `conditional` and `plainly`: whether a `use-when` drops an element surely, may, or may on a processor before 3.0 |
 | `src/tree.js` | One walk per document: `walked`, `named`, `attributed`, `ranked`, `holding` |
-| `src/literals.js` | `spelled`, `extensionsOf`, `literal` and `carried`: how a prefix list is spelled and read, which elements copy the namespaces in scope into the output, and whether any does unexcluded |
+| `src/literals.js` | `spelled`, `extensionsOf`, `documentary`, `literal` and `carried`: how a prefix list is spelled and read, which elements are data no processor instantiates, which copy the namespaces in scope into the output, and whether any does unexcluded |
 | `src/roots.js` | `roots`, `entered` and `wholeOf`: the root templates, whether a module can be entered, and the whole tree each entry point reaches |
 | `src/comparisons.js` | `comparedToZero`: a call compared with `0` or `1` |
 | `src/booleans.js` | `coerced` and `unwrapped`: where only an effective boolean value is taken |

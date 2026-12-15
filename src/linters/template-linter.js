@@ -18,6 +18,7 @@ const {wholeOf} = require('../roots')
 const {named} = require('../tree')
 const {metaOf, suppressed} = require('../checks')
 const {conditional} = require('../conditions')
+const {documentary} = require('../literals')
 const {XSLT} = require('../xsl-version')
 const {logger} = require('../logger')
 const path = require('path')
@@ -103,7 +104,7 @@ const treesOf = function(corpus, imports) {
     corpus.map(({file, xsl}) => [path.normalize(file), xsl]),
   )
   const pulls = new Map()
-  for (const edge of imports.filter(({to}) => documents.has(to))) {
+  for (const edge of imports) {
     pulls.set(edge.file, (pulls.get(edge.file) ?? []).concat([edge]))
   }
   const trees = new Map()
@@ -138,9 +139,10 @@ const doubtful = function(call) {
 }
 
 /**
- * Whether a call names a template some tree surely compiling it lacks. A name
- * worked out at run time is none to look for, and neither is one spelled with
- * a prefix bound nowhere, which is XTSE0280.
+ * Whether a call names a template some tree surely compiling it lacks. A call
+ * inside top-level data is never compiled, a name worked out at run time is
+ * none to look for, and neither is one spelled with a prefix bound nowhere,
+ * which is XTSE0280.
  * @param {Element} call - An `xsl:call-template`
  * @param {Array.<Set.<string>>} known - The names of each tree compiling it
  * @return {boolean} - True when some tree declares no template of its name
@@ -148,7 +150,8 @@ const doubtful = function(call) {
 const unmatched = function(call, known) {
   const name = nameOf(call, 'name')
   return name !== '' && resolvable(call, attributeOf(call, 'name')) &&
-    !doubtful(call) && known.some((tree) => !tree.has(name))
+    !documentary(call) && !doubtful(call) &&
+    known.some((tree) => !tree.has(name))
 }
 
 /**

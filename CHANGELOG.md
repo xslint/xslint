@@ -69,9 +69,9 @@ publication date only; detailed notes begin with the Unreleased section.
   the call runs. Names compare as expanded names. A library may call a
   template its importer declares, so, like `undefined-variable`, the check
   judges each entry stylesheet's whole tree, and leaves alone a library no
-  entry reaches, a tree reaching past the linted files, and a call a
-  `use-when` may drop. It reports 27 calls in TEI and 3 in DocBook-XSL, each
-  one Saxon refuses (#208).
+  entry reaches, a tree reaching past the linted files, a call a `use-when`
+  may drop, and a call inside top-level data such as a documentation block. It
+  reports 27 calls in TEI and 3 in DocBook-XSL, each one Saxon refuses (#208).
 
 ## 0.8.0 - 2026-10-12
 

@@ -33,5 +33,6 @@ Correct:
 </xsl:stylesheet>
 ```
 
-Left alone: modules no entry holds, trees reaching past the linted files, and
-calls a `use-when` may drop.
+Left alone: modules no entry holds, trees reaching past the linted files, calls
+a `use-when` may drop, and calls inside top-level data such as a documentation
+block.

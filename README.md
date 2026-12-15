@@ -92,13 +92,13 @@ emphasis, turns the check off in `.xslint.yml`.
 widely used XSLT projects. In their core stylesheets the `recommended`
 preset a run reports by default draws **275 reports**, with no false positives
 from its validators. Among them are 47 references to a variable no binding in
-scope declares and 30 calls to a named template no module declares, which a
-processor refuses outright, and 16 stylesheet functions nothing calls. Another
-141 are imports and includes naming a file the checkout does not hold. Most of
-those are modules a build generates first, so they are worth a look but usually
-need no patch. Run with `--preset all`, the same stylesheets draw
-**11,191 findings across 46 different checks in 867 stylesheets**, most of
-them style.
+scope declares and 30 calls to a named template no module of its stylesheet
+declares, which a processor refuses outright, and 16 stylesheet functions
+nothing calls. Another 141 are imports and includes naming a file the checkout
+does not hold. Most of those are modules a build generates first, so they are
+worth a look but usually need no patch. Run with `--preset all`, the same
+stylesheets draw **11,191 findings across 46 different checks in 867
+stylesheets**, most of them style.
 
 Every figure above comes from the reports committed under
 `test/resources/corpora/`. A nightly job re-lints the three projects at their
