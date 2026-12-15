@@ -7,9 +7,9 @@
  * Which elements of a stylesheet are literal result elements, copying the
  * namespaces in scope into the output, and whether any does so unexcluded.
  * Both `leaking-result-namespace` and `redundant-namespace-declarations` ask
- * it, and a linter requires no other (#1174). `undefined-named-template` asks
- * `documentary` too, since no processor compiles a call inside top-level data
- * (#208).
+ * it, and a linter requires no other (#1174). `undefined-named-template` and
+ * `undefined-variable` ask `documentary` too, since no processor compiles a
+ * call or a reference inside top-level data (#208, #1306).
  */
 
 const {GAPS} = require('./tokens')

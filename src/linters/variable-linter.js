@@ -23,6 +23,7 @@ const {wholeOf} = require('../roots')
 const {holding, named} = require('../tree')
 const {metaOf, suppressed, defect} = require('../checks')
 const {conditional} = require('../conditions')
+const {documentary} = require('../literals')
 const {TOKENS, TRIVIA} = require('../tokens')
 const {DECIMAL, MODERN, XSLT, since, versionOf} = require('../xsl-version')
 const {logger} = require('../logger')
@@ -466,7 +467,8 @@ const ownOf = function(found) {
 
 /**
  * The references an expression makes that no binding in scope declares, in
- * some whole tree holding it.
+ * some whole tree holding it. An expression in top-level data makes none,
+ * since no processor compiles it.
  * @param {{node: Node, expression: string, pattern: boolean}} found - Record
  * @param {Array.<Set.<string>>} known - The globals of each tree holding it
  * @return {Array.<{found: object, at: number}>} - Where each one stands
@@ -475,7 +477,7 @@ const undefinedIn = function(found, known) {
   const element = holding(found.node)
   const references = gathered(found, ['variable'])
   let loose = []
-  if (references.length > 0) {
+  if (references.length > 0 && !documentary(element)) {
     const own = ownOf(found).map((one) => expandedOf(element, one))
     const locals = localsOf(found.node.ownerElement ?? found.node)
     loose = references.filter((reference) => {
