@@ -315,6 +315,17 @@ const spells = function(cursor, value) {
 }
 
 /**
+ * Whether the next token is a name with no prefix, the NCName XPath asks for
+ * wherever a QName will not do. The lexer hands a QName over as one `NAME`,
+ * colon and all, so the colon is asked of its text.
+ * @param {object} cursor - The cursor
+ * @return {boolean} - True when it is
+ */
+const unprefixed = function(cursor) {
+  return sees(cursor, TOKENS.NAME) && !ahead(cursor).value.includes(':')
+}
+
+/**
  * Consume the next significant token and answer it, trivia included in what is
  * passed over.
  * @param {object} cursor - The cursor
@@ -433,7 +444,7 @@ const named = function(cursor) {
   if (sees(cursor, TOKENS.URI)) {
     admits(cursor, 'inline-namespace')
     take(cursor)
-    if (!sees(cursor, TOKENS.NAME) || ahead(cursor).value.includes(':')) {
+    if (!unprefixed(cursor)) {
       refuse(cursor, 'a local name behind the inline namespace')
     }
     take(cursor)
@@ -586,7 +597,7 @@ const instructed = function(cursor) {
     take(cursor)
   } else if (!sees(cursor, TOKENS.RPAREN)) {
     admits(cursor, 'instruction-name')
-    if (!sees(cursor, TOKENS.NAME) || ahead(cursor).value.includes(':')) {
+    if (!unprefixed(cursor)) {
       refuse(cursor, 'a name with no prefix, or a string literal')
     }
     take(cursor)
@@ -867,6 +878,9 @@ const tested = function(cursor) {
     admits(cursor, 'any-namespace')
     take(cursor)
     take(cursor)
+    if (!unprefixed(cursor)) {
+      refuse(cursor, 'a local name with no prefix')
+    }
     take(cursor)
   } else if (sees(cursor, TOKENS.MULTI)) {
     take(cursor)
@@ -881,7 +895,7 @@ const tested = function(cursor) {
   } else if (reserves(cursor, ahead(cursor).value) &&
     reaches(cursor, TOKENS.LPAREN)) {
     refuse(cursor, 'a name XPath does not reserve')
-  } else if (sees(cursor, TOKENS.NAME) && welded(cursor, TOKENS.COLON) &&
+  } else if (unprefixed(cursor) && welded(cursor, TOKENS.COLON) &&
     welded(pastName(cursor), TOKENS.MULTI)) {
     take(cursor)
     take(cursor)
