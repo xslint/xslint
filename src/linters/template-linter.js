@@ -4,14 +4,17 @@
  */
 
 /*
- * A check of #208's name-resolution tier: `undefined-named-template`, an
- * `xsl:call-template` naming a template its stylesheet does not declare
- * (XTSE0650). A library calls templates its importer declares as readily as
- * it reads its importer's globals, so a module is judged against each tree an
- * entry point makes, through `wholeOf` in `src/roots.js`, and a library no
- * such tree holds is left alone.
+ * Two checks of #208's name-resolution tier, both asking what the named
+ * templates of a stylesheet declare: `undefined-named-template`, an
+ * `xsl:call-template` naming no template (XTSE0650), and
+ * `undefined-template-parameter`, an `xsl:with-param` of one naming no
+ * parameter of the template called (XTSE0680). A library calls templates its
+ * importer declares as readily as it reads its importer's globals, so a
+ * module is judged against each tree an entry point makes, through `wholeOf`
+ * in `src/roots.js`, and a library no such tree holds is left alone.
  */
 
+const {ON} = require('../attributes')
 const {attributeOf, nameOf, resolvable, saidOf} = require('../expressions')
 const {importsOf} = require('../import-graph')
 const {wholeOf} = require('../roots')
@@ -19,27 +22,43 @@ const {named} = require('../tree')
 const {metaOf, suppressed} = require('../checks')
 const {conditional} = require('../conditions')
 const {documentary} = require('../literals')
-const {XSLT} = require('../xsl-version')
+const {normalized} = require('../tokens')
+const {MODERN, XSLT, since, versionOf} = require('../xsl-version')
 const {logger} = require('../logger')
 const path = require('path')
 
 /**
- * Name of the check this linter owns.
+ * Name of the check on a call naming no template.
  * @type {string}
  */
 const CHECK = 'undefined-named-template'
 
 /**
- * Defect metadata of the check.
- * @type {{severity: string, message: string}}
+ * Name of the check on a parameter passed to a template declaring none such.
+ * @type {string}
  */
-const META = metaOf(CHECK)
+const PASSED = 'undefined-template-parameter'
+
+/**
+ * Defect metadata of each check, by name.
+ * @type {{[name: string]: {severity: string, message: string}}}
+ */
+const META = {[CHECK]: metaOf(CHECK), [PASSED]: metaOf(PASSED)}
 
 /**
  * Names of the checks this linter owns.
  * @type {Array.<string>}
  */
-const names = [CHECK]
+const names = [CHECK, PASSED]
+
+/**
+ * The version from which a tunnel parameter of the template called no longer
+ * takes an `xsl:with-param` passing no tunnel one: XSLT 2.0 asks for a
+ * template parameter of the name (§10.1.1), 3.0 for a non-tunnel one
+ * (§10.1.2).
+ * @type {string}
+ */
+const APART = '3.0'
 
 /**
  * Every XSLT element of one local name a document holds, off the walk the run
@@ -53,13 +72,37 @@ const elementsOf = function(xsl, local) {
 }
 
 /**
- * Whether the name an element carries is worked out at run time: a shadow
- * naming nothing static, which may be any name at all.
- * @param {Element} element - An `xsl:template` or `xsl:call-template`
- * @return {boolean} - True when no name can be read off it
+ * The XSLT children of one local name an element holds.
+ * @param {Element} element - The element holding them
+ * @param {string} local - The local name
+ * @return {Array.<Element>} - The children, in document order
  */
-const vague = function(element) {
-  return element.hasAttribute('_name') && saidOf(element, 'name').length === 0
+const childrenOf = function(element, local) {
+  return Array.from(element.childNodes).filter(
+    (node) => node.nodeType === 1 && node.namespaceURI === XSLT &&
+      node.localName === local,
+  )
+}
+
+/**
+ * Whether what an attribute of an element says is worked out at run time: a
+ * shadow naming nothing static, which may be any value at all.
+ * @param {Element} element - An XSLT element
+ * @param {string} name - The attribute's name, in its plain spelling
+ * @return {boolean} - True when no value can be read off it
+ */
+const vague = function(element, name) {
+  return element.hasAttribute(`_${name}`) && saidOf(element, name).length === 0
+}
+
+/**
+ * Whether an `xsl:param` or an `xsl:with-param` says it is a tunnel one, in
+ * a spelling XSLT switches a boolean attribute on with.
+ * @param {Element} element - The parameter
+ * @return {boolean} - True when its `tunnel` is on
+ */
+const tunnelled = function(element) {
+  return ON.includes(normalized(attributeOf(element, 'tunnel')))
 }
 
 /**
@@ -91,13 +134,14 @@ const surely = function(entry, pulls, documents) {
 
 /**
  * The named templates of every whole tree surely compiling each module, each
- * tree as the set of expanded names it declares. A tree holding a template
- * whose name is worked out at run time may declare any name, so it judges
- * nothing.
+ * tree as its templates by the expanded name they declare. A tree holding a
+ * template whose name is worked out at run time may declare any name, so it
+ * judges nothing.
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {Array.<{file: string, node: Element, to: string}>} imports - What
  *  `importsOf` reads
- * @return {Map.<string, Array.<Set.<string>>>} - Each module's trees' names
+ * @return {Map.<string, Array.<Map.<string, Array.<Element>>>>} - Each
+ *  module's trees' templates
  */
 const treesOf = function(corpus, imports) {
   const documents = new Map(
@@ -112,8 +156,14 @@ const treesOf = function(corpus, imports) {
     const templates = tree.flatMap(
       (one) => elementsOf(documents.get(one), 'template'),
     )
-    if (!templates.some(vague)) {
-      const known = new Set(templates.map((one) => nameOf(one, 'name')))
+    if (!templates.some((one) => vague(one, 'name'))) {
+      const known = new Map()
+      for (const template of templates) {
+        const name = nameOf(template, 'name')
+        if (name !== '') {
+          known.set(name, (known.get(name) ?? []).concat([template]))
+        }
+      }
       for (const one of surely(tree[0], pulls, documents)) {
         trees.set(one, (trees.get(one) ?? []).concat([known]))
       }
@@ -123,13 +173,13 @@ const treesOf = function(corpus, imports) {
 }
 
 /**
- * Whether a processor may leave the call out: it, or an element holding it up
- * to its module's root, carries a `use-when` a processor may honour.
- * @param {Element} call - An `xsl:call-template`
+ * Whether a processor may leave the element out: it, or an element holding it
+ * up to its module's root, carries a `use-when` a processor may honour.
+ * @param {Element} element - An `xsl:call-template` or one of its parameters
  * @return {boolean} - True when whether it is compiled is not ours to say
  */
-const doubtful = function(call) {
-  let node = call
+const doubtful = function(element) {
+  let node = element
   let doubt = false
   while (node?.nodeType === 1 && !doubt) {
     doubt = conditional(node)
@@ -139,24 +189,91 @@ const doubtful = function(call) {
 }
 
 /**
- * Whether a call names a template some tree surely compiling it lacks. A call
- * inside top-level data is never compiled, a name worked out at run time is
- * none to look for, and neither is one spelled with a prefix bound nowhere,
- * which is XTSE0280.
+ * Whether a name an element carries is one to look for: it is compiled,
+ * outside top-level data and every `use-when` a processor may honour, and its
+ * name is read off it statically, with no prefix bound nowhere, which is
+ * XTSE0280.
+ * @param {Element} element - An `xsl:call-template` or `xsl:with-param`
+ * @param {string} name - Its expanded name
+ * @return {boolean} - True when a check may judge it
+ */
+const sought = function(element, name) {
+  return name !== '' && resolvable(element, attributeOf(element, 'name')) &&
+    !documentary(element) && !doubtful(element)
+}
+
+/**
+ * Whether a call names a template some tree surely compiling it lacks.
  * @param {Element} call - An `xsl:call-template`
- * @param {Array.<Set.<string>>} known - The names of each tree compiling it
+ * @param {Array.<Map.<string, Array.<Element>>>} known - The templates of
+ *  each tree compiling it
  * @return {boolean} - True when some tree declares no template of its name
  */
 const unmatched = function(call, known) {
   const name = nameOf(call, 'name')
-  return name !== '' && resolvable(call, attributeOf(call, 'name')) &&
-    !documentary(call) && !doubtful(call) &&
-    known.some((tree) => !tree.has(name))
+  return sought(call, name) && known.some((tree) => !tree.has(name))
+}
+
+/**
+ * Whether a template declares a parameter an `xsl:with-param` passing no
+ * tunnel one binds: one of its expanded name, a tunnel one counting only
+ * where the call is processed before 3.0, or one whose name is worked out at
+ * run time, which may be any.
+ * @param {Element} template - The template called
+ * @param {string} name - The expanded name passed
+ * @param {boolean} apart - Whether a tunnel parameter takes none
+ * @return {boolean} - True when the template declares it
+ */
+const declaring = function(template, name, apart) {
+  return childrenOf(template, 'param').some(
+    (param) => vague(param, 'name') ||
+      (nameOf(param, 'name') === name && !(apart && tunnelled(param))),
+  )
+}
+
+/**
+ * Whether an `xsl:with-param` of a call passes a parameter no template of the
+ * call's name declares in some tree surely compiling it. A tree holding no
+ * such template is `undefined-named-template`'s, a tunnel parameter may reach
+ * a template declaring none, and XSLT 1.0 ignores a parameter nothing
+ * declares (§11.6), so a call processed below 2.0 is passed over.
+ * @param {Element} passed - An `xsl:with-param` of an `xsl:call-template`
+ * @param {Array.<Map.<string, Array.<Element>>>} known - The templates of
+ *  each tree compiling it
+ * @return {boolean} - True when some tree's templates of that name lack it
+ */
+const unpassed = function(passed, known) {
+  const call = passed.parentNode
+  const called = nameOf(call, 'name')
+  const name = nameOf(passed, 'name')
+  const version = versionOf(call)
+  return since(version, MODERN) && sought(passed, name) &&
+    resolvable(call, attributeOf(call, 'name')) &&
+    !vague(passed, 'tunnel') && !tunnelled(passed) &&
+    known.some((tree) => tree.has(called) && tree.get(called).every(
+      (template) => !declaring(template, name, since(version, APART)),
+    ))
+}
+
+/**
+ * What each check judges: the elements of a document it reads, and whether
+ * one is at fault against the trees compiling its module.
+ * @type {{[name: string]: {held: function(Document): Array.<Element>,
+ *  faulty: function(Element, Array.<Map>): boolean}}}
+ */
+const JUDGED = {
+  [CHECK]: {held: (xsl) => elementsOf(xsl, 'call-template'), faulty: unmatched},
+  [PASSED]: {
+    held: (xsl) => elementsOf(xsl, 'call-template')
+      .flatMap((call) => childrenOf(call, 'with-param')),
+    faulty: unpassed,
+  },
 }
 
 /**
  * Lint the corpus for an `xsl:call-template` naming a template its
- * stylesheet does not declare.
+ * stylesheet does not declare, and for an `xsl:with-param` of one naming no
+ * parameter of the template it calls.
  * @param {Array.<{file: string, content: string, xsl: Document}>} corpus -
  *  Parsed stylesheets
  * @param {Array.<string>} suppressions - Array of suppressed checks
@@ -165,22 +282,23 @@ const unmatched = function(call, known) {
  */
 const lintByTemplate = function(corpus, suppressions = []) {
   logger.debug(`Template linting started`)
+  const asked = names.filter((name) => !suppressed(name, suppressions))
   let defects = []
-  if (!suppressed(CHECK, suppressions)) {
+  if (asked.length > 0) {
     const trees = treesOf(corpus, importsOf(corpus))
-    defects = corpus.flatMap(({file, xsl}) => {
+    defects = asked.flatMap((name) => corpus.flatMap(({file, xsl}) => {
       const known = trees.get(path.normalize(file)) ?? []
-      return elementsOf(xsl, 'call-template')
-        .filter((call) => unmatched(call, known))
-        .map((call) => ({
-          name: CHECK,
-          severity: META.severity,
-          message: META.message,
+      return JUDGED[name].held(xsl)
+        .filter((element) => JUDGED[name].faulty(element, known))
+        .map((element) => ({
+          name: name,
+          severity: META[name].severity,
+          message: META[name].message,
           file: file,
-          line: call.lineNumber,
-          pos: call.columnNumber,
+          line: element.lineNumber,
+          pos: element.columnNumber,
         }))
-    })
+    }))
   }
   logger.debug(`Found ${defects.length} template defects`)
   return defects

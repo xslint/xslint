@@ -265,7 +265,7 @@ left-most, then the wider, wins, and the other waits for the next run.
 | `src/booleans.js` | `coerced` and `unwrapped`: where only an effective boolean value is taken |
 | `src/expressions.js` | `enclosed`, `staticOf`, `saidOf`, `attributeOf`, `nameOf`, `resolvable` |
 | `src/tokens.js` | Positioned XPath lexer (`tokenized`, `TOKENS`); `GAP`, `TRIVIA`, `OPAQUE`, `NAMED`, `unquoted`, `normalized` |
-| `src/grammar.js` | 1939 lines: `parsed` and `matched`, the XPath 3.1 and pattern grammars as recursive descent, at the version in force |
+| `src/grammar.js` | 1953 lines: `parsed` and `matched`, the XPath 3.1 and pattern grammars as recursive descent, at the version in force |
 | `src/syntax.js` | The door between a record and its parse: `parseOf`, `isValid`, `raised`, `gathered`, `textOf`, `calls`, `filters` |
 | `src/import-graph.js` | Resolves `xsl:import`/`xsl:include` hrefs: `importsOf`, `graphOf`, and `superseded`, the DITA-OT templates a generated module stands beside |
 | `src/fixers.js` | Maps a declarative check to a `node => fix` builder |

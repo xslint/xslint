@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: undefined-template-parameter
+found:
+  amount: 4
+  positions: [ [ 10, 9 ], [ 11, 9 ], [ 12, 9 ], [ 13, 9 ] ]
+  fixes: [ null, null, null, null ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:a="urn:a" xmlns:b="urn:a" xmlns:c="urn:c" version="3.0">
+    <xsl:template match="/">
+      <out xmlns="urn:a">
+        <xsl:call-template name="heading">
+          <xsl:with-param name="b:level" select="1"/>
+          <xsl:with-param name="Q{urn:a}title" select="1"/>
+          <xsl:with-param _name="a:lang" select="1"/>
+          <xsl:with-param name=" plain " select="1"/>
+          <xsl:with-param name="level" select="1"/>
+          <xsl:with-param name="c:title" select="1"/>
+          <xsl:with-param name=" c:lang " select="1"/>
+          <xsl:with-param _name="{'style'}" select="1"/>
+        </xsl:call-template>
+      </out>
+    </xsl:template>
+    <xsl:template name="heading">
+      <xsl:param name="a:level"/>
+      <xsl:param name="b:title"/>
+      <xsl:param name="Q{urn:a}lang"/>
+      <xsl:param _name="plain"/>
+      <h1/>
+    </xsl:template>
+  </xsl:stylesheet>

@@ -1,0 +1,48 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: undefined-template-parameter
+found:
+  amount: 4
+  positions: [ [ 6, 7 ], [ 7, 7 ], [ 8, 7 ], [ 16, 13 ] ]
+  fixes: [ null, null, null, null ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+    <xsl:template match="/">
+      <xsl:call-template name="heading">
+        <xsl:with-param name="level" select="1"/>
+        <xsl:with-param name="lang" select="'en'"/>
+        <xsl:with-param name="style" select="'plain'"/>
+        <xsl:with-param name="size" select="2"/>
+        <xsl:with-param name="title" select="'Report'"/>
+      </xsl:call-template>
+      <xsl:if test="true()">
+        <section>
+          <xsl:variable name="body">
+            <xsl:call-template name="heading">
+              <xsl:with-param name="level" select="2"/>
+              <xsl:with-param name="depth" select="2"/>
+            </xsl:call-template>
+          </xsl:variable>
+          <xsl:copy-of select="$body"/>
+        </section>
+      </xsl:if>
+      <xsl:apply-templates select="*">
+        <xsl:with-param name="depth" select="1"/>
+      </xsl:apply-templates>
+    </xsl:template>
+    <xsl:template match="item">
+      <xsl:next-match>
+        <xsl:with-param name="depth" select="1"/>
+      </xsl:next-match>
+      <xsl:apply-imports>
+        <xsl:with-param name="depth" select="1"/>
+      </xsl:apply-imports>
+    </xsl:template>
+    <xsl:template name="heading">
+      <xsl:param name="level"/>
+      <xsl:param name="title"/>
+      <param name="size"/>
+    </xsl:template>
+  </xsl:stylesheet>
