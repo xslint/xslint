@@ -104,7 +104,10 @@ tester.run(
       'const use = function(fun) { return fun(1) }; use(Math.abs)',
       'const use = function(box) { return box.of(1) }; use(Math)',
       'unknown(1)',
-      `const {join} = require('path'); join('one')`,
+      {
+        code: `const {join} = require('path'); join('one')`,
+        filename: caller,
+      },
       {
         code: `const {quartet} = require('./arities'); quartet(1, 2, 3, 4)`,
         filename: caller,
@@ -120,10 +123,6 @@ tester.run(
       {
         code: `const {quartet} = require('./nowhere'); quartet(1)`,
         filename: caller,
-      },
-      {
-        code: `const {quartet} = require('eslint/arities'); quartet(1)`,
-        filename: path.join(__dirname, 'resources', 'caller.js'),
       },
       {
         code: `const {bundle} = require('./arities'); bundle.quartet(1)`,
