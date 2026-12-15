@@ -256,7 +256,7 @@ left-most, then the wider, wins, and the other waits for the next run.
 | `src/selectors.js` | `splitOf`: a selector parted into the names the shared walk serves and the tail the engine answers; `chosen` |
 | `src/predicates.js` | `predicateOf`: a served predicate answered off the walk, or nothing |
 | `src/attributes.js` | `expressionsOf`, `PATTERNS`, and `whole` |
-| `src/xsl-version.js` | `versionOf`, `numbered` and `since` |
+| `src/xsl-version.js` | `versionOf`, `numbered` and `since`; `ELEMENTS`, `CONTENT`, `LITERALS` and `FUNCTIONS`, what each version defines, read through `rowsOf`, `accepts`, `required` and `admits` |
 | `src/conditions.js` | `excluded`, `conditional` and `plainly`: whether a `use-when` drops an element surely, may, or may on a processor before 3.0 |
 | `src/tree.js` | One walk per document: `walked`, `named`, `attributed`, `ranked`, `holding` |
 | `src/literals.js` | `spelled`, `extensionsOf`, `literal` and `carried`: how a prefix list is spelled and read, which elements copy the namespaces in scope into the output, and whether any does unexcluded |
@@ -266,7 +266,7 @@ left-most, then the wider, wins, and the other waits for the next run.
 | `src/expressions.js` | `enclosed`, `staticOf`, `saidOf`, `attributeOf`, `nameOf` |
 | `src/tokens.js` | Positioned XPath lexer (`tokenized`, `TOKENS`); `GAP`, `TRIVIA`, `OPAQUE`, `NAMED`, `unquoted`, `normalized` |
 | `src/grammar.js` | 1937 lines: `parsed` and `matched`, the XPath 3.1 and pattern grammars as recursive descent, at the version in force |
-| `src/syntax.js` | The door between a record and its parse: `parseOf`, `isValid`, `gathered`, `textOf`, `calls`, `filters` |
+| `src/syntax.js` | The door between a record and its parse: `parseOf`, `isValid`, `raised`, `gathered`, `textOf`, `calls`, `filters` |
 | `src/import-graph.js` | Resolves `xsl:import`/`xsl:include` hrefs: `importsOf`, `graphOf` |
 | `src/fixers.js` | Maps a declarative check to a `node => fix` builder |
 | `src/fixes.js` | Fix builders over the raw source: `deletion`, `substitution`, `excision`, `standsAt` |

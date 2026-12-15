@@ -4,7 +4,24 @@
  */
 
 const {deletion, escaped, substitution} = require('./fixes')
-const {XSLT} = require('./xsl-version')
+const {
+  CONTENT, ELEMENTS, FUNCTIONS, KNOWN, LITERALS, XSLT,
+  accepts, admits, required, rowsOf,
+} = require('./xsl-version')
+const {expressionsOf} = require('./attributes')
+const {calls, gathered, isValid, raised, tokensOf} = require('./syntax')
+const {holding} = require('./tree')
+const {normalized} = require('./tokens')
+const {STANDARD} = require('./xpath')
+
+/**
+ * The version `missing-version-in-stylesheet` declares, the oldest this tool
+ * knows and the one whose vocabulary `src/xsl-version.js` holds whole, so a
+ * stylesheet can be shown to use nothing newer. One that uses more gets no
+ * fix: its author picks 2.0 or 3.0, which the tree cannot tell apart (#1175).
+ * @type {string}
+ */
+const OLDEST = KNOWN[0]
 
 /**
  * The node kinds character data is written in: a text node, and the CDATA
@@ -55,11 +72,162 @@ const disableOutputEscaping = function(node, content) {
 }
 
 /**
- * Fix for `missing-version-in-stylesheet`: declare the version right after the
- * element name. Which attribute follows the root's *namespace* and not its
- * name — an XSLT element takes a plain `version`, a simplified stylesheet the
- * namespaced one — so forking by name would write a second version onto
- * `xsl:package` (#608). The prefix is read, never assumed.
+ * The elements a version declared on the root would govern: the root and all
+ * it holds, bar a literal result element declaring an `xsl:version` of its own
+ * and what that holds, which XSLT 1.0 lets choose its own mode (§2.5). A
+ * `version` on an XSLT element below the root is no attribute 1.0 defines.
+ * @param {Element} element - The root, then each element below it
+ * @return {Array.<Element>} - The elements it governs, itself first
+ */
+const governed = function(element) {
+  return [element].concat(
+    Array.from(element.childNodes).filter(
+      (child) => child.nodeType === 1 && (
+        child.namespaceURI === XSLT || !child.hasAttributeNS(XSLT, 'version')
+      ),
+    ).flatMap(governed),
+  )
+}
+
+/**
+ * The rows XSLT 1.0 writes an element's attributes in, and the namespace those
+ * attributes stand in: none on an XSLT element, the XSLT namespace on a
+ * literal result element (§2.1, §7.1.1). An XSLT element 1.0 does not define
+ * has no row.
+ * @param {Element} element - An element a declared 1.0 would govern
+ * @return {{rows: Array.<object>, space: string}} - Its rows and namespace
+ */
+const defined = function(element) {
+  let rows = rowsOf(LITERALS, OLDEST)
+  let space = XSLT
+  if (element.namespaceURI === XSLT) {
+    rows = rowsOf(ELEMENTS, OLDEST)
+      .filter((row) => Object.hasOwn(row, element.localName))
+      .map((row) => row[element.localName])
+    space = ''
+  }
+  return {rows, space}
+}
+
+/**
+ * Whether an element carries what XSLT 1.0 does not define: an XSLT element
+ * 1.0 lacks, or an attribute in the namespace `defined` gives that no row names
+ * or whose value its row refuses. Whatever stands in another namespace is
+ * result content or an extension, which 1.0 allows (§2.1, §14).
+ * @param {Element} element - An element a declared 1.0 would govern
+ * @return {boolean} - True when 1.0 leaves something it carries undefined
+ */
+const foreign = function(element) {
+  const {rows, space} = defined(element)
+  return rows.length === 0 || Array.from(element.attributes).some(
+    (attribute) => (attribute.namespaceURI ?? '') === space && !rows.some(
+      (row) => Object.hasOwn(row, attribute.localName) &&
+        accepts(row[attribute.localName], attribute.value),
+    ),
+  )
+}
+
+/**
+ * Whether an element lacks an attribute XSLT 1.0 requires of it (Appendix B),
+ * such as the `select` of an `xsl:value-of`, which 2.0 made optional. The
+ * root's `version` is the one the fix writes, so it never counts.
+ * @param {Element} element - An element a declared 1.0 would govern
+ * @param {Element} root - The root element of the stylesheet
+ * @return {boolean} - True when a required attribute is missing
+ */
+const unmet = function(element, root) {
+  const {rows, space} = defined(element)
+  return rows.flatMap(
+    (row) => Object.keys(row).filter((name) => required(row[name])),
+  ).some(
+    (name) => !element.hasAttributeNS(space, name) &&
+      (element !== root || name !== 'version'),
+  )
+}
+
+/**
+ * Whether an XSLT element holds content where XSLT 1.0 has it empty: an
+ * element, or text past the white space 1.0 strips from a stylesheet (§3.4).
+ * A later version opened some of them, so an `xsl:apply-imports` holding an
+ * `xsl:with-param` uses no name 1.0 lacks, and xsltproc refuses it all the
+ * same.
+ * @param {Element} element - An element a declared 1.0 would govern
+ * @return {boolean} - True when 1.0 has it empty and it holds something
+ */
+const overfilled = function(element) {
+  return element.namespaceURI === XSLT &&
+    !rowsOf(CONTENT, OLDEST).flat().includes(element.localName) &&
+    Array.from(element.childNodes).some(
+      (child) => child.nodeType === 1 ||
+        Object.values(CHARACTERS).includes(child.nodeType) &&
+        normalized(child.nodeValue) !== '',
+    )
+}
+
+/**
+ * Whether a call names a function XPath 1.0 and XSLT 1.0 lack, or passes it a
+ * number of arguments its prototype refuses. A prefixed name calls an
+ * extension function, which 1.0 allows (§14.2), unless its namespace is one a
+ * later version keeps functions in, which no 1.0 processor implements.
+ * @param {{node: Node, expression: string, pattern: boolean}} found - Record
+ * @param {object} call - A call of its tree
+ * @return {boolean} - True when 1.0 has no such function
+ */
+const unknown = function(found, call) {
+  const name = tokensOf(found, call)[0].value
+  let refused = calls(
+    found, call, name.slice(name.indexOf(':') + 1), Object.values(STANDARD),
+  )
+  if (!name.includes(':')) {
+    refused = !rowsOf(FUNCTIONS, OLDEST).some(
+      (row) => Object.hasOwn(row, name) &&
+        admits(row[name], call.children.length),
+    )
+  }
+  return refused
+}
+
+/**
+ * Whether an expression is newer than 1.0, read at 1.0: syntax only a later
+ * version parses, or a call `unknown` refuses. One no version parses is a
+ * fault in the text, and declaring a version changes nothing about it.
+ * @param {{node: Node, expression: string, pattern: boolean, version: string}}
+ *  found - The expression, as `expressionsOf` yields it
+ * @return {boolean} - True when 1.0 cannot read it
+ */
+const outdated = function(found) {
+  const read = {...found, version: OLDEST}
+  let newer = !isValid(read) && raised(read)
+  if (isValid(read)) {
+    newer = gathered(read, ['call']).some((call) => unknown(read, call))
+  }
+  return newer
+}
+
+/**
+ * Whether what a declared 1.0 would govern uses anything XSLT 1.0 and XPath
+ * 1.0 leave undefined, the root's own name included. A 1.0 processor refuses
+ * such a name, or runs past it, or writes it out as text, whether or not any
+ * check of the tree knows it (#1175).
+ * @param {Element} node - The root element of the stylesheet
+ * @return {boolean} - True when 1.0 cannot hold what it would govern
+ */
+const outgrown = function(node) {
+  const held = new Set(governed(node))
+  return [...held].some(
+    (element) => foreign(element) || overfilled(element) ||
+      unmet(element, node),
+  ) || expressionsOf(node.ownerDocument).some(
+    (found) => held.has(holding(found.node)) && outdated(found),
+  )
+}
+
+/**
+ * Fix for `missing-version-in-stylesheet`: declare 1.0 right after the element
+ * name, where what it would govern uses nothing newer (#1175). The attribute
+ * follows the root's *namespace*, never its name: an XSLT element takes a
+ * plain `version`, a simplified stylesheet the namespaced one under the prefix
+ * it reads (#608).
  * @param {Element} node - The root element of the stylesheet
  * @return {?object} - The fix, or nothing when none can be spelled
  */
@@ -73,12 +241,12 @@ const missingVersion = function(node) {
     }
   }
   let fix = undefined
-  if (spelled) {
+  if (spelled && !outgrown(node)) {
     fix = {
       line: node.lineNumber,
       col: node.columnNumber + node.nodeName.length + 1,
       value: '',
-      replacement: ` ${spelled}="1.0"`,
+      replacement: ` ${spelled}="${OLDEST}"`,
     }
   }
   return fix
