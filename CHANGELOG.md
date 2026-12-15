@@ -19,15 +19,15 @@ publication date only; detailed notes begin with the Unreleased section.
   where `self::node()` is a type error. Options on a check that takes none, on
   a glob, or naming a key or value the check does not declare are reported and
   ignored (#1172).
-- Offer no `missing-version-in-stylesheet` suggestion on a stylesheet holding
-  a construct newer than XSLT 1.0. The suggestion wrote `version="1.0"` onto
-  every stylesheet declaring none, so one holding an `xsl:function` and an
-  `xsl:sequence` came out of `--fix-suggestions` drawing
-  `function-use-in-xslt-1` and `modern-construct-in-xslt-1` errors on the next
-  run. It now asks those two checks and the grammar about the stylesheet as
-  declaring 1.0, and is withheld where any of them finds a newer construct. A
-  construct no check knows yet, such as `xsl:iterate`, still draws the 1.0
-  suggestion (#1175).
+- Offer no `missing-version-in-stylesheet` suggestion on a stylesheet using
+  anything XSLT 1.0 does not define. The suggestion wrote `version="1.0"` onto
+  every stylesheet declaring none. One holding an `xsl:function` came out of
+  `--fix-suggestions` drawing `function-use-in-xslt-1` on the next run, and one
+  with an `xsl:package` root, an `xsl:iterate` or a `use-when` came out
+  refused or run another way with no report at all. The suggestion now checks
+  what that 1.0 would govern against the elements, attributes and functions
+  XSLT 1.0 and XPath 1.0 define, and against XPath 1.0 syntax, and is withheld
+  where anything falls outside them (#1175).
 
 ## 0.8.0 - 2026-10-12
 

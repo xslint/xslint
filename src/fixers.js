@@ -4,28 +4,21 @@
  */
 
 const {deletion, escaped, substitution} = require('./fixes')
-const {KNOWN, XSLT} = require('./xsl-version')
-const {chosen} = require('./selectors')
+const {
+  ELEMENTS, FUNCTIONS, KNOWN, LITERALS, XSLT, rowsOf,
+} = require('./xsl-version')
 const {expressionsOf} = require('./attributes')
-const {isValid, raised} = require('./syntax')
-const {kinds} = require('./resources/checks.json')
+const {calls, gathered, isValid, raised, tokensOf} = require('./syntax')
+const {holding} = require('./tree')
 
 /**
  * The version `missing-version-in-stylesheet` declares, the oldest this tool
- * knows. Nothing in the tree tells an element 3.0 introduced from one 2.0 did,
- * so the fix declares nothing on a stylesheet holding a newer construct and
- * leaves that version to its author (#1175).
+ * knows and the one whose vocabulary `src/xsl-version.js` holds whole, so a
+ * stylesheet can be shown to use nothing newer. One that uses more gets no
+ * fix: its author picks 2.0 or 3.0, which the tree cannot tell apart (#1175).
  * @type {string}
  */
 const OLDEST = KNOWN[0]
-
-/**
- * The checks naming a construct a 1.0 processor refuses. Beside the grammar,
- * they are what the fix asks whether a stylesheet outgrows 1.0, so the fix
- * holds no list of constructs itself (#1071, #1175).
- * @type {Array.<string>}
- */
-const NEWER = ['modern-construct-in-xslt-1', 'function-use-in-xslt-1']
 
 /**
  * The node kinds character data is written in: a text node, and the CDATA
@@ -76,58 +69,113 @@ const disableOutputEscaping = function(node, content) {
 }
 
 /**
- * The stylesheet as the fix would leave it: a copy of its root, in a document
- * of its own, declaring 1.0 the way the fix writes it. A gate reads nothing on
- * a stylesheet declaring no version (#851), so the copy is what the checks
- * reporting a newer construct are asked about.
- * @param {Element} node - The root element of the stylesheet
- * @param {string} space - The namespace the version is in, empty for none
- * @param {string} spelled - The name the version is written under
- * @return {Document} - The copy
+ * The elements a version declared on the root would govern: the root and all
+ * it holds, bar a literal result element declaring an `xsl:version` of its own
+ * and what that holds, which XSLT 1.0 lets choose its own mode (§2.5). A
+ * `version` on an XSLT element below the root is no attribute 1.0 defines.
+ * @param {Element} element - The root, then each element below it
+ * @return {Array.<Element>} - The elements it governs, itself first
  */
-const declared = function(node, space, spelled) {
-  const twin = node.ownerDocument.implementation.createDocument('', '')
-  twin.appendChild(twin.importNode(node, true))
-    .setAttributeNS(space, spelled, OLDEST)
-  return twin
+const governed = function(element) {
+  return [element].concat(
+    Array.from(element.childNodes).filter(
+      (child) => child.nodeType === 1 && (
+        child.namespaceURI === XSLT || !child.hasAttributeNS(XSLT, 'version')
+      ),
+    ).flatMap(governed),
+  )
 }
 
 /**
- * Whether a stylesheet declaring 1.0 holds a construct newer than that, as the
- * checks reporting one would read it: an element `NEWER` names, or an
- * expression only a later version admits. A construct none of them knows,
- * `xsl:iterate` for one, goes unseen here as well (#1071).
- * @param {Document} twin - The stylesheet, declaring 1.0
- * @return {boolean} - True when 1.0 cannot hold what it carries
+ * Whether an element carries a name XSLT 1.0 does not define: an XSLT
+ * element's own name, or an attribute of it in no namespace, or an attribute
+ * in the XSLT namespace on any other element. Whatever stands in another
+ * namespace is result content or an extension, which 1.0 allows (§2.1, §14).
+ * @param {Element} element - An element a declared 1.0 would govern
+ * @return {boolean} - True when 1.0 leaves one of its names undefined
  */
-const outgrown = function(twin) {
-  return NEWER.some(
-    (name) => chosen(twin, kinds.xpath[name].xpath).length > 0,
-  ) || expressionsOf(twin).some((found) => !isValid(found) && raised(found))
+const foreign = function(element) {
+  let rows = rowsOf(LITERALS, OLDEST)
+  let space = XSLT
+  if (element.namespaceURI === XSLT) {
+    rows = rowsOf(ELEMENTS, OLDEST)
+      .filter((row) => Object.hasOwn(row, element.localName))
+      .map((row) => row[element.localName])
+    space = ''
+  }
+  return rows.length === 0 || Array.from(element.attributes).some(
+    (attribute) => (attribute.namespaceURI ?? '') === space &&
+      !rows.flat().includes(attribute.localName),
+  )
+}
+
+/**
+ * Whether a call names a function of the default namespace that XPath 1.0 and
+ * XSLT 1.0 do not define. A name in another namespace calls an extension
+ * function, which 1.0 allows (§14.2).
+ * @param {{node: Node, expression: string, pattern: boolean}} found - Record
+ * @param {object} call - A call of its tree
+ * @return {boolean} - True when 1.0 has no such function
+ */
+const unknown = function(found, call) {
+  const name = tokensOf(found, call)[0].value
+  const local = name.slice(name.indexOf(':') + 1)
+  return calls(found, call, local) &&
+    !rowsOf(FUNCTIONS, OLDEST).flat().includes(local)
+}
+
+/**
+ * Whether an expression is newer than 1.0, read at 1.0: syntax only a later
+ * version parses, or a call `unknown` refuses. One no version parses is a
+ * fault in the text, and declaring a version changes nothing about it.
+ * @param {{node: Node, expression: string, pattern: boolean, version: string}}
+ *  found - The expression, as `expressionsOf` yields it
+ * @return {boolean} - True when 1.0 cannot read it
+ */
+const outdated = function(found) {
+  const read = {...found, version: OLDEST}
+  let newer = !isValid(read) && raised(read)
+  if (isValid(read)) {
+    newer = gathered(read, ['call']).some((call) => unknown(read, call))
+  }
+  return newer
+}
+
+/**
+ * Whether what a declared 1.0 would govern uses anything XSLT 1.0 and XPath
+ * 1.0 leave undefined, the root's own name included. A 1.0 processor refuses
+ * such a name, or runs past it, or writes it out as text, whether or not any
+ * check of the tree knows it (#1175).
+ * @param {Element} node - The root element of the stylesheet
+ * @return {boolean} - True when 1.0 cannot hold what it would govern
+ */
+const outgrown = function(node) {
+  const held = new Set(governed(node))
+  return [...held].some(foreign) || expressionsOf(node.ownerDocument).some(
+    (found) => held.has(holding(found.node)) && outdated(found),
+  )
 }
 
 /**
  * Fix for `missing-version-in-stylesheet`: declare 1.0 right after the element
- * name, where the stylesheet holds nothing newer (#1175). The attribute follows
- * the root's *namespace*, never its name — an XSLT element takes a plain
- * `version`, a simplified stylesheet the namespaced one under the prefix it
- * reads — or a second version would land on `xsl:package` (#608).
+ * name, where what it would govern uses nothing newer (#1175). The attribute
+ * follows the root's *namespace*, never its name: an XSLT element takes a
+ * plain `version`, a simplified stylesheet the namespaced one under the prefix
+ * it reads (#608).
  * @param {Element} node - The root element of the stylesheet
  * @return {?object} - The fix, or nothing when none can be spelled
  */
 const missingVersion = function(node) {
   let spelled = 'version'
-  let space = ''
   if (node.namespaceURI !== XSLT) {
     spelled = ''
-    space = XSLT
     const prefix = node.lookupPrefix(XSLT)
     if (prefix) {
       spelled = `${prefix}:version`
     }
   }
   let fix = undefined
-  if (spelled && !outgrown(declared(node, space, spelled))) {
+  if (spelled && !outgrown(node)) {
     fix = {
       line: node.lineNumber,
       col: node.columnNumber + node.nodeName.length + 1,

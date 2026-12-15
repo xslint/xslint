@@ -374,15 +374,6 @@ const APPLIED = [
   },
   {
     name: [
-      'should declare the plain version on a package root with',
-      '--fix-suggestions',
-    ].join(' '),
-    flag: '--fix-suggestions',
-    before: 'missing-version-in-a-package.xsl',
-    after: 'missing-version-in-a-package.fixed.xsl',
-  },
-  {
-    name: [
       'should rewrite a translate case fold to lower/upper-case with',
       '--fix-suggestions',
     ].join(' '),
@@ -520,6 +511,15 @@ const APPLIED = [
     after: 'missing-version-over-a-nested-version.fixed.xsl',
   },
   {
+    name: [
+      'should declare 1.0 over an extension element, an extension function',
+      'and a top-level element of another namespace, with --fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'missing-version-over-an-extension.xsl',
+    after: 'missing-version-over-an-extension.fixed.xsl',
+  },
+  {
     name: 'should drop an orphan mode with --fix-suggestions',
     flag: '--fix-suggestions',
     before: 'mode-or-priority-without-match.xsl',
@@ -647,6 +647,41 @@ const UNCHANGED = [
     name: 'cannot declare 1.0 over an expression only 2.0 parses',
     flag: '--fix-suggestions',
     sheet: 'missing-version-over-a-conditional.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 on a package root',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-in-a-package.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over an xsl:iterate its xsl:fallback guards',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-fallback.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over an xsl:document',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-document.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over a call to upper-case',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-newer-function.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over an xsl:expand-text on a literal element',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-text-template.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over a use-when on a template',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-use-when.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over a version an inner template declares',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-template-version.xsl',
   },
   {
     name: 'cannot touch the file with --fix-dry-run',
@@ -976,6 +1011,11 @@ const SETTLED = [
     name: 'cannot leave a declared version refusing what an inner 2.0 holds',
     flag: '--fix-suggestions',
     sheet: 'missing-version-over-a-nested-version.xsl',
+  },
+  {
+    name: 'cannot leave a declared version refusing an extension',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-an-extension.xsl',
   },
 ]
 

@@ -29,6 +29,100 @@ const MODERN = '2.0'
 const KNOWN = ['1.0', '2.0', '3.0']
 
 /**
+ * What each XSLT version added to the elements it defines, by local name, each
+ * beside the attributes that version added to it. The 1.0 row is XSLT 1.0's
+ * element syntax summary (Appendix B) whole; a later version's row names its
+ * new elements and its new attributes of old ones (#1071, #1175).
+ * @type {{[version: string]: {[element: string]: Array.<string>}}}
+ */
+const ELEMENTS = {
+  '1.0': {
+    'apply-imports': [],
+    'apply-templates': ['select', 'mode'],
+    'attribute': ['name', 'namespace'],
+    'attribute-set': ['name', 'use-attribute-sets'],
+    'call-template': ['name'],
+    'choose': [],
+    'comment': [],
+    'copy': ['use-attribute-sets'],
+    'copy-of': ['select'],
+    'decimal-format': [
+      'name', 'decimal-separator', 'grouping-separator', 'infinity',
+      'minus-sign', 'NaN', 'percent', 'per-mille', 'zero-digit', 'digit',
+      'pattern-separator',
+    ],
+    'element': ['name', 'namespace', 'use-attribute-sets'],
+    'fallback': [],
+    'for-each': ['select'],
+    'if': ['test'],
+    'import': ['href'],
+    'include': ['href'],
+    'key': ['name', 'match', 'use'],
+    'message': ['terminate'],
+    'namespace-alias': ['stylesheet-prefix', 'result-prefix'],
+    'number': [
+      'level', 'count', 'from', 'value', 'format', 'lang', 'letter-value',
+      'grouping-separator', 'grouping-size',
+    ],
+    'otherwise': [],
+    'output': [
+      'method', 'version', 'encoding', 'omit-xml-declaration', 'standalone',
+      'doctype-public', 'doctype-system', 'cdata-section-elements', 'indent',
+      'media-type',
+    ],
+    'param': ['name', 'select'],
+    'preserve-space': ['elements'],
+    'processing-instruction': ['name'],
+    'sort': ['select', 'lang', 'data-type', 'order', 'case-order'],
+    'strip-space': ['elements'],
+    'stylesheet': [
+      'id', 'extension-element-prefixes', 'exclude-result-prefixes', 'version',
+    ],
+    'template': ['match', 'name', 'priority', 'mode'],
+    'text': ['disable-output-escaping'],
+    'transform': [
+      'id', 'extension-element-prefixes', 'exclude-result-prefixes', 'version',
+    ],
+    'value-of': ['select', 'disable-output-escaping'],
+    'variable': ['name', 'select'],
+    'when': ['test'],
+    'with-param': ['name', 'select'],
+  },
+}
+
+/**
+ * What each XSLT version added to the attributes a literal result element may
+ * carry in the XSLT namespace. The 1.0 row is XSLT 1.0's: `xsl:version`
+ * (§2.3), `xsl:exclude-result-prefixes` (§7.1.1), `xsl:use-attribute-sets`
+ * (§7.1.4) and `xsl:extension-element-prefixes` (§14.1).
+ * @type {{[version: string]: Array.<string>}}
+ */
+const LITERALS = {
+  '1.0': [
+    'version', 'exclude-result-prefixes', 'use-attribute-sets',
+    'extension-element-prefixes',
+  ],
+}
+
+/**
+ * What each version added to the functions of the default namespace. The 1.0
+ * row is XPath 1.0's core library (§4) beside the functions XSLT 1.0 adds to
+ * it (§12, §15); a call of any other namespace is an extension (§14.2).
+ * @type {{[version: string]: Array.<string>}}
+ */
+const FUNCTIONS = {
+  '1.0': [
+    'last', 'position', 'count', 'id', 'local-name', 'namespace-uri', 'name',
+    'string', 'concat', 'starts-with', 'contains', 'substring-before',
+    'substring-after', 'substring', 'string-length', 'normalize-space',
+    'translate', 'boolean', 'not', 'true', 'false', 'lang', 'number', 'sum',
+    'floor', 'ceiling', 'round', 'document', 'key', 'format-number',
+    'current', 'unparsed-entity-uri', 'generate-id', 'system-property',
+    'element-available', 'function-available',
+  ],
+}
+
+/**
  * The lexical space of `xs:decimal`, which is the type `version` is declared
  * with. It is narrower than what `Number` will swallow — `0x2` and `2e0` are
  * numbers to JavaScript and versions to nobody — so the spelling is tested
@@ -74,6 +168,18 @@ const canonical = function(value) {
  */
 const since = function(version, floor) {
   return DECIMAL.test(version) && Number(version) >= Number(floor)
+}
+
+/**
+ * The rows of `ELEMENTS`, `LITERALS` or `FUNCTIONS` up to the given version,
+ * each what one version added: together they are all XSLT defines by then.
+ * @param {object} table - A table keyed by the version that added each row
+ * @param {string} version - The version in force
+ * @return {Array} - The row of that version and of every earlier one
+ */
+const rowsOf = function(table, version) {
+  return Object.keys(table).filter((from) => since(version, from))
+    .map((from) => table[from])
 }
 
 /**
@@ -137,7 +243,11 @@ module.exports = {
   XSLT,
   MODERN,
   KNOWN,
+  ELEMENTS,
+  LITERALS,
+  FUNCTIONS,
   DECIMAL,
+  rowsOf,
   since,
   versionOf,
   numbered,
