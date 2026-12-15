@@ -8,15 +8,15 @@ and later, the bare sequence and `not()` on 1.0.
 Incorrect:
 
 ```xsl
-<xsl:if test="count($items) &gt; 0">
-<xsl:if test="count($items) = 0">
+<xsl:if test="count($items) &gt; 0">listed</xsl:if>
+<xsl:if test="count($items) = 0">empty</xsl:if>
 ```
 
 Correct:
 
 ```xsl
-<xsl:if test="exists($items)">
-<xsl:if test="empty($items)">
+<xsl:if test="exists($items)">listed</xsl:if>
+<xsl:if test="empty($items)">empty</xsl:if>
 ```
 
 Each comparison that asks only whether it is empty is flagged:

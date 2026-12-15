@@ -12,7 +12,7 @@ value template, the call changes the result and is left alone.
 Incorrect:
 
 ```xsl
-<xsl:if test="boolean(@enabled)">
+<xsl:if test="boolean(@enabled)">on</xsl:if>
 <xsl:value-of select="not(boolean(@enabled))"/>
 <xsl:value-of select="boolean(@enabled) and normalize-space(title)"/>
 ```
@@ -20,7 +20,7 @@ Incorrect:
 Correct:
 
 ```xsl
-<xsl:if test="@enabled">
+<xsl:if test="@enabled">on</xsl:if>
 <xsl:value-of select="not(@enabled)"/>
 <xsl:value-of select="@enabled and normalize-space(title)"/>
 ```

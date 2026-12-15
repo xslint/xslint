@@ -1,14 +1,9 @@
 # When or otherwise outside choose
 
-`xsl:when` and `xsl:otherwise` mean something only inside an `xsl:choose` —
-they are its branches. With any other parent they are invalid XSLT, which a
-processor rejects and XML well-formedness never catches, since the element is
-still well-formed on its own. The mistake is usually a stray branch left
-outside its `xsl:choose`, or an `xsl:when` written where an `xsl:if` was meant.
-
-The check is report-only: the right correction — wrapping the branch in an
-`xsl:choose`, or rewriting an `xsl:when` as an `xsl:if` — is a judgement call,
-not a single mechanical edit.
+A processor rejects an `xsl:when` or `xsl:otherwise` standing anywhere but
+inside an `xsl:choose`, though the file is well-formed XML and nothing short
+of compiling it shows the fault. The mistake is usually a branch left outside
+its `xsl:choose`, or an `xsl:when` written where an `xsl:if` was meant.
 
 Incorrect:
 

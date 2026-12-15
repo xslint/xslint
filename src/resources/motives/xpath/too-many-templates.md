@@ -9,11 +9,17 @@ cohesive handful of templates.
 Incorrect:
 
 ```xsl
-<!-- one file declaring ten or more templates -->
 <xsl:stylesheet version="2.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
-  <xsl:template match="a">...</xsl:template>
-  <xsl:template match="b">...</xsl:template>
-  <!-- ... eight or more further templates ... -->
+  <xsl:template match="title"><h1><xsl:apply-templates/></h1></xsl:template>
+  <xsl:template match="subtitle"><h2><xsl:apply-templates/></h2></xsl:template>
+  <xsl:template match="table"><table><xsl:apply-templates/></table></xsl:template>
+  <xsl:template match="row"><tr><xsl:apply-templates/></tr></xsl:template>
+  <xsl:template match="cell"><td><xsl:apply-templates/></td></xsl:template>
+  <xsl:template match="quote"><q><xsl:apply-templates/></q></xsl:template>
+  <xsl:template match="emphasis"><em><xsl:apply-templates/></em></xsl:template>
+  <xsl:template match="code"><code><xsl:apply-templates/></code></xsl:template>
+  <xsl:template match="link"><a href="{@href}"><xsl:apply-templates/></a></xsl:template>
+  <xsl:template match="image"><img src="{@src}"/></xsl:template>
 </xsl:stylesheet>
 ```
 
