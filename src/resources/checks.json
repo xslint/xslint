@@ -59,6 +59,11 @@
         "message": "count(...) is compared with 0 to test existence, which walks the whole sequence. Test existence directly instead (exists()/empty() on XSLT 2.0+, boolean()/not() on 1.0).",
         "fix": "safe"
       },
+      "duplicate-global-binding": {
+        "severity": "error",
+        "preset": "recommended",
+        "message": "A global xsl:variable or xsl:param repeats a name another binding holds at the same import precedence. Rename or remove one of them."
+      },
       "leaking-result-namespace": {
         "severity": "warning",
         "preset": "all",

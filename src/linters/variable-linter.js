@@ -4,15 +4,14 @@
  */
 
 /*
- * `undefined-variable`, the first of #208's name-resolution tier: a `$name`
- * no binding in scope declares, which a processor refuses with XPST0008
- * before it transforms anything. What is in scope is read off the tree the
- * reference stands in, and behind it the globals of the stylesheet. Those are
- * known only for a whole one, so a module is judged against each tree an entry
- * point makes, and a library no such tree holds is left alone, its globals
- * being its importer's. Over the three corpora that leaves the 16 reports
- * Saxon-HE 12.9 raises as XPST0008, where judging every module drew 96. The
- * trees are walked once per entry point over an adjacency built once.
+ * Two checks of #208's name-resolution tier, judged over the import tree of a
+ * whole stylesheet: `undefined-variable`, a `$name` no binding in scope
+ * declares (XPST0008), and `duplicate-global-binding`, a global bound twice
+ * at one import precedence with no binding of its name standing higher
+ * (XTSE0630). Globals are known only for a whole stylesheet, so a module is
+ * judged against each tree an entry point makes, and a library no such tree
+ * holds is left alone: judging every module drew 96 undefined variables over
+ * the corpora where Saxon-HE 12.9 raises 16. The trees are found once a run.
  */
 
 const {expressionsOf} = require('../attributes')
@@ -22,28 +21,35 @@ const {importsOf} = require('../import-graph')
 const {entered} = require('../roots')
 const {holding, named} = require('../tree')
 const {metaOf, suppressed, defect} = require('../checks')
+const {conditional} = require('../conditions')
 const {TOKENS, TRIVIA} = require('../tokens')
-const {XSLT} = require('../xsl-version')
+const {MODERN, XSLT, numbered} = require('../xsl-version')
 const {logger} = require('../logger')
 const path = require('path')
 
 /**
- * Name of the check this linter owns.
+ * Name of the check reading a reference against the bindings in scope.
  * @type {string}
  */
 const CHECK = 'undefined-variable'
 
 /**
+ * Name of the check reading the globals of one import precedence.
+ * @type {string}
+ */
+const DUPLICATE = 'duplicate-global-binding'
+
+/**
  * Names of the checks this linter owns.
  * @type {Array.<string>}
  */
-const names = [CHECK]
+const names = [CHECK, DUPLICATE]
 
 /**
- * Defect metadata of the check.
- * @type {{severity: string, message: string}}
+ * Defect metadata of each check, by its name.
+ * @type {{[check: string]: {severity: string, message: string}}}
  */
-const META = metaOf(CHECK)
+const META = {[CHECK]: metaOf(CHECK), [DUPLICATE]: metaOf(DUPLICATE)}
 
 /**
  * The XSLT elements binding a name, by local name.
@@ -161,17 +167,17 @@ const entryOf = function(file, xsl, imported, next) {
 }
 
 /**
- * The globals of every tree holding each module, a tree being what a
- * transformation starts at, a module nothing in the corpus pulls in whose
- * templates match the root or name the initial one, with all it reaches. A
- * tree leaking past the corpus judges nothing, its globals being unknown, so
- * a module no whole tree holds is judged by none.
+ * The whole trees of the corpus, each the files an entry point reaches, the
+ * entry first: a transformation starts at a module nothing in the corpus
+ * pulls in whose templates match the root or name the initial one. A tree
+ * leaking past the corpus is none, what it reaches being unknown, so a module
+ * no whole tree holds is judged by neither check.
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
- * @return {Map.<string, Array.<Set.<string>>>} - Each file's trees' globals
+ * @param {Array.<{file: string, to: string}>} imports - What `importsOf` reads
+ * @return {Array.<Array.<string>>} - The files of each whole tree
  */
-const treesOf = function(corpus) {
+const wholeOf = function(corpus, imports) {
   const held = new Set(corpus.map(({file}) => path.normalize(file)))
-  const imports = importsOf(corpus)
   const next = new Map()
   const leaky = new Set()
   for (const edge of imports) {
@@ -182,28 +188,208 @@ const treesOf = function(corpus) {
     }
   }
   const imported = new Set(Array.from(next.values()).flat())
-  const declared = new Map()
   for (const {file, xsl} of corpus) {
-    const own = path.normalize(file)
     if (leaks(xsl)) {
-      leaky.add(own)
+      leaky.add(path.normalize(file))
     }
-    declared.set(own, bindingsOf(xsl)
-      .filter((element) => xslt(element.parentNode, GLOBAL))
-      .map((element) => nameOf(element, 'name')))
   }
+  return corpus
+    .map(({file, xsl}) => entryOf(path.normalize(file), xsl, imported, next))
+    .filter((tree) => tree.length > 0 && !tree.some((one) => leaky.has(one)))
+}
+
+/**
+ * The globals of every whole tree holding each module.
+ * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
+ * @param {Array.<Array.<string>>} wholes - The files of each whole tree
+ * @return {Map.<string, Array.<Set.<string>>>} - Each file's trees' globals
+ */
+const treesOf = function(corpus, wholes) {
+  const declared = new Map(corpus.map(({file, xsl}) => [
+    path.normalize(file),
+    bindingsOf(xsl)
+      .filter((element) => xslt(element.parentNode, GLOBAL))
+      .map((element) => nameOf(element, 'name')),
+  ]))
   const trees = new Map()
-  for (const {file, xsl} of corpus) {
-    const own = path.normalize(file)
-    const tree = entryOf(own, xsl, imported, next)
-    if (!tree.some((one) => leaky.has(one))) {
-      const known = new Set(tree.flatMap((one) => declared.get(one)))
-      for (const one of tree) {
-        trees.set(one, (trees.get(one) ?? []).concat([known]))
-      }
+  for (const tree of wholes) {
+    const known = new Set(tree.flatMap((one) => declared.get(one)))
+    for (const one of tree) {
+      trees.set(one, (trees.get(one) ?? []).concat([known]))
     }
   }
   return trees
+}
+
+/**
+ * What a stylesheet level declares of its globals, in declaration order: a
+ * module's top-level bindings and imports, an included module's standing
+ * where its `xsl:include` does, and none of a simplified stylesheet's. Each is
+ * sure where no `use-when` on its way may drop it; a module the walk is inside
+ * already is not included again, that cycle being `circular-import`'s.
+ * @param {string} file - The module to read
+ * @param {boolean} sure - Whether a processor surely compiles the module
+ * @param {Array.<string>} chain - The modules being read, the module last
+ * @param {{documents: Map.<string, Document>, targets: Map.<Element, string>}}
+ *  held - Each module by path, and the module each pull names
+ * @return {Array.<{element: Element, sure: boolean}>} - The declarations
+ */
+const declaredIn = function(file, sure, chain, held) {
+  const root = held.documents.get(file).documentElement
+  const own = sure && !conditional(root)
+  return Array.from(root.childNodes)
+    .filter((child) => xslt(root, ROOTS) && xslt(child, BINDINGS.concat(PULLS)))
+    .flatMap((child) => {
+      const kept = own && !conditional(child)
+      const to = held.targets.get(child)
+      let declared = [{element: child, sure: kept}]
+      if (xslt(child, ['include']) && chain.includes(to)) {
+        declared = []
+      } else if (xslt(child, ['include'])) {
+        declared = declaredIn(to, kept, chain.concat([to]), held)
+      }
+      return declared
+    })
+}
+
+/**
+ * A stylesheet level by the module rooting it, read once: its bindings in
+ * declaration order, each with its expanded name, and its imports.
+ * @param {string} file - The module rooting the level
+ * @param {{documents: Map.<string, Document>, targets: Map.<Element, string>,
+ *  levels: Map.<string, object>}} held - The corpus, and the levels read
+ * @return {{bindings: Array.<{element: Element, sure: boolean, name: string}>,
+ *  imports: Array.<{element: Element, sure: boolean}>}} - The level
+ */
+const levelOf = function(file, held) {
+  if (!held.levels.has(file)) {
+    const declared = declaredIn(file, true, [file], held)
+    held.levels.set(file, {
+      bindings: declared
+        .filter(({element}) => xslt(element, BINDINGS))
+        .map(({element, sure}) => ({
+          element: element, sure: sure, name: nameOf(element, 'name'),
+        })),
+      imports: declared.filter(({element}) => xslt(element, ['import'])),
+    })
+  }
+  return held.levels.get(file)
+}
+
+/**
+ * The levels of an import tree from the lowest import precedence up, which is
+ * a post-order walk: each level after the ones it imports, in the order it
+ * imports them. A level is sure where every import on its way is; a module
+ * the walk is inside already is not imported again.
+ * @param {string} file - The module rooting the level
+ * @param {boolean} sure - Whether a processor surely compiles the level
+ * @param {Array.<string>} chain - The modules imported on the way, it last
+ * @param {object} held - The corpus, and the levels read, as `levelOf` takes
+ * @return {Array.<{level: object, sure: boolean}>} - The levels, lowest first
+ */
+const rankedOf = function(file, sure, chain, held) {
+  const level = levelOf(file, held)
+  return level.imports
+    .map(({element, sure: kept}) => ({to: held.targets.get(element), kept}))
+    .filter(({to}) => !chain.includes(to))
+    .flatMap(({to, kept}) =>
+      rankedOf(to, sure && kept, chain.concat([to]), held))
+    .concat([{level: level, sure: sure}])
+}
+
+/**
+ * Whether `duplicate-param-name` reports the binding already: a parameter a
+ * sibling parameter in front of it names alike, neither carrying a
+ * `use-when`, which leaves one defect to each fault.
+ * @param {Element} element - A binding no `use-when` may drop
+ * @return {boolean} - True when the other check reports it
+ */
+const paired = function(element) {
+  const name = nameOf(element, 'name')
+  let sibling = element.previousSibling
+  let found = false
+  while (sibling !== null && !found) {
+    found = xslt(element, ['param']) && xslt(sibling, ['param']) &&
+      !conditional(sibling) && nameOf(sibling, 'name') === name
+    sibling = sibling.previousSibling
+  }
+  return found
+}
+
+/**
+ * The bindings of a level whose name a binding in front of them in
+ * declaration order holds already, each of the two surely compiled. A name a
+ * shadow works out at run time is none this check can compare.
+ * @param {Array.<{element: Element, sure: boolean, name: string}>} bindings -
+ *  The level's bindings, in declaration order
+ * @return {Array.<{element: Element, name: string}>} - The repeated ones
+ */
+const repeated = function(bindings) {
+  const seen = new Set()
+  return bindings
+    .filter(({sure, name}) => sure && name !== '')
+    .filter(({element, name}) => {
+      const again = seen.has(name)
+      seen.add(name)
+      return again && !paired(element)
+    })
+}
+
+/**
+ * The bindings a whole tree holds twice at one import precedence. From XSLT
+ * 2.0 a binding of the name standing higher excuses the pair; XSLT 1.0 has no
+ * such excuse, so a tree whose entry declares 1.0 answers for every pair.
+ * Levels are read from the highest precedence down, so what stands higher
+ * than a level is everything read before it.
+ * @param {string} entry - The entry point of the tree
+ * @param {object} held - The corpus, and the levels read, as `levelOf` takes
+ * @return {Array.<Element>} - The bindings repeating a name
+ */
+const clashesOf = function(entry, held) {
+  const higher = new Set()
+  const strict = numbered(held.documents.get(entry)) < Number(MODERN)
+  return rankedOf(entry, true, [entry], held).reverse()
+    .flatMap(({level, sure}) => {
+      let clashing = []
+      if (sure) {
+        clashing = repeated(level.bindings)
+          .filter(({name}) => strict || !higher.has(name))
+          .map(({element}) => element)
+      }
+      level.bindings.forEach(({name}) => higher.add(name))
+      return clashing
+    })
+}
+
+/**
+ * Defects for every global a whole tree binds twice at one import
+ * precedence, once each however many trees do, in the order of the corpus.
+ * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
+ * @param {Array.<{node: Element, to: string}>} imports - What `importsOf`
+ *  reads
+ * @param {Array.<Array.<string>>} wholes - The files of each whole tree
+ * @return {Array.<object>} - Defects found
+ */
+const duplicatesOf = function(corpus, imports, wholes) {
+  const held = {
+    documents: new Map(
+      corpus.map(({file, xsl}) => [path.normalize(file), xsl]),
+    ),
+    targets: new Map(imports.map(({node, to}) => [node, to])),
+    levels: new Map(),
+  }
+  const clashing = new Set(wholes.flatMap((tree) => clashesOf(tree[0], held)))
+  return corpus.flatMap(({file, xsl}) =>
+    Array.from(xsl.documentElement.childNodes)
+      .filter((child) => clashing.has(child))
+      .map((element) => ({
+        name: DUPLICATE,
+        severity: META[DUPLICATE].severity,
+        message: META[DUPLICATE].message,
+        file: file,
+        line: element.lineNumber,
+        pos: element.columnNumber,
+      })))
 }
 
 /**
@@ -320,7 +506,8 @@ const undefinedIn = function(found, known) {
 }
 
 /**
- * Lint the corpus for a variable reference no binding in scope declares.
+ * Lint the corpus for a variable reference no binding in scope declares, and
+ * for a global bound twice at one import precedence.
  * @param {Array.<{file: string, content: string, xsl: Document}>} corpus -
  *  Parsed stylesheets
  * @param {Array.<string>} suppressions - Array of suppressed checks
@@ -329,18 +516,23 @@ const undefinedIn = function(found, known) {
  */
 const lintByVariable = function(corpus, suppressions = []) {
   logger.debug(`Variable linting started`)
+  const imports = importsOf(corpus)
+  const wholes = wholeOf(corpus, imports)
   let defects = []
   if (!suppressed(CHECK, suppressions)) {
-    const trees = treesOf(corpus)
+    const trees = treesOf(corpus, wholes)
     defects = corpus.flatMap((source) => {
       const known = trees.get(path.normalize(source.file)) ?? []
       return expressionsOf(source.xsl)
         .filter((found) => known.length > 0 && isValid(found))
         .flatMap((found) => undefinedIn(found, known))
-        .map(({found, at}) => defect(CHECK, META, source, found, at))
+        .map(({found, at}) => defect(CHECK, META[CHECK], source, found, at))
     })
   }
-  logger.debug(`Found ${defects.length} undefined variable defects`)
+  if (!suppressed(DUPLICATE, suppressions)) {
+    defects = defects.concat(duplicatesOf(corpus, imports, wholes))
+  }
+  logger.debug(`Found ${defects.length} variable defects`)
   return defects
 }
 

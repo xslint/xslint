@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: duplicate-global-binding
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+absent: [ overrides.xsl ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:import href="file1.xsl"/>
+      <xsl:import href="overrides.xsl"/>
+      <xsl:template match="/">
+        <xsl:value-of select="$limit"/>
+      </xsl:template>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:param name="limit" select="1"/>
+      <xsl:variable name="limit" select="2"/>
+    </xsl:stylesheet>

@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: duplicate-global-binding
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:p="urn:a" xmlns:q="urn:b" version="3.0">
+    <xsl:param name="count"/>
+    <xsl:variable name="p:count" select="1"/>
+    <xsl:variable name="q:count" select="2"/>
+    <xsl:param name="label" static="yes" select="'heading'"/>
+    <xsl:variable _name="{$label}" select="3"/>
+    <xsl:variable _name="{concat($label, 's')}" select="4"/>
+    <xsl:template match="/">
+      <xsl:param name="count" select="5"/>
+      <xsl:variable name="label" select="'local'"/>
+      <xsl:value-of select="$count, $label, $p:count, $q:count, p:total(6)"/>
+    </xsl:template>
+    <xsl:template name="named">
+      <xsl:variable name="count" select="7"/>
+      <xsl:value-of select="$count"/>
+    </xsl:template>
+    <xsl:function name="p:total">
+      <xsl:param name="count"/>
+      <xsl:sequence select="$count"/>
+    </xsl:function>
+  </xsl:stylesheet>

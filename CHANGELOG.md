@@ -20,6 +20,16 @@ publication date only; detailed notes begin with the Unreleased section.
   a glob, or naming a key or value the check does not declare are reported and
   ignored (#1172).
 
+- Add the `duplicate-global-binding` check (error): a top-level `xsl:variable`
+  or `xsl:param` whose expanded name another global holds at the same import
+  precedence is static error `XTSE0630`. A module pulled in through
+  `xsl:include` shares the precedence of the one including it, so the check
+  follows includes and stops at imports, where the importer's binding wins.
+  From XSLT 2.0 a binding of the name at a higher precedence excuses the pair,
+  which XSLT 1.0 does not. Like `undefined-variable`, it judges each entry
+  stylesheet's whole tree, and leaves alone a binding a `use-when` may drop
+  (#1061).
+
 ## 0.8.0 - 2026-10-12
 
 - Export `baselined` and `ledgerOf`, the baseline the command line applies. An
