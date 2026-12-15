@@ -15,7 +15,14 @@ const heap = function(alpha, ...rest) {
   return [alpha, rest.length]
 }
 
+const bundle = {
+  quartet: function(alpha) {
+    return alpha
+  },
+}
+
 module.exports = {
+  bundle,
   quartet,
   padded,
   heap,

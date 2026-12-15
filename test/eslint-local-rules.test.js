@@ -122,6 +122,14 @@ tester.run(
         filename: caller,
       },
       {
+        code: `const {quartet} = require('eslint/arities'); quartet(1)`,
+        filename: path.join(__dirname, 'resources', 'caller.js'),
+      },
+      {
+        code: `const {bundle} = require('./arities'); bundle.quartet(1)`,
+        filename: caller,
+      },
+      {
         code: `const {quartet} = require('./arities'); const shade = function() { const quartet = function(one) { return one }; return quartet(1) }; shade()`,
         filename: caller,
       },
