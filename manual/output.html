@@ -116,13 +116,15 @@ or piped run stays plain text; setting the conventional <code>NO_COLOR</code> en
 variable turns coloring off everywhere.</p>
 <h2>Machine-readable output</h2>
 <p><code>--format</code> selects the output. <code>text</code> (the default) prints one line per
-defect, naming its severity, file, line, column, message and check; <code>json</code> and
-<code>sarif</code> print a single document to stdout — logs stay on stderr, so
-the document is clean to pipe or redirect; <code>github</code> prints GitHub Actions
-workflow commands:</p>
-<pre><code class="language-bash">xslint --format json path/to/dir     # a flat array of defects
-xslint --format sarif path/to/dir    # a SARIF 2.1.0 log
-xslint --format github path/to/dir   # ::warning/::error annotations for CI
+defect, naming its severity, file, line, column, message and check; <code>json</code>,
+<code>sarif</code>, <code>gitlab</code> and <code>checkstyle</code> print a single document to stdout — logs
+stay on stderr, so the document is clean to pipe or redirect; <code>github</code> prints
+GitHub Actions workflow commands:</p>
+<pre><code class="language-bash">xslint --format json path/to/dir        # a flat array of defects
+xslint --format sarif path/to/dir       # a SARIF 2.1.0 log
+xslint --format github path/to/dir      # ::warning/::error annotations for CI
+xslint --format gitlab path/to/dir      # a GitLab Code Quality report
+xslint --format checkstyle path/to/dir  # a Checkstyle XML report
 </code></pre>
 <p>Each entry of the <code>json</code> array names the check as <code>rule</code> and carries its
 <code>severity</code>, its <code>message</code>, and the <code>file</code>, <code>line</code> and <code>column</code> the defect stands
@@ -143,8 +145,34 @@ the check&#39;s own message and graded at the severity the run gives it:</p>
     sarif_file: xslint.sarif
 </code></pre>
 <p>The <code>|| true</code> keeps a findings exit code from failing the step before the
-upload; the alerts still surface in code scanning. Run it from the repository
-root so the reported paths stay repo-relative — a file outside the working
+upload; the alerts still surface in code scanning.</p>
+<p>GitLab reads the <code>gitlab</code> report as a Code Quality artifact and marks each
+defect on the merge request diff. It keeps the report of a failed job too, so
+the job can still fail on an <code>error</code>:</p>
+<pre><code class="language-yaml">xslint:
+  script:
+    - xslint --format gitlab . &gt; gl-code-quality.json
+  artifacts:
+    reports:
+      codequality: gl-code-quality.json
+</code></pre>
+<p>A <code>warning</code> is graded <code>minor</code> there and an <code>error</code> <code>major</code>. A defect&#39;s
+<code>fingerprint</code> hashes its check, its file and its message and leaves its line
+out, so GitLab does not call a defect new when an edit above it moves it down.</p>
+<p>Jenkins reads the <code>checkstyle</code> report through the Warnings NG plugin. Each
+defect is an <code>error</code> element under its <code>file</code>, the check named in <code>source</code> as
+<code>xslint.&lt;check&gt;</code>:</p>
+<pre><code class="language-groovy">sh &#39;xslint --format checkstyle . &gt; xslint.xml || true&#39;
+recordIssues tools: [checkStyle(pattern: &#39;xslint.xml&#39;)]
+</code></pre>
+<p>In a Maven project, the <code>checkstyle:check</code> goal reads the same report when
+<code>skipExec</code> tells it not to run Checkstyle itself, and fails the build on an
+<code>error</code>:</p>
+<pre><code class="language-bash">mvn checkstyle:check -Dcheckstyle.skipExec=true -Dcheckstyle.output.file=xslint.xml
+</code></pre>
+<p>Every machine-readable format names a file by its path from the working
+directory, so run xslint from the repository root and the paths stay
+repo-relative, which GitHub and GitLab both expect. A file outside the working
 directory is named by its absolute path instead.</p>
 
   </div>
