@@ -217,11 +217,29 @@ const nameOf = function(element, name) {
   return expandedOf(element, attributeOf(element, name).replace(EDGES, ''))
 }
 
+/**
+ * Whether a name as written resolves to an expanded one at the element: it
+ * spells its namespace inline, or holds no prefix, or one bound there. A
+ * prefix bound nowhere is a fault of its own, XPST0081 in an expression and
+ * XTSE0280 in an attribute, so a check reading the name leaves it alone, since
+ * its report would name the wrong error.
+ * @param {Element} element - The element holding the name
+ * @param {string} written - The name as written, its edges trimmed or not
+ * @return {boolean} - True when its prefix, if any, is bound there
+ */
+const resolvable = function(element, written) {
+  const lexical = written.replace(EDGES, '')
+  const colon = lexical.indexOf(':')
+  return lexical.startsWith('Q{') || colon < 0 ||
+    element.lookupNamespaceURI(lexical.slice(0, colon)) !== null
+}
+
 module.exports = {
   attributeOf,
   enclosed,
   expandedOf,
   nameOf,
+  resolvable,
   saidOf,
   staticOf,
 }

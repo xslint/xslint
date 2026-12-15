@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+xpath: '//xsl:fallback[not(*) and xslint:normalize-space(.) = "" and not(text()[ancestor::*[@xml:space][1]/@xml:space = ''preserve''])]'
+severity: warning
+preset: recommended
+message: This xsl:fallback is empty, so a processor lacking its parent instruction outputs nothing and reports nothing. Add an xsl:message or replacement output, or remove the element.

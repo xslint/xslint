@@ -90,13 +90,14 @@ emphasis, turns the check off in `.xslint.yml`.
 [TEI](https://github.com/TEIC/Stylesheets) (2.0) and
 [DITA-OT](https://github.com/dita-ot/dita-ot) (1.0/2.0) are the three most
 widely used XSLT projects. In their core stylesheets the `recommended`
-preset a run reports by default draws **245 reports**, with no false positives
+preset a run reports by default draws **275 reports**, with no false positives
 from its validators. Among them are 47 references to a variable no binding in
-scope declares, which a processor refuses outright, and 16 stylesheet functions
-nothing calls. Another 141 are imports and includes naming a file the
-checkout does not hold. Most of those are modules a build generates first, so
-they are worth a look but usually need no patch. Run with `--preset all`, the same
-stylesheets draw **11,161 findings across 45 different checks in 867
+scope declares and 30 calls to a named template no module of its stylesheet
+declares, which a processor refuses outright, and 16 stylesheet functions
+nothing calls. Another 141 are imports and includes naming a file the checkout
+does not hold. Most of those are modules a build generates first, so they are
+worth a look but usually need no patch. Run with `--preset all`, the same
+stylesheets draw **11,191 findings across 46 different checks in 867
 stylesheets**, most of them style.
 
 Every figure above comes from the reports committed under
@@ -226,9 +227,10 @@ forms and how a directive reaches a wrapped expression.
 ## Output
 
 Defects go to stdout and logs to stderr. `--format` picks `text`, `json`,
-`sarif` (a SARIF 2.1.0 log for GitHub code scanning) or `github` (inline
-annotations in Actions). The [output guide][output] describes each
-format and the order defects come out in.
+`sarif` (a SARIF 2.1.0 log for GitHub code scanning), `github` (inline
+annotations in Actions), `gitlab` (a Code Quality report for merge requests)
+or `checkstyle` (Checkstyle XML for Jenkins Warnings NG). The
+[output guide][output] describes each format and the order defects come out in.
 
 ## Fixing
 

@@ -1,0 +1,62 @@
+[
+  {
+    "description": "A variable, parameter, function, or template has a single-character name. Use a descriptive name that reveals intent.",
+    "check_name": "short-names",
+    "fingerprint": "9f2b912cfc1e93649d3b8a14ce994e0c0a4de7b0595503c9fd96ce09d97bb046",
+    "severity": "minor",
+    "location": {
+      "path": "sheets/a.xsl",
+      "lines": {
+        "begin": 4
+      }
+    }
+  },
+  {
+    "description": "count(...) is compared with 0 to test existence, which walks the whole sequence. Test existence directly instead (exists()/empty() on XSLT 2.0+, boolean()/not() on 1.0).",
+    "check_name": "count-compared-to-zero",
+    "fingerprint": "482d69e8dbe7be87059d2c59f86894819fdb0088b64e117a32127265f91abc9e",
+    "severity": "minor",
+    "location": {
+      "path": "sheets/a.xsl",
+      "lines": {
+        "begin": 9
+      }
+    }
+  },
+  {
+    "description": "count(...) is compared with 0 to test existence, which walks the whole sequence. Test existence directly instead (exists()/empty() on XSLT 2.0+, boolean()/not() on 1.0).",
+    "check_name": "count-compared-to-zero",
+    "fingerprint": "ca009ca4d188ee592715a44c87ce97c48a278367a9dc8c3fc24686c57fae9597",
+    "severity": "minor",
+    "location": {
+      "path": "sheets/a.xsl",
+      "lines": {
+        "begin": 9
+      }
+    }
+  },
+  {
+    "description": "disable-output-escaping='yes' is set, which produces implementation-defined output. Use xsl:copy-of or literal elements instead.",
+    "check_name": "using-disable-output-escaping",
+    "fingerprint": "5ecea888474cd3d04c8989f0df3eaa7238577f6b33cd88e83f4d3ac71fb1d66b",
+    "severity": "minor",
+    "location": {
+      "path": "sheets/a.xsl",
+      "lines": {
+        "begin": 15
+      }
+    }
+  },
+  {
+    "description": "Unexpected \"&\" in <xsl:value-of select=\"$a > 1\"/>\n\tnear \u0001 and 𝑥\r",
+    "check_name": "malformed-stylesheet",
+    "fingerprint": "fed878bfef30460a4a4666fe957668ee5b3f1a167de1d932ff196b8998784933",
+    "severity": "major",
+    "location": {
+      "path": "sheets/R&D \"deep\"/b.xsl",
+      "lines": {
+        "begin": 3
+      }
+    }
+  }
+]

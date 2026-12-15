@@ -481,6 +481,8 @@ const GATED = [
   {xpath: 'processing-instruction(a)', floor: '2.0', below: '1.0'},
   {xpath: 'Q{urn:my}a', floor: '3.0', below: '2.0'},
   {xpath: 'Q{urn:my}*', floor: '3.0', below: '2.0'},
+  {xpath: '*:a', floor: '2.0', below: '1.0'},
+  {xpath: 'a/*:b[*:c]', floor: '2.0', below: '1.0'},
   {xpath: 'Q{urn:my}fn(1)', floor: '3.0', below: '2.0'},
   {xpath: '//Q{urn:my}a', floor: '3.0', below: '2.0'},
   {xpath: '//my:fn(1)', floor: '2.0', below: '1.0'},

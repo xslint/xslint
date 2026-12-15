@@ -1,0 +1,42 @@
+[
+  {
+    "name": "short-names",
+    "severity": "warning",
+    "message": "A variable, parameter, function, or template has a single-character name. Use a descriptive name that reveals intent.",
+    "file": "sheets/a.xsl",
+    "line": 4,
+    "pos": 7
+  },
+  {
+    "name": "count-compared-to-zero",
+    "severity": "warning",
+    "message": "count(...) is compared with 0 to test existence, which walks the whole sequence. Test existence directly instead (exists()/empty() on XSLT 2.0+, boolean()/not() on 1.0).",
+    "file": "sheets/a.xsl",
+    "line": 9,
+    "pos": 12
+  },
+  {
+    "name": "count-compared-to-zero",
+    "severity": "warning",
+    "message": "count(...) is compared with 0 to test existence, which walks the whole sequence. Test existence directly instead (exists()/empty() on XSLT 2.0+, boolean()/not() on 1.0).",
+    "file": "sheets/a.xsl",
+    "line": 9,
+    "pos": 38
+  },
+  {
+    "name": "using-disable-output-escaping",
+    "severity": "warning",
+    "message": "disable-output-escaping='yes' is set, which produces implementation-defined output. Use xsl:copy-of or literal elements instead.",
+    "file": "sheets/a.xsl",
+    "line": 15,
+    "pos": 5
+  },
+  {
+    "name": "malformed-stylesheet",
+    "severity": "error",
+    "message": "Unexpected \"&\" in <xsl:value-of select=\"$a > 1\"/>\n\tnear \u0001 and 𝑥\r",
+    "file": "sheets/R&D \"deep\"/b.xsl",
+    "line": 3,
+    "pos": 21
+  }
+]

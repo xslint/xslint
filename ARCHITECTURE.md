@@ -20,7 +20,7 @@ src/index.mjs             CLI entry (commander.js, ESM)
       xpath-linter.js            declarative checks/xpath/*.yaml (per file)
       corpus-linter.js           declarative checks/corpus/*.yaml (cross file)
       namespace, result-namespace, import, output, parameter,
-      element, variable, root-template — the DOM, not one expression
+      element, variable, template, root-template — the DOM, not one expression
     src/linters/, expression — (expressions, suppressions) => defects:
       *-linter.js                code-based checks/format/*.yaml (one construct each)
 ```
@@ -239,7 +239,7 @@ left-most, then the wider, wins, and the other waits for the next run.
 | `src/baseline.js` | `recorded`, `baselined`, `matched`, `lapsed`, `trimmed`, `counted` and `ledgerOf`: the defects a baseline file holds counted by file and check, a run's defects split into fresh and known, the stale entries that fail a run and the errors of the baseline file they are reported as, the file with them dropped, over the files read and the checks `ranOf` names, the refusal of a file in the old line-hash shape, and the file read |
 | `src/gitignore.js` | `ignoring(start)`: what the project's `.gitignore` files refuse |
 | `src/directives.js` | Parses inline `xslint-disable-*` comments |
-| `src/reporters.js` | `reporterOf(format)`: `text`, `json`, `sarif`, or `github` |
+| `src/reporters.js` | `reporterOf(format)`: `text`, `json`, `sarif`, `github`, `gitlab`, or `checkstyle` |
 | `src/validators/xsl-validator.js` | Builds the corpus; reports each non-well-formed stylesheet |
 | `src/validators/xpath-validator.js` | Splits the expressions into kept and refused, and says whether a later version admits a refused one |
 | `src/linters/xpath-linter.js` | Loads `checks/xpath/*.yaml`, the per-file declarative kind |
@@ -259,13 +259,13 @@ left-most, then the wider, wins, and the other waits for the next run.
 | `src/xsl-version.js` | `versionOf`, `numbered` and `since`; `ELEMENTS`, `CONTENT`, `LITERALS` and `FUNCTIONS`, what each version defines, read through `rowsOf`, `accepts`, `required` and `admits` |
 | `src/conditions.js` | `excluded`, `conditional` and `plainly`: whether a `use-when` drops an element surely, may, or may on a processor before 3.0 |
 | `src/tree.js` | One walk per document: `walked`, `named`, `attributed`, `ranked`, `holding` |
-| `src/literals.js` | `spelled`, `extensionsOf`, `literal` and `carried`: how a prefix list is spelled and read, which elements copy the namespaces in scope into the output, and whether any does unexcluded |
-| `src/roots.js` | `roots` and `entered`: the root templates, and whether a module can be entered |
+| `src/literals.js` | `spelled`, `extensionsOf`, `documentary`, `literal` and `carried`: how a prefix list is spelled and read, which elements are data no processor instantiates, which copy the namespaces in scope into the output, and whether any does unexcluded |
+| `src/roots.js` | `roots`, `entered` and `wholeOf`: the root templates, whether a module can be entered, and the whole tree each entry point reaches |
 | `src/comparisons.js` | `comparedToZero`: a call compared with `0` or `1` |
 | `src/booleans.js` | `coerced` and `unwrapped`: where only an effective boolean value is taken |
-| `src/expressions.js` | `enclosed`, `staticOf`, `saidOf`, `attributeOf`, `nameOf` |
+| `src/expressions.js` | `enclosed`, `staticOf`, `saidOf`, `attributeOf`, `nameOf`, `resolvable` |
 | `src/tokens.js` | Positioned XPath lexer (`tokenized`, `TOKENS`); `GAP`, `TRIVIA`, `OPAQUE`, `NAMED`, `unquoted`, `normalized` |
-| `src/grammar.js` | 1937 lines: `parsed` and `matched`, the XPath 3.1 and pattern grammars as recursive descent, at the version in force |
+| `src/grammar.js` | 1939 lines: `parsed` and `matched`, the XPath 3.1 and pattern grammars as recursive descent, at the version in force |
 | `src/syntax.js` | The door between a record and its parse: `parseOf`, `isValid`, `raised`, `gathered`, `textOf`, `calls`, `filters` |
 | `src/import-graph.js` | Resolves `xsl:import`/`xsl:include` hrefs: `importsOf`, `graphOf` |
 | `src/fixers.js` | Maps a declarative check to a `node => fix` builder |

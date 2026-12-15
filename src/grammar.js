@@ -39,6 +39,7 @@ const END = Object.freeze({type: 'end', value: ''})
  * @type {{[kind: string]: string}}
  */
 const SINCE = {
+  'any-namespace': '2.0',
   'apply': '3.0',
   'arrow': '3.0',
   'array': '3.0',
@@ -861,13 +862,14 @@ const conditional = function(cursor) {
  */
 const tested = function(cursor) {
   const from = significant(cursor)
-  if (sees(cursor, TOKENS.MULTI)) {
+  if (sees(cursor, TOKENS.MULTI) && welded(cursor, TOKENS.COLON) &&
+    welded(pastName(cursor), TOKENS.NAME)) {
+    admits(cursor, 'any-namespace')
     take(cursor)
-    if (sees(cursor, TOKENS.COLON) && abuts(cursor) &&
-      welded(cursor, TOKENS.NAME)) {
-      take(cursor)
-      take(cursor)
-    }
+    take(cursor)
+    take(cursor)
+  } else if (sees(cursor, TOKENS.MULTI)) {
+    take(cursor)
   } else if (sees(cursor, TOKENS.URI) && welded(cursor, TOKENS.MULTI)) {
     admits(cursor, 'inline-namespace')
     take(cursor)
@@ -921,13 +923,13 @@ const welded = function(cursor, type) {
 }
 
 /**
- * A cursor of its own, standing just past the name at this one. A name is one
- * token where it is spelled as a QName and two where XPath writes its namespace
- * inline, so what *follows* a name is not a question a fixed lookahead can ask:
- * the bracket behind `Q{urn:my}fn` stands two tokens away and the one behind
- * `fn` stands one.
+ * A cursor of its own, standing just past the name or the `*` at this one. A
+ * `*` is one token, and so is a QName, while a name whose namespace XPath
+ * writes inline is two, so no fixed lookahead reaches what *follows*: the
+ * bracket behind `Q{urn:my}fn` stands two tokens away, and the one behind `fn`
+ * and the colon behind the `*` of `*:a` stand one.
  * @param {object} cursor - The cursor
- * @return {object} - A cursor standing past the name
+ * @return {object} - A cursor standing past the name or the `*`
  */
 const pastName = function(cursor) {
   const beyond = cursorOf(cursor.tokens, cursor.version)

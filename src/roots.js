@@ -5,13 +5,13 @@
 
 /*
  * Where a transformation starts: the templates matching the root of the
- * document, and whether a module holds a place a processor enters it at. It
- * was `root-template-linter`'s own question until #1004 asked it of the import
- * tree too, and a linter requires no other, so it stands in the core both of
- * them consume. A module is entered where the document node reaches it, and
- * the built-in rule hands that node's children on, so a default-mode template
- * taking whatever element stands at the top is a place too (#1046); one
- * naming elements is not, nor is a named one.
+ * document, whether a module holds a place a processor enters it at, and the
+ * whole tree each such module reaches. Each was one linter's question until
+ * another asked it too, and a linter requires no other, so they stand in the
+ * core (#1004, #208). A module is entered where the document node reaches it,
+ * and the built-in rule hands that node's children on, so a default-mode
+ * template taking whatever element stands at the top is a place too (#1046);
+ * one naming elements is not, nor is a named one.
  */
 
 const {expressionsOf, whole} = require('./attributes')
@@ -20,6 +20,7 @@ const {gathered, isValid, parseOf, tokensOf} = require('./syntax')
 const {GAP, TOKENS, TRIVIA} = require('./tokens')
 const {holding, named} = require('./tree')
 const {XSLT} = require('./xsl-version')
+const path = require('path')
 
 /**
  * The local name of the template XSLT 3.0 enters a stylesheet at when none is
@@ -48,6 +49,12 @@ const EVERY = ['*', 'node()', 'element()', 'element(*)']
  * @type {Array.<string>}
  */
 const NAMING = [TOKENS.NAME, TOKENS.MULTI, TOKENS.COLON, TOKENS.URI]
+
+/**
+ * The XSLT elements pulling in another module.
+ * @type {Array.<string>}
+ */
+const PULLS = ['import', 'include']
 
 /**
  * Whether the pattern matches the root of the document. A pattern is a union
@@ -182,7 +189,92 @@ const entered = function(xsl) {
     matching(xsl, topmost).some(unmoded)
 }
 
+/**
+ * Whether a module may draw on one nobody handed over past what its hrefs
+ * name: it pulls in one only a processor works out, or it uses a package.
+ * @param {Document} xsl - Parsed stylesheet
+ * @return {boolean} - True when a declaration may come from outside the corpus
+ */
+const leaks = function(xsl) {
+  const buckets = named(xsl).buckets
+  const pulls = PULLS.flatMap((local) => buckets.get(`${XSLT} ${local}`) ?? [])
+  return (buckets.get(`${XSLT} use-package`) ?? []).length > 0 ||
+    pulls.some((element) => attributeOf(element, 'href') === '')
+}
+
+/**
+ * The files a module reaches through `xsl:import` and `xsl:include`, itself
+ * among them, over an adjacency built once for the corpus.
+ * @param {string} file - Where the walk starts
+ * @param {Map.<string, Array.<string>>} next - What each file pulls in
+ * @return {Set.<string>} - The files of its tree
+ */
+const reaching = function(file, next) {
+  const seen = new Set([file])
+  const queue = [file]
+  while (queue.length > 0) {
+    for (const one of next.get(queue.shift()) ?? []) {
+      if (!seen.has(one)) {
+        seen.add(one)
+        queue.push(one)
+      }
+    }
+  }
+  return seen
+}
+
+/**
+ * The tree a module is the entry point of, which is everything it reaches,
+ * or nothing where it is none: something in the corpus pulls it in, or no
+ * template of it matches the root or names the initial one.
+ * @param {string} file - The module's normalized path
+ * @param {Document} xsl - Parsed stylesheet
+ * @param {Set.<string>} imported - The files something pulls in
+ * @param {Map.<string, Array.<string>>} next - What each file pulls in
+ * @return {Array.<string>} - The files of its tree
+ */
+const entryOf = function(file, xsl, imported, next) {
+  let tree = []
+  if (!imported.has(file) && entered(xsl)) {
+    tree = Array.from(reaching(file, next))
+  }
+  return tree
+}
+
+/**
+ * The whole trees of the corpus, each the files an entry point reaches, the
+ * entry first: a transformation starts at a module nothing in the corpus
+ * pulls in whose templates match the root or name the initial one. A tree
+ * leaking past the corpus is none, what it reaches being unknown, so a module
+ * no whole tree holds is judged by no check reading them.
+ * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
+ * @param {Array.<{file: string, to: string}>} imports - What `importsOf` reads
+ * @return {Array.<Array.<string>>} - The files of each whole tree
+ */
+const wholeOf = function(corpus, imports) {
+  const held = new Set(corpus.map(({file}) => path.normalize(file)))
+  const next = new Map()
+  const leaky = new Set()
+  for (const edge of imports) {
+    if (held.has(edge.to)) {
+      next.set(edge.file, (next.get(edge.file) ?? []).concat([edge.to]))
+    } else {
+      leaky.add(edge.file)
+    }
+  }
+  const imported = new Set(Array.from(next.values()).flat())
+  for (const {file, xsl} of corpus) {
+    if (leaks(xsl)) {
+      leaky.add(path.normalize(file))
+    }
+  }
+  return corpus
+    .map(({file, xsl}) => entryOf(path.normalize(file), xsl, imported, next))
+    .filter((tree) => tree.length > 0 && !tree.some((one) => leaky.has(one)))
+}
+
 module.exports = {
   entered,
   roots,
+  wholeOf,
 }
