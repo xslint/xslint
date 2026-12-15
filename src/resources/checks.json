@@ -185,6 +185,11 @@
           }
         }
       },
+      "undefined-named-template": {
+        "severity": "error",
+        "preset": "recommended",
+        "message": "An xsl:call-template names a template the stylesheet does not declare. Declare a template of that name, or correct the name to one declared."
+      },
       "undefined-variable": {
         "severity": "error",
         "preset": "recommended",
