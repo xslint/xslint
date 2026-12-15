@@ -8,7 +8,7 @@ taken: a `test`, a `use-when`, an operand of `and` or `or`, or a condition.
 Incorrect:
 
 ```xsl
-<xsl:if test="not(not(@enabled))">
+<xsl:if test="not(not(@enabled))">on</xsl:if>
 <xsl:value-of select="@a and not(not(@enabled))"/>
 <xsl:value-of select="not(not(@enabled))"/>
 ```
@@ -16,7 +16,7 @@ Incorrect:
 Correct:
 
 ```xsl
-<xsl:if test="@enabled">
+<xsl:if test="@enabled">on</xsl:if>
 <xsl:value-of select="@a and @enabled"/>
 <xsl:value-of select="boolean(@enabled)"/>
 ```
