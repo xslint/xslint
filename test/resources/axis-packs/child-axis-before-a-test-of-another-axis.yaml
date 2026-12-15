@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: unabbreviated-axis
+found:
+  amount: 12
+  positions: [ [ 6, 24 ], [ 6, 43 ], [ 6, 64 ], [ 6, 75 ], [ 9, 33 ], [ 9, 73 ], [ 9, 118 ], [ 10, 27 ], [ 10, 45 ], [ 10, 60 ], [ 10, 79 ], [ 10, 145 ] ]
+  fixes: [ "", "", "", "", "", "", "", "", "", "", "", "@" ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+    <xsl:template match="child::document-node()"/>
+    <xsl:template match="child::attribute(id) | child::schema-attribute(id) | child::namespace-node()"/>
+    <xsl:template match="child :: (: c :) document-node (: d :) ( ) | child:: attribute (id)"/>
+    <xsl:template match="child::attribute | child::document-node/child::x | child::element(x)"/>
+    <xsl:template match="/">
+      <xsl:sequence select="count(child::attribute(id)), child::schema-attribute(id), child::namespace-node(), child::document-node()"/>
+      <xsl:sequence select="count(child::a/child::attribute (id)) + count(child::b[child:: namespace-node ()]) + count(child::text()/child::document-node())"/>
+      <xsl:sequence select="child::attribute, child::text(), child::element(x), child::namespace-node, child::(: c :)schema-attribute(: d :)(id), attribute::attribute(id)"/>
+    </xsl:template>
+  </xsl:stylesheet>
