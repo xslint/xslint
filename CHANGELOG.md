@@ -29,6 +29,17 @@ publication date only; detailed notes begin with the Unreleased section.
   the attributes each requires or takes and the values it allows there, the
   elements they keep empty, their functions with the arguments each takes, and
   their syntax. It is withheld where anything falls outside them (#1175).
+- Stop `unabbreviated-axis` dropping `child::` before `attribute()`,
+  `schema-attribute()`, `namespace-node()` and `document-node()`. Without an
+  axis the first two take the attribute axis, `namespace-node()` the namespace
+  axis, and a pattern's leading `document-node()` the self axis. So `--fix`
+  turned `count(child::attribute(id))`, always 0, into a count of `id`
+  attributes, and made `match="child::document-node()"` match the document
+  node. The check no longer reports `child::` before any of the four. One such
+  step has a shorter spelling that selects the same nodes: in an expression, or
+  past a pattern's first step, a bare `document-node()` takes the child axis
+  too, so `child::document-node()` there could be written `document-node()`.
+  Both select nothing, and that step goes unreported as well (#1290).
 
 ## 0.8.0 - 2026-10-12
 

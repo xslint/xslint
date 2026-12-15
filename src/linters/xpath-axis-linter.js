@@ -45,10 +45,10 @@ const names = [CHECK]
 
 /**
  * The abbreviation each axis specifier collapses to on its own, whatever node
- * test follows it. What gets replaced is measured by `spans`, not taken from
- * the token: the token carries the gap in front of the colons and `spans`
- * reaches the one behind them, so a spaced `child ::  a` is stripped in full
- * from either side.
+ * test follows, bar one of `UNCHILDED` behind `child::`. What is replaced is
+ * measured by `spans`: the token carries the gap in front of the colons and
+ * `spans` reaches the one behind them, so a spaced `child ::  a` is stripped
+ * in full from either side.
  * @type {{[type: string]: {replacement: string, pair: string}}}
  */
 const SHORT = {
@@ -96,6 +96,39 @@ const TESTS = [TOKENS.NAME, TOKENS.MULTI, TOKENS.URI]
 const UNCHILDED = [
   'attribute', 'schema-attribute', 'namespace-node', 'document-node',
 ]
+
+/**
+ * Whether a node test is one of `UNCHILDED`: a name of the list, and the
+ * parenthesis that makes it a kind test rather than an element of that name.
+ * @param {Array.<{type: string, value: string}>} solid - The tokens that carry
+ *  meaning, from the node test on
+ * @return {boolean} - True when the test may take another axis than child
+ */
+const unchilded = function(solid) {
+  return UNCHILDED.includes(solid[0].value) &&
+    solid[1]?.type === TOKENS.LPAREN
+}
+
+/**
+ * The first two tokens behind the one at the given index that carry meaning,
+ * the whitespace and comments XPath allows between them stepped over. The
+ * walk stops at the second, so no expression is read whole once per axis.
+ * @param {Array.<{type: string, value: string, start: number}>} tokens - Tokens
+ * @param {number} index - Index of the token to read past
+ * @return {Array.<{type: string, value: string, start: number}>} - The two,
+ *  or fewer where the expression ends first
+ */
+const ahead = function(tokens, index) {
+  const solid = []
+  let at = index + 1
+  while (at < tokens.length && solid.length < 2) {
+    if (!TRIVIA.includes(tokens[at].type)) {
+      solid.push(tokens[at])
+    }
+    at++
+  }
+  return solid
+}
 
 /**
  * How many significant tokens a `node()` test and the bracket that may follow
@@ -153,10 +186,10 @@ const afterNode = function(tokens, index) {
 }
 
 /**
- * Abbreviable axis specifiers. Each carries its offset and the fix that
- * shortens it, or none where the shorter form cannot stand there: `child::`
- * drops away, `attribute::` becomes `@`, `parent::node()` becomes `..`,
- * `self::node()` becomes `.`. `self::node()[1]` is reported only on a 1.0
+ * Abbreviable axis specifiers, each with its offset and the fix shortening it,
+ * or none where the short form cannot stand there: `child::` drops away before
+ * any test but one of `UNCHILDED`, `attribute::` becomes `@`, `parent::node()`
+ * `..` and `self::node()` `.`. `self::node()[1]` is reported only on a 1.0
  * sheet, `.[1]` being a syntax error, and a longhand step in a pattern never.
  * @param {string} expression - Xpath expression or pattern
  * @param {boolean} modern - Whether the stylesheet declares XSLT 2.0 or later
@@ -173,7 +206,8 @@ const abbreviable = function(expression, modern, pattern) {
     if (STEP[token.type]) {
       step = afterNode(tokens, index)
     }
-    if (SHORT[token.type]) {
+    const kept = token.type === TOKENS.CHILD && unchilded(ahead(tokens, index))
+    if (SHORT[token.type] && !kept) {
       found.push({
         offset: token.start,
         fix: {
@@ -205,11 +239,9 @@ const abbreviable = function(expression, modern, pattern) {
  * @return {?{replacement: string, pair: string}} - The longhand, or null
  */
 const longhandOf = function(solid) {
-  const [first, second] = solid
+  const [first] = solid
   let long = LONG[first.type] ?? null
-  const unchilded = UNCHILDED.includes(first.value) &&
-    second?.type === TOKENS.LPAREN
-  if (TESTS.includes(first.type) && !unchilded) {
+  if (TESTS.includes(first.type) && !unchilded(solid)) {
     long = {replacement: `child::${first.value}`, pair: 'child'}
   }
   return long
