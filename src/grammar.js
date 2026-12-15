@@ -923,13 +923,13 @@ const welded = function(cursor, type) {
 }
 
 /**
- * A cursor of its own, standing just past the name at this one. A name is one
- * token where it is spelled as a QName and two where XPath writes its namespace
- * inline, so what *follows* a name is not a question a fixed lookahead can ask:
- * the bracket behind `Q{urn:my}fn` stands two tokens away and the one behind
- * `fn` stands one.
+ * A cursor of its own, standing just past the name or the `*` at this one. A
+ * `*` is one token, and so is a QName, while a name whose namespace XPath
+ * writes inline is two, so no fixed lookahead reaches what *follows*: the
+ * bracket behind `Q{urn:my}fn` stands two tokens away, and the one behind `fn`
+ * and the colon behind the `*` of `*:a` stand one.
  * @param {object} cursor - The cursor
- * @return {object} - A cursor standing past the name
+ * @return {object} - A cursor standing past the name or the `*`
  */
 const pastName = function(cursor) {
   const beyond = cursorOf(cursor.tokens, cursor.version)
