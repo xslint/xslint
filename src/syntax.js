@@ -138,8 +138,8 @@ const parseOf = function(found) {
 /**
  * Whether an expression is syntactically valid — its parse with nothing to
  * complain about. Two callers want the verdict alone: a declarative fix is
- * withheld on an attribute no processor parses (#651), and the validator asks
- * it at a version other than the one in force, to learn which of the two the
+ * withheld on an attribute no processor parses (#651), and `raised` asks it
+ * at a version other than the one in force, to learn which of the two the
  * refusal is about (#925). The other gate of that pair went at #750.
  * @param {{node: Node, expression: string, pattern: boolean, version: string}}
  *  found - The expression, whole, as `expressionsOf` yields it
@@ -147,6 +147,25 @@ const parseOf = function(found) {
  */
 const isValid = function(found) {
   return parseOf(found).fault === ''
+}
+
+/**
+ * Whether a later version of the language admits the expression than the one in
+ * force where it stands, which makes the version and not the text the cause of
+ * the refusal. Asked only of a version this tool knows: where none is declared
+ * `parseOf` has already read the expression at the most permissive one, so
+ * nothing later is left to ask and a refusal there is the text's own.
+ * @param {{expression: string, pattern: boolean, version: string}} found - The
+ *  expression, whole, as `expressionsOf` yields it
+ * @return {boolean} - True when a later version admits it
+ */
+const raised = function(found) {
+  const at = KNOWN.indexOf(found.version)
+  let later = []
+  if (at >= 0) {
+    later = KNOWN.slice(at + 1)
+  }
+  return later.some((version) => isValid({...found, version: version}))
 }
 
 /**
@@ -420,6 +439,7 @@ module.exports = {
   offsetOf,
   operatorOf,
   parseOf,
+  raised,
   stepped,
   stringOf,
   textOf,

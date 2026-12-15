@@ -5,7 +5,7 @@
 
 const {runXslint, xslintStreams} = require('./helpers')
 const {xml} = require('../src/helpers')
-const {suffixed} = require('../src/xslint')
+const {lint, suffixed} = require('../src/xslint')
 const assert = require('assert')
 const fs = require('fs')
 const os = require('os')
@@ -511,6 +511,15 @@ const APPLIED = [
     after: 'an-embedded-stylesheet-missing-its-version.fixed.xsl',
   },
   {
+    name: [
+      'should declare 1.0 where only an element declaring 2.0 holds a newer',
+      'construct, with --fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'missing-version-over-a-nested-version.xsl',
+    after: 'missing-version-over-a-nested-version.fixed.xsl',
+  },
+  {
     name: 'should drop an orphan mode with --fix-suggestions',
     flag: '--fix-suggestions',
     before: 'mode-or-priority-without-match.xsl',
@@ -623,6 +632,21 @@ const UNCHANGED = [
     name: 'cannot declare a version whose prefix the root binds nowhere',
     flag: '--fix-suggestions',
     sheet: 'missing-version-declared-below-the-root.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over an xsl:function',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-function.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over an xsl:sequence',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-sequence.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over an expression only 2.0 parses',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-conditional.xsl',
   },
   {
     name: 'cannot touch the file with --fix-dry-run',
@@ -922,11 +946,45 @@ const DROPPED = [
 ]
 
 /**
- * Every row of the three tables above, in one list, so no two of them can be
+ * Cases where the stylesheet a fixing run leaves draws no error on the run
+ * after it, since a version the fix declares holds every construct the
+ * stylesheet uses (#1175).
+ * @type {Array.<{name: string, flag: string, sheet: string}>}
+ */
+const SETTLED = [
+  {
+    name: 'cannot leave a declared version refusing a plain stylesheet',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-in-stylesheet.xsl',
+  },
+  {
+    name: 'cannot leave a declared version refusing an xsl:function',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-function.xsl',
+  },
+  {
+    name: 'cannot leave a declared version refusing an xsl:sequence',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-sequence.xsl',
+  },
+  {
+    name: 'cannot leave a declared version refusing an expression',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-conditional.xsl',
+  },
+  {
+    name: 'cannot leave a declared version refusing what an inner 2.0 holds',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-nested-version.xsl',
+  },
+]
+
+/**
+ * Every row of the four tables above, in one list, so no two of them can be
  * seeded under the same name.
  * @type {Array.<{name: string, flag: string}>}
  */
-const ROWS = [...APPLIED, ...UNCHANGED, ...DROPPED]
+const ROWS = [...APPLIED, ...UNCHANGED, ...DROPPED, ...SETTLED]
 
 /**
  * The arguments a row's run takes: its flag, and the configuration it names
@@ -1035,6 +1093,19 @@ describe('fixer', function() {
     it(row.name, function() {
       assert.ok(
         !about(REPORTED.get(argued(row)), SEEDED.get(row)).includes(row.check),
+      )
+    })
+  })
+  SETTLED.forEach((row) => {
+    it(row.name, function() {
+      assert.deepEqual(
+        lint([{
+          file: SEEDED.get(row),
+          content: fs.readFileSync(SEEDED.get(row), 'utf-8'),
+        }], {preset: 'all'})
+          .filter((defect) => defect.severity === 'error')
+          .map((defect) => defect.name),
+        [],
       )
     })
   })

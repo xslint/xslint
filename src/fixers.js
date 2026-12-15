@@ -4,7 +4,28 @@
  */
 
 const {deletion, escaped, substitution} = require('./fixes')
-const {XSLT} = require('./xsl-version')
+const {KNOWN, XSLT} = require('./xsl-version')
+const {chosen} = require('./selectors')
+const {expressionsOf} = require('./attributes')
+const {isValid, raised} = require('./syntax')
+const {kinds} = require('./resources/checks.json')
+
+/**
+ * The version `missing-version-in-stylesheet` declares, the oldest this tool
+ * knows. Nothing in the tree tells an element 3.0 introduced from one 2.0 did,
+ * so the fix declares nothing on a stylesheet holding a newer construct and
+ * leaves that version to its author (#1175).
+ * @type {string}
+ */
+const OLDEST = KNOWN[0]
+
+/**
+ * The checks naming a construct a 1.0 processor refuses. Beside the grammar,
+ * they are what the fix asks whether a stylesheet outgrows 1.0, so the fix
+ * holds no list of constructs itself (#1071, #1175).
+ * @type {Array.<string>}
+ */
+const NEWER = ['modern-construct-in-xslt-1', 'function-use-in-xslt-1']
 
 /**
  * The node kinds character data is written in: a text node, and the CDATA
@@ -55,30 +76,63 @@ const disableOutputEscaping = function(node, content) {
 }
 
 /**
- * Fix for `missing-version-in-stylesheet`: declare the version right after the
- * element name. Which attribute follows the root's *namespace* and not its
- * name — an XSLT element takes a plain `version`, a simplified stylesheet the
- * namespaced one — so forking by name would write a second version onto
- * `xsl:package` (#608). The prefix is read, never assumed.
+ * The stylesheet as the fix would leave it: a copy of its root, in a document
+ * of its own, declaring 1.0 the way the fix writes it. A gate reads nothing on
+ * a stylesheet declaring no version (#851), so the copy is what the checks
+ * reporting a newer construct are asked about.
+ * @param {Element} node - The root element of the stylesheet
+ * @param {string} space - The namespace the version is in, empty for none
+ * @param {string} spelled - The name the version is written under
+ * @return {Document} - The copy
+ */
+const declared = function(node, space, spelled) {
+  const twin = node.ownerDocument.implementation.createDocument('', '')
+  twin.appendChild(twin.importNode(node, true))
+    .setAttributeNS(space, spelled, OLDEST)
+  return twin
+}
+
+/**
+ * Whether a stylesheet declaring 1.0 holds a construct newer than that, as the
+ * checks reporting one would read it: an element `NEWER` names, or an
+ * expression only a later version admits. A construct none of them knows,
+ * `xsl:iterate` for one, goes unseen here as well (#1071).
+ * @param {Document} twin - The stylesheet, declaring 1.0
+ * @return {boolean} - True when 1.0 cannot hold what it carries
+ */
+const outgrown = function(twin) {
+  return NEWER.some(
+    (name) => chosen(twin, kinds.xpath[name].xpath).length > 0,
+  ) || expressionsOf(twin).some((found) => !isValid(found) && raised(found))
+}
+
+/**
+ * Fix for `missing-version-in-stylesheet`: declare 1.0 right after the element
+ * name, where the stylesheet holds nothing newer (#1175). The attribute follows
+ * the root's *namespace*, never its name — an XSLT element takes a plain
+ * `version`, a simplified stylesheet the namespaced one under the prefix it
+ * reads — or a second version would land on `xsl:package` (#608).
  * @param {Element} node - The root element of the stylesheet
  * @return {?object} - The fix, or nothing when none can be spelled
  */
 const missingVersion = function(node) {
   let spelled = 'version'
+  let space = ''
   if (node.namespaceURI !== XSLT) {
     spelled = ''
+    space = XSLT
     const prefix = node.lookupPrefix(XSLT)
     if (prefix) {
       spelled = `${prefix}:version`
     }
   }
   let fix = undefined
-  if (spelled) {
+  if (spelled && !outgrown(declared(node, space, spelled))) {
     fix = {
       line: node.lineNumber,
       col: node.columnNumber + node.nodeName.length + 1,
       value: '',
-      replacement: ` ${spelled}="1.0"`,
+      replacement: ` ${spelled}="${OLDEST}"`,
     }
   }
   return fix

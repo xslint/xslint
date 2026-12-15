@@ -3,10 +3,9 @@
  * SPDX-License-Identifier: MIT
  */
 
-const {parseOf, isValid} = require('../syntax')
+const {parseOf, raised} = require('../syntax')
 const {expressionsOf} = require('../attributes')
 const {defect, suppressed} = require('../checks')
-const {KNOWN} = require('../xsl-version')
 const {kinds} = require('../resources/checks.json')
 const {logger} = require('../logger')
 
@@ -51,25 +50,6 @@ const META = {
  * @type {RegExp}
  */
 const UNRESOLVED = /&[A-Za-z_][\w.-]*;/
-
-/**
- * Whether a later version of the language admits the expression than the one in
- * force where it stands, which makes the version and not the text the cause of
- * the refusal. Asked only of a version this tool knows: where none is declared
- * `parseOf` has already read the expression at the most permissive one, so
- * nothing later is left to ask and a refusal there is the text's own.
- * @param {{expression: string, pattern: boolean, version: string}} found - The
- *  expression, whole, as `expressionsOf` yields it
- * @return {boolean} - True when a later version admits it
- */
-const raised = function(found) {
-  const at = KNOWN.indexOf(found.version)
-  let later = []
-  if (at >= 0) {
-    later = KNOWN.slice(at + 1)
-  }
-  return later.some((version) => isValid({...found, version: version}))
-}
 
 /**
  * Validate every Xpath expression in the corpus, splitting the valid ones out
