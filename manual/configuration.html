@@ -114,6 +114,7 @@ preset: all              # default for --preset: recommended or all
 rules:
   short-names: off       # turn one check off
   &quot;unused-*&quot;: error      # or a family, by glob
+  unabbreviated-axis: [warning, {prefer: {parent: verbose}}]  # or give options
 exclude:
   - &quot;test/**&quot;                           # globs to skip, relative to this file
 only:
@@ -131,7 +132,10 @@ says <code>all</code>. Passing <code>--preset</code> replaces it.</li>
 <code>warning</code> and <code>error</code> re-grade its severity. A check named exactly also runs
 where the preset leaves it out, which is how one style check joins a
 <code>recommended</code> run; a glob re-grades only the checks already in the run, so
-<code>&quot;*&quot;: warning</code> or <code>&quot;unused-*&quot;: error</code> adds none.</li>
+<code>&quot;*&quot;: warning</code> or <code>&quot;unused-*&quot;: error</code> adds none. A check named exactly may
+also take options, written as ESLint writes them:
+<code>[severity, {option: value}]</code>. A check that takes options lists them on its
+own page.</li>
 <li><strong><code>exclude</code></strong> lists globs, relative to the config file&#39;s own directory, whose
 matching files are not linted. A pattern covering everything under a
 directory — <code>dir/**</code> — also stops the walk descending it, so an exclusion
@@ -147,10 +151,11 @@ matching command-line flags.</li>
 <li><strong><code>baseline</code></strong> names the <a href="baseline.html">baseline</a> file a run compares
 against, relative to this file. Passing <code>--baseline</code> replaces it.</li>
 </ul>
-<p>Unknown top-level keys, rule names that match no check, and values of the wrong
-type (a non-numeric <code>max-warnings</code>, a non-list <code>exclude</code> or <code>only</code>, a
-non-boolean <code>quiet</code>, a non-string <code>log-level</code>, <code>preset</code>, or <code>baseline</code>) are reported and
-ignored, so typos do not pass silently. A preset that does not exist, or an
+<p>Unknown top-level keys, rule names that match no check, options a check does
+not take or given to a glob, and values of the wrong type (a non-numeric
+<code>max-warnings</code>, a non-list <code>exclude</code> or <code>only</code>, a non-boolean <code>quiet</code>, a
+non-string <code>log-level</code>, <code>preset</code>, or <code>baseline</code>) are reported and ignored, so
+typos do not pass silently. A preset that does not exist, or an
 <code>only</code> entry no check name holds, fails the run instead, before a file is read,
 since a run over the wrong checks would read as a clean report. An
 <code>exclude</code> glob is named the same way when a run walks a directory and the glob
