@@ -684,6 +684,16 @@ const UNCHANGED = [
     sheet: 'missing-version-over-a-template-version.xsl',
   },
   {
+    name: 'cannot declare 1.0 over an xsl:with-param in an xsl:apply-imports',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-an-imports-param.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over character data in an xsl:value-of',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-value-of-body.xsl',
+  },
+  {
     name: 'cannot touch the file with --fix-dry-run',
     flag: '--fix-dry-run',
     sheet: 'redundant-whitespace.xsl',
@@ -1016,6 +1026,11 @@ const SETTLED = [
     name: 'cannot leave a declared version refusing an extension',
     flag: '--fix-suggestions',
     sheet: 'missing-version-over-an-extension.xsl',
+  },
+  {
+    name: 'cannot leave a declared version refusing a parameter it imports',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-an-imports-param.xsl',
   },
 ]
 

@@ -91,6 +91,22 @@ const ELEMENTS = {
 }
 
 /**
+ * What each XSLT version added to the elements that may hold content, an
+ * element or text past white space. The 1.0 row is every element XSLT 1.0's
+ * syntax summary gives a content model (Appendix B), the rest being empty
+ * there; a later version's row names those it opens (#1071).
+ * @type {{[version: string]: Array.<string>}}
+ */
+const CONTENT = {
+  '1.0': [
+    'apply-templates', 'attribute', 'attribute-set', 'call-template', 'choose',
+    'comment', 'copy', 'element', 'fallback', 'for-each', 'if', 'message',
+    'otherwise', 'param', 'processing-instruction', 'stylesheet', 'template',
+    'text', 'transform', 'variable', 'when', 'with-param',
+  ],
+}
+
+/**
  * What each XSLT version added to the attributes a literal result element may
  * carry in the XSLT namespace. The 1.0 row is XSLT 1.0's: `xsl:version`
  * (§2.3), `xsl:exclude-result-prefixes` (§7.1.1), `xsl:use-attribute-sets`
@@ -171,7 +187,7 @@ const since = function(version, floor) {
 }
 
 /**
- * The rows of `ELEMENTS`, `LITERALS` or `FUNCTIONS` up to the given version,
+ * The rows of a table above up to the given version, `ELEMENTS` or another,
  * each what one version added: together they are all XSLT defines by then.
  * @param {object} table - A table keyed by the version that added each row
  * @param {string} version - The version in force
@@ -244,6 +260,7 @@ module.exports = {
   MODERN,
   KNOWN,
   ELEMENTS,
+  CONTENT,
   LITERALS,
   FUNCTIONS,
   DECIMAL,

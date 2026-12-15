@@ -5,11 +5,12 @@
 
 const {deletion, escaped, substitution} = require('./fixes')
 const {
-  ELEMENTS, FUNCTIONS, KNOWN, LITERALS, XSLT, rowsOf,
+  CONTENT, ELEMENTS, FUNCTIONS, KNOWN, LITERALS, XSLT, rowsOf,
 } = require('./xsl-version')
 const {expressionsOf} = require('./attributes')
 const {calls, gathered, isValid, raised, tokensOf} = require('./syntax')
 const {holding} = require('./tree')
+const {normalized} = require('./tokens')
 
 /**
  * The version `missing-version-in-stylesheet` declares, the oldest this tool
@@ -110,6 +111,25 @@ const foreign = function(element) {
 }
 
 /**
+ * Whether an XSLT element holds content where XSLT 1.0 has it empty: an
+ * element, or text past the white space 1.0 strips from a stylesheet (§3.4).
+ * A later version opened some of them, so an `xsl:apply-imports` holding an
+ * `xsl:with-param` uses no name 1.0 lacks, and xsltproc refuses it all the
+ * same.
+ * @param {Element} element - An element a declared 1.0 would govern
+ * @return {boolean} - True when 1.0 has it empty and it holds something
+ */
+const overfilled = function(element) {
+  return element.namespaceURI === XSLT &&
+    !rowsOf(CONTENT, OLDEST).flat().includes(element.localName) &&
+    Array.from(element.childNodes).some(
+      (child) => child.nodeType === 1 ||
+        Object.values(CHARACTERS).includes(child.nodeType) &&
+        normalized(child.nodeValue) !== '',
+    )
+}
+
+/**
  * Whether a call names a function of the default namespace that XPath 1.0 and
  * XSLT 1.0 do not define. A name in another namespace calls an extension
  * function, which 1.0 allows (§14.2).
@@ -151,7 +171,9 @@ const outdated = function(found) {
  */
 const outgrown = function(node) {
   const held = new Set(governed(node))
-  return [...held].some(foreign) || expressionsOf(node.ownerDocument).some(
+  return [...held].some(
+    (element) => foreign(element) || overfilled(element),
+  ) || expressionsOf(node.ownerDocument).some(
     (found) => held.has(holding(found.node)) && outdated(found),
   )
 }
