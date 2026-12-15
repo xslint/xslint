@@ -4,7 +4,7 @@ From XSLT 2.0, an `xsl:call-template` passing an `xsl:with-param` that no
 `xsl:param` of the called template declares is static error `XTSE0680`, and
 the processor refuses the whole stylesheet. In XSLT 3.0 a tunnel `xsl:param`
 of that name does not count. Names compare by namespace, so `doc:level` is
-not `level`. Correct the name, or declare the parameter in the template.
+not `level`. Correct the name, or declare the parameter.
 
 Incorrect:
 
@@ -39,6 +39,6 @@ Correct:
 ```
 
 Left alone: XSLT 1.0, which ignores the parameter, a tunnel `xsl:with-param`,
-calls to a template no module declares, modules no entry holds, trees reaching
-past the linted files, a `use-when` that may drop either side, and top-level
-data.
+calls to a template no module of its stylesheet declares, modules no entry
+holds, trees reaching past the linted files, a `use-when` that may drop either
+side, and top-level data.
