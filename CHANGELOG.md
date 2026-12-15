@@ -96,6 +96,17 @@ publication date only; detailed notes begin with the Unreleased section.
   entry reaches, a tree reaching past the linted files, a call a `use-when`
   may drop, and a call inside top-level data such as a documentation block. It
   reports 27 calls in TEI and 3 in DocBook-XSL, each one Saxon refuses (#208).
+- Add the `undefined-template-parameter` check (error): an `xsl:with-param`
+  of an `xsl:call-template` naming no `xsl:param` of the template it calls.
+  From XSLT 2.0 that is static error `XTSE0680`, and in 3.0 a tunnel
+  parameter of that name does not count. XSLT 1.0 ignores such a parameter,
+  and so do `xsl:apply-templates`, `xsl:apply-imports` and `xsl:next-match`.
+  The check leaves those alone, along with a call processed below 2.0 and a
+  tunnel `xsl:with-param`. Like `undefined-named-template`, it judges each
+  entry stylesheet's whole tree, and leaves a call naming no template to that
+  check. Where a tree holds several templates of the name, it reports only a
+  parameter none of them declares. It reports nothing over the three corpora
+  (#208).
 - Report the `*:name` wildcard in a stylesheet declaring version 1.0. A name
   test in any namespace is XPath 2.0's, and XPath 1.0 has only `*`, `prefix:*`
   and a QName. xsltproc refuses `match="*:item"` and `select="*:item"` alike,
