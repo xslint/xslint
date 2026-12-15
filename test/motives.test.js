@@ -333,29 +333,30 @@ describe('motives', function() {
         ].join(' '),
       )
     })
-  for (const [what, motive, departure] of [
-    ['an incorrect example drawing nothing', 'quiet.md',
-      'incorrect example 1 draws no blank-nested-if'],
-    ['a correct example drawing its check', 'loud.md',
-      'correct example 2 draws blank-nested-if'],
-    ['an example no parser reads', 'broken.md',
-      'example 2 draws malformed-stylesheet'],
-    ['a motive with no correct example', 'unpaired.md',
-      'shows no Correct example'],
-    ['an example above every side', 'unsided.md',
-      'example 1 stands under no Incorrect or Correct'],
-    ['a comment that names no stylesheet inside an example', 'commented.md',
-      'correct example 2 draws blank-nested-if'],
-    ['text above the first module of an example', 'stray.md',
-      'example 2 holds text above its first module'],
+  for (const [what, name, motive, departures] of [
+    ['an incorrect example drawing nothing', 'blank-nested-if', 'quiet.md',
+      ['incorrect example 1 draws no blank-nested-if']],
+    ['a correct example drawing its check', 'blank-nested-if', 'loud.md',
+      ['correct example 2 draws blank-nested-if']],
+    ['an example no parser reads', 'blank-nested-if', 'broken.md',
+      ['example 2 draws malformed-stylesheet']],
+    ['a motive with no correct example', 'blank-nested-if', 'unpaired.md',
+      ['shows no Correct example']],
+    ['an example above every side', 'blank-nested-if', 'unsided.md',
+      ['example 1 stands under no Incorrect or Correct']],
+    ['a comment that names no stylesheet inside an example', 'blank-nested-if',
+      'commented.md', ['correct example 2 draws blank-nested-if']],
+    ['text above the first module of an example', 'blank-nested-if',
+      'stray.md', ['example 2 holds text above its first module']],
+    ['nothing in fragments each set where what it holds belongs',
+      'function-template-is-not-child-of-stylesheet', 'placed.md', []],
   ]) {
-    it(`finds ${what} in a motive`, function() {
+    it(`finds ${what}`, function() {
       const {quiet, faults} = departuresOf(
-        'blank-nested-if',
-        fs.readFileSync(path.join(RESOURCES, motive), 'utf-8'),
+        name, fs.readFileSync(path.join(RESOURCES, motive), 'utf-8'),
       )
       assert.deepStrictEqual(
-        quiet.concat(faults), [departure],
+        quiet.concat(faults), departures,
         `the motive gate does not judge ${motive} as it should`,
       )
     })
