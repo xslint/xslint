@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: import-not-first
+found:
+  amount: 3
+  positions: [ [ 8, 3 ], [ 10, 3 ], [ 15, 3 ] ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:my" version="2.0" id="style1">
+    <xsl:output encoding="UTF-8" method="xml" use-when="system-property('xsl:version') = '2.0'"/>
+    <xsl:import href="specials.xsl"/>
+    <my:palette xsl:use-when="system-property('xsl:vendor') = 'Saxonica'"/>
+    <xsl:import href="colors.xsl"/>
+    <xsl:key name="k" match="item" use="@id" _use-when="system-property('xsl:version') = '2.0'"/>
+    <xsl:import href="fonts.xsl"/>
+    <xsl:decimal-format name="d" use-when="false()"/>
+    <xsl:import href="shapes.xsl"/>
+    <xsl:template match="/">
+      <out/>
+    </xsl:template>
+    <xsl:import href="modern.xsl" use-when="system-property('xsl:version') = '3.0'"/>
+    <xsl:import href="legacy.xsl" _use-when="system-property('xsl:version') = '2.0'"/>
+  </xsl:stylesheet>

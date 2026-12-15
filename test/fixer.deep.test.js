@@ -5,7 +5,7 @@
 
 const {runXslint, xslintStreams} = require('./helpers')
 const {xml} = require('../src/helpers')
-const {suffixed} = require('../src/xslint')
+const {lint, suffixed} = require('../src/xslint')
 const assert = require('assert')
 const fs = require('fs')
 const os = require('os')
@@ -374,15 +374,6 @@ const APPLIED = [
   },
   {
     name: [
-      'should declare the plain version on a package root with',
-      '--fix-suggestions',
-    ].join(' '),
-    flag: '--fix-suggestions',
-    before: 'missing-version-in-a-package.xsl',
-    after: 'missing-version-in-a-package.fixed.xsl',
-  },
-  {
-    name: [
       'should rewrite a translate case fold to lower/upper-case with',
       '--fix-suggestions',
     ].join(' '),
@@ -511,6 +502,33 @@ const APPLIED = [
     after: 'an-embedded-stylesheet-missing-its-version.fixed.xsl',
   },
   {
+    name: [
+      'should declare 1.0 where only an element declaring 2.0 holds a newer',
+      'construct, with --fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'missing-version-over-a-nested-version.xsl',
+    after: 'missing-version-over-a-nested-version.fixed.xsl',
+  },
+  {
+    name: [
+      'should declare 1.0 over an extension element, an extension function',
+      'and a top-level element of another namespace, with --fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'missing-version-over-an-extension.xsl',
+    after: 'missing-version-over-an-extension.fixed.xsl',
+  },
+  {
+    name: [
+      'should declare 1.0 over white space in an element 1.0 keeps empty,',
+      'with --fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'missing-version-over-a-spaced-import.xsl',
+    after: 'missing-version-over-a-spaced-import.fixed.xsl',
+  },
+  {
     name: 'should drop an orphan mode with --fix-suggestions',
     flag: '--fix-suggestions',
     before: 'mode-or-priority-without-match.xsl',
@@ -623,6 +641,121 @@ const UNCHANGED = [
     name: 'cannot declare a version whose prefix the root binds nowhere',
     flag: '--fix-suggestions',
     sheet: 'missing-version-declared-below-the-root.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over an xsl:function',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-function.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over an xsl:sequence',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-sequence.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over an expression only 2.0 parses',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-conditional.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 on a package root',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-in-a-package.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over an xsl:iterate its xsl:fallback guards',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-fallback.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over an xsl:document',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-document.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over a call to upper-case',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-newer-function.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over an xsl:expand-text on a literal element',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-text-template.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over a use-when on a template',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-use-when.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over a version an inner template declares',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-template-version.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over an xsl:with-param in an xsl:apply-imports',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-an-imports-param.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over character data in an xsl:value-of',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-value-of-body.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over a mode of #current',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-current-mode.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over excluding #all prefixes',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-every-prefix.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over the xhtml output method',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-an-xhtml-method.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over an omitted standalone',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-an-omitted-standalone.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over an indent of true',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-boolean-indent.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over a terminate written as a value template',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-terminate-template.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over round with a precision',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-rounding-precision.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over key with a document to search',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-key-in-a-document.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over a call in the function namespace',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-library-call.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over an xsl:value-of lacking its select',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-bare-value-of.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over an empty xsl:next-match',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-next-match.xsl',
   },
   {
     name: 'cannot touch the file with --fix-dry-run',
@@ -927,11 +1060,55 @@ const DROPPED = [
 ]
 
 /**
- * Every row of the three tables above, in one list, so no two of them can be
+ * Cases where the stylesheet a fixing run leaves draws no error on the run
+ * after it, since a version the fix declares holds every construct the
+ * stylesheet uses (#1175).
+ * @type {Array.<{name: string, flag: string, sheet: string}>}
+ */
+const SETTLED = [
+  {
+    name: 'cannot leave a declared version refusing a plain stylesheet',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-in-stylesheet.xsl',
+  },
+  {
+    name: 'cannot leave a declared version refusing an xsl:function',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-function.xsl',
+  },
+  {
+    name: 'cannot leave a declared version refusing an xsl:sequence',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-sequence.xsl',
+  },
+  {
+    name: 'cannot leave a declared version refusing an expression',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-conditional.xsl',
+  },
+  {
+    name: 'cannot leave a declared version refusing what an inner 2.0 holds',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-nested-version.xsl',
+  },
+  {
+    name: 'cannot leave a declared version refusing an extension',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-an-extension.xsl',
+  },
+  {
+    name: 'cannot leave a declared version refusing a parameter it imports',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-an-imports-param.xsl',
+  },
+]
+
+/**
+ * Every row of the four tables above, in one list, so no two of them can be
  * seeded under the same name.
  * @type {Array.<{name: string, flag: string}>}
  */
-const ROWS = [...APPLIED, ...UNCHANGED, ...DROPPED]
+const ROWS = [...APPLIED, ...UNCHANGED, ...DROPPED, ...SETTLED]
 
 /**
  * The arguments a row's run takes: its flag, and the configuration it names
@@ -1040,6 +1217,19 @@ describe('fixer', function() {
     it(row.name, function() {
       assert.ok(
         !about(REPORTED.get(argued(row)), SEEDED.get(row)).includes(row.check),
+      )
+    })
+  })
+  SETTLED.forEach((row) => {
+    it(row.name, function() {
+      assert.deepEqual(
+        lint([{
+          file: SEEDED.get(row),
+          content: fs.readFileSync(SEEDED.get(row), 'utf-8'),
+        }], {preset: 'all'})
+          .filter((defect) => defect.severity === 'error')
+          .map((defect) => defect.name),
+        [],
       )
     })
   })

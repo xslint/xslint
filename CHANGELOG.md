@@ -19,6 +19,24 @@ publication date only; detailed notes begin with the Unreleased section.
   where `self::node()` is a type error. Options on a check that takes none, on
   a glob, or naming a key or value the check does not declare are reported and
   ignored (#1172).
+- Report an `xsl:import` that comes after another top-level element. Before
+  XSLT 3.0 every import must precede all other top-level elements,
+  `xsl:include` and user-defined data elements included. Saxon 9 refuses a
+  stylesheet that breaks the rule with XTSE0200, xsltproc refuses it too, and
+  no check reported it. The new `import-not-first` error judges a stylesheet
+  declaring a version below 3.0, since 3.0 dropped the rule, and leaves alone
+  an import, or an element in front of it, that a plain `use-when` may drop
+  (#1220).
+- Offer no `missing-version-in-stylesheet` suggestion on a stylesheet using
+  anything XSLT 1.0 does not define. The suggestion wrote `version="1.0"` onto
+  every stylesheet declaring none. One holding an `xsl:function` came out of
+  `--fix-suggestions` drawing `function-use-in-xslt-1` on the next run, and one
+  with an `xsl:package` root, an `xsl:iterate` or a `use-when` came out
+  refused or run another way with no report at all. The suggestion now checks
+  what that 1.0 would govern against XSLT 1.0 and XPath 1.0: their elements,
+  the attributes each requires or takes and the values it allows there, the
+  elements they keep empty, their functions with the arguments each takes, and
+  their syntax. It is withheld where anything falls outside them (#1175).
 - Stop `unabbreviated-axis` dropping `child::` before `attribute()`,
   `schema-attribute()`, `namespace-node()` and `document-node()`. Without an
   axis the first two take the attribute axis, `namespace-node()` the namespace

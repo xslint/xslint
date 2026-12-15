@@ -9,9 +9,10 @@
  * place so the pruning and the checks cannot part on which spelling counts
  * where. `excluded` is certain, and `src/validators/xsl-validator.js` prunes
  * what it answers for; `conditional` is the doubt left over, so a check whose
- * defect a `use-when` can take away stays quiet rather than guessing. It
- * never reads the condition: a literal true is too rare to earn a reading of
- * its own, and every other one is a processor's to answer (#1060).
+ * defect a `use-when` can take away stays quiet rather than guessing, and
+ * `plainly` is that doubt for a processor before 3.0, which reads no shadow.
+ * It never reads the condition: a literal true is too rare to earn a reading
+ * of its own, and every other one is a processor's to answer (#1060).
  */
 
 const {DECIMAL, MODERN, XSLT, since, versionOf} = require('./xsl-version')
@@ -87,6 +88,20 @@ const excluded = function(element) {
 }
 
 /**
+ * Whether a processor before 3.0 may leave the element out: it carries a plain
+ * `use-when` at a version that reads one. Shadows arrived with XSLT 3.0, so no
+ * such processor drops an element over a `_use-when`, and a check whose defect
+ * only it raises asks this (#1220).
+ * @param {Element} element - The element to judge
+ * @return {boolean} - True when whether it is compiled there is not ours to say
+ */
+const plainly = function(element) {
+  return Boolean(
+    spellings(element).plain && !beneath(versionOf(element), MODERN),
+  )
+}
+
+/**
  * Whether a processor may leave the element out: it carries a `use-when` in
  * a spelling its version is not known to ignore. What the condition says is
  * never read, a literal false being pruned before a check looks and anything
@@ -95,12 +110,11 @@ const excluded = function(element) {
  * @return {boolean} - True when whether it is compiled is not ours to say
  */
 const conditional = function(element) {
-  const {plain, shadowed} = spellings(element)
-  const version = versionOf(element)
-  return Boolean(shadowed) || Boolean(plain && !beneath(version, MODERN))
+  return Boolean(spellings(element).shadowed) || plainly(element)
 }
 
 module.exports = {
   conditional,
   excluded,
+  plainly,
 }

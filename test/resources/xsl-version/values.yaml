@@ -1,0 +1,135 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+- name: accepts a prefixed name where a qname stands
+  notation: qname
+  value: my:outline
+  accepted: true
+- name: refuses the current mode where a qname stands
+  notation: qname
+  value: "#current"
+  accepted: false
+- name: refuses a qname padded with white space
+  notation: qname
+  value: " outline "
+  accepted: false
+- name: accepts names spaced out where qnames stand
+  notation: qnames
+  value: " heading  my:body "
+  accepted: true
+- name: refuses a name ending in a colon among qnames
+  notation: qnames
+  value: "heading my:"
+  accepted: false
+- name: accepts an ncname as a value template's literal
+  notation: "{ ncname }!"
+  value: stylesheet
+  accepted: true
+- name: refuses a prefixed name where an ncname stands
+  notation: "{ ncname }!"
+  value: my:stylesheet
+  accepted: false
+- name: accepts a prefixed output method
+  notation: '"xml" | "html" | "text" | qname-but-not-ncname'
+  value: my:method
+  accepted: true
+- name: accepts a method among the literals
+  notation: '"xml" | "html" | "text" | qname-but-not-ncname'
+  value: text
+  accepted: true
+- name: refuses the xhtml output method
+  notation: '"xml" | "html" | "text" | qname-but-not-ncname'
+  value: xhtml
+  accepted: false
+- name: accepts the default namespace as an alias prefix
+  notation: 'prefix | "#default"!'
+  value: "#default"
+  accepted: true
+- name: accepts a plain alias prefix
+  notation: 'prefix | "#default"!'
+  value: out
+  accepted: true
+- name: refuses a prefixed name as an alias prefix
+  notation: 'prefix | "#default"!'
+  value: my:out
+  accepted: false
+- name: accepts the default namespace among excluded prefixes
+  notation: prefixes
+  value: "#default my  data"
+  accepted: true
+- name: refuses every prefix excluded at once
+  notation: prefixes
+  value: "#all"
+  accepted: false
+- name: accepts every name test 1.0 spells
+  notation: name-tests!
+  value: " * my:* item "
+  accepted: true
+- name: refuses a name test with a wildcard prefix
+  notation: name-tests!
+  value: "*:item"
+  accepted: false
+- name: accepts one character where a char stands
+  notation: char
+  value: ","
+  accepted: true
+- name: refuses two characters where a char stands
+  notation: char
+  value: ",,"
+  accepted: false
+- name: accepts a negative priority
+  notation: number
+  value: "-2.5"
+  accepted: true
+- name: accepts a number opening with its point
+  notation: number
+  value: ".5"
+  accepted: true
+- name: refuses a number in exponent form
+  notation: number
+  value: "1e2"
+  accepted: false
+- name: accepts a language tag as a value template's literal
+  notation: "{ nmtoken }"
+  value: en-GB
+  accepted: true
+- name: refuses a gap inside an nmtoken
+  notation: "{ nmtoken }"
+  value: e n
+  accepted: false
+- name: accepts an id spelled as an ncname
+  notation: id
+  value: main
+  accepted: true
+- name: refuses an id holding a colon
+  notation: id
+  value: my:main
+  accepted: false
+- name: accepts any text where a string stands
+  notation: string
+  value: "-//W3C//DTD XHTML 1.0 Strict//EN"
+  accepted: true
+- name: accepts any text where a uri reference stands
+  notation: uri-reference!
+  value: "common.xsl#part"
+  accepted: true
+- name: accepts any text where an expression stands
+  notation: node-set-expression
+  value: "//item[@kind = 'a']"
+  accepted: true
+- name: accepts a value template where the attribute takes one
+  notation: '{ "ascending" | "descending" }'
+  value: "{$order}"
+  accepted: true
+- name: refuses a literal outside a value template's alternatives
+  notation: '{ "ascending" | "descending" }'
+  value: up
+  accepted: false
+- name: refuses a value template where the attribute takes none
+  notation: '"yes" | "no"'
+  value: "{'no'}"
+  accepted: false
+- name: refuses true where yes or no stands
+  notation: '"yes" | "no"'
+  value: "true"
+  accepted: false

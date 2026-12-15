@@ -21,7 +21,7 @@ const {
   compileXPathToJavaScript, registerCustomXPathFunction,
 } = require('fontoxpath')
 const {nameOf, saidOf} = require('./expressions')
-const {conditional} = require('./conditions')
+const {conditional, plainly} = require('./conditions')
 const {normalized} = require('./tokens')
 const {numbered} = require('./xsl-version')
 
@@ -119,6 +119,16 @@ registerCustomXPathFunction(
 )
 
 /**
+ * `xslint:plainly-conditional`, the same question asked of a processor before
+ * 3.0, which reads a plain `use-when` alone and never a shadow (#1220).
+ */
+registerCustomXPathFunction(
+  {namespaceURI: FUNCTIONS, localName: 'plainly-conditional'},
+  ['node()'], 'xs:boolean',
+  (context, node) => plainly(node),
+)
+
+/**
  * Resolve prefix.
  * @param {string} prefix - Prefix itself
  * @return {null | string} - Resolved prefix
@@ -195,6 +205,7 @@ const satisfies = function(node, xpath) {
 }
 
 module.exports = {
+  STANDARD,
   PREFIXES,
   nodes,
   satisfies,
