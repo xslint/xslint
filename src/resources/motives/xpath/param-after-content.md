@@ -1,14 +1,10 @@
 # Param after content
 
-`xsl:param` declares a parameter of its `xsl:template` or `xsl:function`, so it
-must come first — before any variable, instruction, or literal result. A param
-that follows real content is invalid XSLT, which a processor rejects and XML
-well-formedness never catches, since the element is well-formed on its own.
-(An `xsl:context-item`, and other `xsl:param` siblings, are the only things
-allowed before it.)
-
-The check is report-only: moving the param ahead of the content is a
-structural reorder that waits on the full-fidelity parser (#228).
+A processor rejects an `xsl:param` that follows other content of its
+`xsl:template` or `xsl:function`, though the file is well-formed XML and
+nothing short of compiling it shows the fault. A parameter is declared before
+any variable, instruction or literal result: only an `xsl:context-item` and
+other `xsl:param` elements may stand ahead of it.
 
 Incorrect:
 

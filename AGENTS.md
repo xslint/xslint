@@ -107,6 +107,12 @@ in `ARCHITECTURE.md`.
   `Incorrect:`/`Correct:` pair of valid XSLT, in a hundred words of prose
   outside its code blocks. It never mentions a fix tier, `--fix`, or how the
   scanner works. A change to what a check flags updates its motive.
+- `test/motives.test.js` lints every motive example with its check alone. An
+  incorrect one draws the check, a correct one does not, and neither draws a
+  validation check other than its own. A fragment is read inside a 3.0
+  stylesheet, so a check needing another version spells its root, and a
+  `<!-- a.xsl -->` line starts a module. An incorrect example that cannot draw
+  its check alone puts its motive on `TETHERED` there, beside why.
 - A check carries no `mature:` and no `nursery:`. Defects come from a corpus
   run or a user, never from an audit.
 - Then run `npx grunt checks`, `npm test`, `npm run coverage`, and

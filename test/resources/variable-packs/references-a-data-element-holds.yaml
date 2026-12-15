@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: undefined-variable
+found:
+  amount: 4
+  positions: [ [ 16, 18 ], [ 17, 46 ], [ 18, 11 ], [ 19, 20 ] ]
+  fixes: [ null, null, null, null ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xd="http://www.oxygenxml.com/ns/doc/xsl" xmlns:doc="urn:doc" version="3.0">
+    <xd:doc>
+      <xd:desc>A caller passes the heading, as in:</xd:desc>
+      <xd:pre>
+        <xsl:value-of select="concat($heading, $rule, $heading)"/>
+      </xd:pre>
+    </xd:doc>
+    <doc:example href="{$base}/{$path}" xsl:expand-text="yes">
+      <xsl:variable name="shown" select="$hidden"/>
+      <p title="{$untitled}" _title="{$retitled}">{$shown}{$nowhere}</p>
+      <q><![CDATA[{$quoted}]]></q>
+      <xsl:value-of _select="$shadowed"/>
+    </doc:example>
+    <xsl:template match="/" expand-text="yes">
+      <out title="{$title}">
+        <xsl:value-of select="count(item[@id = $wanted])"/>
+        <p>{$caption}</p>
+        <q><![CDATA[{$quote}]]></q>
+      </out>
+    </xsl:template>
+  </xsl:stylesheet>

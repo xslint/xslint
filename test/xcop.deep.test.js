@@ -52,6 +52,8 @@ const UNFORMATTED = [
   'namespace-packs/namespace-a-shadow-extension.yaml',
   'namespace-packs/namespace-a-simplified-stylesheet-carries.yaml',
   'namespace-packs/namespace-all-excluded-in-xslt-1.yaml',
+  'namespace-packs/namespace-an-exslt-function-carries-in-xslt-1.yaml',
+  'namespace-packs/namespace-an-exslt-function-holds-in-xslt-2.yaml',
   'namespace-packs/namespace-an-extension-below-the-root-in-xslt-1.yaml',
   'namespace-packs/namespace-an-extension-declared-below-the-root.yaml',
   'namespace-packs/namespace-an-extension-on-a-root-in-xslt-1.yaml',

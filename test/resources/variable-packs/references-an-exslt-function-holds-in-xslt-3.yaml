@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: undefined-variable
+found:
+  amount: 1
+  positions: [ [ 9, 17 ] ]
+  fixes: [ null ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:func="http://exslt.org/functions" xmlns:my="urn:my" extension-element-prefixes="func" exclude-result-prefixes="my" version="3.0">
+    <func:function name="my:scaled">
+      <xsl:param name="value"/>
+      <xsl:variable name="scaled" select="$value * $factor + $offset - $factor"/>
+      <func:result select="$scaled"/>
+    </func:function>
+    <xsl:template match="/">
+      <out size="{$size}"/>
+    </xsl:template>
+  </xsl:stylesheet>

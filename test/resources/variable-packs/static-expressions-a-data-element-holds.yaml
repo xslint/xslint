@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: undefined-variable
+found:
+  amount: 7
+  positions:
+    - [ 5, 24 ]
+    - [ 8, 30 ]
+    - [ 8, 41 ]
+    - [ 8, 51 ]
+    - [ 9, 29 ]
+    - [ 10, 48 ]
+    - [ 10, 30 ]
+  fixes: [ null, null, null, null, null, null, null ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xd="http://www.oxygenxml.com/ns/doc/xsl" xmlns:doc="urn:doc" version="3.0">
+    <xd:doc>
+      <xd:pre>
+        <p xsl:use-when="$debug"/>
+      </xd:pre>
+    </xd:doc>
+    <doc:example xsl:use-when="$draft and $proof or $draft">
+      <xsl:value-of use-when="$verbose" select="$hidden"/>
+      <xsl:value-of _use-when="$trace" _select="{$field}"/>
+    </doc:example>
+    <doc:note xsl:_use-when="{$ignored}">x</doc:note>
+    <xsl:template match="/">
+      <out/>
+    </xsl:template>
+  </xsl:stylesheet>

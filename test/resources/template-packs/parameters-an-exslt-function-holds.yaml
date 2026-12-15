@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: undefined-template-parameter
+found:
+  amount: 1
+  positions: [ [ 12, 7 ] ]
+  fixes: [ null ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:func="http://exslt.org/functions" xmlns:my="urn:my" extension-element-prefixes="func" exclude-result-prefixes="my" version="2.0">
+    <func:function name="my:label">
+      <func:result>
+        <xsl:call-template name="heading">
+          <xsl:with-param name="size" select="2"/>
+        </xsl:call-template>
+      </func:result>
+    </func:function>
+    <xsl:template match="/">
+      <xsl:call-template name="heading">
+        <xsl:with-param name="lang" select="'en'"/>
+      </xsl:call-template>
+    </xsl:template>
+    <xsl:template name="heading">
+      <xsl:param name="level"/>
+      <h1/>
+    </xsl:template>
+  </xsl:stylesheet>

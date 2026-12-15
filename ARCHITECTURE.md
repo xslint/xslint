@@ -123,10 +123,8 @@ difference.
 
 ### Adding a check
 
-- **xpath rule**: `checks/xpath/<name>.yaml` and
-  `test/resources/xpath-packs/<name>.yaml`.
-- **corpus rule**: `checks/corpus/<name>.yaml` and
-  `test/resources/corpus-packs/<name>.yaml`.
+- **xpath rule**: `checks/xpath/<name>.yaml` and `test/resources/xpath-packs/<name>.yaml`.
+- **corpus rule**: `checks/corpus/<name>.yaml` and `test/resources/corpus-packs/<name>.yaml`.
 - **format check**: a `src/linters/<name>-linter.js` wired into `LINTERS` or
   `EXPRESSION_LINTERS`, with a YAML tuning `severity` and `message`. It detects
   on the tree: `gathered(found, kinds)` for the nodes it is about, `textOf` and
@@ -172,12 +170,14 @@ test; `test/conformance.test.js` enforces the name, the motive and the pack.
   Cover it with a `test/resources/fix/<name>.xsl` and `.fixed.xsl` pair
   (generated with `--fix`) and rows in `test/fixer.deep.test.js`'s
   `APPLIED`/`UNCHANGED`/`DROPPED`. A fix that needs structural editing waits for
-  the full-fidelity parser (#228).
+  the full-fidelity parser (#460).
 - **Motive.** Lead with the concrete harm, then an `Incorrect:`/`Correct:` pair
   of valid XSLT, in a hundred words of prose outside code blocks. Never name a
   fix tier, `--fix`, or report-only, never describe internals, and keep the
   prose true to the selector: no "such as" for a closed list, no "root
-  template" for any `/`-prefixed match.
+  template" for any `/`-prefixed match. `test/motives.test.js` lints each
+  example with its check alone, reading a fragment inside a 3.0 stylesheet and
+  starting a module at a `<!-- a.xsl -->` line.
 
 ## Test packs
 
@@ -265,7 +265,7 @@ left-most, then the wider, wins, and the other waits for the next run.
 | `src/booleans.js` | `coerced` and `unwrapped`: where only an effective boolean value is taken |
 | `src/expressions.js` | `enclosed`, `staticOf`, `saidOf`, `attributeOf`, `nameOf`, `resolvable` |
 | `src/tokens.js` | Positioned XPath lexer (`tokenized`, `TOKENS`); `GAP`, `TRIVIA`, `OPAQUE`, `NAMED`, `unquoted`, `normalized` |
-| `src/grammar.js` | 1939 lines: `parsed` and `matched`, the XPath 3.1 and pattern grammars as recursive descent, at the version in force |
+| `src/grammar.js` | 1953 lines: `parsed` and `matched`, the XPath 3.1 and pattern grammars as recursive descent, at the version in force |
 | `src/syntax.js` | The door between a record and its parse: `parseOf`, `isValid`, `raised`, `gathered`, `textOf`, `calls`, `filters` |
 | `src/import-graph.js` | Resolves `xsl:import`/`xsl:include` hrefs: `importsOf`, `graphOf`, and `superseded`, the DITA-OT templates a generated module stands beside |
 | `src/fixers.js` | Maps a declarative check to a `node => fix` builder |

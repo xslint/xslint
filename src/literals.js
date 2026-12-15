@@ -7,9 +7,10 @@
  * Which elements of a stylesheet are literal result elements, copying the
  * namespaces in scope into the output, and whether any does so unexcluded.
  * Both `leaking-result-namespace` and `redundant-namespace-declarations` ask
- * it, and a linter requires no other (#1174). `undefined-named-template` asks
- * `documentary` too, since no processor compiles a call inside top-level data
- * (#208).
+ * it, and a linter requires no other (#1174). `undefined-named-template`,
+ * `undefined-template-parameter` and `undefined-variable` ask `documentary`
+ * too, since no processor compiles a call inside top-level data, nor a
+ * reference there that the static phase does not read (#208, #1306).
  */
 
 const {GAPS} = require('./tokens')
@@ -19,6 +20,8 @@ const {XSLT, since, versionOf} = require('./xsl-version')
  * Whether the element is data a processor never instantiates: top-level data
  * or inside it, a non-XSLT child of an XSLT root such as an oXygen `doc:doc`
  * block (#1006), or the inline schema of an `xsl:import-schema` (#1174).
+ * Below 2.0 a child in an extension namespace is code: xsltproc compiles an
+ * EXSLT `func:function`, which Saxon ignores at every version (#1306).
  * @param {Element} element - Element to test
  * @return {boolean} - True for data outside every sequence constructor
  */
@@ -32,7 +35,8 @@ const documentary = function(element) {
       top.localName === 'import-schema')
   }
   return xsl.documentElement.namespaceURI === XSLT &&
-    (schema || top.namespaceURI !== XSLT)
+    (schema || (top.namespaceURI !== XSLT &&
+      (since(versionOf(top), '2.0') || !instructed(top))))
 }
 
 /**
@@ -112,17 +116,26 @@ const along = function(element, test) {
 }
 
 /**
+ * Whether the element stands in an extension namespace, its prefix one an
+ * `extension-element-prefixes` on itself or an ancestor names.
+ * @param {Element} element - Element to test
+ * @return {boolean} - True for an extension element
+ */
+const instructed = function(element) {
+  return along(element, (node) =>
+    listOf(node, 'extension-element-prefixes').includes(element.prefix))
+}
+
+/**
  * Whether the element is a literal result element, copied into the output
  * with the namespaces in scope: a non-XSLT element that is not data, and not
- * an extension instruction, whose prefix an `extension-element-prefixes` on
- * itself or an ancestor names.
+ * an extension instruction.
  * @param {Element} element - Element to test
  * @return {boolean} - True for a literal result element
  */
 const literal = function(element) {
   return element.namespaceURI !== XSLT && !documentary(element) &&
-    !along(element, (node) =>
-      listOf(node, 'extension-element-prefixes').includes(element.prefix))
+    !instructed(element)
 }
 
 /**

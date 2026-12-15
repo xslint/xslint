@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: invalid-xpath-expression
+found:
+  amount: 9
+  positions: [ [ 3, 39 ], [ 4, 29 ], [ 5, 52 ], [ 6, 38 ], [ 7, 31 ], [ 8, 34 ], [ 9, 33 ], [ 10, 26, syntax-newer-than-xslt-version ], [ 16, 32 ] ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:my" version="1.0">
+    <xsl:key name="codes" match="my:list:*" use="@code"/>
+    <xsl:template match="list/*:my:item">
+      <xsl:value-of select="count(preceding-sibling::*:my:item[@code]) + 1"/>
+      <xsl:value-of select="concat(my:a:*, *:my:b, @my:c:*)"/>
+      <xsl:number count="child::*:my:item"/>
+      <out title="{@code} {@my:code:*}"/>
+      <xsl:copy-of select="child::*:my:entry"/>
+      <xsl:copy-of select="*:entry"/>
+      <xsl:if test="my:item and not(my:*) and @my:* and child::my:item">
+        <xsl:value-of select="* | my:* | @my:*"/>
+        <xsl:value-of select="2*my:item + count(*) * 2"/>
+      </xsl:if>
+    </xsl:template>
+    <xsl:template match="@my:code:*">
+      <xsl:copy-of select="."/>
+    </xsl:template>
+    <xsl:template match="my:* | * | @my:* | child::my:item">
+      <xsl:copy-of select="my:item/*"/>
+    </xsl:template>
+  </xsl:stylesheet>
