@@ -27,6 +27,13 @@ publication date only; detailed notes begin with the Unreleased section.
   declaring a version below 3.0, since 3.0 dropped the rule, and leaves alone
   an import, or an element in front of it, that a plain `use-when` may drop
   (#1220).
+- Report an empty `xsl:fallback`. A processor lacking the extension element or
+  newer instruction around it then writes nothing there and says nothing.
+  Without the fallback, Saxon stops on an unknown extension element with
+  XTDE1450, and xsltproc stops too. The new `empty-fallback` warning, in the
+  `recommended` preset, reads whitespace, comments and processing instructions
+  as empty, and leaves alone whitespace that `xml:space="preserve"` outputs
+  (#1058).
 - Offer no `missing-version-in-stylesheet` suggestion on a stylesheet using
   anything XSLT 1.0 does not define. The suggestion wrote `version="1.0"` onto
   every stylesheet declaring none. One holding an `xsl:function` came out of

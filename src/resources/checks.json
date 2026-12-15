@@ -262,6 +262,12 @@
         "preset": "recommended",
         "message": "An instruction element such as xsl:for-each or xsl:if has no content. Add content or remove the empty element."
       },
+      "empty-fallback": {
+        "xpath": "//xsl:fallback[not(*) and xslint:normalize-space(.) = \"\" and not(text()[ancestor::*[@xml:space][1]/@xml:space = 'preserve'])]",
+        "severity": "warning",
+        "preset": "recommended",
+        "message": "This xsl:fallback is empty, so a processor lacking its parent instruction outputs nothing and reports nothing. Add an xsl:message or replacement output, or remove the element."
+      },
       "empty-variable": {
         "xpath": "//xsl:variable[not(@select) and not(@_select) and not(node()) and (not(@as or @_as) or xslint:version(.) < 2.0)]",
         "severity": "warning",
