@@ -190,6 +190,11 @@
         "preset": "recommended",
         "message": "An xsl:call-template names a template the stylesheet does not declare. Declare a template of that name, or correct the name to one declared."
       },
+      "undefined-template-parameter": {
+        "severity": "error",
+        "preset": "recommended",
+        "message": "An xsl:with-param names a parameter the called template does not declare. Correct the name, or declare an xsl:param of that name in the template."
+      },
       "undefined-variable": {
         "severity": "error",
         "preset": "recommended",
