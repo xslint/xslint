@@ -145,8 +145,8 @@
   that has shipped for decades.</p>
 
   <h2>Checks</h2>
-  <p>72 checks, each with its rationale. A run reports the
-  34 marked
+  <p>73 checks, each with its rationale. A run reports the
+  35 marked
   <span class="preset-recommended">recommended</span> unless asked for
   <code>--preset all</code>: what a processor refuses, and the dead code whose
   report is almost never wrong.</p>
@@ -459,6 +459,12 @@
     <td>format</td>
     <td><span class="severity-warning">warning</span> <span class="fix-safe">safe fix</span></td>
     <td>count(...) is compared with 0 to test existence, which walks the whole sequence. Test existence directly instead (exists()/empty() on XSLT 2.0+, boolean()/not() on 1.0).</td>
+  </tr>
+  <tr>
+    <td><a href="checks/duplicate-global-binding.html">duplicate-global-binding</a></td>
+    <td>format</td>
+    <td><span class="severity-error">error</span> <span class="preset-recommended">recommended</span></td>
+    <td>A global xsl:variable or xsl:param repeats a name another binding holds at the same import precedence. Rename or remove one of them.</td>
   </tr>
   <tr>
     <td><a href="checks/leaking-result-namespace.html">leaking-result-namespace</a></td>
