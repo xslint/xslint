@@ -1,12 +1,11 @@
 # Duplicate global binding
 
-Every XSLT version forbids binding one global name twice at one import
-precedence. From XSLT 2.0 it is static error `XTSE0630`, which Saxon raises for
-1.0 too. Under 1.0, xsltproc refuses two variables, even below an importer
-binding the name, and a parameter sharing a variable's name ignores what the
-caller passes. An included module stands at its includer's precedence, so
-including one twice binds its names twice. Keep one binding, or drop the
-repeated include.
+XSLT 1.0 forbids binding a global name twice at one import precedence. From 2.0
+it is static error `XTSE0630` unless a binding of the name stands higher, and
+Saxon judges 1.0 that way too. xsltproc refuses two variables even then; with a
+param beside a variable, which value wins, if any, depends on where the pair
+stands. Including a module twice binds its names twice, since it shares its
+includer's precedence. Keep one binding, or drop the repeated include.
 
 Incorrect:
 
@@ -35,5 +34,5 @@ Correct:
 </xsl:stylesheet>
 ```
 
-Left alone are a module no entry holds, a tree reaching past the linted
-files, and a binding a `use-when` may drop.
+Left alone: modules no entry holds, trees reaching past the linted files, and
+bindings a `use-when` may drop.

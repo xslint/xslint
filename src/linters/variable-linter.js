@@ -23,7 +23,7 @@ const {holding, named} = require('../tree')
 const {metaOf, suppressed, defect} = require('../checks')
 const {conditional} = require('../conditions')
 const {TOKENS, TRIVIA} = require('../tokens')
-const {MODERN, XSLT, since, versionOf} = require('../xsl-version')
+const {DECIMAL, MODERN, XSLT, since, versionOf} = require('../xsl-version')
 const {logger} = require('../logger')
 const path = require('path')
 
@@ -371,24 +371,41 @@ const repeated = function(bindings) {
 }
 
 /**
+ * Whether `redundant-import` reports the fault already: an include whose own
+ * module pulls the same module in by another `xsl:include` or `xsl:import`,
+ * which leaves one defect to each fault.
+ * @param {Element} element - Where a clash is reported
+ * @param {Map.<Element, string>} targets - The module each pull names
+ * @return {boolean} - True when the other check reports it
+ */
+const redundant = function(element, targets) {
+  return xslt(element, ['include']) &&
+    Array.from(element.parentNode.childNodes).some((sibling) =>
+      sibling !== element && targets.get(sibling) === targets.get(element))
+}
+
+/**
  * The clashes a whole tree holds at one import precedence. From XSLT 2.0 a
  * binding of the name standing higher excuses one; under XSLT 1.0 xsltproc
- * still refuses a redefinition, so a tree whose entry declares 1.0 answers
- * for those. Levels are read from the highest precedence down, so what
- * stands higher than a level is everything read before it.
+ * still refuses a redefinition, so a tree whose entry declares a version
+ * below 2.0 answers for those, and one declaring none or no decimal does not
+ * (#851). Levels are read from the highest precedence down.
  * @param {string} entry - The entry point of the tree
  * @param {object} held - The corpus, and the levels read, as `levelOf` takes
  * @return {Array.<{element: Element, wording: string}>} - The clashes
  */
 const clashesOf = function(entry, held) {
   const higher = new Set()
-  const strict = !since(versionOf(held.documents.get(entry)), MODERN)
+  const version = versionOf(held.documents.get(entry))
+  const strict = DECIMAL.test(version) && !since(version, MODERN)
   return rankedOf(entry, true, [entry], held).reverse()
     .flatMap(({level, sure}) => {
       let clashing = []
       if (sure) {
-        clashing = repeated(level.bindings).filter(({name, redefinition}) =>
-          !higher.has(name) || (strict && redefinition))
+        clashing = repeated(level.bindings)
+          .filter(({name, redefinition}) =>
+            !higher.has(name) || (strict && redefinition))
+          .filter(({element}) => !redundant(element, held.targets))
       }
       level.bindings.forEach(({name}) => higher.add(name))
       return clashing

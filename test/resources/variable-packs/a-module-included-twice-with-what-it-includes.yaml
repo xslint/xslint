@@ -4,7 +4,7 @@
 pack: duplicate-global-binding
 found:
   amount: 1
-  positions: [ [ 0, 4, 3 ] ]
+  positions: [ [ 2, 3, 3 ] ]
   fixes: [ null ]
   wordings: [ included ]
 inputs:
@@ -12,7 +12,7 @@ inputs:
     <?xml version="1.0"?>
     <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
       <xsl:include href="file1.xsl"/>
-      <xsl:include href="file1.xsl"/>
+      <xsl:include href="file2.xsl"/>
       <xsl:template match="/">
         <xsl:value-of select="$depth"/>
       </xsl:template>
@@ -20,7 +20,17 @@ inputs:
   - |-
     <?xml version="1.0"?>
     <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
-      <xsl:include href="file2.xsl"/>
+      <xsl:include href="file3.xsl"/>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:include href="file3.xsl"/>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:include href="file4.xsl"/>
     </xsl:stylesheet>
   - |-
     <?xml version="1.0"?>
