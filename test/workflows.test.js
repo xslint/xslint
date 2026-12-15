@@ -8,12 +8,12 @@
  * they read with. A reporter whose token cannot write is a gate heard by
  * nobody: both nightlies and `deps-sentinel.yml` died that way (#826, #856),
  * and a job's `permissions:` revokes every scope it leaves out, so `WRITES`
- * and `READS` hold each action to the scope it needs, red from both sides.
- * Each reporter names a label of its own, so two schedules never pool in one
- * issue (#884). The `up` job must reach every version the README pins (#897),
- * each stamp must reach exactly one placeholder in `src/version.js` (#917),
- * every release-notes command names a title (#919), and the suite runs in
- * front of the stamp, which would otherwise blind those gates (#946).
+ * and `READS` hold each action, and each `gh` command on the workflow's own
+ * token, to the scope it needs, red from both sides (#860). Each reporter
+ * names a label of its own, so two schedules never pool in one issue (#884).
+ * The `up` job must reach every version the README pins (#897), each stamp
+ * exactly one placeholder in `src/version.js` (#917), every release-notes
+ * command names a title (#919), and the suite runs before the stamp (#946).
  */
 
 const {GAP, WHITESPACE} = require('../src/tokens')
@@ -38,26 +38,33 @@ const WORKFLOWS = path.resolve(__dirname, '..', '.github', 'workflows')
 const REPORTER = 'jayqi/failed-build-issue-action'
 
 /**
- * Each action that writes to this repository rather than reading it, against
- * the scope GitHub's own token needs before it can. A token is granted `read`
- * unless a workflow says otherwise, so such an action either carries a
- * `permissions` block or dies on `Resource not accessible by integration` —
- * a step failing inside a job only a failure runs, quiet outside it (#826).
- * @type {{[action: string]: string}}
+ * Each action, and each `gh` command on the workflow's own token, that writes
+ * to this repository rather than reading it, against the scope the token needs
+ * before it can. A token is granted `read` unless a workflow says otherwise,
+ * so such a step stands under a `permissions` block or dies on `Resource not
+ * accessible by integration`, quiet in a job only a failure runs (#826, #860).
+ * @type {{[run: string]: string}}
  */
 const WRITES = {
   [REPORTER]: 'issues',
   'maxonfjvipon/deps-sentinel-action': 'pull-requests',
+  'peaceiris/actions-gh-pages': 'contents',
+  'gh release create': 'contents',
+  'gh release edit': 'contents',
 }
 
 /**
- * Each action that reads this repository through the same token, against the
- * scope it needs. A job declaring nothing is granted every scope at `read` and
- * needs no entry; one declaring a block is granted nothing but what it names,
- * so a scope written for one step revokes what another was reading with (#856).
- * @type {{[action: string]: string}}
+ * Each action, and each `gh` command, that reads this repository through the
+ * same token, against the scope it needs. A job declaring nothing is granted
+ * every scope at `read`; one declaring a block is granted nothing but what it
+ * names, so a scope written for one step revokes what another was reading
+ * with (#856).
+ * @type {{[run: string]: string}}
  */
-const READS = {'actions/checkout': 'contents'}
+const READS = {
+  'actions/checkout': 'contents',
+  'gh release view': 'contents',
+}
 
 /**
  * What a job may do with one scope — `write`, `read` or `none`. A job
@@ -85,27 +92,84 @@ const granting = function(workflow, job) {
 }
 
 /**
+ * The workflow's own token, however a step spells it: the one token whose
+ * scopes a `permissions:` block declares. A `gh` call on any other, the
+ * `DISPATCH_TOKEN` a release dispatches with say, spends what that token
+ * grants, and neither table holds it (#860).
+ * @type {RegExp}
+ */
+const OWN = new RegExp(
+  `^[$][{][{]${GAP}*(?:github[.]token|secrets[.]GITHUB_TOKEN)${GAP}*[}][}]$`,
+  'i',
+)
+
+/**
+ * One `gh` command, as the command and the subcommand naming what it does to
+ * the API: `release view` reads, `release edit` writes, and what follows them
+ * says only which release. A word ends where whitespace does, so a tag or a
+ * path standing in its place is no subcommand.
+ * @type {RegExp}
+ */
+const CALLING = new RegExp(
+  [
+    `(?<![^${WHITESPACE}(|;&\`])gh`,
+    `${GAP}+([a-z][a-z-]*)(?![^${WHITESPACE}])`,
+    `(?:${GAP}+([a-z][a-z-]*)(?![^${WHITESPACE}]))?`,
+  ].join(''),
+  'g',
+)
+
+/**
+ * Every `gh` command a job's steps call on the workflow's own token, read as
+ * the runner and `gh` read it: a step's `env` over its job's over its
+ * workflow's, and `GH_TOKEN` over `GITHUB_TOKEN`. A step binding neither
+ * leaves `gh` refusing to run before any scope is asked of it.
+ * @param {object} workflow - The whole workflow, parsed
+ * @param {object} job - One job standing in it
+ * @return {Array.<string>} - Each command, as `gh` and the words naming it
+ */
+const called = function(workflow, job) {
+  return (job.steps ?? [])
+    .filter((step) => {
+      const env = {...workflow.env, ...job.env, ...step.env}
+      return OWN.test(env.GH_TOKEN ?? env.GITHUB_TOKEN ?? '')
+    })
+    .flatMap((step) => Array.from(
+      (step.run ?? '').replaceAll('\\\n', ' ').matchAll(CALLING),
+    ))
+    .map((found) => ['gh', found[1], found[2]]
+      .filter((word) => word !== undefined)
+      .join(' '))
+}
+
+/**
  * Every job of every workflow, each knowing where it stands, which actions its
- * steps run, what it may write and which label it reports under. A permission
- * is granted to a job and needed by a step, so neither half answers on its own.
- * @type {Array.<{where: string, uses: Array.<string>, labels: Array.<string>,
- *   granted: function(string): string}>}
+ * steps use and which `gh` commands they call on the workflow's own token,
+ * what it may write and which label it reports under. A permission is granted
+ * to a job and needed by a step, so neither half answers on its own.
+ * @type {Array.<{where: string, runs: Array.<string>, calls: Array.<string>,
+ *   labels: Array.<string>, granted: function(string): string}>}
  */
 const JOBS = allFilesFrom(WORKFLOWS)
   .filter((file) => file.endsWith('.yml'))
   .flatMap((file) => {
     const workflow = yaml.parsedFromFile(file)
-    return Object.entries(workflow.jobs).map((entry) => ({
-      where: `${path.basename(file)}:${entry[0]}`,
-      uses: (entry[1].steps ?? [])
-        .map((step) => step.uses)
-        .filter((action) => action !== undefined)
-        .map((action) => action.split('@')[0]),
-      labels: (entry[1].steps ?? [])
-        .filter((step) => (step.uses ?? '').split('@')[0] === REPORTER)
-        .map((step) => (step.with ?? {})['label-name'] ?? ''),
-      granted: granting(workflow, entry[1]),
-    }))
+    return Object.entries(workflow.jobs).map((entry) => {
+      const calls = called(workflow, entry[1])
+      return {
+        where: `${path.basename(file)}:${entry[0]}`,
+        runs: (entry[1].steps ?? [])
+          .map((step) => step.uses)
+          .filter((action) => action !== undefined)
+          .map((action) => action.split('@')[0])
+          .concat(calls),
+        calls: calls,
+        labels: (entry[1].steps ?? [])
+          .filter((step) => (step.uses ?? '').split('@')[0] === REPORTER)
+          .map((step) => (step.with ?? {})['label-name'] ?? ''),
+        granted: granting(workflow, entry[1]),
+      }
+    })
   })
 
 /**
@@ -364,21 +428,21 @@ const RELEASED = RELEASE.jobs.release.steps.map((step) => ({
 describe('workflows', function() {
   it('grants every job the scope its own steps write with', function() {
     assert.deepEqual(
-      JOBS.filter((job) => job.uses.some(
-        (action) => action in WRITES && job.granted(WRITES[action]) !== 'write',
+      JOBS.filter((job) => job.runs.some(
+        (run) => run in WRITES && job.granted(WRITES[run]) !== 'write',
       )).map((job) => job.where),
       [],
       [
-        'a job runs an action that writes to this repository and is granted',
-        'no scope to write with, so the step dies where it tries and',
-        'whatever it stood there to report goes unreported',
+        'a job runs an action or a gh command that writes to this repository',
+        'and is granted no scope to write with, so the step dies where it',
+        'tries and whatever it stood there to do goes undone',
       ].join(' '),
     )
   })
   it('leaves every job the scope its own steps read with', function() {
     assert.deepEqual(
-      JOBS.filter((job) => job.uses.some(
-        (action) => action in READS && job.granted(READS[action]) === 'none',
+      JOBS.filter((job) => job.runs.some(
+        (run) => run in READS && job.granted(READS[run]) === 'none',
       )).map((job) => job.where),
       [],
       [
@@ -388,6 +452,20 @@ describe('workflows', function() {
       ].join(' '),
     )
   })
+  it('names every gh command a job calls on the workflow\'s own token',
+    function() {
+      assert.deepEqual(
+        JOBS.flatMap((job) => job.calls
+          .filter((call) => !(call in WRITES) && !(call in READS))
+          .map((call) => `${job.where}: ${call}`)),
+        [],
+        [
+          'cannot call gh on the workflow\'s own token with a command neither',
+          'WRITES nor READS names, the scope it spends held to nothing, so a',
+          'block narrowed past it stays green until the call dies (#860)',
+        ].join(' '),
+      )
+    })
   it('names the label every reporting job files its own issue under',
     function() {
       assert.deepEqual(
@@ -415,15 +493,15 @@ describe('workflows', function() {
       ].join(' '),
     )
   })
-  it('holds no action the tree has stopped running', function() {
+  it('holds no action or command the tree has stopped running', function() {
     assert.deepEqual(
       Object.keys(WRITES).concat(Object.keys(READS)).filter(
-        (action) => !JOBS.some((job) => job.uses.includes(action)),
+        (run) => !JOBS.some((job) => job.runs.includes(run)),
       ),
       [],
       [
-        'an action named here is run by no job, so the scope it is held to',
-        'stands for nothing and this list reads like a rule in force',
+        'an action or a command named here is run by no job, so the scope it',
+        'is held to stands for nothing and this list reads like a rule in force',
       ].join(' '),
     )
   })
