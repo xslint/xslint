@@ -350,6 +350,8 @@ describe('motives', function() {
       'stray.md', ['example 2 holds text above its first module']],
     ['nothing in fragments each set where what it holds belongs',
       'function-template-is-not-child-of-stylesheet', 'placed.md', []],
+    ['nothing in a literal element named like a declaration',
+      'stylesheet-has-no-templates', 'literal.md', []],
   ]) {
     it(`finds ${what}`, function() {
       const {quiet, faults} = departuresOf(
