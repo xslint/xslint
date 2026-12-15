@@ -5,12 +5,14 @@
 
 const {deletion, escaped, substitution} = require('./fixes')
 const {
-  CONTENT, ELEMENTS, FUNCTIONS, KNOWN, LITERALS, XSLT, rowsOf,
+  CONTENT, ELEMENTS, FUNCTIONS, KNOWN, LITERALS, XSLT,
+  accepts, admits, required, rowsOf,
 } = require('./xsl-version')
 const {expressionsOf} = require('./attributes')
 const {calls, gathered, isValid, raised, tokensOf} = require('./syntax')
 const {holding} = require('./tree')
 const {normalized} = require('./tokens')
+const {STANDARD} = require('./xpath')
 
 /**
  * The version `missing-version-in-stylesheet` declares, the oldest this tool
@@ -88,14 +90,14 @@ const governed = function(element) {
 }
 
 /**
- * Whether an element carries a name XSLT 1.0 does not define: an XSLT
- * element's own name, or an attribute of it in no namespace, or an attribute
- * in the XSLT namespace on any other element. Whatever stands in another
- * namespace is result content or an extension, which 1.0 allows (§2.1, §14).
+ * The rows XSLT 1.0 writes an element's attributes in, and the namespace those
+ * attributes stand in: none on an XSLT element, the XSLT namespace on a
+ * literal result element (§2.1, §7.1.1). An XSLT element 1.0 does not define
+ * has no row.
  * @param {Element} element - An element a declared 1.0 would govern
- * @return {boolean} - True when 1.0 leaves one of its names undefined
+ * @return {{rows: Array.<object>, space: string}} - Its rows and namespace
  */
-const foreign = function(element) {
+const defined = function(element) {
   let rows = rowsOf(LITERALS, OLDEST)
   let space = XSLT
   if (element.namespaceURI === XSLT) {
@@ -104,9 +106,42 @@ const foreign = function(element) {
       .map((row) => row[element.localName])
     space = ''
   }
+  return {rows, space}
+}
+
+/**
+ * Whether an element carries what XSLT 1.0 does not define: an XSLT element
+ * 1.0 lacks, or an attribute in the namespace `defined` gives that no row names
+ * or whose value its row refuses. Whatever stands in another namespace is
+ * result content or an extension, which 1.0 allows (§2.1, §14).
+ * @param {Element} element - An element a declared 1.0 would govern
+ * @return {boolean} - True when 1.0 leaves something it carries undefined
+ */
+const foreign = function(element) {
+  const {rows, space} = defined(element)
   return rows.length === 0 || Array.from(element.attributes).some(
-    (attribute) => (attribute.namespaceURI ?? '') === space &&
-      !rows.flat().includes(attribute.localName),
+    (attribute) => (attribute.namespaceURI ?? '') === space && !rows.some(
+      (row) => Object.hasOwn(row, attribute.localName) &&
+        accepts(row[attribute.localName], attribute.value),
+    ),
+  )
+}
+
+/**
+ * Whether an element lacks an attribute XSLT 1.0 requires of it (Appendix B),
+ * such as the `select` of an `xsl:value-of`, which 2.0 made optional. The
+ * root's `version` is the one the fix writes, so it never counts.
+ * @param {Element} element - An element a declared 1.0 would govern
+ * @param {Element} root - The root element of the stylesheet
+ * @return {boolean} - True when a required attribute is missing
+ */
+const unmet = function(element, root) {
+  const {rows, space} = defined(element)
+  return rows.flatMap(
+    (row) => Object.keys(row).filter((name) => required(row[name])),
+  ).some(
+    (name) => !element.hasAttributeNS(space, name) &&
+      (element !== root || name !== 'version'),
   )
 }
 
@@ -130,18 +165,26 @@ const overfilled = function(element) {
 }
 
 /**
- * Whether a call names a function of the default namespace that XPath 1.0 and
- * XSLT 1.0 do not define. A name in another namespace calls an extension
- * function, which 1.0 allows (§14.2).
+ * Whether a call names a function XPath 1.0 and XSLT 1.0 lack, or passes it a
+ * number of arguments its prototype refuses. A prefixed name calls an
+ * extension function, which 1.0 allows (§14.2), unless its namespace is one a
+ * later version keeps functions in, which no 1.0 processor implements.
  * @param {{node: Node, expression: string, pattern: boolean}} found - Record
  * @param {object} call - A call of its tree
  * @return {boolean} - True when 1.0 has no such function
  */
 const unknown = function(found, call) {
   const name = tokensOf(found, call)[0].value
-  const local = name.slice(name.indexOf(':') + 1)
-  return calls(found, call, local) &&
-    !rowsOf(FUNCTIONS, OLDEST).flat().includes(local)
+  let refused = calls(
+    found, call, name.slice(name.indexOf(':') + 1), Object.values(STANDARD),
+  )
+  if (!name.includes(':')) {
+    refused = !rowsOf(FUNCTIONS, OLDEST).some(
+      (row) => Object.hasOwn(row, name) &&
+        admits(row[name], call.children.length),
+    )
+  }
+  return refused
 }
 
 /**
@@ -172,7 +215,8 @@ const outdated = function(found) {
 const outgrown = function(node) {
   const held = new Set(governed(node))
   return [...held].some(
-    (element) => foreign(element) || overfilled(element),
+    (element) => foreign(element) || overfilled(element) ||
+      unmet(element, node),
   ) || expressionsOf(node.ownerDocument).some(
     (found) => held.has(holding(found.node)) && outdated(found),
   )

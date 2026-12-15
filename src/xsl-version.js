@@ -5,6 +5,7 @@
 
 const {holding} = require('./tree')
 const {attributeOf} = require('./expressions')
+const {GAPS, NAMED, qualified} = require('./tokens')
 
 /**
  * The XSLT namespace, which distinguishes a stylesheet root from a literal
@@ -30,63 +31,113 @@ const KNOWN = ['1.0', '2.0', '3.0']
 
 /**
  * What each XSLT version added to the elements it defines, by local name, each
- * beside the attributes that version added to it. The 1.0 row is XSLT 1.0's
- * element syntax summary (Appendix B) whole; a later version's row names its
- * new elements and its new attributes of old ones (#1071, #1175).
- * @type {{[version: string]: {[element: string]: Array.<string>}}}
+ * beside the attributes it added and their values, written as `accepts` reads
+ * them. The 1.0 row is XSLT 1.0's element syntax summary (Appendix B) whole,
+ * each `tokens` named for what the prose allows there (§3.4, §7.1.1, §14.1);
+ * a later version's row names what that version adds (#1071, #1175).
+ * @type {{[version: string]: {[element: string]: {[name: string]: string}}}}
  */
 const ELEMENTS = {
   '1.0': {
-    'apply-imports': [],
-    'apply-templates': ['select', 'mode'],
-    'attribute': ['name', 'namespace'],
-    'attribute-set': ['name', 'use-attribute-sets'],
-    'call-template': ['name'],
-    'choose': [],
-    'comment': [],
-    'copy': ['use-attribute-sets'],
-    'copy-of': ['select'],
-    'decimal-format': [
-      'name', 'decimal-separator', 'grouping-separator', 'infinity',
-      'minus-sign', 'NaN', 'percent', 'per-mille', 'zero-digit', 'digit',
-      'pattern-separator',
-    ],
-    'element': ['name', 'namespace', 'use-attribute-sets'],
-    'fallback': [],
-    'for-each': ['select'],
-    'if': ['test'],
-    'import': ['href'],
-    'include': ['href'],
-    'key': ['name', 'match', 'use'],
-    'message': ['terminate'],
-    'namespace-alias': ['stylesheet-prefix', 'result-prefix'],
-    'number': [
-      'level', 'count', 'from', 'value', 'format', 'lang', 'letter-value',
-      'grouping-separator', 'grouping-size',
-    ],
-    'otherwise': [],
-    'output': [
-      'method', 'version', 'encoding', 'omit-xml-declaration', 'standalone',
-      'doctype-public', 'doctype-system', 'cdata-section-elements', 'indent',
-      'media-type',
-    ],
-    'param': ['name', 'select'],
-    'preserve-space': ['elements'],
-    'processing-instruction': ['name'],
-    'sort': ['select', 'lang', 'data-type', 'order', 'case-order'],
-    'strip-space': ['elements'],
-    'stylesheet': [
-      'id', 'extension-element-prefixes', 'exclude-result-prefixes', 'version',
-    ],
-    'template': ['match', 'name', 'priority', 'mode'],
-    'text': ['disable-output-escaping'],
-    'transform': [
-      'id', 'extension-element-prefixes', 'exclude-result-prefixes', 'version',
-    ],
-    'value-of': ['select', 'disable-output-escaping'],
-    'variable': ['name', 'select'],
-    'when': ['test'],
-    'with-param': ['name', 'select'],
+    'apply-imports': {},
+    'apply-templates': {'select': 'node-set-expression', 'mode': 'qname'},
+    'attribute': {'name': '{ qname }!', 'namespace': '{ uri-reference }'},
+    'attribute-set': {'name': 'qname!', 'use-attribute-sets': 'qnames'},
+    'call-template': {'name': 'qname!'},
+    'choose': {},
+    'comment': {},
+    'copy': {'use-attribute-sets': 'qnames'},
+    'copy-of': {'select': 'expression!'},
+    'decimal-format': {
+      'name': 'qname',
+      'decimal-separator': 'char',
+      'grouping-separator': 'char',
+      'infinity': 'string',
+      'minus-sign': 'char',
+      'NaN': 'string',
+      'percent': 'char',
+      'per-mille': 'char',
+      'zero-digit': 'char',
+      'digit': 'char',
+      'pattern-separator': 'char',
+    },
+    'element': {
+      'name': '{ qname }!',
+      'namespace': '{ uri-reference }',
+      'use-attribute-sets': 'qnames',
+    },
+    'fallback': {},
+    'for-each': {'select': 'node-set-expression!'},
+    'if': {'test': 'boolean-expression!'},
+    'import': {'href': 'uri-reference!'},
+    'include': {'href': 'uri-reference!'},
+    'key': {'name': 'qname!', 'match': 'pattern!', 'use': 'expression!'},
+    'message': {'terminate': '"yes" | "no"'},
+    'namespace-alias': {
+      'stylesheet-prefix': 'prefix | "#default"!',
+      'result-prefix': 'prefix | "#default"!',
+    },
+    'number': {
+      'level': '"single" | "multiple" | "any"',
+      'count': 'pattern',
+      'from': 'pattern',
+      'value': 'number-expression',
+      'format': '{ string }',
+      'lang': '{ nmtoken }',
+      'letter-value': '{ "alphabetic" | "traditional" }',
+      'grouping-separator': '{ char }',
+      'grouping-size': '{ number }',
+    },
+    'otherwise': {},
+    'output': {
+      'method': '"xml" | "html" | "text" | qname-but-not-ncname',
+      'version': 'nmtoken',
+      'encoding': 'string',
+      'omit-xml-declaration': '"yes" | "no"',
+      'standalone': '"yes" | "no"',
+      'doctype-public': 'string',
+      'doctype-system': 'string',
+      'cdata-section-elements': 'qnames',
+      'indent': '"yes" | "no"',
+      'media-type': 'string',
+    },
+    'param': {'name': 'qname!', 'select': 'expression'},
+    'preserve-space': {'elements': 'name-tests!'},
+    'processing-instruction': {'name': '{ ncname }!'},
+    'sort': {
+      'select': 'string-expression',
+      'lang': '{ nmtoken }',
+      'data-type': '{ "text" | "number" | qname-but-not-ncname }',
+      'order': '{ "ascending" | "descending" }',
+      'case-order': '{ "upper-first" | "lower-first" }',
+    },
+    'strip-space': {'elements': 'name-tests!'},
+    'stylesheet': {
+      'id': 'id',
+      'extension-element-prefixes': 'prefixes',
+      'exclude-result-prefixes': 'prefixes',
+      'version': 'number!',
+    },
+    'template': {
+      'match': 'pattern',
+      'name': 'qname',
+      'priority': 'number',
+      'mode': 'qname',
+    },
+    'text': {'disable-output-escaping': '"yes" | "no"'},
+    'transform': {
+      'id': 'id',
+      'extension-element-prefixes': 'prefixes',
+      'exclude-result-prefixes': 'prefixes',
+      'version': 'number!',
+    },
+    'value-of': {
+      'select': 'string-expression!',
+      'disable-output-escaping': '"yes" | "no"',
+    },
+    'variable': {'name': 'qname!', 'select': 'expression'},
+    'when': {'test': 'boolean-expression!'},
+    'with-param': {'name': 'qname!', 'select': 'expression'},
   },
 }
 
@@ -108,34 +159,129 @@ const CONTENT = {
 
 /**
  * What each XSLT version added to the attributes a literal result element may
- * carry in the XSLT namespace. The 1.0 row is XSLT 1.0's: `xsl:version`
- * (§2.3), `xsl:exclude-result-prefixes` (§7.1.1), `xsl:use-attribute-sets`
- * (§7.1.4) and `xsl:extension-element-prefixes` (§14.1).
- * @type {{[version: string]: Array.<string>}}
+ * carry in the XSLT namespace, written as `accepts` reads them. The 1.0 row is
+ * XSLT 1.0's: `xsl:version` (§2.3), `xsl:exclude-result-prefixes` (§7.1.1),
+ * `xsl:use-attribute-sets` (§7.1.4), `xsl:extension-element-prefixes` (§14.1).
+ * @type {{[version: string]: {[name: string]: string}}}
  */
 const LITERALS = {
-  '1.0': [
-    'version', 'exclude-result-prefixes', 'use-attribute-sets',
-    'extension-element-prefixes',
-  ],
+  '1.0': {
+    'version': 'number',
+    'exclude-result-prefixes': 'prefixes',
+    'use-attribute-sets': 'qnames',
+    'extension-element-prefixes': 'prefixes',
+  },
 }
 
 /**
- * What each version added to the functions of the default namespace. The 1.0
- * row is XPath 1.0's core library (§4) beside the functions XSLT 1.0 adds to
- * it (§12, §15); a call of any other namespace is an extension (§14.2).
- * @type {{[version: string]: Array.<string>}}
+ * What each version added to the functions of the default namespace, each
+ * beside its arguments as its prototype writes them, which `admits` reads. The
+ * 1.0 row is XPath 1.0's core library (§4) beside the functions XSLT 1.0 adds
+ * to it (§12, §15); a call of any other namespace is an extension (§14.2).
+ * @type {{[version: string]: {[name: string]: string}}}
  */
 const FUNCTIONS = {
-  '1.0': [
-    'last', 'position', 'count', 'id', 'local-name', 'namespace-uri', 'name',
-    'string', 'concat', 'starts-with', 'contains', 'substring-before',
-    'substring-after', 'substring', 'string-length', 'normalize-space',
-    'translate', 'boolean', 'not', 'true', 'false', 'lang', 'number', 'sum',
-    'floor', 'ceiling', 'round', 'document', 'key', 'format-number',
-    'current', 'unparsed-entity-uri', 'generate-id', 'system-property',
-    'element-available', 'function-available',
-  ],
+  '1.0': {
+    'last': '',
+    'position': '',
+    'count': 'node-set',
+    'id': 'object',
+    'local-name': 'node-set?',
+    'namespace-uri': 'node-set?',
+    'name': 'node-set?',
+    'string': 'object?',
+    'concat': 'string, string, string*',
+    'starts-with': 'string, string',
+    'contains': 'string, string',
+    'substring-before': 'string, string',
+    'substring-after': 'string, string',
+    'substring': 'string, number, number?',
+    'string-length': 'string?',
+    'normalize-space': 'string?',
+    'translate': 'string, string, string',
+    'boolean': 'object',
+    'not': 'boolean',
+    'true': '',
+    'false': '',
+    'lang': 'string',
+    'number': 'object?',
+    'sum': 'node-set',
+    'floor': 'number',
+    'ceiling': 'number',
+    'round': 'number',
+    'document': 'object, node-set?',
+    'key': 'string, object',
+    'format-number': 'number, string, string?',
+    'current': '',
+    'unparsed-entity-uri': 'string',
+    'generate-id': 'node-set?',
+    'system-property': 'string',
+    'element-available': 'string',
+    'function-available': 'string',
+  },
+}
+
+/**
+ * The names a whitespace-separated list holds.
+ * @param {string} value - An attribute value holding a list
+ * @return {Array.<string>} - Its items, in order
+ */
+const listed = function(value) {
+  return value.split(GAPS).filter((one) => one !== '')
+}
+
+/**
+ * Whether a value is an NCName: a name XML can spell, with no colon in it.
+ * @param {string} value - An attribute value
+ * @return {boolean} - True when it is one
+ */
+const unprefixed = function(value) {
+  return qualified(value) && !value.includes(':')
+}
+
+/**
+ * A value space that takes any text: an expression or a pattern is the
+ * grammar's to read, and a string or a URI reference takes whatever 1.0 lets
+ * an attribute hold.
+ * @return {boolean} - True, whatever the value
+ */
+const free = function() {
+  return true
+}
+
+/**
+ * The value spaces XSLT 1.0's syntax summary names (Appendix B), each a test
+ * of an attribute value as written, untrimmed, as xsltproc reads one. A
+ * `number` is XPath's with an optional minus (§5.5), a list of `prefixes` may
+ * hold `#default` (§7.1.1), and `name-tests` are those of XPath 1.0 (§3.4).
+ * @type {{[space: string]: function(string): boolean}}
+ */
+const VALUES = {
+  'boolean-expression': free,
+  'char': (value) => [...value].length === 1,
+  'expression': free,
+  'id': unprefixed,
+  'name-tests': (value) => listed(value).every(
+    (one) => one === '*' || qualified(one) ||
+      one.endsWith(':*') && unprefixed(one.slice(0, -2)),
+  ),
+  'ncname': unprefixed,
+  'nmtoken': (value) => value !== '' &&
+    [...value].every((one) => NAMED.test(one)),
+  'node-set-expression': free,
+  'number': (value) => /^-?([0-9]+([.][0-9]*)?|[.][0-9]+)$/.test(value),
+  'number-expression': free,
+  'pattern': free,
+  'prefix': unprefixed,
+  'prefixes': (value) => listed(value).every(
+    (one) => one === '#default' || unprefixed(one),
+  ),
+  'qname': qualified,
+  'qname-but-not-ncname': (value) => qualified(value) && value.includes(':'),
+  'qnames': (value) => listed(value).every(qualified),
+  'string': free,
+  'string-expression': free,
+  'uri-reference': free,
 }
 
 /**
@@ -196,6 +342,50 @@ const since = function(version, floor) {
 const rowsOf = function(table, version) {
   return Object.keys(table).filter((from) => since(version, from))
     .map((from) => table[from])
+}
+
+/**
+ * Whether a value fits the notation a row writes it in, which is that of XSLT
+ * 1.0's syntax summary: alternatives split by `|`, each a literal in double
+ * quotes or a space of `VALUES`, braces around an attribute value template and
+ * a closing `!` where the summary sets a required attribute in bold. A value
+ * template holding an expression is the grammar's to read.
+ * @param {string} notation - How a row writes the attribute's value
+ * @param {string} value - The value as the attribute holds it
+ * @return {boolean} - True when the notation takes the value
+ */
+const accepts = function(notation, value) {
+  const written = notation.replace(/!$/, '')
+  return written.startsWith('{') && value.includes('{') ||
+    written.replace(/^\{|\}$/g, '').split('|').map((one) => one.trim()).some(
+      (one) => one === `"${value}"` || !one.startsWith('"') && VALUES[one](value),
+    )
+}
+
+/**
+ * Whether a notation marks its attribute required, as XSLT 1.0's syntax
+ * summary does by setting the attribute in bold.
+ * @param {string} notation - How a row writes the attribute's value
+ * @return {boolean} - True when an element must carry the attribute
+ */
+const required = function(notation) {
+  return notation.endsWith('!')
+}
+
+/**
+ * Whether a call passing that many arguments fits a signature, written as an
+ * XPath 1.0 prototype lists its arguments (§4): split by commas, `?` after an
+ * optional one and `*` after one that repeats.
+ * @param {string} signature - The arguments a row gives the function
+ * @param {number} count - How many arguments the call passes
+ * @return {boolean} - True when the function takes that many
+ */
+const admits = function(signature, count) {
+  const parameters = signature.split(',').map((one) => one.trim())
+    .filter((one) => one !== '')
+  return count >= parameters.filter((one) => !/[?*]$/.test(one)).length && (
+    count <= parameters.length || parameters.some((one) => one.endsWith('*'))
+  )
 }
 
 /**
@@ -265,6 +455,9 @@ module.exports = {
   FUNCTIONS,
   DECIMAL,
   rowsOf,
+  accepts,
+  required,
+  admits,
   since,
   versionOf,
   numbered,

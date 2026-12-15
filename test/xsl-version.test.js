@@ -3,7 +3,9 @@
  * SPDX-License-Identifier: MIT
  */
 
-const {versionOf} = require('../src/xsl-version')
+const {
+  ELEMENTS, LITERALS, accepts, admits, versionOf,
+} = require('../src/xsl-version')
 const {xml, yaml} = require('../src/helpers')
 const {nodes} = require('../src/xpath')
 const path = require('path')
@@ -18,6 +20,26 @@ const ROOTS = yaml.parsedFromFile(
   path.resolve(__dirname, 'resources', 'xsl-version', 'roots.yaml'),
 )
 
+/**
+ * Attribute values beside the notation of an XSLT 1.0 row and whether that
+ * notation accepts them.
+ * @type {Array.<{name: string, notation: string, value: string,
+ *  accepted: boolean}>}
+ */
+const VALUES = yaml.parsedFromFile(
+  path.resolve(__dirname, 'resources', 'xsl-version', 'values.yaml'),
+)
+
+/**
+ * Argument counts beside a function signature of an XPath 1.0 row and whether
+ * that signature admits them.
+ * @type {Array.<{name: string, signature: string, count: number,
+ *  admitted: boolean}>}
+ */
+const SIGNATURES = yaml.parsedFromFile(
+  path.resolve(__dirname, 'resources', 'xsl-version', 'signatures.yaml'),
+)
+
 describe('xsl-version', function() {
   ROOTS.forEach((root) => {
     it(root.name, function() {
@@ -28,5 +50,22 @@ describe('xsl-version', function() {
       }
       assert.equal(versionOf(node), root.version)
     })
+  })
+  VALUES.forEach((row) => {
+    it(row.name, function() {
+      assert.equal(accepts(row.notation, row.value), row.accepted)
+    })
+  })
+  SIGNATURES.forEach((row) => {
+    it(row.name, function() {
+      assert.equal(admits(row.signature, row.count), row.admitted)
+    })
+  })
+  it('reads every value a 1.0 row writes', function() {
+    assert.doesNotThrow(
+      () => Object.values(ELEMENTS['1.0']).concat(LITERALS['1.0'])
+        .flatMap((row) => Object.values(row))
+        .map((notation) => accepts(notation, '')),
+    )
   })
 })

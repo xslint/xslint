@@ -520,6 +520,15 @@ const APPLIED = [
     after: 'missing-version-over-an-extension.fixed.xsl',
   },
   {
+    name: [
+      'should declare 1.0 over white space in an element 1.0 keeps empty,',
+      'with --fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'missing-version-over-a-spaced-import.xsl',
+    after: 'missing-version-over-a-spaced-import.fixed.xsl',
+  },
+  {
     name: 'should drop an orphan mode with --fix-suggestions',
     flag: '--fix-suggestions',
     before: 'mode-or-priority-without-match.xsl',
@@ -692,6 +701,61 @@ const UNCHANGED = [
     name: 'cannot declare 1.0 over character data in an xsl:value-of',
     flag: '--fix-suggestions',
     sheet: 'missing-version-over-a-value-of-body.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over a mode of #current',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-current-mode.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over excluding #all prefixes',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-every-prefix.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over the xhtml output method',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-an-xhtml-method.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over an omitted standalone',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-an-omitted-standalone.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over an indent of true',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-boolean-indent.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over a terminate written as a value template',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-terminate-template.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over round with a precision',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-rounding-precision.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over key with a document to search',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-key-in-a-document.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over a call in the function namespace',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-library-call.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over an xsl:value-of lacking its select',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-bare-value-of.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over an empty xsl:next-match',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-next-match.xsl',
   },
   {
     name: 'cannot touch the file with --fix-dry-run',

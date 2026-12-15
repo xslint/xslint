@@ -25,9 +25,10 @@ publication date only; detailed notes begin with the Unreleased section.
   `--fix-suggestions` drawing `function-use-in-xslt-1` on the next run, and one
   with an `xsl:package` root, an `xsl:iterate` or a `use-when` came out
   refused or run another way with no report at all. The suggestion now checks
-  what that 1.0 would govern against XSLT 1.0 and XPath 1.0: their elements
-  and attributes, the elements they keep empty, their functions and their
-  syntax. It is withheld where anything falls outside them (#1175).
+  what that 1.0 would govern against XSLT 1.0 and XPath 1.0: their elements,
+  the attributes each requires or takes and the values it allows there, the
+  elements they keep empty, their functions with the arguments each takes, and
+  their syntax. It is withheld where anything falls outside them (#1175).
 
 ## 0.8.0 - 2026-10-12
 

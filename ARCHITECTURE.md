@@ -256,7 +256,7 @@ left-most, then the wider, wins, and the other waits for the next run.
 | `src/selectors.js` | `splitOf`: a selector parted into the names the shared walk serves and the tail the engine answers; `chosen` |
 | `src/predicates.js` | `predicateOf`: a served predicate answered off the walk, or nothing |
 | `src/attributes.js` | `expressionsOf`, `PATTERNS`, and `whole` |
-| `src/xsl-version.js` | `versionOf`, `numbered` and `since`; `ELEMENTS`, `CONTENT`, `LITERALS` and `FUNCTIONS`, what each version defines, read through `rowsOf` |
+| `src/xsl-version.js` | `versionOf`, `numbered` and `since`; `ELEMENTS`, `CONTENT`, `LITERALS` and `FUNCTIONS`, what each version defines, read through `rowsOf`, `accepts`, `required` and `admits` |
 | `src/conditions.js` | `excluded` and `conditional`: whether a `use-when` drops an element surely, or may |
 | `src/tree.js` | One walk per document: `walked`, `named`, `attributed`, `ranked`, `holding` |
 | `src/literals.js` | `spelled`, `extensionsOf`, `literal` and `carried`: how a prefix list is spelled and read, which elements copy the namespaces in scope into the output, and whether any does unexcluded |

@@ -1,0 +1,43 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+- name: admits no argument where the signature takes none
+  signature: ""
+  count: 0
+  admitted: true
+- name: refuses an argument where the signature takes none
+  signature: ""
+  count: 1
+  admitted: false
+- name: admits leaving out an optional argument
+  signature: node-set?
+  count: 0
+  admitted: true
+- name: refuses an argument past an optional one
+  signature: node-set?
+  count: 2
+  admitted: false
+- name: refuses leaving out a required argument
+  signature: string, number, number?
+  count: 1
+  admitted: false
+- name: admits the optional third argument
+  signature: string, number, number?
+  count: 3
+  admitted: true
+- name: refuses a fourth argument past the optional third
+  signature: string, number, number?
+  count: 4
+  admitted: false
+- name: admits any number of arguments past the repeated one
+  signature: string, string, string*
+  count: 9
+  admitted: true
+- name: refuses one argument where two are required before the repeated one
+  signature: string, string, string*
+  count: 1
+  admitted: false
+- name: refuses a precision on round
+  signature: number
+  count: 2
+  admitted: false

@@ -195,6 +195,7 @@ const satisfies = function(node, xpath) {
 }
 
 module.exports = {
+  STANDARD,
   PREFIXES,
   nodes,
   satisfies,
