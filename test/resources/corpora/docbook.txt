@@ -30,6 +30,7 @@ anttools/xspec/format-utils.xsl:159:13 text-outside-xsl-text suggestion "<xsl:te
 anttools/xspec/format-utils.xsl:160:13 text-outside-xsl-text suggestion "<xsl:text>\\t</xsl:text>"
 anttools/xspec/format-utils.xsl:161:13 text-outside-xsl-text suggestion "<xsl:text>.</xsl:text>"
 anttools/xspec/format-xspec-report-folding.xsl:11:1 missing-id-in-stylesheet
+anttools/xspec/format-xspec-report-folding.xsl:11:1 not-using-output
 anttools/xspec/format-xspec-report.xsl:11:1 missing-id-in-stylesheet
 anttools/xspec/format-xspec-report.xsl:11:1 too-many-templates
 anttools/xspec/format-xspec-report.xsl:130:50 scans-whole-document

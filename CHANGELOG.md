@@ -9,6 +9,12 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Judge a customization layer as the entry point it is. A module that only
+  imports or includes a base holding its root template read as a library, so
+  `undefined-variable`, `duplicate-global-binding` and `not-using-output`
+  never judged the tree a DocBook, TEI or DITA-OT user actually runs. A module
+  nothing pulls in is now an entry when it, or any module it reaches, holds a
+  root, initial or topmost default-mode template (#1299).
 - Let a rule in `.xslint.yml` take options beside its severity, ESLint's
   `[severity, options]` shape, and give `unabbreviated-axis` a `prefer` option.
   The check only ever reported the longhand, so a project writing

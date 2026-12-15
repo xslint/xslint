@@ -25,7 +25,7 @@ Correct:
 </xsl:stylesheet>
 ```
 
-Only an entry stylesheet is checked: one with a template matching the document
-root, the template named `xsl:initial-template`, or a default-mode template
-taking the top element. An unnamed `xsl:output` anywhere in its import tree
-counts. A library module or an `xsl:package` is left alone.
+Only an entry stylesheet is checked: one whose import tree holds a template
+matching the document root, the template named `xsl:initial-template`, or a
+default-mode template taking the top element. An unnamed `xsl:output` anywhere
+in its import tree counts. A library module or an `xsl:package` is left alone.

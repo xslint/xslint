@@ -5,13 +5,14 @@
 
 /*
  * Where a transformation starts: the templates matching the root of the
- * document, and whether a module holds a place a processor enters it at. It
- * was `root-template-linter`'s own question until #1004 asked it of the import
- * tree too, and a linter requires no other, so it stands in the core both of
- * them consume. A module is entered where the document node reaches it, and
- * the built-in rule hands that node's children on, so a default-mode template
- * taking whatever element stands at the top is a place too (#1046); one
- * naming elements is not, nor is a named one.
+ * document, and the modules a processor enters. It was `root-template-linter`'s
+ * own question until #1004 asked it of the import tree too, and a linter
+ * requires no other, so it stands in the core they all consume. A module is
+ * entered where the document node reaches it, and the built-in rule hands that
+ * node's children on, so a default-mode template taking whatever element
+ * stands at the top is a place too (#1046); one naming elements is not, nor is
+ * a named one. A layer pulling in the module holding the place starts there as
+ * well, the way a customization layer runs its base's root template (#1299).
  */
 
 const {expressionsOf, whole} = require('./attributes')
@@ -20,6 +21,7 @@ const {gathered, isValid, parseOf, tokensOf} = require('./syntax')
 const {GAP, TOKENS, TRIVIA} = require('./tokens')
 const {holding, named} = require('./tree')
 const {XSLT} = require('./xsl-version')
+const path = require('path')
 
 /**
  * The local name of the template XSLT 3.0 enters a stylesheet at when none is
@@ -170,11 +172,11 @@ const initial = function(template) {
 }
 
 /**
- * Whether a transformation can start at the module: a template of it matches
- * the root of the document, or is the initial one (#1004), or takes the
- * element at the top of it in the default mode (#1046).
+ * Whether a transformation can start at a template of the module's own: one
+ * matches the root of the document, or is the initial one (#1004), or takes
+ * the element at the top of it in the default mode (#1046).
  * @param {Document} xsl - XSL document parsed as {@link Document}
- * @return {boolean} - True when the module is an entry point
+ * @return {boolean} - True when one of its templates is such a place
  */
 const entered = function(xsl) {
   return roots(xsl).length > 0 ||
@@ -182,7 +184,40 @@ const entered = function(xsl) {
     matching(xsl, topmost).some(unmoded)
 }
 
+/**
+ * The modules a transformation starts at: each one nothing in the corpus pulls
+ * in whose own templates hold a place it is entered at, or whose imports and
+ * includes reach one that does (#1299). One walk back from the modules entered
+ * of their own accord, never one per file.
+ * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
+ * @param {Map.<string, Array.<string>>} next - What each file pulls in
+ * @return {Set.<string>} - The normalized paths of the entry points
+ */
+const entries = function(corpus, next) {
+  const back = new Map()
+  for (const [file, pulled] of next) {
+    for (const one of pulled) {
+      back.set(one, (back.get(one) ?? []).concat([file]))
+    }
+  }
+  const reached = new Set(
+    corpus
+      .filter(({xsl}) => entered(xsl))
+      .map(({file}) => path.normalize(file)),
+  )
+  const queue = Array.from(reached)
+  for (let at = 0; at < queue.length; at++) {
+    for (const one of back.get(queue[at]) ?? []) {
+      if (!reached.has(one)) {
+        reached.add(one)
+        queue.push(one)
+      }
+    }
+  }
+  return new Set(queue.filter((one) => !back.has(one)))
+}
+
 module.exports = {
-  entered,
+  entries,
   roots,
 }

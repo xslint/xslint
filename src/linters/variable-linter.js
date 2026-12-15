@@ -18,7 +18,7 @@ const {expressionsOf} = require('../attributes')
 const {expandedOf, attributeOf, nameOf} = require('../expressions')
 const {gathered, isValid, parseOf, variableOf, offsetOf} = require('../syntax')
 const {importsOf} = require('../import-graph')
-const {entered} = require('../roots')
+const {entries} = require('../roots')
 const {holding, named} = require('../tree')
 const {metaOf, suppressed, defect} = require('../checks')
 const {conditional} = require('../conditions')
@@ -149,29 +149,10 @@ const reaching = function(file, next) {
 }
 
 /**
- * The tree a module is the entry point of, which is everything it reaches,
- * or nothing where it is none: something in the corpus pulls it in, or no
- * template of it matches the root or names the initial one.
- * @param {string} file - The module's normalized path
- * @param {Document} xsl - Parsed stylesheet
- * @param {Set.<string>} imported - The files something pulls in
- * @param {Map.<string, Array.<string>>} next - What each file pulls in
- * @return {Array.<string>} - The files of its tree
- */
-const entryOf = function(file, xsl, imported, next) {
-  let tree = []
-  if (!imported.has(file) && entered(xsl)) {
-    tree = Array.from(reaching(file, next))
-  }
-  return tree
-}
-
-/**
  * The whole trees of the corpus, each the files an entry point reaches, the
- * entry first: a transformation starts at a module nothing in the corpus
- * pulls in whose templates match the root or name the initial one. A tree
- * leaking past the corpus is none, what it reaches being unknown, so a module
- * no whole tree holds is judged by neither check.
+ * entry first, an entry being what `entries` names. A tree leaking past the
+ * corpus is none, what it reaches being unknown, so a module no whole tree
+ * holds is judged by neither check.
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {Array.<{file: string, to: string}>} imports - What `importsOf` reads
  * @return {Array.<Array.<string>>} - The files of each whole tree
@@ -187,15 +168,17 @@ const wholeOf = function(corpus, imports) {
       leaky.add(edge.file)
     }
   }
-  const imported = new Set(Array.from(next.values()).flat())
   for (const {file, xsl} of corpus) {
     if (leaks(xsl)) {
       leaky.add(path.normalize(file))
     }
   }
+  const starting = entries(corpus, next)
   return corpus
-    .map(({file, xsl}) => entryOf(path.normalize(file), xsl, imported, next))
-    .filter((tree) => tree.length > 0 && !tree.some((one) => leaky.has(one)))
+    .map(({file}) => path.normalize(file))
+    .filter((file) => starting.has(file))
+    .map((file) => Array.from(reaching(file, next)))
+    .filter((tree) => !tree.some((one) => leaky.has(one)))
 }
 
 /**

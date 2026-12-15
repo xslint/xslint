@@ -10,16 +10,16 @@
  * had (#548). Reach through `graphOf` runs both ways, a tree serializing
  * together, and an href leaving the linted set is assumed fine (#468). A
  * module is judged only where a transformation starts, nothing in the corpus
- * importing it and a template of it entering at the root, and the report
- * stands on it alone (#1004, #1046). A named `xsl:output` supplies nothing,
- * and an `xsl:package` is not judged, `xsl:use-package` being an edge this
- * linter does not follow.
+ * importing it and a template of its tree entering at the root, and the
+ * report stands on it alone (#1004, #1046, #1299). A named `xsl:output`
+ * supplies nothing, and an `xsl:package` is not judged, `xsl:use-package`
+ * being an edge this linter does not follow.
  */
 
 const {graphOf, importsOf} = require('../import-graph')
 const {logger} = require('../logger')
 const {metaOf, suppressed} = require('../checks')
-const {entered} = require('../roots')
+const {entries} = require('../roots')
 const {XSLT} = require('../xsl-version')
 const path = require('path')
 
@@ -154,10 +154,10 @@ const lintByOutput = function(corpus, suppressions = []) {
   if (!suppressed(CHECK, suppressions)) {
     const edges = graphOf(corpus)
     const settled = covered(corpus, edges)
-    const imported = new Set(edges.map((edge) => edge.to))
+    const starting = entries(corpus, linked(edges, 'from', 'to'))
     for (const {file, xsl} of corpus) {
-      if (rooted(xsl) && !imported.has(path.normalize(file)) &&
-        !settled.has(path.normalize(file)) && entered(xsl)) {
+      if (rooted(xsl) && starting.has(path.normalize(file)) &&
+        !settled.has(path.normalize(file))) {
         defects.push({
           name: CHECK,
           severity: META.severity,

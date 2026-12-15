@@ -624,6 +624,7 @@ src/main/plugins/org.dita.pdf2/xsl/fo/i18n-postprocessImpl.xsl:124:33 use-double
 src/main/plugins/org.dita.pdf2/xsl/fo/i18n-postprocessImpl.xsl:160:11 text-outside-xsl-text suggestion "<xsl:text>default</xsl:text>"
 src/main/plugins/org.dita.pdf2/xsl/fo/i18n-postprocessImpl.xsl:189:13 not-creating-attribute-correctly
 src/main/plugins/org.dita.pdf2/xsl/fo/i18n-postprocess_template.xsl:34:1 missing-id-in-stylesheet
+src/main/plugins/org.dita.pdf2/xsl/fo/i18n-postprocess_template.xsl:34:1 not-using-output
 src/main/plugins/org.dita.pdf2/xsl/fo/i18n-postprocess_template.xsl:37:17 redundant-namespace-declarations suggestion ""
 src/main/plugins/org.dita.pdf2/xsl/fo/index.xsl:34:1 missing-id-in-stylesheet
 src/main/plugins/org.dita.pdf2/xsl/fo/index.xsl:34:1 too-many-templates
@@ -788,10 +789,12 @@ src/main/plugins/org.dita.xhtml/xsl/dita2xhtml-util.xsl:13:1 missing-id-in-style
 src/main/plugins/org.dita.xhtml/xsl/dita2xhtml.xsl:9:1 missing-id-in-stylesheet
 src/main/plugins/org.dita.xhtml/xsl/map2html-cover.xsl:9:1 missing-id-in-stylesheet
 src/main/plugins/org.dita.xhtml/xsl/map2html-coverImpl_template.xsl:9:1 missing-id-in-stylesheet
+src/main/plugins/org.dita.xhtml/xsl/map2html-coverImpl_template.xsl:9:1 not-using-output
 src/main/plugins/org.dita.xhtml/xsl/map2htmltoc_template.xsl:10:1 missing-id-in-stylesheet
 src/main/plugins/org.dita.xhtml/xsl/map2htmtoc/map2htmlImpl.xsl:9:1 missing-id-in-stylesheet
 src/main/plugins/org.dita.xhtml/xsl/map2htmtoc/map2htmlImpl.xsl:54:94 redundant-whitespace fix ""
 src/main/plugins/org.dita.xhtml/xsl/map2htmtoc/map2htmlcoverImpl.xsl:9:1 missing-id-in-stylesheet
+src/main/plugins/org.dita.xhtml/xsl/map2htmtoc/map2htmlcoverImpl.xsl:36:21 undefined-variable
 src/main/plugins/org.dita.xhtml/xsl/map2htmtoc/map2htmlcoverImpl.xsl:87:7 use-choose-without-otherwise
 src/main/plugins/org.dita.xhtml/xsl/map2htmtoc/map2htmtocImpl.xsl:9:1 missing-id-in-stylesheet
 src/main/plugins/org.dita.xhtml/xsl/map2htmtoc/map2htmtocImpl.xsl:9:1 too-many-templates
@@ -921,6 +924,7 @@ src/main/plugins/org.dita.xhtml/xsl/xslhtml/htmlflag.xsl:58:3 text-outside-xsl-t
 src/main/plugins/org.dita.xhtml/xsl/xslhtml/htmlflag.xsl:60:3 text-outside-xsl-text suggestion "<xsl:text>no</xsl:text>"
 src/main/plugins/org.dita.xhtml/xsl/xslhtml/htmlflag.xsl:64:3 text-outside-xsl-text suggestion "<xsl:text>no</xsl:text>"
 src/main/plugins/org.dita.xhtml/xsl/xslhtml/map2TOC.xsl:10:1 missing-id-in-stylesheet
+src/main/plugins/org.dita.xhtml/xsl/xslhtml/map2TOC.xsl:10:1 not-using-output
 src/main/plugins/org.dita.xhtml/xsl/xslhtml/map2TOC.xsl:57:3 unused-function-template-parameter
 src/main/plugins/org.dita.xhtml/xsl/xslhtml/map2TOC.xsl:58:3 unused-function-template-parameter
 src/main/plugins/org.dita.xhtml/xsl/xslhtml/map2TOC.xsl:59:3 unused-function-template-parameter
@@ -933,6 +937,7 @@ src/main/plugins/org.dita.xhtml/xsl/xslhtml/map2TOC.xsl:72:3 unused-function-tem
 src/main/plugins/org.dita.xhtml/xsl/xslhtml/map2TOC.xsl:73:3 unused-function-template-parameter
 src/main/plugins/org.dita.xhtml/xsl/xslhtml/map2TOC.xsl:74:3 unused-function-template-parameter
 src/main/plugins/org.dita.xhtml/xsl/xslhtml/mapwalker.xsl:13:1 missing-id-in-stylesheet
+src/main/plugins/org.dita.xhtml/xsl/xslhtml/mapwalker.xsl:48:46 undefined-variable
 src/main/plugins/org.dita.xhtml/xsl/xslhtml/mapwalker.xsl:79:3 unused-function-template-parameter
 src/main/plugins/org.dita.xhtml/xsl/xslhtml/mapwalker.xsl:80:3 unused-function-template-parameter
 src/main/plugins/org.dita.xhtml/xsl/xslhtml/mapwalker.xsl:81:3 unused-function-template-parameter
@@ -1094,6 +1099,7 @@ src/test/xsl/plugins/org.dita.html5/xsl/simpletable.xsl:2:1 missing-id-in-styles
 src/test/xsl/plugins/org.dita.html5/xsl/simpletable.xsl:38:5 unused-function-template-parameter
 src/test/xsl/plugins/org.dita.html5/xsl/simpletable.xsl:53:9 text-outside-xsl-text suggestion "<xsl:text>_</xsl:text>"
 src/test/xsl/plugins/org.dita.html5/xsl/topic.xsl:2:1 missing-id-in-stylesheet
+src/test/xsl/plugins/org.dita.html5/xsl/topic.xsl:2:1 not-using-output
 src/test/xsl/plugins/org.dita.html5/xsl/topic.xsl:7:17 redundant-namespace-declarations suggestion ""
 src/test/xsl/plugins/org.dita.pdf2/xsl/fo/mocks.xsl:2:1 missing-id-in-stylesheet
 src/test/xsl/plugins/org.dita.pdf2/xsl/fo/mocks.xsl:19:5 unused-function-template-parameter

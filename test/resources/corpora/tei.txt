@@ -4446,10 +4446,12 @@ profiles/default/rdf/to.xsl:2:1 missing-id-in-stylesheet
 profiles/default/rng/to.xsl:2:1 missing-id-in-stylesheet
 profiles/default/schematron/to.xsl:2:1 missing-id-in-stylesheet
 profiles/default/simple/to.xsl:2:1 missing-id-in-stylesheet
+profiles/default/simple/to.xsl:2:1 not-using-output
 profiles/default/slides/to.xsl:2:1 missing-id-in-stylesheet
 profiles/default/tcp/from.xsl:2:1 missing-id-in-stylesheet
 profiles/default/txt/to.xsl:2:1 missing-id-in-stylesheet
 profiles/default/verbatimxml/to.xsl:2:1 missing-id-in-stylesheet
+profiles/default/verbatimxml/to.xsl:2:1 not-using-output
 profiles/default/wordpress/from.xsl:2:1 missing-id-in-stylesheet
 profiles/default/xlsx/from.xsl:2:1 missing-id-in-stylesheet
 profiles/default/xlsx/from.xsl:4:17 redundant-namespace-declarations suggestion ""
@@ -4531,9 +4533,13 @@ profiles/iso/docx/from-pass3.xsl:88:7 use-choose-without-otherwise
 profiles/iso/docx/from.xsl:2:1 missing-id-in-stylesheet
 profiles/iso/docx/from.xsl:2:1 too-many-templates
 profiles/iso/docx/from.xsl:24:17 redundant-namespace-declarations
+profiles/iso/docx/from.xsl:142:30 undefined-variable
+profiles/iso/docx/from.xsl:144:18 undefined-variable
 profiles/iso/docx/from.xsl:154:4 text-outside-xsl-text suggestion "<xsl:text>en</xsl:text>"
 profiles/iso/docx/from.xsl:159:4 text-outside-xsl-text suggestion "<xsl:text>ru</xsl:text>"
 profiles/iso/docx/from.xsl:160:4 text-outside-xsl-text suggestion "<xsl:text>fr</xsl:text>"
+profiles/iso/docx/from.xsl:183:32 undefined-variable
+profiles/iso/docx/from.xsl:184:31 undefined-variable
 profiles/iso/docx/from.xsl:253:25 not-creating-attribute-correctly
 profiles/iso/docx/from.xsl:347:83 redundant-whitespace fix " "
 profiles/iso/docx/from.xsl:349:106 redundant-whitespace fix " "
