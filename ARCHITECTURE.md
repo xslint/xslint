@@ -62,9 +62,9 @@ the element itself or its innermost ancestor declaring one: `version` (or
 `_version`) on an XSLT element other than `xsl:output`, `xsl:version` on any
 other element.
 
-`src/xpath.js` registers five selector functions: `xslint:normalize-space`
-(XML's whitespace), `xslint:version`, `xslint:attribute` (a value in either
-spelling), `xslint:name` (an expanded name), and `xslint:conditional`.
+`src/xpath.js` registers six selector functions: `xslint:normalize-space`
+(XML's whitespace), `xslint:version`, `xslint:attribute` (either spelling),
+`xslint:name` (an expanded name), `xslint:conditional` and `xslint:plainly-conditional`.
 
 ## Checks
 
@@ -257,7 +257,7 @@ left-most, then the wider, wins, and the other waits for the next run.
 | `src/predicates.js` | `predicateOf`: a served predicate answered off the walk, or nothing |
 | `src/attributes.js` | `expressionsOf`, `PATTERNS`, and `whole` |
 | `src/xsl-version.js` | `versionOf`, `numbered` and `since` |
-| `src/conditions.js` | `excluded` and `conditional`: whether a `use-when` drops an element surely, or may |
+| `src/conditions.js` | `excluded`, `conditional` and `plainly`: whether a `use-when` drops an element surely, may, or may on a processor before 3.0 |
 | `src/tree.js` | One walk per document: `walked`, `named`, `attributed`, `ranked`, `holding` |
 | `src/literals.js` | `spelled`, `extensionsOf`, `literal` and `carried`: how a prefix list is spelled and read, which elements copy the namespaces in scope into the output, and whether any does unexcluded |
 | `src/roots.js` | `roots` and `entered`: the root templates, and whether a module can be entered |

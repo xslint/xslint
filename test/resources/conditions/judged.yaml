@@ -42,6 +42,27 @@
     <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="2.0"><xsl:template match="/"><box xsl:use-when="$debug"/></xsl:template></xsl:stylesheet>
   at: //box
   answer: true
+- name: calls a plain use-when in a 2.0 stylesheet plainly conditional
+  asked: plainly
+  input: |-
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="2.0"><xsl:param name="width" use-when="$debug"/></xsl:stylesheet>
+  answer: true
+- name: calls a plain use-when in a 1.0 stylesheet not plainly conditional
+  asked: plainly
+  input: |-
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0"><xsl:param name="width" use-when="$debug"/></xsl:stylesheet>
+  answer: false
+- name: calls a shadow use-when in a 2.0 stylesheet not plainly conditional
+  asked: plainly
+  input: |-
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="2.0"><xsl:param name="width" _use-when="$debug"/></xsl:stylesheet>
+  answer: false
+- name: calls the xsl:use-when of a data element in a 2.0 stylesheet plainly conditional
+  asked: plainly
+  input: |-
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:my" version="2.0"><my:palette xsl:use-when="$debug"/></xsl:stylesheet>
+  at: /*/*
+  answer: true
 - name: excludes a literal false use-when in a 2.0 stylesheet
   asked: excluded
   input: |-

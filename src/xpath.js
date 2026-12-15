@@ -21,7 +21,7 @@ const {
   compileXPathToJavaScript, registerCustomXPathFunction,
 } = require('fontoxpath')
 const {nameOf, saidOf} = require('./expressions')
-const {conditional} = require('./conditions')
+const {conditional, plainly} = require('./conditions')
 const {normalized} = require('./tokens')
 const {numbered} = require('./xsl-version')
 
@@ -116,6 +116,17 @@ registerCustomXPathFunction(
   {namespaceURI: FUNCTIONS, localName: 'conditional'},
   ['node()'], 'xs:boolean',
   (context, node) => conditional(node),
+)
+
+/**
+ * `xslint:plainly-conditional`, the same question asked of a processor before
+ * 3.0, which reads a plain `use-when` alone, so a check whose defect only such
+ * a processor raises is not silenced by a shadow it never reads (#1220).
+ */
+registerCustomXPathFunction(
+  {namespaceURI: FUNCTIONS, localName: 'plainly-conditional'},
+  ['node()'], 'xs:boolean',
+  (context, node) => plainly(node),
 )
 
 /**
