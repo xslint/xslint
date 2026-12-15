@@ -92,38 +92,38 @@ const granting = function(workflow, job) {
 }
 
 /**
- * The workflow's own token, however a step spells it: the one token whose
- * scopes a `permissions:` block declares. A `gh` call on any other, the
+ * The workflow's own token, named anywhere in a value, so a fallback such as
+ * `secrets.PAT || github.token` counts as it too. It is the one token whose
+ * scopes a `permissions:` block declares; a `gh` call on any other, the
  * `DISPATCH_TOKEN` a release dispatches with say, spends what that token
  * grants, and neither table holds it (#860).
  * @type {RegExp}
  */
-const OWN = new RegExp(
-  `^[$][{][{]${GAP}*(?:github[.]token|secrets[.]GITHUB_TOKEN)${GAP}*[}][}]$`,
-  'i',
-)
+const OWN = /github[.]token|secrets[.]GITHUB_TOKEN/i
 
 /**
  * One `gh` command, as the command and the subcommand naming what it does to
  * the API: `release view` reads, `release edit` writes, and what follows them
  * says only which release. A word ends where whitespace does, so a tag or a
- * path standing in its place is no subcommand.
+ * path standing in its place is no subcommand, and a `gh` led by a flag, as
+ * in `gh -R`, reads as a bare `gh` that no table names.
  * @type {RegExp}
  */
 const CALLING = new RegExp(
   [
-    `(?<![^${WHITESPACE}(|;&\`])gh`,
-    `${GAP}+([a-z][a-z-]*)(?![^${WHITESPACE}])`,
-    `(?:${GAP}+([a-z][a-z-]*)(?![^${WHITESPACE}]))?`,
+    `(?<![^${WHITESPACE}(|;&\`])gh(?![^${WHITESPACE}])`,
+    `(?:${GAP}+([a-z][a-z-]*)(?![^${WHITESPACE}])`,
+    `(?:${GAP}+([a-z][a-z-]*)(?![^${WHITESPACE}]))?)?`,
   ].join(''),
   'g',
 )
 
 /**
- * Every `gh` command a job's steps call on the workflow's own token, read as
- * the runner and `gh` read it: a step's `env` over its job's over its
- * workflow's, and `GH_TOKEN` over `GITHUB_TOKEN`. A step binding neither
- * leaves `gh` refusing to run before any scope is asked of it.
+ * Every `gh` command a job's steps call, but for a step on another token: its
+ * `env`, merged as the runner merges it, binds `GH_TOKEN`, or else
+ * `GITHUB_TOKEN`, to a token not the workflow's own, and its script names the
+ * own one nowhere. A script can bind the token inline, through `$GITHUB_ENV`
+ * or with `gh auth login`, so a step binding none in its `env` is held too.
  * @param {object} workflow - The whole workflow, parsed
  * @param {object} job - One job standing in it
  * @return {Array.<string>} - Each command, as `gh` and the words naming it
@@ -132,7 +132,9 @@ const called = function(workflow, job) {
   return (job.steps ?? [])
     .filter((step) => {
       const env = {...workflow.env, ...job.env, ...step.env}
-      return OWN.test(env.GH_TOKEN ?? env.GITHUB_TOKEN ?? '')
+      const token = env.GH_TOKEN ?? env.GITHUB_TOKEN
+      return token === undefined || OWN.test(token) ||
+        OWN.test(step.run ?? '')
     })
     .flatMap((step) => Array.from(
       (step.run ?? '').replaceAll('\\\n', ' ').matchAll(CALLING),
