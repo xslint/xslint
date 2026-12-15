@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: undefined-named-template
+found:
+  amount: 4
+  positions: [ [ 9, 7 ], [ 10, 7 ], [ 11, 7 ], [ 12, 7 ] ]
+  fixes: [ null, null, null, null ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:a="urn:a" xmlns:b="urn:a" xmlns:c="urn:c" version="3.0">
+    <xsl:template match="/">
+      <out xmlns="urn:a">
+        <xsl:call-template name="b:shared"/>
+        <xsl:call-template name="Q{urn:a}shared"/>
+        <xsl:call-template _name="a:shared"/>
+        <xsl:call-template name=" a:shared "/>
+        <xsl:call-template name="shared"/>
+        <xsl:call-template name="c:shared"/>
+        <xsl:call-template name="Q{urn:c}plain"/>
+        <xsl:call-template name=" c:shared "/>
+        <xsl:call-template name="plain"/>
+        <xsl:call-template name="Q{}plain"/>
+      </out>
+    </xsl:template>
+    <xsl:template name="a:shared">
+      <shared/>
+    </xsl:template>
+    <xsl:template name="plain">
+      <plain/>
+    </xsl:template>
+  </xsl:stylesheet>

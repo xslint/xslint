@@ -658,6 +658,11 @@ const UNCHANGED = [
     sheet: 'missing-version-over-a-conditional.xsl',
   },
   {
+    name: 'cannot declare 1.0 over a name test in any namespace',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-a-namespace-wildcard.xsl',
+  },
+  {
     name: 'cannot declare 1.0 on a package root',
     flag: '--fix-suggestions',
     sheet: 'missing-version-in-a-package.xsl',

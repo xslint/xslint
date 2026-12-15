@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: syntax-newer-than-xslt-version
+found:
+  amount: 6
+  positions: [ [ 3, 32 ], [ 4, 29 ], [ 5, 52 ], [ 6, 34 ], [ 7, 24 ], [ 8, 26 ] ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:my" version="1.0">
+    <xsl:key name="codes" match="*:item" use="@code"/>
+    <xsl:template match="list/*:item">
+      <xsl:value-of select="count(preceding-sibling::*:item[@code]) + 1"/>
+      <xsl:value-of select="concat(*:alpha, *:beta, *:gamma)"/>
+      <xsl:number count="*:item"/>
+      <out title="{@code} {*:title}"/>
+      <xsl:if test="my:item and not(my:*)">
+        <xsl:value-of select="* | my:* | my:item"/>
+      </xsl:if>
+    </xsl:template>
+    <xsl:template match="my:* | *">
+      <xsl:copy-of select="my:item/*"/>
+    </xsl:template>
+    <xsl:template match="*:entry" version="2.0">
+      <xsl:copy-of select="*:term"/>
+    </xsl:template>
+  </xsl:stylesheet>
