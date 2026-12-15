@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+* SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+* SPDX-License-Identifier: MIT
+-->
+<checkstyle version="4.3">
+  <file name="sheets/a.xsl">
+    <error line="4" column="7" severity="warning" message="A variable, parameter, function, or template has a single-character name. Use a descriptive name that reveals intent." source="xslint.short-names"/>
+    <error line="9" column="12" severity="warning" message="count(...) is compared with 0 to test existence, which walks the whole sequence. Test existence directly instead (exists()/empty() on XSLT 2.0+, boolean()/not() on 1.0)." source="xslint.count-compared-to-zero"/>
+    <error line="9" column="38" severity="warning" message="count(...) is compared with 0 to test existence, which walks the whole sequence. Test existence directly instead (exists()/empty() on XSLT 2.0+, boolean()/not() on 1.0)." source="xslint.count-compared-to-zero"/>
+    <error line="15" column="5" severity="warning" message="disable-output-escaping='yes' is set, which produces implementation-defined output. Use xsl:copy-of or literal elements instead." source="xslint.using-disable-output-escaping"/>
+  </file>
+  <file name="sheets/deep/b.xsl">
+    <error line="3" column="21" severity="error" message="Unexpected &quot;&amp;&quot; in &lt;xsl:value-of select=&quot;$a &gt; 1&quot;/&gt;&#10;&#9;near � and 𝑥&#13;" source="xslint.malformed-stylesheet"/>
+  </file>
+</checkstyle>

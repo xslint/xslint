@@ -239,7 +239,7 @@ left-most, then the wider, wins, and the other waits for the next run.
 | `src/baseline.js` | `recorded`, `baselined`, `matched`, `lapsed`, `trimmed`, `counted` and `ledgerOf`: the defects a baseline file holds counted by file and check, a run's defects split into fresh and known, the stale entries that fail a run and the errors of the baseline file they are reported as, the file with them dropped, over the files read and the checks `ranOf` names, the refusal of a file in the old line-hash shape, and the file read |
 | `src/gitignore.js` | `ignoring(start)`: what the project's `.gitignore` files refuse |
 | `src/directives.js` | Parses inline `xslint-disable-*` comments |
-| `src/reporters.js` | `reporterOf(format)`: `text`, `json`, `sarif`, or `github` |
+| `src/reporters.js` | `reporterOf(format)`: `text`, `json`, `sarif`, `github`, `gitlab`, or `checkstyle` |
 | `src/validators/xsl-validator.js` | Builds the corpus; reports each non-well-formed stylesheet |
 | `src/validators/xpath-validator.js` | Splits the expressions into kept and refused, and says whether a later version admits a refused one |
 | `src/linters/xpath-linter.js` | Loads `checks/xpath/*.yaml`, the per-file declarative kind |

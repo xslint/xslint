@@ -3,16 +3,26 @@
  * SPDX-License-Identifier: MIT
  */
 
+const crypto = require('crypto')
 const path = require('path')
+const {delimited} = require('./fixes')
 const {out} = require('./output')
 const version = require('./version')
 const {kinds} = require('./resources/checks.json')
 
 /**
- * Defect severity mapped to a SARIF level.
+ * Defect severity mapped to a SARIF level, which a GitHub workflow command and
+ * a Checkstyle severity spell alike.
  * @type {{warning: string, error: string}}
  */
 const LEVEL = {warning: 'warning', error: 'error'}
+
+/**
+ * Defect severity mapped to a GitLab Code Quality severity, as ESLint's GitLab
+ * formatter grades its warnings and errors.
+ * @type {{warning: string, error: string}}
+ */
+const GRADE = {warning: 'minor', error: 'major'}
 
 /**
  * Every check by its name, what a SARIF rule is described and graded by, so a
@@ -144,6 +154,100 @@ const sarif = function(defects, overrides = {}) {
 }
 
 /**
+ * A fingerprint for each defect: a SHA-256 of its check, its file, its message
+ * and how many defects before it share all three. The line stays out, so an
+ * edit above a defect leaves GitLab seeing the same one, and the count tells
+ * apart two defects of one check that one line holds.
+ * @param {Array.<object>} defects - Defects in the order they are reported
+ * @return {Array.<string>} - Their fingerprints, in the same order
+ */
+const fingerprints = function(defects) {
+  const seen = new Map()
+  return defects.map((defect) => {
+    const key = JSON.stringify(
+      [defect.name, located(defect.file), defect.message],
+    )
+    const repeat = seen.get(key) ?? 0
+    seen.set(key, repeat + 1)
+    return crypto.createHash('sha256').update(`${key}${repeat}`).digest('hex')
+  })
+}
+
+/**
+ * Print defects as a GitLab Code Quality report, a JSON array GitLab renders
+ * as annotations on the merge request diff.
+ * @param {Array.<object>} defects - Defects to print
+ */
+const gitlab = function(defects) {
+  const marks = fingerprints(defects)
+  console.log(JSON.stringify(defects.map((defect, at) => ({
+    description: defect.message,
+    check_name: defect.name,
+    fingerprint: marks[at],
+    severity: GRADE[defect.severity],
+    location: {path: located(defect.file), lines: {begin: defect.line}},
+  })), null, 2))
+}
+
+/**
+ * Every character XML 1.0 can carry neither written nor referenced, which is
+ * what its `Char` production leaves out.
+ * @type {RegExp}
+ */
+const UNSPELLABLE = /[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu
+
+/**
+ * The references an attribute value needs past what {@link delimited} writes:
+ * tab, line feed and carriage return, which a parser folds to spaces there,
+ * and the `>` that libxml2 writes as a reference too.
+ * @type {{[character: string]: string}}
+ */
+const REFERENCED = {'>': '&gt;', '\t': '&#9;', '\n': '&#10;', '\r': '&#13;'}
+
+/**
+ * Escape a value for a double-quoted XML attribute so a parser reads it back
+ * unchanged, a character XML cannot carry at all standing as U+FFFD.
+ * @param {string} data - Raw text
+ * @return {string} - Escaped text
+ */
+const escapedAttribute = function(data) {
+  return delimited(String(data).replace(UNSPELLABLE, '\uFFFD'), '"')
+    .replace(/[>\t\n\r]/g, (one) => REFERENCED[one])
+}
+
+/**
+ * Print defects as a Checkstyle XML report, one `file` element per file
+ * holding its defects as `error` elements, the shape Jenkins Warnings NG and
+ * the Maven and Gradle report plugins read.
+ * @param {Array.<object>} defects - Defects to print
+ */
+const checkstyle = function(defects) {
+  const files = new Map()
+  for (const defect of defects) {
+    const name = located(defect.file)
+    if (!files.has(name)) {
+      files.set(name, [])
+    }
+    files.get(name).push(defect)
+  }
+  console.log([
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<checkstyle version="4.3">',
+    ...[...files].flatMap(([name, held]) => [
+      `  <file name="${escapedAttribute(name)}">`,
+      ...held.map((defect) => [
+        `    <error line="${defect.line}" column="${defect.pos}"`,
+        ` severity="${LEVEL[defect.severity]}"`,
+        ` message="${escapedAttribute(defect.message)}"`,
+        ` source="${escapedAttribute(`xslint.${defect.name}`)}"/>`,
+      ].join('')),
+      '  </file>',
+    ]),
+    '</checkstyle>',
+  ].join('\n'))
+}
+
+/**
  * Escape a value for the message data of a workflow command.
  * @param {string} data - Raw text
  * @return {string} - Escaped text
@@ -190,11 +294,19 @@ const github = function(defects) {
  * the severities the run gives checks.
  * @type {{[format: string]: function(Array.<object>, object): void}}
  */
-const REPORTERS = {text: text, json: json, sarif: sarif, github: github}
+const REPORTERS = {
+  text: text,
+  json: json,
+  sarif: sarif,
+  github: github,
+  gitlab: gitlab,
+  checkstyle: checkstyle,
+}
 
 /**
  * The reporter for a format, so a caller writes defects without knowing how.
- * @param {string} format - Format name (text, json, sarif, or github)
+ * @param {string} format - Format name (text, json, sarif, github, gitlab,
+ *  or checkstyle)
  * @return {function(Array.<object>, object): void} - Reporter that writes the
  *  defects
  */
