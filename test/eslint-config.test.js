@@ -5,6 +5,7 @@
 
 const {allFilesFrom} = require('../src/helpers')
 const {ESLint, Linter} = require('eslint')
+const {minimatch} = require('minimatch')
 const path = require('path')
 const fs = require('fs')
 const assert = require('assert')
@@ -38,17 +39,62 @@ const configured = async function() {
 }
 
 /**
- * The spawn ban as the configuration spells it, read off the configuration
- * rather than written down a second time, so a selector respelled is still
- * the one this gate asks about.
+ * A ban as the configuration spells it, read off the configuration rather
+ * than written down a second time, so a selector respelled is still the one
+ * a gate asks about.
  * @param {Array} config - eslint.config.mjs as it stands
- * @return {object} - The entry banning a child process, or nothing
+ * @param {string} fragment - Text the ban's selector carries and no other's
+ * @return {object} - The restricted-syntax entry, or nothing
  */
-const spawning = function(config) {
+const restriction = function(config, fragment) {
   return config
     .flatMap((entry) => entry.rules?.['no-restricted-syntax'] ?? [])
-    .filter((one) => String(one.selector).includes('child_process'))
+    .filter((one) => String(one.selector).includes(fragment))
     .pop()
+}
+
+/**
+ * The selectors no-restricted-syntax holds a file to, as ESLint works them
+ * out from every entry naming it.
+ * @param {ESLint} eslint - A linter configured at the repository root
+ * @param {string} file - Absolute path of the file
+ * @return {Promise.<Array.<string>>} - Each selector, in the order applied
+ */
+const held = async function(eslint, file) {
+  return (await eslint.calculateConfigForFile(file))
+    .rules['no-restricted-syntax']
+    .slice(1)
+    .map((one) => one.selector)
+}
+
+/**
+ * How many restricted-syntax defects a text draws as a file of a given name.
+ * @param {ESLint} eslint - A linter configured at the repository root
+ * @param {string} text - The source to lint
+ * @param {string} named - Path the text is linted as, from the repository root
+ * @return {Promise.<number>} - The number of defects that rule reports
+ */
+const restricted = async function(eslint, text, named) {
+  return (await eslint.lintText(text, {filePath: path.join(ROOT, named)}))[0]
+    .messages
+    .filter((one) => one.ruleId === 'no-restricted-syntax')
+    .length
+}
+
+/**
+ * The patterns `grunt eslint` hands ESLint, read off the Gruntfile through a
+ * stand-in for grunt that keeps the configuration it is given and runs
+ * nothing.
+ * @return {Array.<string>} - The eslint target as the Gruntfile spells it
+ */
+const targeted = function() {
+  const given = []
+  require('../Gruntfile.js')({
+    initConfig: (config) => given.push(config),
+    loadNpmTasks: () => undefined,
+    registerTask: () => undefined,
+  })
+  return given[0].eslint.target
 }
 
 /**
@@ -70,7 +116,7 @@ const restricts = function(named, ban) {
 describe('eslint-config', function() {
   it('bans starting a process anywhere in the sources', async function() {
     assert.ok(
-      spawning(await configured()),
+      restriction(await configured(), 'child_process'),
       [
         'nothing in eslint.config.mjs bans starting a child process, so the',
         'next one to ask git about a path spends a fork per entry and says',
@@ -80,7 +126,7 @@ describe('eslint-config', function() {
   })
   it('holds every source file to that ban but the one that starts one',
     async function() {
-      const ban = spawning(await configured())
+      const ban = restriction(await configured(), 'child_process')
       const eslint = new ESLint({cwd: ROOT})
       const exempt = SPAWNING.map((named) => path.resolve(ROOT, named))
       const loose = []
@@ -107,7 +153,7 @@ describe('eslint-config', function() {
       )
     })
   it('exempts from it no file that starts no process', async function() {
-    const ban = spawning(await configured())
+    const ban = restriction(await configured(), 'child_process')
     assert.deepEqual(
       SPAWNING.filter((named) => !restricts(named, ban)),
       [],
@@ -130,4 +176,73 @@ describe('eslint-config', function() {
       ].join(' '),
     )
   })
+  it('lints eslint.config.mjs as it lints the modules beside it',
+    async function() {
+      const named = 'eslint.config.mjs'
+      assert.ok(
+        targeted().some((pattern) => minimatch(named, pattern)) &&
+          !(await new ESLint({cwd: ROOT}).isPathIgnored(named)),
+        [
+          'eslint.config.mjs stands outside what grunt eslint judges, so the',
+          'one file every ban is written in is held to none of them (#789)',
+        ].join(' '),
+      )
+    })
+  it('holds eslint.config.mjs to every ban outside the ones it defines',
+    async function() {
+      const eslint = new ESLint({cwd: ROOT})
+      const text = (await eslint.calculateConfigForFile(
+        path.join(ROOT, 'beside.mjs'),
+      ))
+        .rules['no-restricted-syntax']
+        .slice(1)
+        .map((ban, index) =>
+          `export const cited${index} = ${JSON.stringify(ban.message)}`)
+        .join('\n')
+      assert.equal(
+        await restricted(eslint, text, 'eslint.config.mjs'),
+        await restricted(eslint, text, 'beside.mjs'),
+        [
+          'eslint.config.mjs is spared a ban past the selector and the message',
+          'defining one, so what the ban looks for goes unreported in the file',
+          'that bans it (#789)',
+        ].join(' '),
+      )
+    })
+  it('holds eslint-local-rules.js to every rule Gruntfile.js is held to',
+    async function() {
+      const eslint = new ESLint({cwd: ROOT})
+      assert.deepEqual(
+        (await eslint.calculateConfigForFile(
+          path.join(ROOT, 'eslint-local-rules.js'),
+        )).rules,
+        (await eslint.calculateConfigForFile(
+          path.join(ROOT, 'Gruntfile.js'),
+        )).rules,
+        [
+          'eslint-local-rules.js is spared a rule Gruntfile.js is held to, so',
+          'the file implementing this project\'s rules need not keep them',
+          '(#789)',
+        ].join(' '),
+      )
+    })
+  it('spares src/xslint.js no ban but the one on wiring a stage',
+    async function() {
+      const eslint = new ESLint({cwd: ROOT})
+      const wired = await held(eslint, path.join(SOURCES, 'xslint.js'))
+      const selectors = (await Promise.all(
+        allFilesFrom(SOURCES)
+          .filter((file) => file.endsWith('.js'))
+          .map((file) => held(eslint, file)),
+      )).flat()
+      assert.deepEqual(
+        [...new Set(selectors)].filter((one) => !wired.includes(one)),
+        [restriction(await configured(), '-(linter|validator)').selector],
+        [
+          'src/xslint.js is spared a ban beside the one on wiring a stage, so',
+          'what that ban looks for goes unreported in the module every stage',
+          'meets (#789)',
+        ].join(' '),
+      )
+    })
 })
