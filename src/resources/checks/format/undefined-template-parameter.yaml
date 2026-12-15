@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+severity: error
+preset: recommended
+message: An xsl:with-param names a parameter the called template does not declare. Correct the name, or declare an xsl:param of that name in the template.
