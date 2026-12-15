@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: syntax-newer-than-xslt-version
+found:
+  amount: 0
+  positions: [ ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="2.0">
+      <xsl:key name="codes" match="*:item" use="@code"/>
+      <xsl:template match="list/*:item">
+        <xsl:value-of select="count(preceding-sibling::*:item[@code]) + 1"/>
+        <xsl:value-of select="concat(*:alpha, *:beta, *:gamma)"/>
+        <xsl:number count="*:item"/>
+        <out title="{@code} {*:title}"/>
+      </xsl:template>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:key name="codes" match="*:item" use="@code"/>
+      <xsl:template match="list/*:item">
+        <xsl:value-of select="count(preceding-sibling::*:item[@code]) + 1"/>
+        <xsl:value-of select="concat(*:alpha, *:beta, *:gamma)"/>
+        <xsl:number count="*:item"/>
+        <out title="{@code} {*:title}"/>
+      </xsl:template>
+    </xsl:stylesheet>

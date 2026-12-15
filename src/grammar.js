@@ -39,6 +39,7 @@ const END = Object.freeze({type: 'end', value: ''})
  * @type {{[kind: string]: string}}
  */
 const SINCE = {
+  'any-namespace': '2.0',
   'apply': '3.0',
   'arrow': '3.0',
   'array': '3.0',
@@ -861,13 +862,14 @@ const conditional = function(cursor) {
  */
 const tested = function(cursor) {
   const from = significant(cursor)
-  if (sees(cursor, TOKENS.MULTI)) {
+  if (sees(cursor, TOKENS.MULTI) && welded(cursor, TOKENS.COLON) &&
+    welded(pastName(cursor), TOKENS.NAME)) {
+    admits(cursor, 'any-namespace')
     take(cursor)
-    if (sees(cursor, TOKENS.COLON) && abuts(cursor) &&
-      welded(cursor, TOKENS.NAME)) {
-      take(cursor)
-      take(cursor)
-    }
+    take(cursor)
+    take(cursor)
+  } else if (sees(cursor, TOKENS.MULTI)) {
+    take(cursor)
   } else if (sees(cursor, TOKENS.URI) && welded(cursor, TOKENS.MULTI)) {
     admits(cursor, 'inline-namespace')
     take(cursor)
