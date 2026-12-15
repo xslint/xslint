@@ -9,6 +9,15 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Report a wildcard with a QName on either side of its colon, such as
+  `my:a:*` or `*:my:b`. XPath allows only an NCName there, and xsltproc and
+  Saxon refuse both spellings. The grammar read a prefixed name in either
+  half, so `invalid-xpath-expression` stayed silent on a stylesheet no
+  processor compiles. Under XSLT 1.0, `*:my:b` drew
+  `syntax-newer-than-xslt-version`, though no later version accepts it either.
+  Both spellings are now reported as invalid at every version, in a pattern
+  and in an expression. The map entry `map{my:a:*}`, whose key is `my:a` and
+  whose value is `*`, is no longer refused (#1307).
 - Judge a customization layer as the entry point it is. A module that only
   imports or includes a base holding its root template read as a library, so
   `undefined-variable`, `duplicate-global-binding` and `not-using-output`
