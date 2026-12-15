@@ -64,6 +64,23 @@ const PIPES = [
 ]
 
 /**
+ * The formats a CI outside GitHub reads, each beside whether its report holds a
+ * defect of the check the sheet with some violations draws.
+ * @type {Array.<{format: string, drawn: function(string): boolean}>}
+ */
+const FORGES = [
+  {
+    format: 'gitlab',
+    drawn: (report) => JSON.parse(report)
+      .some((issue) => issue.check_name === 'short-names'),
+  },
+  {
+    format: 'checkstyle',
+    drawn: (report) => report.includes('source="xslint.short-names"'),
+  },
+]
+
+/**
  * The check a defect line ends with, in the parentheses the text reporter puts
  * it in.
  * @type {RegExp}
@@ -1383,6 +1400,19 @@ describe('xslint', function() {
       '--format=github',
     ])
     assert.ok(/::(warning|error) file=/.test(streams.stdout))
+  })
+  FORGES.forEach((row) => {
+    it(`should print a ${row.format} report with --format ${row.format}`,
+      function() {
+        assert.ok(
+          row.drawn(xslintStreams([
+            '--preset', 'all',
+            'test/resources/stylesheets/xsl-with-some-violations.xsl',
+            `--format=${row.format}`,
+          ]).stdout),
+          `printed no ${row.format} report of the defects the run drew`,
+        )
+      })
   })
   PIPES.forEach((row) => {
     it(row.name, async function() {

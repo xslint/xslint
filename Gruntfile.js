@@ -17,7 +17,7 @@ module.exports = function(grunt) {
   grunt.initConfig({
     eslint: {
       target: [
-        'Gruntfile.js', 'eslint-local-rules.js', 'src/**/*.js', 'src/**/*.mjs',
+        '*.js', '*.mjs', 'src/**/*.js', 'src/**/*.mjs',
         'test/**/*.js', 'scripts/**/*.js',
       ],
     },

@@ -3,159 +3,160 @@
  * SPDX-License-Identifier: MIT
  */
 
-const path = require("path");
+const path = require('path')
 
 // How many arguments a caller must supply: every parameter up to the first one
 // that carries a default or collects the rest.
-const required = function (params) {
+const required = function(params) {
   const optional = params.findIndex(
-    (par) => par.type === "AssignmentPattern" || par.type === "RestElement"
-  );
-  let count = optional;
+    (par) => par.type === 'AssignmentPattern' || par.type === 'RestElement',
+  )
+  let count = optional
   if (optional === -1) {
-    count = params.length;
+    count = params.length
   }
-  return count;
-};
+  return count
+}
 
 // The parameter list of the function a binding holds, when that function is
 // written out in the very file being linted, or null when it is not.
-const written = function (def) {
-  if (def.node.type === "FunctionDeclaration") {
-    return def.node.params;
+const written = function(def) {
+  let params = null
+  if (def.node.type === 'FunctionDeclaration') {
+    params = def.node.params
   }
   if (
-    def.node.type === "VariableDeclarator" &&
+    def.node.type === 'VariableDeclarator' &&
     def.node.init &&
-    (def.node.init.type === "FunctionExpression" ||
-      def.node.init.type === "ArrowFunctionExpression")
+    (def.node.init.type === 'FunctionExpression' ||
+      def.node.init.type === 'ArrowFunctionExpression')
   ) {
-    return def.node.init.params;
+    params = def.node.init.params
   }
-  return null;
-};
+  return params
+}
 
 // The module a `const ... = require('./somewhere')` binding pulls in, loaded
 // from disk relative to the file being linted. Only a project-local path is
 // followed, so no third-party signature is ever second-guessed, and anything
 // that fails to resolve or to load leaves the call unjudged.
-const loaded = function (def, from) {
-  let init = null;
-  if (def.node.type === "VariableDeclarator") {
-    init = def.node.init;
+const loaded = function(def, from) {
+  let init = null
+  if (def.node.type === 'VariableDeclarator') {
+    init = def.node.init
   }
+  let target = null
   if (
-    !init ||
-    init.type !== "CallExpression" ||
-    init.callee.name !== "require" ||
-    init.arguments.length !== 1 ||
-    init.arguments[0].type !== "Literal" ||
-    typeof init.arguments[0].value !== "string" ||
-    !init.arguments[0].value.startsWith(".")
+    init &&
+    init.type === 'CallExpression' &&
+    init.callee.name === 'require' &&
+    init.arguments.length === 1 &&
+    init.arguments[0].type === 'Literal' &&
+    typeof init.arguments[0].value === 'string' &&
+    init.arguments[0].value.startsWith('.')
   ) {
-    return null;
+    try {
+      target = require(
+        path.resolve(path.dirname(from), init.arguments[0].value),
+      )
+    } catch {
+      target = null
+    }
   }
-  try {
-    return require(path.resolve(path.dirname(from), init.arguments[0].value));
-  } catch {
-    return null;
-  }
-};
+  return target
+}
 
 // The name a destructured binding takes out of its module — `defect` out of
 // `const {defect} = require('./checks')` — or null when the binding is the
 // whole module.
-const taken = function (def) {
+const taken = function(def) {
+  let property = null
   if (
-    def.node.type !== "VariableDeclarator" ||
-    def.node.id.type !== "ObjectPattern"
+    def.node.type === 'VariableDeclarator' &&
+    def.node.id.type === 'ObjectPattern'
   ) {
-    return null;
+    property = def.node.id.properties.find(
+      (pro) => pro.type === 'Property' && pro.value === def.name,
+    )
   }
-  const property = def.node.id.properties.find(
-    (pro) => pro.type === "Property" && pro.value === def.name
-  );
-  let name = null;
-  if (property && property.key.type === "Identifier") {
-    name = property.key.name;
+  let name = null
+  if (property && property.key.type === 'Identifier') {
+    name = property.key.name
   }
-  return name;
-};
+  return name
+}
 
 // The variable a name resolves to at a scope, respecting shadowing.
-const bound = function (scope, name) {
-  for (let current = scope; current; current = current.upper) {
-    const found = current.variables.find((va) => va.name === name);
-    if (found) {
-      return found;
-    }
+const bound = function(scope, name) {
+  let found = null
+  for (let current = scope; current && !found; current = current.upper) {
+    found = current.variables.find((va) => va.name === name) ?? null
   }
-  return null;
-};
+  return found
+}
+
+// How many parameters the function a loaded module holds under a name takes,
+// the module itself when the name is null, or null when that is no function
+// or the module never loaded.
+const exported = function(target, name) {
+  let fun = target
+  if (name !== null) {
+    fun = target?.[name]
+  }
+  let arity = null
+  if (typeof fun === 'function') {
+    arity = fun.length
+  }
+  return arity
+}
 
 // How many arguments the function a variable holds demands, or null when the
 // variable holds something this rule cannot read: a value that is not a
 // function, one that arrives from outside the project, or a member of a
 // binding that is itself only a piece of its module.
-const demanded = function (variable, from, key) {
-  if (!variable || variable.defs.length !== 1) {
-    return null;
+const demanded = function(variable, from, key) {
+  let arity = null
+  if (variable?.defs.length === 1) {
+    const def = variable.defs[0]
+    let params = null
+    if (key === null) {
+      params = written(def)
+    }
+    if (params) {
+      arity = required(params)
+    }
+    if (!params && (key === null || taken(def) === null)) {
+      arity = exported(loaded(def, from), key ?? taken(def))
+    }
   }
-  const def = variable.defs[0];
-  let params = null;
-  if (key === null) {
-    params = written(def);
-  }
-  if (params) {
-    return required(params);
-  }
-  if (key !== null && taken(def) !== null) {
-    return null;
-  }
-  const target = loaded(def, from);
-  if (target === null) {
-    return null;
-  }
-  let name = key;
-  if (key === null) {
-    name = taken(def);
-  }
-  let fun = target;
-  if (name !== null) {
-    fun = target[name];
-  }
-  let arity = null;
-  if (typeof fun === "function") {
-    arity = fun.length;
-  }
-  return arity;
-};
+  return arity
+}
 
 // Whether a comment is a JSDoc block — `/** ... */` — rather than a plain
 // block comment or a line comment, a null standing for nothing there at all.
-const documents = function (comment) {
+const documents = function(comment) {
   return (
     comment !== null &&
-    comment.type === "Block" &&
-    comment.value.startsWith("*")
-  );
-};
+    comment.type === 'Block' &&
+    comment.value.startsWith('*')
+  )
+}
 
 // The lines a docblock says, its delimiters and leading stars off and its blank
 // separators dropped, each paired with the source line it stands on: what a
 // reader is charged for, and where to point when there is too much of it.
-const worded = function (comment) {
+const worded = function(comment) {
   return comment.value
-    .split("\n")
-    .map(function (line, index) {
-      let text = line.trim();
-      if (text.startsWith("*")) {
-        text = text.slice(1).trim();
+    .split('\n')
+    .map(function(line, index) {
+      let text = line.trim()
+      if (text.startsWith('*')) {
+        text = text.slice(1).trim()
       }
-      return { text, at: comment.loc.start.line + index };
+      return {text, at: comment.loc.start.line + index}
     })
-    .filter((one) => one.text !== "");
-};
+    .filter((one) => one.text !== '')
+}
 
 // The tags a docblock of ours gives a line of its own to, named without the
 // at-sign that marks one, since a literal marker here is a malformed puzzle to
@@ -163,73 +164,73 @@ const worded = function (comment) {
 // repository's prose names @select, @name, @version and @xml:space on nearly
 // every page, so a sentence wrapping onto one of those closed the description
 // and opened a three-line "tag" — eight lines of prose under a cap of five.
-const TAGGED = ["param", "return", "type", "todo", "throws"];
+const TAGGED = ['param', 'return', 'type', 'todo', 'throws']
 
 // Whether a line opens a tag entry rather than carrying the prose of one.
-const tagging = function (text) {
-  return text.startsWith("@") && TAGGED.includes(text.split(" ")[0].slice(1));
-};
+const tagging = function(text) {
+  return text.startsWith('@') && TAGGED.includes(text.split(' ')[0].slice(1))
+}
 
 // What a block says, parted into its description and one entry per tag, an
 // entry being the tag line and every line it wraps onto: a wrapped @param is
 // one thing a reader reads and not three of them. A line naming a tag nobody
 // writes is prose and charged as prose, so an unknown one costs the reader
 // what it costs rather than buying a fresh allowance.
-const parted = function (comment) {
-  const entries = [];
-  worded(comment).forEach(function (one) {
+const parted = function(comment) {
+  const entries = []
+  worded(comment).forEach(function(one) {
     if (entries.length === 0 || tagging(one.text)) {
-      let tag = null;
+      let tag = null
       if (tagging(one.text)) {
-        tag = one.text.split(" ")[0];
+        tag = one.text.split(' ')[0]
       }
-      entries.push({ tag, lines: [] });
+      entries.push({tag, lines: []})
     }
-    entries[entries.length - 1].lines.push(one);
-  });
-  return entries;
-};
+    entries[entries.length - 1].lines.push(one)
+  })
+  return entries
+}
 
 // Whether a top-level statement only opens a module, a directive such as
 // 'use strict', a require binding or an import, which a note below it still
 // opens the module above.
-const opening = function (statement) {
+const opening = function(statement) {
   let verdict =
-    statement.type === "ImportDeclaration" || Boolean(statement.directive);
-  if (statement.type === "VariableDeclaration") {
-    verdict = statement.declarations.every(function (declarator) {
-      let init = declarator.init;
-      while (init && init.type === "MemberExpression") {
-        init = init.object;
+    statement.type === 'ImportDeclaration' || Boolean(statement.directive)
+  if (statement.type === 'VariableDeclaration') {
+    verdict = statement.declarations.every(function(declarator) {
+      let init = declarator.init
+      while (init && init.type === 'MemberExpression') {
+        init = init.object
       }
       return Boolean(
         init &&
-          init.type === "CallExpression" &&
-          init.callee.type === "Identifier" &&
-          init.callee.name === "require"
-      );
-    });
+          init.type === 'CallExpression' &&
+          init.callee.type === 'Identifier' &&
+          init.callee.name === 'require',
+      )
+    })
   }
-  return verdict;
-};
+  return verdict
+}
 
 // Whether a top-level statement opens a module and does nothing else a reader
 // needs told, a directive or an import binding no name, so a comment beside it
 // or above it is the note's.
-const idle = function (statement) {
+const idle = function(statement) {
   return (
     Boolean(statement.directive) ||
-    (statement.type === "ImportDeclaration" &&
+    (statement.type === 'ImportDeclaration' &&
       statement.specifiers.length === 0)
-  );
-};
+  )
+}
 
 // The two tags of the licence header, spelled at run time so the REUSE job
 // does not read this line as one.
 const LICENSED = [
-  ["SPDX", "FileCopyrightText"],
-  ["SPDX", "License", "Identifier"],
-].map((parts) => `${parts.join("-")}:`);
+  ['SPDX', 'FileCopyrightText'],
+  ['SPDX', 'License', 'Identifier'],
+].map((parts) => `${parts.join('-')}:`)
 
 // The lines of the note a module opens with. The opening region is its
 // top-level statements up to and including the first that does not only open
@@ -237,15 +238,15 @@ const LICENSED = [
 // shares no line with code, a directive or a bare import being none, bar the
 // first line of each licence tag, a shebang, and the docblock of any other
 // region statement (#1147).
-const noted = function (source) {
-  const directives = source.getInlineConfigNodes();
-  const body = source.ast.body;
-  const reach = body.findIndex((statement) => !opening(statement));
-  let region = body;
-  let bound = Infinity;
+const noted = function(source) {
+  const directives = source.getInlineConfigNodes()
+  const body = source.ast.body
+  const reach = body.findIndex((statement) => !opening(statement))
+  let region = body
+  let bound = Infinity
   if (reach >= 0) {
-    region = body.slice(0, reach + 1);
-    bound = body[reach].range[0];
+    region = body.slice(0, reach + 1)
+    bound = body[reach].range[0]
   }
   const owned = region
     .filter((statement) => !idle(statement))
@@ -254,37 +255,37 @@ const noted = function (source) {
         source
           .getCommentsBefore(statement)
           .filter((comment) => !directives.includes(comment))
-          .at(-1) ?? null
+          .at(-1) ?? null,
     )
-    .filter(documents);
+    .filter(documents)
   const prologue = body
     .filter(idle)
-    .map((statement) => statement.range);
+    .map((statement) => statement.range)
   const coded = new Set(
     source.ast.tokens
       .filter((token) =>
         prologue.every(
-          ([start, end]) => token.range[0] < start || token.range[1] > end
-        )
+          ([start, end]) => token.range[0] < start || token.range[1] > end,
+        ),
       )
-      .flatMap((token) => [token.loc.start.line, token.loc.end.line])
-  );
+      .flatMap((token) => [token.loc.start.line, token.loc.end.line]),
+  )
   const said = source
     .getAllComments()
     .filter((comment) => comment.range[1] <= bound && !owned.includes(comment))
-    .flatMap(function (comment) {
-      let lines = worded(comment);
-      if (comment.type === "Shebang") {
-        lines = lines.slice(1);
+    .flatMap(function(comment) {
+      let lines = worded(comment)
+      if (comment.type === 'Shebang') {
+        lines = lines.slice(1)
       }
-      return lines;
+      return lines
     })
-    .filter((one) => !coded.has(one.at));
+    .filter((one) => !coded.has(one.at))
   const licence = LICENSED.map((tag) =>
-    said.find((one) => one.text.startsWith(tag))
-  );
-  return said.filter((one) => !licence.includes(one));
-};
+    said.find((one) => one.text.startsWith(tag)),
+  )
+  return said.filter((one) => !licence.includes(one))
+}
 
 // A project-local ESLint plugin, kept out of eslint.config.mjs so it can be
 // unit-tested with ESLint's RuleTester (test/eslint-local-rules.test.js). Its
@@ -298,197 +299,197 @@ const noted = function (source) {
 
 // The operands a chain of `+` adds up, left to right, which JavaScript nests
 // on the left: a parenthesised sum on the right stays one operand.
-const summed = function (node) {
-  let operands = [node];
-  if (node.type === "BinaryExpression" && node.operator === "+") {
-    operands = [...summed(node.left), node.right];
+const summed = function(node) {
+  let operands = [node]
+  if (node.type === 'BinaryExpression' && node.operator === '+') {
+    operands = [...summed(node.left), node.right]
   }
-  return operands;
-};
+  return operands
+}
 
 // Whether an operand is text written out in the source.
-const textual = function (node) {
+const textual = function(node) {
   return (
-    node.type === "TemplateLiteral" ||
-    (node.type === "Literal" && typeof node.value === "string")
-  );
-};
+    node.type === 'TemplateLiteral' ||
+    (node.type === 'Literal' && typeof node.value === 'string')
+  )
+}
 
 // Whether a value is a named function expression, which evaluates nothing and
 // keeps its name wherever it is written, so the object of a property target
 // read before it cannot tell the difference.
-const inert = function (node) {
-  return node?.type === "FunctionExpression" && Boolean(node.id);
-};
+const inert = function(node) {
+  return node?.type === 'FunctionExpression' && Boolean(node.id)
+}
 
 module.exports = {
   rules: {
-    "no-redundant-return-variable": {
+    'no-redundant-return-variable': {
       meta: {
-        type: "suggestion",
+        type: 'suggestion',
         docs: {
           description:
             [
-              "disallow a variable that only exists to be returned, assigned",
-              "or bound next",
-            ].join(' ')
+              'disallow a variable that only exists to be returned, assigned',
+              'or bound next',
+            ].join(' '),
         },
         messages: {
           redundant:
             [
-              "Return the expression directly instead of binding it to a",
-              "variable first",
+              'Return the expression directly instead of binding it to a',
+              'variable first',
             ].join(' '),
           carried:
             [
-              "Write the expression where the next statement reads it instead",
-              "of binding it to a variable first",
-            ].join(' ')
-        }
+              'Write the expression where the next statement reads it instead',
+              'of binding it to a variable first',
+            ].join(' '),
+        },
       },
       create(context) {
         return {
           VariableDeclaration(node) {
-            let siblings = [];
+            let siblings = []
             if (
-              ["Program", "BlockStatement", "StaticBlock"]
+              ['Program', 'BlockStatement', 'StaticBlock']
                 .includes(node.parent.type)
             ) {
-              siblings = node.parent.body;
+              siblings = node.parent.body
             }
-            if (node.parent.type === "SwitchCase") {
-              siblings = node.parent.consequent;
+            if (node.parent.type === 'SwitchCase') {
+              siblings = node.parent.consequent
             }
-            const next = siblings[siblings.indexOf(node) + 1];
-            const declared = node.declarations[0];
-            let targets = [];
-            if (next && next.type === "VariableDeclaration") {
+            const next = siblings[siblings.indexOf(node) + 1]
+            const declared = node.declarations[0]
+            let targets = []
+            if (next && next.type === 'VariableDeclaration') {
               targets = next.declarations
                 .filter((each) => each.init)
                 .slice(0, 1)
-                .map((each) => each.init);
+                .map((each) => each.init)
             }
             if (
               next &&
-              next.type === "ExpressionStatement" &&
-              next.expression.type === "AssignmentExpression" &&
-              next.expression.operator === "=" &&
-              (next.expression.left.type === "Identifier" ||
+              next.type === 'ExpressionStatement' &&
+              next.expression.type === 'AssignmentExpression' &&
+              next.expression.operator === '=' &&
+              (next.expression.left.type === 'Identifier' ||
                 inert(declared.init))
             ) {
-              targets = [next.expression.right];
+              targets = [next.expression.right]
             }
             const reads = context.sourceCode
               .getDeclaredVariables(declared)
               .flatMap((variable) => variable.references)
-              .filter((reference) => reference.isRead());
+              .filter((reference) => reference.isRead())
             if (
-              node.kind === "const" &&
+              node.kind === 'const' &&
               node.declarations.length === 1 &&
-              declared.id.type === "Identifier" &&
+              declared.id.type === 'Identifier' &&
               reads.length === 1 &&
               targets.includes(reads[0].identifier)
             ) {
-              context.report({ node, messageId: "carried" });
+              context.report({node, messageId: 'carried'})
             }
           },
           ReturnStatement(node) {
-            const block = node.parent;
+            const block = node.parent
             if (
               !node.argument ||
-              node.argument.type !== "Identifier" ||
-              block.type !== "BlockStatement"
+              node.argument.type !== 'Identifier' ||
+              block.type !== 'BlockStatement'
             ) {
-              return;
+              return
             }
-            const prev = block.body[block.body.indexOf(node) - 1];
+            const prev = block.body[block.body.indexOf(node) - 1]
             if (
               prev &&
-              prev.type === "VariableDeclaration" &&
+              prev.type === 'VariableDeclaration' &&
               prev.declarations.length === 1 &&
-              prev.declarations[0].id.type === "Identifier" &&
+              prev.declarations[0].id.type === 'Identifier' &&
               prev.declarations[0].id.name === node.argument.name
             ) {
-              context.report({ node: prev, messageId: "redundant" });
+              context.report({node: prev, messageId: 'redundant'})
             }
-          }
-        };
-      }
+          },
+        }
+      },
     },
-    "no-missing-arguments": {
+    'no-missing-arguments': {
       meta: {
-        type: "problem",
+        type: 'problem',
         docs: {
           description:
-            "disallow a call that leaves out an argument the callee demands"
+            'disallow a call that leaves out an argument the callee demands',
         },
         messages: {
           missing:
             [
-              "Pass every argument of '{{name}}': {{expected}} expected,",
-              "{{given}} given",
-            ].join(' ')
-        }
+              'Pass every argument of \'{{name}}\': {{expected}} expected,',
+              '{{given}} given',
+            ].join(' '),
+        },
       },
       create(context) {
         return {
           CallExpression(node) {
-            const callee = node.callee;
+            const callee = node.callee
             const named =
-              callee.type === "Identifier" ||
-              (callee.type === "MemberExpression" &&
+              callee.type === 'Identifier' ||
+              (callee.type === 'MemberExpression' &&
                 !callee.computed &&
-                callee.object.type === "Identifier" &&
-                callee.property.type === "Identifier");
+                callee.object.type === 'Identifier' &&
+                callee.property.type === 'Identifier')
             if (
               !named ||
-              node.arguments.some((arg) => arg.type === "SpreadElement")
+              node.arguments.some((arg) => arg.type === 'SpreadElement')
             ) {
-              return;
+              return
             }
-            let holder = callee;
-            let key = null;
-            if (callee.type !== "Identifier") {
-              holder = callee.object;
-              key = callee.property.name;
+            let holder = callee
+            let key = null
+            if (callee.type !== 'Identifier') {
+              holder = callee.object
+              key = callee.property.name
             }
             const expected = demanded(
               bound(context.sourceCode.getScope(node), holder.name),
               context.filename,
-              key
-            );
+              key,
+            )
             if (expected !== null && node.arguments.length < expected) {
               context.report({
                 node,
-                messageId: "missing",
+                messageId: 'missing',
                 data: {
                   name: context.sourceCode.getText(callee),
                   expected,
-                  given: node.arguments.length
-                }
-              });
+                  given: node.arguments.length,
+                },
+              })
             }
-          }
-        };
-      }
+          },
+        }
+      },
     },
-    "no-orphan-docblock": {
+    'no-orphan-docblock': {
       meta: {
-        type: "problem",
+        type: 'problem',
         docs: {
-          description: "disallow a JSDoc block with no declaration under it"
+          description: 'disallow a JSDoc block with no declaration under it',
         },
         messages: {
           orphan:
             [
-              "This block documents nothing: another JSDoc block stands where",
-              "the declaration it describes should be, so whatever it",
-              "documented has gone and the block outlived it",
-            ].join(' ')
-        }
+              'This block documents nothing: another JSDoc block stands where',
+              'the declaration it describes should be, so whatever it',
+              'documented has gone and the block outlived it',
+            ].join(' '),
+        },
       },
       create(context) {
-        const source = context.sourceCode;
+        const source = context.sourceCode
         return {
           Program() {
             source
@@ -497,112 +498,112 @@ module.exports = {
                 (comment) =>
                   documents(comment) &&
                   documents(
-                    source.getTokenAfter(comment, { includeComments: true })
-                  )
+                    source.getTokenAfter(comment, {includeComments: true}),
+                  ),
               )
               .forEach((comment) =>
-                context.report({ node: comment, messageId: "orphan" })
-              );
-          }
-        };
-      }
+                context.report({node: comment, messageId: 'orphan'}),
+              )
+          },
+        }
+      },
     },
-    "no-sprawling-docblock": {
+    'no-sprawling-docblock': {
       meta: {
-        type: "suggestion",
+        type: 'suggestion',
         docs: {
-          description: "cap how many lines a JSDoc block, or the note a module opens with, may spend"
+          description: 'cap how many lines a JSDoc block, or the note a module opens with, may spend',
         },
         messages: {
           sprawling:
             [
-              "Cut this description to {{max}} lines or fewer: it spends",
-              "{{spent}}, and the ticket it cites is where the derivation",
-              "stays recoverable",
+              'Cut this description to {{max}} lines or fewer: it spends',
+              '{{spent}}, and the ticket it cites is where the derivation',
+              'stays recoverable',
             ].join(' '),
           wordy:
-            "Cut '{{tag}}' to {{max}} lines or fewer: it spends {{spent}}",
+            'Cut \'{{tag}}\' to {{max}} lines or fewer: it spends {{spent}}',
           noted:
             [
-              "Cut the note this module opens with to {{max}} lines or fewer:",
-              "it spends {{spent}}, and the ticket it cites is where the",
-              "derivation stays recoverable",
-            ].join(" ")
+              'Cut the note this module opens with to {{max}} lines or fewer:',
+              'it spends {{spent}}, and the ticket it cites is where the',
+              'derivation stays recoverable',
+            ].join(' '),
         },
         schema: [
           {
-            type: "object",
+            type: 'object',
             properties: {
-              description: { type: "integer", minimum: 1 },
-              tag: { type: "integer", minimum: 1 },
-              top: { type: "integer", minimum: 1 }
+              description: {type: 'integer', minimum: 1},
+              tag: {type: 'integer', minimum: 1},
+              top: {type: 'integer', minimum: 1},
             },
-            additionalProperties: false
-          }
-        ]
+            additionalProperties: false,
+          },
+        ],
       },
       create(context) {
         const caps = {
           description: 5,
           tag: 3,
           top: 10,
-          ...context.options[0]
-        };
+          ...context.options[0],
+        }
         return {
           Program() {
             context.sourceCode
               .getAllComments()
               .filter(documents)
               .flatMap(parted)
-              .forEach(function (entry) {
-                let max = caps.description;
-                let messageId = "sprawling";
+              .forEach(function(entry) {
+                let max = caps.description
+                let messageId = 'sprawling'
                 if (entry.tag !== null) {
-                  max = caps.tag;
-                  messageId = "wordy";
+                  max = caps.tag
+                  messageId = 'wordy'
                 }
                 if (entry.lines.length > max) {
                   context.report({
-                    loc: { line: entry.lines[max].at, column: 0 },
+                    loc: {line: entry.lines[max].at, column: 0},
                     messageId,
-                    data: { max, spent: entry.lines.length, tag: entry.tag }
-                  });
+                    data: {max, spent: entry.lines.length, tag: entry.tag},
+                  })
                 }
-              });
-            const note = noted(context.sourceCode);
+              })
+            const note = noted(context.sourceCode)
             if (note.length > caps.top) {
               context.report({
-                loc: { line: note[caps.top].at, column: 0 },
-                messageId: "noted",
-                data: { max: caps.top, spent: note.length }
-              });
+                loc: {line: note[caps.top].at, column: 0},
+                messageId: 'noted',
+                data: {max: caps.top, spent: note.length},
+              })
             }
-          }
-        };
-      }
+          },
+        }
+      },
     },
-    "no-wrapped-concatenation": {
+    'no-wrapped-concatenation': {
       meta: {
-        type: "suggestion",
+        type: 'suggestion',
         docs: {
-          description: "disallow a string chained with '+' across lines"
+          description: 'disallow a string chained with \'+\' across lines',
         },
         messages: {
           wrapped: [
-            "Join the pieces of this string from an array rather than",
-            "chaining them with '+' across lines"
-          ].join(" ")
-        }
+            'Join the pieces of this string from an array rather than',
+            'chaining them with \'+\' across lines',
+          ].join(' '),
+        },
       },
       create(context) {
         return {
-          "BinaryExpression[operator='+']"(node) {
-            const parent = node.parent;
-            const operands = summed(node);
+          'BinaryExpression[operator="+"]'(node) {
+            const parent = node.parent
+            const operands = summed(node)
             if (
               !(
-                parent.type === "BinaryExpression" &&
-                parent.operator === "+" &&
+                parent.type === 'BinaryExpression' &&
+                parent.operator === '+' &&
                 parent.left === node
               ) &&
               operands.some(textual) &&
@@ -610,56 +611,56 @@ module.exports = {
                 .slice(1)
                 .some(
                   (operand, idx) =>
-                    operand.loc.start.line !== operands[idx].loc.end.line
+                    operand.loc.start.line !== operands[idx].loc.end.line,
                 )
             ) {
-              context.report({ node, messageId: "wrapped" });
+              context.report({node, messageId: 'wrapped'})
             }
-          }
-        };
-      }
+          },
+        }
+      },
     },
-    "no-multiple-returns": {
+    'no-multiple-returns': {
       meta: {
-        type: "suggestion",
+        type: 'suggestion',
         docs: {
-          description: "disallow more than one return statement in a function"
+          description: 'disallow more than one return statement in a function',
         },
         messages: {
           multiple:
             [
-              "Return once from a function; let the branching decide the",
-              "value, not the exit",
-            ].join(' ')
-        }
+              'Return once from a function; let the branching decide the',
+              'value, not the exit',
+            ].join(' '),
+        },
       },
       create(context) {
-        const walked = [];
-        const entered = function () {
-          walked.push([]);
-        };
-        const exited = function () {
+        const walked = []
+        const entered = function() {
+          walked.push([])
+        }
+        const exited = function() {
           walked
             .pop()
             .slice(1)
             .forEach(
-              (ret) => context.report({ node: ret, messageId: "multiple" })
-            );
-        };
+              (ret) => context.report({node: ret, messageId: 'multiple'}),
+            )
+        }
         return {
-          FunctionDeclaration: entered,
-          FunctionExpression: entered,
-          ArrowFunctionExpression: entered,
-          "FunctionDeclaration:exit": exited,
-          "FunctionExpression:exit": exited,
-          "ArrowFunctionExpression:exit": exited,
+          'FunctionDeclaration': entered,
+          'FunctionExpression': entered,
+          'ArrowFunctionExpression': entered,
+          'FunctionDeclaration:exit': exited,
+          'FunctionExpression:exit': exited,
+          'ArrowFunctionExpression:exit': exited,
           ReturnStatement(node) {
             if (walked.length > 0) {
-              walked[walked.length - 1].push(node);
+              walked[walked.length - 1].push(node)
             }
-          }
-        };
-      }
-    }
-  }
-};
+          },
+        }
+      },
+    },
+  },
+}

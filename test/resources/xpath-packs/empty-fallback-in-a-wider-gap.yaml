@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: empty-fallback
+found:
+  amount: 4
+  positions:
+    - [ 6, 7 ]
+    - [ 9, 7, text-outside-xsl-text ]
+    - [ 12, 7, text-outside-xsl-text ]
+    - [ 15, 7, text-outside-xsl-text ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:x" extension-element-prefixes="my" version="1.0" id="style1">
+    <xsl:output encoding="UTF-8" method="xml"/>
+    <xsl:template match="/objects">
+      <my:thing>
+        <xsl:fallback>&#x9;&#xA;&#xD;&#x20;</xsl:fallback>
+      </my:thing>
+      <my:thing>
+        <xsl:fallback>&#xA0;</xsl:fallback>
+      </my:thing>
+      <my:thing>
+        <xsl:fallback>&#x2028;</xsl:fallback>
+      </my:thing>
+      <my:thing>
+        <xsl:fallback>&#x2003;</xsl:fallback>
+      </my:thing>
+    </xsl:template>
+  </xsl:stylesheet>

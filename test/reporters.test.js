@@ -7,6 +7,23 @@ const {reporterOf} = require('../src/reporters')
 const {kinds} = require('../src/resources/checks.json')
 const assert = require('assert')
 const path = require('path')
+const fs = require('fs')
+
+/**
+ * Where the defects the pinned reports are drawn from stand, beside the report
+ * each format writes of them.
+ * @type {string}
+ */
+const PINS = path.resolve(__dirname, 'resources', 'reporters')
+
+/**
+ * Each format whose whole report is pinned, beside the file that holds it.
+ * @type {Array.<{format: string, report: string}>}
+ */
+const PINNED = [
+  {format: 'gitlab', report: 'gitlab.json'},
+  {format: 'checkstyle', report: 'checkstyle.xml'},
+]
 
 /**
  * Run a reporter over given defects and capture what it writes to stdout.
@@ -52,7 +69,57 @@ const fixed = function(fix) {
   return {...defect('warning'), fix: fix}
 }
 
+/**
+ * The defects every pinned report is drawn from, each file resolved under the
+ * working directory, as a run names the files it reads.
+ * @return {Array.<object>} - Defects
+ */
+const drawn = function() {
+  return JSON.parse(fs.readFileSync(path.join(PINS, 'defects.json'), 'utf-8'))
+    .map((found) => ({...found, file: path.resolve(found.file)}))
+}
+
+/**
+ * A pinned report as a run writes it. An XML file in this tree opens with the
+ * license comment, which no run writes, so it is dropped.
+ * @param {string} report - Name of the file holding the report
+ * @return {string} - The report
+ */
+const pinned = function(report) {
+  return fs.readFileSync(path.join(PINS, report), 'utf-8')
+    .replace(/<!--.*?-->\n/s, '')
+}
+
 describe('reporters', function() {
+  PINNED.forEach((row) => {
+    it(`writes the ${row.format} report the committed one holds`, function() {
+      assert.equal(
+        `${capture(reporterOf(row.format), drawn())}\n`,
+        pinned(row.report),
+        `wrote a ${row.format} report other than the one committed`,
+      )
+    })
+  })
+  it('gives two defects of one check on one line two fingerprints', function() {
+    const issues = JSON.parse(capture(
+      reporterOf('gitlab'), [defect('warning'), {...defect('warning'), pos: 27}],
+    ))
+    assert.notEqual(
+      issues[0].fingerprint,
+      issues[1].fingerprint,
+      'gave two defects of one check on one line the same fingerprint',
+    )
+  })
+  it('keeps the fingerprint of a defect that only moved down', function() {
+    assert.equal(
+      JSON.parse(capture(reporterOf('gitlab'), [defect('warning')]))[0]
+        .fingerprint,
+      JSON.parse(capture(
+        reporterOf('gitlab'), [{...defect('warning'), line: 41}],
+      ))[0].fingerprint,
+      'changed the fingerprint of a defect a line above it pushed down',
+    )
+  })
   it('reports a defect as a JSON object with position and message', function() {
     assert.deepStrictEqual(
       JSON.parse(capture(reporterOf('json'), [defect('warning')]))[0],

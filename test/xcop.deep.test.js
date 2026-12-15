@@ -71,6 +71,7 @@ const UNFORMATTED = [
   'xpath-packs/blank-nested-if-cancelled-preserve.yaml',
   'xpath-packs/blank-nested-if-in-a-wider-gap.yaml',
   'xpath-packs/empty-content-in-instructions-in-a-wider-gap.yaml',
+  'xpath-packs/empty-fallback-in-a-wider-gap.yaml',
   'xpath-packs/malformed-version-in-stylesheet-in-a-wider-gap.yaml',
   'xpath-packs/setting-value-of-variable-cancelled-preserve.yaml',
   'xpath-packs/setting-value-of-variable-incorrectly-in-a-wider-gap.yaml',

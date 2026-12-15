@@ -22,7 +22,7 @@ program
   .option('--quiet', 'Suppress informational logs, printing only defects')
   .addOption(
     new Option('--format <format>', 'Output format for defects')
-      .choices(['text', 'json', 'sarif', 'github'])
+      .choices(['text', 'json', 'sarif', 'github', 'gitlab', 'checkstyle'])
       .default('text'),
   )
   .option('--config <path>', 'Path to a configuration file')

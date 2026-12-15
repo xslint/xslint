@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: empty-fallback
+found:
+  amount: 2
+  positions: [ [ 6, 7 ], [ 11, 7 ] ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:x" extension-element-prefixes="my" version="2.0" id="style1">
+    <xsl:output encoding="UTF-8" method="xml"/>
+    <xsl:template match="/objects">
+      <my:thing>
+        <xsl:fallback>
+          <xsl:message use-when="false()">my:thing is unavailable</xsl:message>
+        </xsl:fallback>
+      </my:thing>
+      <my:thing>
+        <xsl:fallback>
+          <p xsl:use-when="false()">unavailable</p>
+        </xsl:fallback>
+      </my:thing>
+      <my:thing>
+        <xsl:fallback>
+          <xsl:message use-when="true()">my:thing is unavailable</xsl:message>
+        </xsl:fallback>
+      </my:thing>
+    </xsl:template>
+  </xsl:stylesheet>

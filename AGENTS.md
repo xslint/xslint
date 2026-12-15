@@ -74,6 +74,9 @@ ESLint (`eslint.config.mjs` and `eslint-local-rules.js`) refuses each of these.
 - A linter reads the version off `found.version` and gates it with `since`.
   One holding a node and no record joins the `VERSIONED` exemption group in
   `eslint.config.mjs` to call `versionOf`; `getAttribute('version')` never.
+- ESLint judges every hand-written file, its own config and plugin among them.
+  A ban over `src/` joins `SOURCED`, and a file spared one names it through
+  `sparing`, never through an `ignores` on the block.
 
 ## Checks
 

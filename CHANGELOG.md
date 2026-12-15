@@ -20,6 +20,12 @@ publication date only; detailed notes begin with the Unreleased section.
   installed DITA-OT, a `_template` module standing beside its generated module
   in a plugin is never an entry, since the build runs the generated one
   (#1299).
+- Add two output formats beside `sarif`: `--format gitlab` prints a GitLab
+  Code Quality report, which GitLab marks on the merge request diff, and
+  `--format checkstyle` prints Checkstyle XML, which Jenkins Warnings NG reads,
+  as does Maven's `checkstyle:check` with `skipExec` set. Until now every
+  machine-readable format but `json` aimed at GitHub, so a team on GitLab or
+  Jenkins had no way to see a defect on the line that drew it (#734).
 - Let a rule in `.xslint.yml` take options beside its severity, ESLint's
   `[severity, options]` shape, and give `unabbreviated-axis` a `prefer` option.
   The check only ever reported the longhand, so a project writing
@@ -38,6 +44,13 @@ publication date only; detailed notes begin with the Unreleased section.
   declaring a version below 3.0, since 3.0 dropped the rule, and leaves alone
   an import, or an element in front of it, that a plain `use-when` may drop
   (#1220).
+- Report an empty `xsl:fallback`. A processor lacking the extension element or
+  newer instruction around it then writes nothing there and says nothing.
+  Without the fallback, Saxon stops on an unknown extension element with
+  XTDE1450, and xsltproc stops too. The new `empty-fallback` warning, in the
+  `recommended` preset, reads whitespace, comments and processing instructions
+  as empty, and leaves alone whitespace that `xml:space="preserve"` outputs
+  (#1058).
 - Offer no `missing-version-in-stylesheet` suggestion on a stylesheet using
   anything XSLT 1.0 does not define. The suggestion wrote `version="1.0"` onto
   every stylesheet declaring none. One holding an `xsl:function` came out of

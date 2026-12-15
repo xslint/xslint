@@ -227,9 +227,10 @@ forms and how a directive reaches a wrapped expression.
 ## Output
 
 Defects go to stdout and logs to stderr. `--format` picks `text`, `json`,
-`sarif` (a SARIF 2.1.0 log for GitHub code scanning) or `github` (inline
-annotations in Actions). The [output guide][output] describes each
-format and the order defects come out in.
+`sarif` (a SARIF 2.1.0 log for GitHub code scanning), `github` (inline
+annotations in Actions), `gitlab` (a Code Quality report for merge requests)
+or `checkstyle` (Checkstyle XML for Jenkins Warnings NG). The
+[output guide][output] describes each format and the order defects come out in.
 
 ## Fixing
 

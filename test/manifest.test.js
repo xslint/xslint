@@ -11,8 +11,7 @@
  * once ran the suite on a second mocha (#841) and lint on an eslint nobody
  * chose (#855). Every bare specifier must be declared, and every declared
  * package imported or standing on `UNIMPORTED`. The npm name and repository
- * URL stated anywhere must be the ones declared (#337). It is a mocha test
- * because `eslint.config.mjs` stands in ESLint's own `ignores` (#789).
+ * URL stated anywhere must be the ones declared (#337).
  */
 
 const {allFilesFrom} = require('../src/helpers')
@@ -93,10 +92,8 @@ const NAMED = new RegExp(
 )
 
 /**
- * Every JavaScript file this repository owns, `eslint.config.mjs` among them.
- * It is read here rather than off the Gruntfile's eslint target, which is the
- * list of what ESLint judges: that one file stands outside it (#789), and it
- * is the file whose two undeclared imports #855 is about.
+ * Every JavaScript file this repository owns, `eslint.config.mjs` among them,
+ * the file whose two undeclared imports #855 is about.
  * @return {Array.<string>} - The paths, in no particular order
  */
 const owned = function() {
