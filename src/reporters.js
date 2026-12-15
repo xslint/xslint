@@ -217,8 +217,8 @@ const escapedAttribute = function(data) {
 
 /**
  * Print defects as a Checkstyle XML report, one `file` element per file
- * holding its defects as `error` elements, the shape Jenkins Warnings NG and
- * the Maven and Gradle report plugins read.
+ * holding its defects as `error` elements, the shape Jenkins Warnings NG
+ * reads and Maven's `checkstyle:check` scans when told to skip its own run.
  * @param {Array.<object>} defects - Defects to print
  */
 const checkstyle = function(defects) {

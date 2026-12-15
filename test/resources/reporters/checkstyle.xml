@@ -10,7 +10,7 @@
     <error line="9" column="38" severity="warning" message="count(...) is compared with 0 to test existence, which walks the whole sequence. Test existence directly instead (exists()/empty() on XSLT 2.0+, boolean()/not() on 1.0)." source="xslint.count-compared-to-zero"/>
     <error line="15" column="5" severity="warning" message="disable-output-escaping='yes' is set, which produces implementation-defined output. Use xsl:copy-of or literal elements instead." source="xslint.using-disable-output-escaping"/>
   </file>
-  <file name="sheets/deep/b.xsl">
+  <file name="sheets/R&amp;D &quot;deep&quot;/b.xsl">
     <error line="3" column="21" severity="error" message="Unexpected &quot;&amp;&quot; in &lt;xsl:value-of select=&quot;$a &gt; 1&quot;/&gt;&#10;&#9;near � and 𝑥&#13;" source="xslint.malformed-stylesheet"/>
   </file>
 </checkstyle>

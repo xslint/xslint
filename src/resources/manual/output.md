@@ -71,13 +71,21 @@ A `warning` is graded `minor` there and an `error` `major`. A defect's
 `fingerprint` hashes its check, its file and its message and leaves its line
 out, so GitLab does not call a defect new when an edit above it moves it down.
 
-Jenkins reads the `checkstyle` report through the Warnings NG plugin, and the
-Maven and Gradle report plugins read the same shape. Each defect is an `error`
-element under its `file`, the check named in `source` as `xslint.<check>`:
+Jenkins reads the `checkstyle` report through the Warnings NG plugin. Each
+defect is an `error` element under its `file`, the check named in `source` as
+`xslint.<check>`:
 
 ```groovy
 sh 'xslint --format checkstyle . > xslint.xml || true'
 recordIssues tools: [checkStyle(pattern: 'xslint.xml')]
+```
+
+In a Maven project, the `checkstyle:check` goal reads the same report when
+`skipExec` tells it not to run Checkstyle itself, and fails the build on an
+`error`:
+
+```bash
+mvn checkstyle:check -Dcheckstyle.skipExec=true -Dcheckstyle.output.file=xslint.xml
 ```
 
 Every machine-readable format names a file by its path from the working

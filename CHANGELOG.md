@@ -11,10 +11,10 @@ publication date only; detailed notes begin with the Unreleased section.
 
 - Add two output formats beside `sarif`: `--format gitlab` prints a GitLab
   Code Quality report, which GitLab marks on the merge request diff, and
-  `--format checkstyle` prints Checkstyle XML, which Jenkins Warnings NG and
-  the Maven and Gradle report plugins read. Until now every machine-readable
-  format but `json` aimed at GitHub, so a team on GitLab or Jenkins had no way
-  to see a defect on the line that drew it (#734).
+  `--format checkstyle` prints Checkstyle XML, which Jenkins Warnings NG reads,
+  as does Maven's `checkstyle:check` with `skipExec` set. Until now every
+  machine-readable format but `json` aimed at GitHub, so a team on GitLab or
+  Jenkins had no way to see a defect on the line that drew it (#734).
 - Let a rule in `.xslint.yml` take options beside its severity, ESLint's
   `[severity, options]` shape, and give `unabbreviated-axis` a `prefer` option.
   The check only ever reported the longhand, so a project writing
