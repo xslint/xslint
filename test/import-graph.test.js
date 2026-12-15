@@ -47,6 +47,16 @@ const PLACES = [
     parts: ['ot', 'plugins', 'xorg.lagrange', 'xsl', 'topic.xsl'],
     reached: false,
   },
+  {
+    title: 'the template DITA-OT generates the module from',
+    parts: ['ot', 'plugins', 'org.lagrange', 'xsl', 'topic_template.xsl'],
+    reached: true,
+  },
+  {
+    title: 'a template of another module',
+    parts: ['ot', 'plugins', 'org.lagrange', 'xsl', 'topical_template.xsl'],
+    reached: false,
+  },
 ]
 
 describe('import-graph', function() {
@@ -64,5 +74,25 @@ describe('import-graph', function() {
         `a plugin href did not answer ${reached} for ${title}`,
       )
     })
+  })
+  it('resolves a plugin href to the module before its template', function() {
+    assert.deepEqual(
+      graphOf([
+        placed(
+          'plugin-importer.xsl',
+          ['ot', 'plugins', 'org.fermat', 'xsl', 'main.xsl'],
+        ),
+        placed(
+          'plugin-module.xsl',
+          ['ot', 'plugins', 'org.lagrange', 'xsl', 'topic_template.xsl'],
+        ),
+        placed(
+          'plugin-module.xsl',
+          ['ot', 'plugins', 'org.lagrange', 'xsl', 'topic.xsl'],
+        ),
+      ]).map((edge) => edge.to),
+      [path.join('ot', 'plugins', 'org.lagrange', 'xsl', 'topic.xsl')],
+      'a plugin href did not reach the module it names over its template',
+    )
   })
 })

@@ -158,7 +158,6 @@ src/main/plugins/org.dita.html5/xsl/cover.xsl:199:7 use-choose-without-otherwise
 src/main/plugins/org.dita.html5/xsl/css-class.xsl:9:1 missing-id-in-stylesheet
 src/main/plugins/org.dita.html5/xsl/dita2html5.xsl:9:1 missing-id-in-stylesheet
 src/main/plugins/org.dita.html5/xsl/dita2html5Impl_template.xsl:9:1 missing-id-in-stylesheet
-src/main/plugins/org.dita.html5/xsl/dita2html5Impl_template.xsl:9:1 not-using-output
 src/main/plugins/org.dita.html5/xsl/emphasis-d.xsl:6:1 missing-id-in-stylesheet
 src/main/plugins/org.dita.html5/xsl/functions.xsl:9:1 missing-id-in-stylesheet
 src/main/plugins/org.dita.html5/xsl/get-meta.xsl:9:1 missing-id-in-stylesheet
@@ -789,12 +788,10 @@ src/main/plugins/org.dita.xhtml/xsl/dita2xhtml-util.xsl:13:1 missing-id-in-style
 src/main/plugins/org.dita.xhtml/xsl/dita2xhtml.xsl:9:1 missing-id-in-stylesheet
 src/main/plugins/org.dita.xhtml/xsl/map2html-cover.xsl:9:1 missing-id-in-stylesheet
 src/main/plugins/org.dita.xhtml/xsl/map2html-coverImpl_template.xsl:9:1 missing-id-in-stylesheet
-src/main/plugins/org.dita.xhtml/xsl/map2html-coverImpl_template.xsl:9:1 not-using-output
 src/main/plugins/org.dita.xhtml/xsl/map2htmltoc_template.xsl:10:1 missing-id-in-stylesheet
 src/main/plugins/org.dita.xhtml/xsl/map2htmtoc/map2htmlImpl.xsl:9:1 missing-id-in-stylesheet
 src/main/plugins/org.dita.xhtml/xsl/map2htmtoc/map2htmlImpl.xsl:54:94 redundant-whitespace fix ""
 src/main/plugins/org.dita.xhtml/xsl/map2htmtoc/map2htmlcoverImpl.xsl:9:1 missing-id-in-stylesheet
-src/main/plugins/org.dita.xhtml/xsl/map2htmtoc/map2htmlcoverImpl.xsl:36:21 undefined-variable
 src/main/plugins/org.dita.xhtml/xsl/map2htmtoc/map2htmlcoverImpl.xsl:87:7 use-choose-without-otherwise
 src/main/plugins/org.dita.xhtml/xsl/map2htmtoc/map2htmtocImpl.xsl:9:1 missing-id-in-stylesheet
 src/main/plugins/org.dita.xhtml/xsl/map2htmtoc/map2htmtocImpl.xsl:9:1 too-many-templates

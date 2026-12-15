@@ -23,7 +23,8 @@ const PLUGIN = /^plugin:([^:]+):(.+)$/
  * The corpus file an href resolves to, relative to the importing file's own
  * directory and normalized. A plugin URI names the corpus file standing at its
  * path under a directory of the plugin's id, that being where DITA-OT keeps a
- * plugin; one naming no such file stays a path nothing in the corpus holds.
+ * plugin, or else the `_template` one DITA-OT generates it from at install
+ * time (#1299); one naming neither stays a path nothing in the corpus holds.
  * @param {string} file - The importing file's path
  * @param {string} href - The `@href` of an `xsl:import`/`xsl:include`
  * @param {Array.<string>} files - Normalized paths of the corpus files
@@ -33,10 +34,12 @@ const target = function(file, href, files) {
   const plugged = PLUGIN.exec(href)
   let resolved = path.normalize(path.join(path.dirname(file), href))
   if (plugged) {
-    const tail = path.normalize(path.join(plugged[1], plugged[2]))
-    resolved = files.find(
-      (one) => one === tail || one.endsWith(`${path.sep}${tail}`),
-    ) ?? resolved
+    const tail = path.parse(path.normalize(path.join(plugged[1], plugged[2])))
+    resolved = [tail.base, `${tail.name}_template${tail.ext}`]
+      .map((base) => path.join(tail.dir, base))
+      .flatMap((one) => files.filter(
+        (held) => held === one || held.endsWith(`${path.sep}${one}`),
+      ))[0] ?? resolved
   }
   return resolved
 }

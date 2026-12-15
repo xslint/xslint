@@ -90,13 +90,13 @@ emphasis, turns the check off in `.xslint.yml`.
 [TEI](https://github.com/TEIC/Stylesheets) (2.0) and
 [DITA-OT](https://github.com/dita-ot/dita-ot) (1.0/2.0) are the three most
 widely used XSLT projects. In their core stylesheets the `recommended`
-preset a run reports by default draws **251 reports**, with no false positives
-from its validators. Among them are 53 references to a variable no binding in
+preset a run reports by default draws **250 reports**, with no false positives
+from its validators. Among them are 52 references to a variable no binding in
 scope declares, which a processor refuses outright, and 16 stylesheet functions
 nothing calls. Another 141 are imports and includes naming a file the
 checkout does not hold. Most of those are modules a build generates first, so
 they are worth a look but usually need no patch. Run with `--preset all`, the same
-stylesheets draw **11,174 findings across 45 different checks in 867
+stylesheets draw **11,171 findings across 45 different checks in 867
 stylesheets**, most of them style.
 
 Every figure above comes from the reports committed under
