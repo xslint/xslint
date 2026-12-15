@@ -18,8 +18,9 @@ const {XSLT, since, versionOf} = require('./xsl-version')
 
 /**
  * Whether the element is data a processor never instantiates: top-level data
- * or inside it, a non-XSLT child of an XSLT root such as an oXygen `doc:doc`
- * block (#1006), or the inline schema of an `xsl:import-schema` (#1174).
+ * or inside it, a child of an XSLT root in no extension namespace, such as an
+ * oXygen `doc:doc` block (#1006) and unlike an EXSLT `func:function` (#1306),
+ * or the inline schema of an `xsl:import-schema` (#1174).
  * @param {Element} element - Element to test
  * @return {boolean} - True for data outside every sequence constructor
  */
@@ -33,7 +34,7 @@ const documentary = function(element) {
       top.localName === 'import-schema')
   }
   return xsl.documentElement.namespaceURI === XSLT &&
-    (schema || top.namespaceURI !== XSLT)
+    (schema || (top.namespaceURI !== XSLT && !instructed(top)))
 }
 
 /**
@@ -113,17 +114,26 @@ const along = function(element, test) {
 }
 
 /**
+ * Whether the element stands in an extension namespace, its prefix one an
+ * `extension-element-prefixes` on itself or an ancestor names.
+ * @param {Element} element - Element to test
+ * @return {boolean} - True for an extension element
+ */
+const instructed = function(element) {
+  return along(element, (node) =>
+    listOf(node, 'extension-element-prefixes').includes(element.prefix))
+}
+
+/**
  * Whether the element is a literal result element, copied into the output
  * with the namespaces in scope: a non-XSLT element that is not data, and not
- * an extension instruction, whose prefix an `extension-element-prefixes` on
- * itself or an ancestor names.
+ * an extension instruction.
  * @param {Element} element - Element to test
  * @return {boolean} - True for a literal result element
  */
 const literal = function(element) {
   return element.namespaceURI !== XSLT && !documentary(element) &&
-    !along(element, (node) =>
-      listOf(node, 'extension-element-prefixes').includes(element.prefix))
+    !instructed(element)
 }
 
 /**
