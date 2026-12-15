@@ -34,7 +34,7 @@ Correct:
 </xsl:template>
 ```
 
-Left alone: names no local binding declares where globals may come from outside
-the linted files (a library no entry holds, or one using a package or an
-unlinted module), and references in top-level data such as documentation
-blocks.
+Left alone: names no local binding declares where unlinted files may supply
+globals, as in a library no entry holds or one using a package, and references
+in top-level data such as documentation, outside `use-when` and shadow
+attributes.

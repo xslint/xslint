@@ -15,7 +15,7 @@
  * through `wholeOf` in `src/roots.js`.
  */
 
-const {expressionsOf} = require('../attributes')
+const {expressionsOf, whole} = require('../attributes')
 const {expandedOf, nameOf, resolvable} = require('../expressions')
 const {gathered, isValid, parseOf, variableOf, offsetOf} = require('../syntax')
 const {importsOf} = require('../import-graph')
@@ -466,9 +466,25 @@ const ownOf = function(found) {
 }
 
 /**
+ * Whether the static phase reads the expression wherever it stands, top-level
+ * data included: a `use-when` in either spelling, a `_use-when`, or a brace
+ * of a shadow attribute on an XSLT element. Saxon ignores an `xsl:_use-when`
+ * on any other element, so its braces are not read (#1306).
+ * @param {{node: Node, start: number}} found - A record `expressionsOf` yielded
+ * @return {boolean} - True when a processor evaluates it before compiling
+ */
+const statically = function(found) {
+  const name = found.node.nodeName
+  const shadowed = found.node.ownerElement?.namespaceURI === XSLT &&
+    name.startsWith('_')
+  return whole(found, 'use-when') || whole(found, '_use-when') ||
+    (shadowed && !whole(found, name))
+}
+
+/**
  * The references an expression makes that no binding in scope declares, in
  * some whole tree holding it. An expression in top-level data makes none,
- * since no processor compiles it.
+ * since no processor compiles it, unless the static phase reads it there.
  * @param {{node: Node, expression: string, pattern: boolean}} found - Record
  * @param {Array.<Set.<string>>} known - The globals of each tree holding it
  * @return {Array.<{found: object, at: number}>} - Where each one stands
@@ -477,7 +493,8 @@ const undefinedIn = function(found, known) {
   const element = holding(found.node)
   const references = gathered(found, ['variable'])
   let loose = []
-  if (references.length > 0 && !documentary(element)) {
+  if (references.length > 0 &&
+    (!documentary(element) || statically(found))) {
     const own = ownOf(found).map((one) => expandedOf(element, one))
     const locals = localsOf(found.node.ownerElement ?? found.node)
     loose = references.filter((reference) => {

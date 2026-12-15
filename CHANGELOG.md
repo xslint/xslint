@@ -10,10 +10,12 @@ publication date only; detailed notes begin with the Unreleased section.
 ## Unreleased
 
 - Stop `undefined-variable` reporting a `$name` inside top-level data, such as
-  XSLT shown as an example in an `xd:doc` block. No processor compiles a
-  non-XSLT child of the stylesheet element or anything it holds, so Saxon and
+  XSLT shown as an example in an `xd:doc` block. No processor compiles the
+  expressions a non-XSLT child of the stylesheet element holds, so Saxon and
   xsltproc run such a stylesheet. The check now leaves those references alone,
-  as `undefined-named-template` leaves calls there (#1306).
+  as `undefined-named-template` leaves calls there. A `use-when` and a shadow
+  attribute are still judged there, since Saxon evaluates them before it
+  compiles anything (#1306).
 - Judge a customization layer as the entry point it is. A module that only
   imports or includes a base holding its root template read as a library, so
   `undefined-variable`, `duplicate-global-binding` and `not-using-output`

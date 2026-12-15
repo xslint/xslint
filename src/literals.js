@@ -9,7 +9,8 @@
  * Both `leaking-result-namespace` and `redundant-namespace-declarations` ask
  * it, and a linter requires no other (#1174). `undefined-named-template` and
  * `undefined-variable` ask `documentary` too, since no processor compiles a
- * call or a reference inside top-level data (#208, #1306).
+ * call inside top-level data, nor a reference there that the static phase
+ * does not read (#208, #1306).
  */
 
 const {GAPS} = require('./tokens')
