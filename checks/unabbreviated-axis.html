@@ -112,10 +112,9 @@
   deterministic, and leaves the stylesheet meaning what it meant.</p>
   <div class="check-content">
 <h1>Can use abbreviated axis specifier</h1>
-<p><code>child::chapter/attribute::id</code> selects exactly what <code>chapter/@id</code> selects, so
-mixing them leaves readers asking how they differ and hides one from a search
-for the other. Keep one form per axis, short by default, as nearly all XSLT
-does.</p>
+<p><code>child::chapter/attribute::id</code> selects what <code>chapter/@id</code> selects, so mixing
+them leaves readers asking how they differ and hides one from a search for the
+other. Keep one form per axis, short by default.</p>
 <p>Incorrect:</p>
 <pre><code class="language-xsl">&lt;xsl:value-of select=&quot;child::title&quot;/&gt;
 &lt;xsl:value-of select=&quot;attribute::name&quot;/&gt;
@@ -128,15 +127,16 @@ does.</p>
 &lt;xsl:apply-templates select=&quot;..&quot;/&gt;
 &lt;xsl:copy-of select=&quot;.&quot;/&gt;
 </code></pre>
-<p>A project preferring the longhand of <code>child</code>, <code>attribute</code> or <code>parent</code> sets
-that pair <code>verbose</code>, and the short form is reported instead:</p>
+<p>Setting the <code>child</code>, <code>attribute</code> or <code>parent</code> pair <code>verbose</code> reports the short
+form instead:</p>
 <pre><code class="language-yaml">rules:
   unabbreviated-axis: [warning, {prefer: {parent: verbose}}]
 </code></pre>
 <p><code>self</code> stays short: from 2.0, <code>.</code> may be an atomic item, where <code>self::node()</code>
 is an error. In a pattern only the <code>child</code> and <code>attribute</code> pairs are flagged.
 On XSLT 1.0, <code>.[1]</code> is a syntax error, so write <code>(.)[1]</code> for
-<code>self::node()[1]</code>.</p>
+<code>self::node()[1]</code>. <code>child::</code> stays before <code>attribute()</code>, <code>schema-attribute()</code>,
+<code>namespace-node()</code> and <code>document-node()</code>, which may default to another axis.</p>
 
   </div>
 </body>
