@@ -9,7 +9,7 @@ const {harness} = require('./packs')
 describe('variable-linter', function() {
   harness({
     dir: 'variable-packs',
-    noun: 'undefined variables',
+    noun: 'variable defects',
     run: (corpus, off) => lintByVariable(corpus, off),
   })
 })

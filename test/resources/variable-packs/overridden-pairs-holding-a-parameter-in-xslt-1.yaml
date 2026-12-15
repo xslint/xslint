@@ -1,0 +1,45 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: duplicate-global-binding
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">
+      <xsl:import href="file1.xsl"/>
+      <xsl:import href="file2.xsl"/>
+      <xsl:import href="file3.xsl"/>
+      <xsl:variable name="first" select="0"/>
+      <xsl:variable name="second" select="0"/>
+      <xsl:variable name="third" select="0"/>
+      <xsl:template match="/">
+        <xsl:value-of select="concat($first, $second, $third)"/>
+      </xsl:template>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">
+      <xsl:variable name="first" select="1"/>
+      <xsl:param name="first" select="2"/>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">
+      <xsl:param name="second" select="1"/>
+      <xsl:variable name="second" select="2"/>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">
+      <xsl:include href="file4.xsl"/>
+      <xsl:param name="third" select="2"/>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">
+      <xsl:variable name="third" select="1"/>
+    </xsl:stylesheet>

@@ -4,3 +4,5 @@
 severity: error
 preset: recommended
 message: A global xsl:variable or xsl:param repeats a name another binding holds at the same import precedence. Rename or remove one of them.
+included: This xsl:include pulls a module holding a global xsl:variable or xsl:param into its import precedence a second time. Remove the repeated xsl:include.
+summary: A global xsl:variable or xsl:param is bound twice at one import precedence, by another binding of its name or a repeated xsl:include. Remove the duplicate.

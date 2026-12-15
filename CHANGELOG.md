@@ -22,13 +22,16 @@ publication date only; detailed notes begin with the Unreleased section.
 
 - Add the `duplicate-global-binding` check (error): a top-level `xsl:variable`
   or `xsl:param` whose expanded name another global holds at the same import
-  precedence is static error `XTSE0630`. A module pulled in through
+  precedence. From XSLT 2.0 that is static error `XTSE0630`; under XSLT 1.0
+  xsltproc refuses two variables, and a parameter sharing a variable's name
+  ignores the value the caller passes. A module pulled in through
   `xsl:include` shares the precedence of the one including it, so the check
-  follows includes and stops at imports, where the importer's binding wins.
-  From XSLT 2.0 a binding of the name at a higher precedence excuses the pair,
-  which XSLT 1.0 does not. Like `undefined-variable`, it judges each entry
-  stylesheet's whole tree, and leaves alone a binding a `use-when` may drop
-  (#1061).
+  follows includes and reports a module included twice at the `xsl:include`
+  pulling it in again. A binding of the name at a higher precedence excuses a
+  pair, except two variables in a tree whose entry declares XSLT 1.0, which
+  xsltproc refuses all the same. Like `undefined-variable`, it judges each
+  entry stylesheet's whole tree, and leaves alone a binding a `use-when` may
+  drop (#1061).
 
 ## 0.8.0 - 2026-10-12
 

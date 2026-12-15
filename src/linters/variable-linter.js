@@ -23,7 +23,7 @@ const {holding, named} = require('../tree')
 const {metaOf, suppressed, defect} = require('../checks')
 const {conditional} = require('../conditions')
 const {TOKENS, TRIVIA} = require('../tokens')
-const {MODERN, XSLT, numbered} = require('../xsl-version')
+const {MODERN, XSLT, since, versionOf} = require('../xsl-version')
 const {logger} = require('../logger')
 const path = require('path')
 
@@ -224,15 +224,16 @@ const treesOf = function(corpus, wholes) {
 /**
  * What a stylesheet level declares of its globals, in declaration order: a
  * module's top-level bindings and imports, an included module's standing
- * where its `xsl:include` does, and none of a simplified stylesheet's. Each is
- * sure where no `use-when` on its way may drop it; a module the walk is inside
- * already is not included again, that cycle being `circular-import`'s.
+ * where its `xsl:include` does, each with the includes it came through, and
+ * none of a simplified stylesheet's. Each is sure where no `use-when` on its
+ * way may drop it; a cycle is `circular-import`'s, so it is not walked again.
  * @param {string} file - The module to read
  * @param {boolean} sure - Whether a processor surely compiles the module
  * @param {Array.<string>} chain - The modules being read, the module last
  * @param {{documents: Map.<string, Document>, targets: Map.<Element, string>}}
  *  held - Each module by path, and the module each pull names
- * @return {Array.<{element: Element, sure: boolean}>} - The declarations
+ * @return {Array.<{element: Element, sure: boolean, path: Array.<Element>}>}
+ *  - The declarations, each path running from the outermost include
  */
 const declaredIn = function(file, sure, chain, held) {
   const root = held.documents.get(file).documentElement
@@ -242,11 +243,12 @@ const declaredIn = function(file, sure, chain, held) {
     .flatMap((child) => {
       const kept = own && !conditional(child)
       const to = held.targets.get(child)
-      let declared = [{element: child, sure: kept}]
+      let declared = [{element: child, sure: kept, path: []}]
       if (xslt(child, ['include']) && chain.includes(to)) {
         declared = []
       } else if (xslt(child, ['include'])) {
         declared = declaredIn(to, kept, chain.concat([to]), held)
+          .map((one) => ({...one, path: [child].concat(one.path)}))
       }
       return declared
     })
@@ -258,8 +260,8 @@ const declaredIn = function(file, sure, chain, held) {
  * @param {string} file - The module rooting the level
  * @param {{documents: Map.<string, Document>, targets: Map.<Element, string>,
  *  levels: Map.<string, object>}} held - The corpus, and the levels read
- * @return {{bindings: Array.<{element: Element, sure: boolean, name: string}>,
- *  imports: Array.<{element: Element, sure: boolean}>}} - The level
+ * @return {{bindings: Array.<{element: Element, sure: boolean, name: string,
+ *  path: Array.<Element>}>, imports: Array.<object>}} - The level
  */
 const levelOf = function(file, held) {
   if (!held.levels.has(file)) {
@@ -267,9 +269,7 @@ const levelOf = function(file, held) {
     held.levels.set(file, {
       bindings: declared
         .filter(({element}) => xslt(element, BINDINGS))
-        .map(({element, sure}) => ({
-          element: element, sure: sure, name: nameOf(element, 'name'),
-        })),
+        .map((one) => ({...one, name: nameOf(one.element, 'name')})),
       imports: declared.filter(({element}) => xslt(element, ['import'])),
     })
   }
@@ -317,44 +317,78 @@ const paired = function(element) {
 }
 
 /**
- * The bindings of a level whose name a binding in front of them in
- * declaration order holds already, each of the two surely compiled. A name a
- * shadow works out at run time is none this check can compare.
- * @param {Array.<{element: Element, sure: boolean, name: string}>} bindings -
- *  The level's bindings, in declaration order
- * @return {Array.<{element: Element, name: string}>} - The repeated ones
+ * The include that pulls a module into a level a second time. The two paths
+ * one of its bindings came in by share a tail, the includes inside the module
+ * pulled in again, and the last include of the second path in front of that
+ * tail is the one.
+ * @param {Array.<Element>} first - The includes it came through first
+ * @param {Array.<Element>} again - The includes it came through again
+ * @return {Element} - The include pulling the module in again
+ */
+const pulled = function(first, again) {
+  let depth = 1
+  while (first.at(-depth) === again.at(-depth)) {
+    depth++
+  }
+  return again.at(-depth)
+}
+
+/**
+ * The clashes of a level, in declaration order, each binding surely compiled.
+ * A binding whose name one in front of it holds is reported where it stands,
+ * and a binding met a second time at the include pulling its module in again.
+ * Each is a redefinition where it and one in front of it are variables. A
+ * name a shadow works out at run time is none this check can compare.
+ * @param {Array.<{element: Element, sure: boolean, name: string,
+ *  path: Array.<Element>}>} bindings - The level's, in declaration order
+ * @return {Array.<{element: Element, name: string, wording: string,
+ *  redefinition: boolean}>} - Where each clash is reported, and how
  */
 const repeated = function(bindings) {
-  const seen = new Set()
+  const earlier = new Map()
   return bindings
     .filter(({sure, name}) => sure && name !== '')
-    .filter(({element, name}) => {
-      const again = seen.has(name)
-      seen.add(name)
-      return again && !paired(element)
+    .flatMap((binding) => {
+      const before = earlier.get(binding.name) ?? []
+      const twin = before.find(({element}) => element === binding.element)
+      const redefinition = xslt(binding.element, ['variable']) &&
+        before.some(({element}) => xslt(element, ['variable']))
+      earlier.set(binding.name, before.concat([binding]))
+      let clashing = []
+      if (twin !== undefined) {
+        clashing = [{
+          element: pulled(twin.path, binding.path), name: binding.name,
+          wording: 'included', redefinition: redefinition,
+        }]
+      } else if (before.length > 0 && !paired(binding.element)) {
+        clashing = [{
+          element: binding.element, name: binding.name,
+          wording: 'message', redefinition: redefinition,
+        }]
+      }
+      return clashing
     })
 }
 
 /**
- * The bindings a whole tree holds twice at one import precedence. From XSLT
- * 2.0 a binding of the name standing higher excuses the pair; XSLT 1.0 has no
- * such excuse, so a tree whose entry declares 1.0 answers for every pair.
- * Levels are read from the highest precedence down, so what stands higher
- * than a level is everything read before it.
+ * The clashes a whole tree holds at one import precedence. From XSLT 2.0 a
+ * binding of the name standing higher excuses one; under XSLT 1.0 xsltproc
+ * still refuses a redefinition, so a tree whose entry declares 1.0 answers
+ * for those. Levels are read from the highest precedence down, so what
+ * stands higher than a level is everything read before it.
  * @param {string} entry - The entry point of the tree
  * @param {object} held - The corpus, and the levels read, as `levelOf` takes
- * @return {Array.<Element>} - The bindings repeating a name
+ * @return {Array.<{element: Element, wording: string}>} - The clashes
  */
 const clashesOf = function(entry, held) {
   const higher = new Set()
-  const strict = numbered(held.documents.get(entry)) < Number(MODERN)
+  const strict = !since(versionOf(held.documents.get(entry)), MODERN)
   return rankedOf(entry, true, [entry], held).reverse()
     .flatMap(({level, sure}) => {
       let clashing = []
       if (sure) {
-        clashing = repeated(level.bindings)
-          .filter(({name}) => strict || !higher.has(name))
-          .map(({element}) => element)
+        clashing = repeated(level.bindings).filter(({name, redefinition}) =>
+          !higher.has(name) || (strict && redefinition))
       }
       level.bindings.forEach(({name}) => higher.add(name))
       return clashing
@@ -378,14 +412,16 @@ const duplicatesOf = function(corpus, imports, wholes) {
     targets: new Map(imports.map(({node, to}) => [node, to])),
     levels: new Map(),
   }
-  const clashing = new Set(wholes.flatMap((tree) => clashesOf(tree[0], held)))
+  const clashing = new Map(wholes
+    .flatMap((tree) => clashesOf(tree[0], held))
+    .map(({element, wording}) => [element, wording]))
   return corpus.flatMap(({file, xsl}) =>
     Array.from(xsl.documentElement.childNodes)
       .filter((child) => clashing.has(child))
       .map((element) => ({
         name: DUPLICATE,
         severity: META[DUPLICATE].severity,
-        message: META[DUPLICATE].message,
+        message: META[DUPLICATE][clashing.get(element)],
         file: file,
         line: element.lineNumber,
         pos: element.columnNumber,

@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: duplicate-global-binding
+found:
+  amount: 2
+  positions: [ [ 5, 3 ], [ 8, 3 ] ]
+  fixes: [ null, null ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+    <xsl:param name="mode"/>
+    <xsl:variable name="limit" select="1"/>
+    <xsl:param name="limit"/>
+    <xsl:variable name="width" select="2"/>
+    <xsl:param name="width" use-when="system-property('xsl:version') = '2.0'"/>
+    <xsl:param name="width"/>
+    <xsl:template match="/">
+      <xsl:value-of select="$mode, $limit, $width"/>
+    </xsl:template>
+  </xsl:stylesheet>

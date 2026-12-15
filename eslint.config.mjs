@@ -139,9 +139,9 @@ const CLASSED = {
 
 const VERSIONED = {
   selector:
-    "CallExpression[callee.name='versionOf'], ObjectPattern > Property[key.name='versionOf']",
+    "CallExpression[callee.name=/^(versionOf|numbered)$/], ObjectPattern > Property[key.name=/^(versionOf|numbered)$/]",
   message:
-    "The version in force at a node is derived by climbing to the root, so it is asked once per node — by expressionsOf, which is climbing them anyway — and read off the {node, start, expression, pattern, version} record after that. parseOf asked it in front of the parse memo, so every gathered, textOf, calls and isValid the expression tier issued paid a fresh climb: 950,645 of them over DocBook-XSL, dearer than twenty-one of the twenty-four stages a run is made of (#845). Take found.version, and where a linter holds a node and no record — the DOM tier, which reads a walk rather than an expression — name its file beside src/attributes.js in the group below, where src/xsl-version.js stands too, a module barred from asking the question it answers being a rule about nothing (#851)"
+    "The version in force at a node, as versionOf or as the number numbered makes of it, is derived by climbing to the root, so it is asked once per node — by expressionsOf, which is climbing them anyway — and read off the {node, start, expression, pattern, version} record after that. parseOf asked it in front of the parse memo, so every gathered, textOf, calls and isValid the expression tier issued paid a fresh climb: 950,645 of them over DocBook-XSL, dearer than twenty-one of the twenty-four stages a run is made of (#845). Take found.version, and where a linter holds a node and no record — the DOM tier, which reads a walk rather than an expression — name its file beside src/attributes.js in the group below, where src/xsl-version.js stands too, a module barred from asking the question it answers being a rule about nothing (#851)"
 };
 
 const QUOTED = {
@@ -299,7 +299,8 @@ export default defineConfig([
   },
   {
     files: ["src/attributes.js", "src/xsl-version.js",
-      "src/conditions.js", "src/literals.js"],
+      "src/conditions.js", "src/literals.js", "src/xpath.js",
+      "src/linters/variable-linter.js"],
     rules: {
       "no-restricted-syntax":
         ["error", ...RESTRICTED, STAGED, OPAQUE, TRIVIA, PAIRED, CLASSED,
