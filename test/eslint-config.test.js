@@ -82,6 +82,50 @@ const restricted = async function(eslint, text, named) {
 }
 
 /**
+ * Where eslint.config.mjs lets a ban it defines stand unreported: the
+ * selector and the message of a ban, which spell what it looks for.
+ * @type {string}
+ */
+const DEFINITION = 'Property[key.name=/^(selector|message)$/] *'
+
+/**
+ * A ban with the narrowing eslint.config.mjs gives one it defines taken off,
+ * and with any other wrapping left on, so a ban narrowed some other way still
+ * differs from the one a module beside the config is held to.
+ * @param {object} ban - A restricted-syntax entry
+ * @return {object} - The entry as a module beside the config is held to it
+ */
+const unwrapped = function(ban) {
+  const tail = `):not(${DEFINITION})`
+  let selector = ban.selector
+  if (selector.startsWith(':matches(') && selector.endsWith(tail)) {
+    selector = selector.slice(':matches('.length, -tail.length)
+  }
+  return {...ban, selector}
+}
+
+/**
+ * The rules ESLint holds a file to, each ban unwrapped and the bans sorted by
+ * selector, so two files held to the same rules compare equal.
+ * @param {ESLint} eslint - A linter configured at the repository root
+ * @param {string} named - Path of the file from the repository root
+ * @return {Promise.<object>} - Each rule's severity and options, by name
+ */
+const resolved = async function(eslint, named) {
+  const rules = (await eslint.calculateConfigForFile(path.join(ROOT, named)))
+    .rules
+  return {
+    ...rules,
+    'no-restricted-syntax': rules['no-restricted-syntax'].slice(0, 1).concat(
+      rules['no-restricted-syntax']
+        .slice(1)
+        .map(unwrapped)
+        .sort((one, two) => one.selector.localeCompare(two.selector)),
+    ),
+  }
+}
+
+/**
  * The patterns `grunt eslint` hands ESLint, read off the Gruntfile through a
  * stand-in for grunt that keeps the configuration it is given and runs
  * nothing.
@@ -188,7 +232,19 @@ describe('eslint-config', function() {
         ].join(' '),
       )
     })
-  it('holds eslint.config.mjs to every ban outside the ones it defines',
+  it('holds eslint.config.mjs to every rule a module beside it is held to',
+    async function() {
+      const eslint = new ESLint({cwd: ROOT})
+      assert.deepEqual(
+        await resolved(eslint, 'eslint.config.mjs'),
+        await resolved(eslint, 'beside.mjs'),
+        [
+          'eslint.config.mjs is spared a rule a module beside it is held to,',
+          'so the file every ban is written in need not keep that rule (#789)',
+        ].join(' '),
+      )
+    })
+  it('reports in eslint.config.mjs what a ban it defines looks for elsewhere',
     async function() {
       const eslint = new ESLint({cwd: ROOT})
       const text = (await eslint.calculateConfigForFile(
