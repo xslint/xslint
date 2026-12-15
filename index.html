@@ -145,8 +145,8 @@
   that has shipped for decades.</p>
 
   <h2>Checks</h2>
-  <p>73 checks, each with its rationale. A run reports the
-  35 marked
+  <p>74 checks, each with its rationale. A run reports the
+  36 marked
   <span class="preset-recommended">recommended</span> unless asked for
   <code>--preset all</code>: what a processor refuses, and the dead code whose
   report is almost never wrong.</p>
@@ -567,6 +567,12 @@
     <td>format</td>
     <td><span class="severity-warning">warning</span> <span class="fix-safe">safe fix</span></td>
     <td>Verbose axis specifiers child::, attribute::, parent::node(), or self::node() are used. Replace them with the node name alone, @, .., or . respectively.</td>
+  </tr>
+  <tr>
+    <td><a href="checks/undefined-named-template.html">undefined-named-template</a></td>
+    <td>format</td>
+    <td><span class="severity-error">error</span> <span class="preset-recommended">recommended</span></td>
+    <td>An xsl:call-template names a template the stylesheet does not declare. Declare a template of that name, or correct the name to one declared.</td>
   </tr>
   <tr>
     <td><a href="checks/undefined-variable.html">undefined-variable</a></td>
