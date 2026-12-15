@@ -123,10 +123,8 @@ difference.
 
 ### Adding a check
 
-- **xpath rule**: `checks/xpath/<name>.yaml` and
-  `test/resources/xpath-packs/<name>.yaml`.
-- **corpus rule**: `checks/corpus/<name>.yaml` and
-  `test/resources/corpus-packs/<name>.yaml`.
+- **xpath rule**: `checks/xpath/<name>.yaml` and `test/resources/xpath-packs/<name>.yaml`.
+- **corpus rule**: `checks/corpus/<name>.yaml` and `test/resources/corpus-packs/<name>.yaml`.
 - **format check**: a `src/linters/<name>-linter.js` wired into `LINTERS` or
   `EXPRESSION_LINTERS`, with a YAML tuning `severity` and `message`. It detects
   on the tree: `gathered(found, kinds)` for the nodes it is about, `textOf` and
@@ -177,7 +175,9 @@ test; `test/conformance.test.js` enforces the name, the motive and the pack.
   of valid XSLT, in a hundred words of prose outside code blocks. Never name a
   fix tier, `--fix`, or report-only, never describe internals, and keep the
   prose true to the selector: no "such as" for a closed list, no "root
-  template" for any `/`-prefixed match.
+  template" for any `/`-prefixed match. `test/motives.test.js` lints each
+  example with its check alone, reading a fragment inside a 3.0 stylesheet and
+  starting a module at a `<!-- a.xsl -->` line.
 
 ## Test packs
 

@@ -11,7 +11,7 @@
  */
 
 const {allFilesFrom} = require('../src/helpers')
-const {lint} = require('../src/xslint')
+const {lint, suffixed} = require('../src/xslint')
 const {validate} = require('../src/validators/xsl-validator')
 const {XSLT} = require('../src/xsl-version')
 const {kinds} = require('../src/resources/checks.json')
@@ -51,11 +51,12 @@ const DECLARATIONS = [
 ]
 
 /**
- * The line that opens one module of an example spanning several, naming the
- * file it stands for, as `<!-- a.xsl -->` does.
+ * A comment standing alone on its line and holding one word. It opens a
+ * module of an example spanning several only where that word names a
+ * stylesheet, as `<!-- a.xsl -->` does, so a `<!-- ... -->` stays content.
  * @type {RegExp}
  */
-const HEADER = /^<!-- ([\w/.-]+) -->\n/m
+const COMMENTED = /^<!-- ([\w/.-]+) -->\n/gm
 
 /**
  * A fenced `xsl` block and what it holds.
@@ -74,7 +75,7 @@ const SIDED = /^(Incorrect|Correct)\b/gm
  * ticket, all of which describe the tool rather than the construct.
  * @type {RegExp}
  */
-const TIERED = /--fix|report-only|#\d+/gi
+const TIERED = /--fix|report-only|(?<!&)#\d+/gi
 
 /**
  * The checks every example is held to besides its own: a stylesheet that is
@@ -180,18 +181,41 @@ const wrapped = function(text) {
 }
 
 /**
- * The sources an example stands for: one per module a `<!-- a.xsl -->`
- * header opens, or the whole of it as one where it names none.
+ * The lines of an example that open a module, each naming its file.
+ * @param {string} text - The example
+ * @return {Array.<RegExpMatchArray>} - The headers, in order
+ */
+const headersOf = function(text) {
+  return [...text.matchAll(COMMENTED)].filter((header) => suffixed(header[1]))
+}
+
+/**
+ * Whether an example holds text above its first module header, which no
+ * module would carry into the run.
+ * @param {string} text - The example
+ * @return {boolean} - True when something stands there
+ */
+const strayed = function(text) {
+  return text.slice(0, headersOf(text)[0]?.index ?? 0).trim().length > 0
+}
+
+/**
+ * The sources an example stands for: one per module a header opens, reaching
+ * to the next, or the whole of it as one where it holds no header.
  * @param {string} text - The example
  * @param {string} name - The check it shows, naming a lone module
  * @return {Array.<{file: string, content: string}>} - The sources
  */
 const modulesOf = function(text, name) {
-  const parts = text.split(HEADER)
+  const headers = headersOf(text)
   let modules = [{file: `${name}.xsl`, content: wrapped(text)}]
-  if (parts.length > 1) {
-    modules = parts.slice(1).filter((part, index) => index % 2 === 0)
-      .map((file, index) => ({file, content: wrapped(parts[index * 2 + 2])}))
+  if (headers.length > 0) {
+    modules = headers.map((header, index) => ({
+      file: header[1],
+      content: wrapped(text.slice(
+        header.index + header[0].length, headers[index + 1]?.index,
+      )),
+    }))
   }
   return modules
 }
@@ -208,6 +232,7 @@ const departuresOf = function(name, motive) {
   const shown = examplesOf(motive).map((example, index) => ({
     side: example.side,
     place: index + 1,
+    strayed: strayed(example.text),
     drawn: lint(modulesOf(example.text, name), {only: [name, ...VALIDATIONS]})
       .map((defect) => defect.name),
   }))
@@ -219,6 +244,8 @@ const departuresOf = function(name, motive) {
     .map((side) => `shows no ${side} example`)
     .concat(shown.filter((one) => one.side === undefined)
       .map((one) => `example ${one.place} stands under no Incorrect or Correct`))
+    .concat(shown.filter((one) => one.strayed)
+      .map((one) => `example ${one.place} holds text above its first module`))
     .concat(shown.filter((one) => one.side === 'Correct')
       .filter((one) => one.drawn.includes(name))
       .map((one) => `correct example ${one.place} draws ${name}`))
@@ -226,6 +253,29 @@ const departuresOf = function(name, motive) {
       .filter((drawn) => drawn !== name && VALIDATIONS.includes(drawn))
       .map((drawn) => `example ${one.place} draws ${drawn}`)))
   return {quiet, faults}
+}
+
+/**
+ * How a table of tethers departs from the motives it names: an entry naming
+ * no motive, one whose motive draws its check from every incorrect example
+ * now, and any other departure of a tethered motive, which no tether excuses.
+ * @param {{[name: string]: string}} tethers - Check names, each beside why
+ * @param {Array.<{name: string, motive: string}>} read - The motives
+ * @return {Array.<string>} - The departures
+ */
+const unmooredOf = function(tethers, read) {
+  return Object.keys(tethers).flatMap((name) => {
+    const held = read.filter((one) => one.name === name)
+    let found = [`${name} names no motive`]
+    if (held.length > 0) {
+      const {quiet, faults} = departuresOf(name, held[0].motive)
+      found = faults.map((one) => `${name}: ${one}`)
+      if (quiet.length === 0) {
+        found = found.concat(`${name} stands alone, so its entry goes`)
+      }
+    }
+    return found
+  })
 }
 
 /**
@@ -261,21 +311,8 @@ describe('motives', function() {
     })
   it('tethers a motive only while an incorrect example of it cannot draw its check',
     function() {
-      const read = motives()
       assert.deepStrictEqual(
-        Object.keys(TETHERED).flatMap((name) => {
-          const held = read.filter((one) => one.name === name)
-          let found = [`${name} names no motive`]
-          if (held.length > 0) {
-            const {quiet, faults} = departuresOf(name, held[0].motive)
-            found = faults.map((one) => `${name}: ${one}`)
-            if (quiet.length === 0) {
-              found = found.concat(`${name} stands alone, so its entry goes`)
-            }
-          }
-          return found
-        }),
-        [],
+        unmooredOf(TETHERED, motives()), [],
         [
           'an entry of TETHERED in test/motives.test.js no longer holds: its',
           'motive draws its check from every incorrect example now, or departs',
@@ -305,6 +342,12 @@ describe('motives', function() {
       'example 2 draws malformed-stylesheet'],
     ['a motive with no correct example', 'unpaired.md',
       'shows no Correct example'],
+    ['an example above every side', 'unsided.md',
+      'example 1 stands under no Incorrect or Correct'],
+    ['a comment that names no stylesheet inside an example', 'commented.md',
+      'correct example 2 draws blank-nested-if'],
+    ['text above the first module of an example', 'stray.md',
+      'example 2 holds text above its first module'],
   ]) {
     it(`finds ${what} in a motive`, function() {
       const {quiet, faults} = departuresOf(
@@ -322,11 +365,34 @@ describe('motives', function() {
     ['Run it under --fix-suggestions.', ['--fix']],
     ['The check is Report-only.', ['Report-only']],
     ['Prose.\n\n```text\ncolor: #123456\n```\n', []],
+    ['A newline is `&#10;` in a value.', []],
   ]) {
     it(`finds ${tiers.join(', ') || 'nothing'} in "${motive.slice(0, 20)}"`, function() {
       assert.deepStrictEqual(
         tiersOf(motive), tiers,
         `the motive gate does not read the tiers of "${motive}" as it should`,
+      )
+    })
+  }
+  for (const [what, held, departures] of [
+    ['a tether naming no motive', [], ['blank-nested-if names no motive']],
+    ['nothing in a tether its motive still needs', ['quiet.md'], []],
+    ['a tether whose motive stands alone and departs otherwise', ['loud.md'], [
+      'blank-nested-if: correct example 2 draws blank-nested-if',
+      'blank-nested-if stands alone, so its entry goes',
+    ]],
+  ]) {
+    it(`finds ${what}`, function() {
+      assert.deepStrictEqual(
+        unmooredOf(
+          {'blank-nested-if': 'a row of the tether gate'},
+          held.map((motive) => ({
+            name: 'blank-nested-if',
+            motive: fs.readFileSync(path.join(RESOURCES, motive), 'utf-8'),
+          })),
+        ),
+        departures,
+        `the tether gate does not judge ${what} as it should`,
       )
     })
   }
