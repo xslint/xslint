@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+xpath: >-
+  (/xsl:stylesheet | /xsl:transform | /xsl:package)[xslint:version(.) < 3.0]/xsl:import[not(xslint:conditional(.))
+  and preceding-sibling::*[not(self::xsl:import or xslint:conditional(.))]]
+severity: error
+preset: recommended
+message: An xsl:import follows another top-level element, which XSLT before 3.0 forbids. Move it above every top-level element that is not an xsl:import.

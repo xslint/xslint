@@ -19,6 +19,13 @@ publication date only; detailed notes begin with the Unreleased section.
   where `self::node()` is a type error. Options on a check that takes none, on
   a glob, or naming a key or value the check does not declare are reported and
   ignored (#1172).
+- Report an `xsl:import` that comes after another top-level element. Before
+  XSLT 3.0 every import must precede the rest of the stylesheet, `xsl:include`
+  and user-defined data elements included. Saxon 9 refuses a stylesheet that
+  breaks the rule with XTSE0200, xsltproc refuses it too, and no check
+  reported it. The new `import-not-first` error judges a stylesheet declaring
+  a version below 3.0, since 3.0 dropped the rule, and leaves alone an import,
+  or an element in front of it, that a `use-when` may drop (#1220).
 
 ## 0.8.0 - 2026-10-12
 

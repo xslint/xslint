@@ -27,6 +27,7 @@ const assert = require('assert')
  * @type {{[name: string]: string}}
  */
 const UNINDEXED = {
+  'import-not-first': 'the children of the root, not a descendant sweep',
   'missing-id-in-stylesheet': 'the root itself, not a descendant sweep',
   'missing-version-in-stylesheet':
     'a root arm beside a servable one, and a union is served whole or not at all',

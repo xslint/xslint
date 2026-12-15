@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: import-not-first
+found:
+  amount: 0
+  positions: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:package xmlns:xsl="http://www.w3.org/1999/XSL/Transform" name="http://example.com/shapes" package-version="1.0" version="3.0" id="p">
+    <xsl:use-package name="http://example.com/colors" package-version="*"/>
+    <xsl:import href="specials.xsl"/>
+    <xsl:template match="/">
+      <out/>
+    </xsl:template>
+  </xsl:package>
