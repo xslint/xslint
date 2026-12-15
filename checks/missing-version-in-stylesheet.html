@@ -126,6 +126,8 @@ processor rejects it. Declare <code>version</code> on the <code>xsl:stylesheet</
     &lt;!-- stylesheet logic --&gt;
 &lt;/xsl:stylesheet&gt;
 </code></pre>
+<p>Declare the oldest version holding every construct the stylesheet uses: under
+<code>1.0</code>, a 1.0 processor refuses an <code>xsl:function</code> or an <code>if</code> expression.</p>
 <p>A simplified stylesheet, whose root is a literal result element, declares
 <code>xsl:version</code> on that root instead. A stylesheet embedded in a data document
 declares <code>version</code> on its own <code>xsl:stylesheet</code> element.</p>
