@@ -187,13 +187,15 @@ const entered = function(xsl) {
 /**
  * The modules a transformation starts at: each one nothing in the corpus pulls
  * in whose own templates hold a place it is entered at, or whose imports and
- * includes reach one that does (#1299). One walk back from the modules entered
- * of their own accord, never one per file.
+ * includes reach one that does, save one a build runs another in place of
+ * (#1299). One walk back from the modules entered of their own accord, never
+ * one per file.
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {Map.<string, Array.<string>>} next - What each file pulls in
+ * @param {Set.<string>} spent - The modules a build runs another in place of
  * @return {Set.<string>} - The normalized paths of the entry points
  */
-const entries = function(corpus, next) {
+const entries = function(corpus, next, spent) {
   const back = new Map()
   for (const [file, pulled] of next) {
     for (const one of pulled) {
@@ -214,7 +216,7 @@ const entries = function(corpus, next) {
       }
     }
   }
-  return new Set(queue.filter((one) => !back.has(one)))
+  return new Set(queue.filter((one) => !back.has(one) && !spent.has(one)))
 }
 
 module.exports = {

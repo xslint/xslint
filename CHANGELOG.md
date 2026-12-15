@@ -14,9 +14,11 @@ publication date only; detailed notes begin with the Unreleased section.
   `undefined-variable`, `duplicate-global-binding` and `not-using-output`
   never judged the tree a DocBook, TEI or DITA-OT user actually runs. A module
   nothing pulls in is now an entry when it, or any module it reaches, holds a
-  root, initial or topmost default-mode template. A DITA-OT `plugin:` href
-  naming a module the build generates now reaches the `_template` module it is
-  generated from, so a template of a library no longer reads as an entry
+  root, initial or topmost default-mode template. In a DITA-OT source
+  checkout, where the build has not yet generated a module, a `plugin:` href
+  naming it reaches the `_template` module it is generated from. In an
+  installed DITA-OT, a `_template` module standing beside its generated module
+  in a plugin is never an entry, since the build runs the generated one
   (#1299).
 - Let a rule in `.xslint.yml` take options beside its severity, ESLint's
   `[severity, options]` shape, and give `unabbreviated-axis` a `prefer` option.

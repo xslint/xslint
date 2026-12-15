@@ -17,7 +17,7 @@
 const {expressionsOf} = require('../attributes')
 const {expandedOf, attributeOf, nameOf} = require('../expressions')
 const {gathered, isValid, parseOf, variableOf, offsetOf} = require('../syntax')
-const {importsOf} = require('../import-graph')
+const {importsOf, superseded} = require('../import-graph')
 const {entries} = require('../roots')
 const {holding, named} = require('../tree')
 const {metaOf, suppressed, defect} = require('../checks')
@@ -173,7 +173,7 @@ const wholeOf = function(corpus, imports) {
       leaky.add(path.normalize(file))
     }
   }
-  const starting = entries(corpus, next)
+  const starting = entries(corpus, next, superseded(corpus, imports))
   return corpus
     .map(({file}) => path.normalize(file))
     .filter((file) => starting.has(file))

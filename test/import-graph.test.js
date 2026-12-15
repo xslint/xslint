@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-const {graphOf} = require('../src/import-graph')
+const {graphOf, importsOf, superseded} = require('../src/import-graph')
 const {xml} = require('../src/helpers')
 const fs = require('fs')
 const path = require('path')
@@ -59,6 +59,37 @@ const PLACES = [
   },
 ]
 
+/**
+ * Where a module and its `_template` twin stand beside a stylesheet holding a
+ * `plugin:org.lagrange:` href, and the templates a build is to run another
+ * module in place of.
+ * @type {Array.<{title: string, parts: Array.<Array.<string>>,
+ *  spent: Array.<string>}>}
+ */
+const TWINS = [
+  {
+    title: 'a template beside the module generated from it in a plugin',
+    parts: [
+      ['ot', 'plugins', 'org.lagrange', 'xsl', 'topic_template.xsl'],
+      ['ot', 'plugins', 'org.lagrange', 'xsl', 'topic.xsl'],
+    ],
+    spent: [path.join('ot', 'plugins', 'org.lagrange', 'xsl', 'topic_template.xsl')],
+  },
+  {
+    title: 'a template no module was generated from',
+    parts: [['ot', 'plugins', 'org.lagrange', 'xsl', 'topic_template.xsl']],
+    spent: [],
+  },
+  {
+    title: 'a template beside its twin outside every plugin',
+    parts: [
+      ['site', 'xsl', 'topic_template.xsl'],
+      ['site', 'xsl', 'topic.xsl'],
+    ],
+    spent: [],
+  },
+]
+
 describe('import-graph', function() {
   PLACES.forEach(function({title, parts, reached}) {
     it(`resolves a plugin href to ${title} only where it is meant to`, function() {
@@ -94,5 +125,20 @@ describe('import-graph', function() {
       [path.join('ot', 'plugins', 'org.lagrange', 'xsl', 'topic.xsl')],
       'a plugin href did not reach the module it names over its template',
     )
+  })
+  TWINS.forEach(function({title, parts, spent}) {
+    it(`supersedes ${title} only where a build generates it`, function() {
+      const corpus = [
+        placed(
+          'plugin-importer.xsl',
+          ['ot', 'plugins', 'org.fermat', 'xsl', 'main.xsl'],
+        ),
+      ].concat(parts.map((one) => placed('plugin-module.xsl', one)))
+      assert.deepEqual(
+        Array.from(superseded(corpus, importsOf(corpus))),
+        spent,
+        `the templates superseded did not come to ${spent} for ${title}`,
+      )
+    })
   })
 })

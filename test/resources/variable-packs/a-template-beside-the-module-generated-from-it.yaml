@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: undefined-variable
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+paths:
+  - ot/plugins/org.lagrange/xsl/cover.xsl
+  - ot/plugins/org.lagrange/xsl/coverImpl.xsl
+  - ot/plugins/org.lagrange/xsl/coverImpl_template.xsl
+  - ot/plugins/org.lagrange/xsl/body.xsl
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="2.0">
+      <xsl:import href="plugin:org.lagrange:xsl/coverImpl.xsl"/>
+      <xsl:param name="heading" select="'cover'"/>
+      <xsl:output method="html"/>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="2.0">
+      <xsl:import href="plugin:org.lagrange:xsl/body.xsl"/>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="2.0">
+      <xsl:import href="plugin:org.lagrange:xsl/body.xsl"/>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="2.0">
+      <xsl:template match="/">
+        <xsl:value-of select="$heading"/>
+      </xsl:template>
+    </xsl:stylesheet>

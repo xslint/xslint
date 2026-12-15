@@ -20,6 +20,13 @@ const XSLT = 'http://www.w3.org/1999/XSL/Transform'
 const PLUGIN = /^plugin:([^:]+):(.+)$/
 
 /**
+ * What ends the name of a module DITA-OT generates another from at install
+ * time, the generated one taking the name without it (#1299).
+ * @type {string}
+ */
+const TEMPLATE = '_template'
+
+/**
  * The corpus file an href resolves to, relative to the importing file's own
  * directory and normalized. A plugin URI names the corpus file standing at its
  * path under a directory of the plugin's id, that being where DITA-OT keeps a
@@ -35,7 +42,7 @@ const target = function(file, href, files) {
   let resolved = path.normalize(path.join(path.dirname(file), href))
   if (plugged) {
     const tail = path.parse(path.normalize(path.join(plugged[1], plugged[2])))
-    resolved = [tail.base, `${tail.name}_template${tail.ext}`]
+    resolved = [tail.base, `${tail.name}${TEMPLATE}${tail.ext}`]
       .map((base) => path.join(tail.dir, base))
       .flatMap((one) => files.filter(
         (held) => held === one || held.endsWith(`${path.sep}${one}`),
@@ -104,7 +111,33 @@ const graphOf = function(corpus) {
     .map((edge) => ({from: edge.file, to: edge.to, node: edge.node}))
 }
 
+/**
+ * The templates a build runs another module in place of: each `_template`
+ * module standing beside the one DITA-OT generates from it, under the
+ * directory of a plugin some `plugin:` href names (#1299). Ant runs the
+ * generated module and imports name it, so the template is never entered.
+ * @param {Array.<{file: string}>} corpus - The stylesheets
+ * @param {Array.<{href: string}>} imports - What `importsOf` answers of them
+ * @return {Set.<string>} - The normalized paths of the templates
+ */
+const superseded = function(corpus, imports) {
+  const files = new Set(corpus.map(({file}) => path.normalize(file)))
+  const plugins = new Set(
+    imports
+      .map(({href}) => PLUGIN.exec(href))
+      .filter((plugged) => plugged !== null)
+      .map((plugged) => plugged[1]),
+  )
+  return new Set(Array.from(files).filter((file) => {
+    const {dir, name, ext} = path.parse(file)
+    return name.endsWith(TEMPLATE) &&
+      files.has(path.join(dir, `${name.slice(0, -TEMPLATE.length)}${ext}`)) &&
+      dir.split(path.sep).some((part) => plugins.has(part))
+  }))
+}
+
 module.exports = {
   importsOf,
   graphOf,
+  superseded,
 }

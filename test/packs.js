@@ -36,8 +36,20 @@ const graded = function(name) {
 }
 
 /**
+ * Where a cross-file pack puts the input at an index: the path its `paths`
+ * gives there, for a check asking where a module stands (#1299), or else
+ * `file<index>.xsl`.
+ * @param {object} yml - The parsed pack
+ * @param {number} index - The input's place among `inputs`
+ * @return {string} - The file it is read as
+ */
+const placeOf = function(yml, index) {
+  return yml.paths?.[index] ?? `file${index}.xsl`
+}
+
+/**
  * The corpus a pack stands for: one `test.xsl` where it gives an `input`, or a
- * `file<index>.xsl` for each entry where it gives `inputs` and the check it is
+ * file at `placeOf` for each entry where it gives `inputs` and the check it is
  * about reads across files — built by the validator a run builds one with, so
  * a pack reads each stylesheet as a processor compiles it (#1048). Its
  * `absent` names the hrefs no file stands behind, the disk a run reads (#209).
@@ -50,7 +62,7 @@ const corpusOf = function(yml) {
     held = yml.inputs.map((input) => ({content: input}))
   }
   return validate(held.map((one, index) => ({
-    file: `file${index}.xsl`,
+    file: placeOf(yml, index),
     content: one.content,
     absent: new Set(yml.absent ?? []),
   }))).corpus
@@ -83,7 +95,7 @@ const stands = function(defect, place, yml, wording) {
   let called = place[2] ?? yml.pack
   if (spread(yml)) {
     assert.equal(
-      defect.file, `file${place[0]}.xsl`,
+      defect.file, placeOf(yml, place[0]),
       [
         `the defect stands in ${defect.file} where the pack puts it in file`,
         `${place[0]} of the corpus`,

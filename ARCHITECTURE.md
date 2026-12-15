@@ -183,13 +183,13 @@ test; `test/conformance.test.js` enforces the name, the motive and the pack.
 
 Each linter owns a `test/resources/<name>-packs/` directory, read through the
 one harness, `test/packs.js`. A pack is `pack` (the check name), `found`, and
-`input`, or `inputs` for corpus and import packs, which reference each other as
-`file<index>.xsl`; an import pack's `absent` lists missing hrefs. `found`
-carries `amount` and `positions`: `[line, col]`, `[fileIndex, line, col]` for
-cross-file packs, or `[line, col, other-check]` for a co-firing check. A format
-check's pack carries `fixes` aligned with `positions`, the expected replacement
-or `null` for report-only. `test/conformance.test.js` holds a pack to one
-position per defect, and every pack directory to exactly one harness call.
+`input`, or `inputs` for corpus and import packs, named `file<index>.xsl` or by
+their `paths`; an import pack's `absent` lists missing hrefs. `found` carries
+`amount` and `positions`: `[line, col]`, `[fileIndex, line, col]` for cross-file
+packs, or `[line, col, other-check]` for a co-firing check. A format check's
+pack carries `fixes` aligned with `positions`, the expected replacement or
+`null` for report-only. `test/conformance.test.js` holds a pack to one position
+per defect, and every pack directory to exactly one harness call.
 
 `test/xcop.deep.test.js` writes every pack's inline XSL into one temporary
 directory and runs xcop over it once. A fixture deliberately non-canonical goes
@@ -267,7 +267,7 @@ left-most, then the wider, wins, and the other waits for the next run.
 | `src/tokens.js` | Positioned XPath lexer (`tokenized`, `TOKENS`); `GAP`, `TRIVIA`, `OPAQUE`, `NAMED`, `unquoted`, `normalized` |
 | `src/grammar.js` | 1939 lines: `parsed` and `matched`, the XPath 3.1 and pattern grammars as recursive descent, at the version in force |
 | `src/syntax.js` | The door between a record and its parse: `parseOf`, `isValid`, `raised`, `gathered`, `textOf`, `calls`, `filters` |
-| `src/import-graph.js` | Resolves `xsl:import`/`xsl:include` hrefs: `importsOf`, `graphOf` |
+| `src/import-graph.js` | Resolves `xsl:import`/`xsl:include` hrefs: `importsOf`, `graphOf`, and `superseded`, the DITA-OT templates a generated module stands beside |
 | `src/fixers.js` | Maps a declarative check to a `node => fix` builder |
 | `src/fixes.js` | Fix builders over the raw source: `deletion`, `substitution`, `excision`, `standsAt` |
 | `src/fixer.js` | Applies fixes to source: decode-walk, verify, end to start |

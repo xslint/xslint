@@ -16,7 +16,7 @@
  * being an edge this linter does not follow.
  */
 
-const {graphOf, importsOf} = require('../import-graph')
+const {graphOf, importsOf, superseded} = require('../import-graph')
 const {logger} = require('../logger')
 const {metaOf, suppressed} = require('../checks')
 const {entries} = require('../roots')
@@ -113,9 +113,10 @@ const linked = function(edges, side, other) {
  * per file, which cost the cube of an import chain (#548, #468, #1141).
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {Array.<{from: string, to: string}>} edges - The import graph
+ * @param {Array.<{file: string, to: string}>} imports - Every import
  * @return {Set.<string>} - The files a serialization already covers
  */
-const covered = function(corpus, edges) {
+const covered = function(corpus, edges, imports) {
   const held = new Set(corpus.map(({file}) => path.normalize(file)))
   const supplying = new Set(
     corpus
@@ -123,7 +124,7 @@ const covered = function(corpus, edges) {
       .map(({file}) => path.normalize(file)),
   )
   const outward = new Set(
-    importsOf(corpus)
+    imports
       .filter((edge) => !held.has(edge.to))
       .map((edge) => path.normalize(edge.file)),
   )
@@ -153,8 +154,11 @@ const lintByOutput = function(corpus, suppressions = []) {
   const defects = []
   if (!suppressed(CHECK, suppressions)) {
     const edges = graphOf(corpus)
-    const settled = covered(corpus, edges)
-    const starting = entries(corpus, linked(edges, 'from', 'to'))
+    const imports = importsOf(corpus)
+    const settled = covered(corpus, edges, imports)
+    const starting = entries(
+      corpus, linked(edges, 'from', 'to'), superseded(corpus, imports),
+    )
     for (const {file, xsl} of corpus) {
       if (rooted(xsl) && starting.has(path.normalize(file)) &&
         !settled.has(path.normalize(file))) {
