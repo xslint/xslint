@@ -20,7 +20,7 @@ src/index.mjs             CLI entry (commander.js, ESM)
       xpath-linter.js            declarative checks/xpath/*.yaml (per file)
       corpus-linter.js           declarative checks/corpus/*.yaml (cross file)
       namespace, result-namespace, import, output, parameter,
-      element, variable, root-template — the DOM, not one expression
+      element, variable, template, root-template — the DOM, not one expression
     src/linters/, expression — (expressions, suppressions) => defects:
       *-linter.js                code-based checks/format/*.yaml (one construct each)
 ```
@@ -259,11 +259,11 @@ left-most, then the wider, wins, and the other waits for the next run.
 | `src/xsl-version.js` | `versionOf`, `numbered` and `since`; `ELEMENTS`, `CONTENT`, `LITERALS` and `FUNCTIONS`, what each version defines, read through `rowsOf`, `accepts`, `required` and `admits` |
 | `src/conditions.js` | `excluded`, `conditional` and `plainly`: whether a `use-when` drops an element surely, may, or may on a processor before 3.0 |
 | `src/tree.js` | One walk per document: `walked`, `named`, `attributed`, `ranked`, `holding` |
-| `src/literals.js` | `spelled`, `extensionsOf`, `literal` and `carried`: how a prefix list is spelled and read, which elements copy the namespaces in scope into the output, and whether any does unexcluded |
-| `src/roots.js` | `roots` and `entries`: the root templates, and the modules a transformation starts at, through what they pull in |
+| `src/literals.js` | `spelled`, `extensionsOf`, `documentary`, `literal` and `carried`: how a prefix list is spelled and read, which elements are data no processor instantiates, which copy the namespaces in scope into the output, and whether any does unexcluded |
+| `src/roots.js` | `roots`, `entries` and `wholeOf`: the root templates, the modules a transformation starts at through what they pull in, and the whole tree each one reaches |
 | `src/comparisons.js` | `comparedToZero`: a call compared with `0` or `1` |
 | `src/booleans.js` | `coerced` and `unwrapped`: where only an effective boolean value is taken |
-| `src/expressions.js` | `enclosed`, `staticOf`, `saidOf`, `attributeOf`, `nameOf` |
+| `src/expressions.js` | `enclosed`, `staticOf`, `saidOf`, `attributeOf`, `nameOf`, `resolvable` |
 | `src/tokens.js` | Positioned XPath lexer (`tokenized`, `TOKENS`); `GAP`, `TRIVIA`, `OPAQUE`, `NAMED`, `unquoted`, `normalized` |
 | `src/grammar.js` | 1939 lines: `parsed` and `matched`, the XPath 3.1 and pattern grammars as recursive descent, at the version in force |
 | `src/syntax.js` | The door between a record and its parse: `parseOf`, `isValid`, `raised`, `gathered`, `textOf`, `calls`, `filters` |

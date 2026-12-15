@@ -5050,12 +5050,21 @@ profiles/iso/isoutils.xsl:269:4 setting-value-of-variable-incorrectly
 profiles/iso/isoutils.xsl:279:5 short-names
 profiles/iso/isoutils.xsl:309:5 unused-function-template-parameter
 profiles/iso/isoutils.xsl:322:7 setting-value-of-variable-incorrectly
+profiles/iso/isoutils.xsl:445:7 undefined-named-template
 profiles/iso/isoutils.xsl:447:2 setting-value-of-variable-incorrectly
 profiles/iso/isoutils.xsl:452:6 text-outside-xsl-text suggestion "<xsl:text>termPreferred</xsl:text>"
 profiles/iso/isoutils.xsl:453:6 text-outside-xsl-text suggestion "<xsl:text>termDeprecated</xsl:text>"
 profiles/iso/isoutils.xsl:454:6 text-outside-xsl-text suggestion "<xsl:text>termAdmitted</xsl:text>"
 profiles/iso/isoutils.xsl:455:6 text-outside-xsl-text suggestion "<xsl:text>termAdmitted</xsl:text>"
 profiles/iso/isoutils.xsl:456:6 text-outside-xsl-text suggestion "<xsl:text>termPreferred</xsl:text>"
+profiles/iso/isoutils.xsl:461:6 undefined-named-template
+profiles/iso/isoutils.xsl:473:6 undefined-named-template
+profiles/iso/isoutils.xsl:547:7 undefined-named-template
+profiles/iso/isoutils.xsl:571:7 undefined-named-template
+profiles/iso/isoutils.xsl:577:7 undefined-named-template
+profiles/iso/isoutils.xsl:583:7 undefined-named-template
+profiles/iso/isoutils.xsl:589:7 undefined-named-template
+profiles/iso/isoutils.xsl:598:7 undefined-named-template
 profiles/iso/isoutils.xsl:601:7 text-outside-xsl-text suggestion "<xsl:text>noteSymbol</xsl:text>"
 profiles/iso/isoutils.xsl:604:7 text-outside-xsl-text suggestion "<xsl:text>noteTerm</xsl:text>"
 profiles/iso/isoutils.xsl:605:7 text-outside-xsl-text suggestion "<xsl:text>noteTermEntry</xsl:text>"
@@ -5064,6 +5073,7 @@ profiles/iso/isoutils.xsl:608:7 text-outside-xsl-text suggestion "<xsl:text>note
 profiles/iso/isoutils.xsl:610:7 text-outside-xsl-text suggestion "<xsl:text>noteExample</xsl:text>"
 profiles/iso/isoutils.xsl:612:7 text-outside-xsl-text suggestion "<xsl:text>noteTermEntryDefault</xsl:text>"
 profiles/iso/isoutils.xsl:619:3 short-names
+profiles/iso/isoutils.xsl:625:5 undefined-named-template
 profiles/iso/latex/to.xsl:2:1 missing-id-in-stylesheet
 profiles/iso/latex/to.xsl:2:1 too-many-templates
 profiles/iso/latex/to.xsl:69:4 text-outside-xsl-text suggestion "<xsl:text>\n\\usepackage{makeidx}\n\\makeindex\n\\defaultfontfeatures{Scale=MatchLowercase}\n%\\setromanfont{DejaVu Serif}\n%\\setsansfont{DejaVu Sans}\n\\setmonofont{DejaVu Sans Mono}\n%\\setmonofont[Scale=0.9]{Lucida Sans Typewriter}\n%\\setsansfont[Scale=0.85]{Lucida Sans}\n%\\setromanfont{Times New Roman}\n\\setromanfont{Minion Pro}\n%\\setmonofont{CourierStd}\n\\setsansfont{Myriad Pro}\n\\setlength{\\headheight}{14pt}\n</xsl:text>"
@@ -5919,6 +5929,7 @@ slides/slides.xsl:5:17 leaking-result-namespace
 slides/slides.xsl:78:5 use-choose-without-otherwise
 slides/slides.xsl:89:27 undefined-variable
 slides/slides.xsl:107:32 undefined-variable
+slides/slides.xsl:110:2 undefined-named-template
 slides/slides.xsl:111:4 setting-value-of-variable-incorrectly
 slides/slides.xsl:117:21 undefined-variable
 slides/slides.xsl:121:42 undefined-variable
@@ -5935,19 +5946,30 @@ slides/slides.xsl:158:64 undefined-variable
 slides/slides.xsl:163:62 undefined-variable
 slides/slides.xsl:167:10 use-choose-without-otherwise
 slides/slides.xsl:183:64 undefined-variable
+slides/slides.xsl:193:10 undefined-named-template
+slides/slides.xsl:198:13 undefined-named-template
+slides/slides.xsl:199:13 undefined-named-template
+slides/slides.xsl:200:13 undefined-named-template
 slides/slides.xsl:212:25 short-names
 slides/slides.xsl:231:27 undefined-variable
 slides/slides.xsl:234:40 undefined-variable
 slides/slides.xsl:254:38 undefined-variable
 slides/slides.xsl:275:38 undefined-variable
+slides/slides.xsl:280:7 undefined-named-template
 slides/slides.xsl:338:32 undefined-variable
+slides/slides.xsl:342:10 undefined-named-template
 slides/slides.xsl:343:13 setting-value-of-variable-incorrectly
 slides/slides.xsl:349:21 undefined-variable
 slides/slides.xsl:353:42 undefined-variable
 slides/slides.xsl:354:49 undefined-variable
 slides/slides.xsl:356:51 undefined-variable
 slides/slides.xsl:357:37 undefined-variable
+slides/slides.xsl:359:13 undefined-named-template
+slides/slides.xsl:364:16 undefined-named-template
+slides/slides.xsl:365:16 undefined-named-template
+slides/slides.xsl:367:16 undefined-named-template
 slides/slides.xsl:376:21 undefined-variable
+slides/slides.xsl:393:16 undefined-named-template
 slides/slides.xsl:394:19 setting-value-of-variable-incorrectly
 slides/slides.xsl:400:27 undefined-variable
 slides/slides.xsl:404:49 undefined-variable
@@ -5956,6 +5978,11 @@ slides/slides.xsl:406:45 undefined-variable
 slides/slides.xsl:408:57 undefined-variable
 slides/slides.xsl:409:43 undefined-variable
 slides/slides.xsl:412:27 undefined-variable
+slides/slides.xsl:426:10 undefined-named-template
+slides/slides.xsl:431:13 undefined-named-template
+slides/slides.xsl:432:13 undefined-named-template
+slides/slides.xsl:434:13 undefined-named-template
+slides/slides.xsl:445:2 undefined-named-template
 slides/slides.xsl:473:7 short-names
 slides/slides.xsl:495:7 unused-function-template-parameter
 slides/slides.xsl:500:13 setting-value-of-variable-incorrectly

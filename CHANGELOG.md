@@ -73,6 +73,16 @@ publication date only; detailed notes begin with the Unreleased section.
   tree whose entry declares a version below 2.0, which xsltproc refuses all the
   same. Like `undefined-variable`, it judges each entry stylesheet's whole
   tree, and leaves alone a binding a `use-when` may drop (#1061).
+- Add the `undefined-named-template` check (error): an `xsl:call-template`
+  naming a template no module of its stylesheet declares. From XSLT 2.0 that
+  is static error `XTSE0650`, and Saxon refuses a 1.0 stylesheet over it as
+  well. XSLT 1.0 names no error, and xsltproc stops the transformation once
+  the call runs. Names compare as expanded names. A library may call a
+  template its importer declares, so, like `undefined-variable`, the check
+  judges each entry stylesheet's whole tree, and leaves alone a library no
+  entry reaches, a tree reaching past the linted files, a call a `use-when`
+  may drop, and a call inside top-level data such as a documentation block. It
+  reports 27 calls in TEI and 3 in DocBook-XSL, each one Saxon refuses (#208).
 - Report the `*:name` wildcard in a stylesheet declaring version 1.0. A name
   test in any namespace is XPath 2.0's, and XPath 1.0 has only `*`, `prefix:*`
   and a QName. xsltproc refuses `match="*:item"` and `select="*:item"` alike,

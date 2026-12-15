@@ -11,14 +11,15 @@
  * (XTSE0630). Globals are known only for a whole stylesheet, so a module is
  * judged against each tree an entry point makes, and a library no such tree
  * holds is left alone: judging every module drew 96 undefined variables over
- * the corpora where Saxon-HE 12.9 raises 16. The trees are found once a run.
+ * the corpora where Saxon-HE 12.9 raises 16. The trees are found once a run,
+ * through `wholeOf` in `src/roots.js`.
  */
 
 const {expressionsOf} = require('../attributes')
-const {expandedOf, attributeOf, nameOf} = require('../expressions')
+const {expandedOf, nameOf, resolvable} = require('../expressions')
 const {gathered, isValid, parseOf, variableOf, offsetOf} = require('../syntax')
-const {importsOf, superseded} = require('../import-graph')
-const {entries} = require('../roots')
+const {importsOf} = require('../import-graph')
+const {wholeOf} = require('../roots')
 const {holding, named} = require('../tree')
 const {metaOf, suppressed, defect} = require('../checks')
 const {conditional} = require('../conditions')
@@ -112,73 +113,6 @@ const xslt = function(node, locals) {
 const bindingsOf = function(xsl) {
   const buckets = named(xsl).buckets
   return BINDINGS.flatMap((local) => buckets.get(`${XSLT} ${local}`) ?? [])
-}
-
-/**
- * Whether a module may draw on one nobody handed over past what its hrefs
- * name: it pulls in one only a processor works out, or it uses a package.
- * @param {Document} xsl - Parsed stylesheet
- * @return {boolean} - True when a global may come from outside the corpus
- */
-const leaks = function(xsl) {
-  const buckets = named(xsl).buckets
-  const pulls = PULLS.flatMap((local) => buckets.get(`${XSLT} ${local}`) ?? [])
-  return (buckets.get(`${XSLT} use-package`) ?? []).length > 0 ||
-    pulls.some((element) => attributeOf(element, 'href') === '')
-}
-
-/**
- * The files a module reaches through `xsl:import` and `xsl:include`, itself
- * among them, over an adjacency built once for the corpus.
- * @param {string} file - Where the walk starts
- * @param {Map.<string, Array.<string>>} next - What each file pulls in
- * @return {Set.<string>} - The files of its tree
- */
-const reaching = function(file, next) {
-  const seen = new Set([file])
-  const queue = [file]
-  while (queue.length > 0) {
-    for (const one of next.get(queue.shift()) ?? []) {
-      if (!seen.has(one)) {
-        seen.add(one)
-        queue.push(one)
-      }
-    }
-  }
-  return seen
-}
-
-/**
- * The whole trees of the corpus, each the files an entry point reaches, the
- * entry first, an entry being what `entries` names. A tree leaking past the
- * corpus is none, what it reaches being unknown, so a module no whole tree
- * holds is judged by neither check.
- * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
- * @param {Array.<{file: string, to: string}>} imports - What `importsOf` reads
- * @return {Array.<Array.<string>>} - The files of each whole tree
- */
-const wholeOf = function(corpus, imports) {
-  const held = new Set(corpus.map(({file}) => path.normalize(file)))
-  const next = new Map()
-  const leaky = new Set()
-  for (const edge of imports) {
-    if (held.has(edge.to)) {
-      next.set(edge.file, (next.get(edge.file) ?? []).concat([edge.to]))
-    } else {
-      leaky.add(edge.file)
-    }
-  }
-  for (const {file, xsl} of corpus) {
-    if (leaks(xsl)) {
-      leaky.add(path.normalize(file))
-    }
-  }
-  const starting = entries(corpus, next, superseded(corpus, imports))
-  return corpus
-    .map(({file}) => path.normalize(file))
-    .filter((file) => starting.has(file))
-    .map((file) => Array.from(reaching(file, next)))
-    .filter((tree) => !tree.some((one) => leaky.has(one)))
 }
 
 /**
@@ -528,20 +462,6 @@ const ownOf = function(found) {
     return taken
   })
   return clauses.concat(params)
-}
-
-/**
- * Whether a name as written resolves to an expanded one at the element: a
- * prefix bound nowhere is XPST0081 rather than this check's fault, and a
- * report here would name the wrong one.
- * @param {Element} element - The element holding the reference
- * @param {string} written - The name as written
- * @return {boolean} - True when its prefix, if any, is bound there
- */
-const resolvable = function(element, written) {
-  const colon = written.indexOf(':')
-  return written.startsWith('Q{') || colon < 0 ||
-    element.lookupNamespaceURI(written.slice(0, colon)) !== null
 }
 
 /**
