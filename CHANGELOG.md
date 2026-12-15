@@ -72,6 +72,13 @@ publication date only; detailed notes begin with the Unreleased section.
   entry reaches, a tree reaching past the linted files, a call a `use-when`
   may drop, and a call inside top-level data such as a documentation block. It
   reports 27 calls in TEI and 3 in DocBook-XSL, each one Saxon refuses (#208).
+- Report the `*:name` wildcard in a stylesheet declaring version 1.0. A name
+  test in any namespace is XPath 2.0's, and XPath 1.0 has only `*`, `prefix:*`
+  and a QName. xsltproc refuses `match="*:item"` and `select="*:item"` alike,
+  but the grammar read the wildcard at every version, so
+  `syntax-newer-than-xslt-version` said nothing. The grammar now admits it from
+  2.0, so the check reports it under 1.0, and `missing-version-in-stylesheet`
+  offers no `version="1.0"` over a stylesheet holding one (#1298).
 
 ## 0.8.0 - 2026-10-12
 
