@@ -680,6 +680,11 @@ const UNCHANGED = [
     sheet: 'unabbreviated-axis-in-xslt-1.xsl',
   },
   {
+    name: 'cannot drop a child axis whose test would take another with --fix',
+    flag: '--fix',
+    sheet: 'unabbreviated-axis-before-a-test-of-another-axis.xsl',
+  },
+  {
     name: 'cannot rewrite an entity-encoded comparison with --fix-dry-run',
     flag: '--fix-dry-run',
     sheet: 'count-entity-comparison.xsl',

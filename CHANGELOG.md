@@ -19,6 +19,14 @@ publication date only; detailed notes begin with the Unreleased section.
   where `self::node()` is a type error. Options on a check that takes none, on
   a glob, or naming a key or value the check does not declare are reported and
   ignored (#1172).
+- Stop `unabbreviated-axis` dropping `child::` before `attribute()`,
+  `schema-attribute()`, `namespace-node()` and `document-node()`. Without an
+  axis the first two take the attribute axis, `namespace-node()` the namespace
+  axis, and a pattern's leading `document-node()` the self axis. So `--fix`
+  turned `count(child::attribute(id))`, always 0, into a count of `id`
+  attributes, and made `match="child::document-node()"` match the document
+  node. Such a step has no shorter spelling that selects the same nodes, so the
+  check no longer reports it (#1290).
 
 ## 0.8.0 - 2026-10-12
 
