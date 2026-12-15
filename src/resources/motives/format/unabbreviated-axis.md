@@ -1,9 +1,8 @@
 # Can use abbreviated axis specifier
 
-`child::chapter/attribute::id` selects exactly what `chapter/@id` selects, so
-mixing them leaves readers asking how they differ and hides one from a search
-for the other. Keep one form per axis, short by default, as nearly all XSLT
-does.
+`child::chapter/attribute::id` selects what `chapter/@id` selects, so mixing
+them leaves readers asking how they differ and hides one from a search for the
+other. Keep one form per axis, short by default.
 
 Incorrect:
 
@@ -23,8 +22,8 @@ Correct:
 <xsl:copy-of select="."/>
 ```
 
-A project preferring the longhand of `child`, `attribute` or `parent` sets
-that pair `verbose`, and the short form is reported instead:
+Setting the `child`, `attribute` or `parent` pair `verbose` reports the short
+form instead:
 
 ```yaml
 rules:
@@ -34,4 +33,5 @@ rules:
 `self` stays short: from 2.0, `.` may be an atomic item, where `self::node()`
 is an error. In a pattern only the `child` and `attribute` pairs are flagged.
 On XSLT 1.0, `.[1]` is a syntax error, so write `(.)[1]` for
-`self::node()[1]`.
+`self::node()[1]`. `child::` stays before `attribute()`, `schema-attribute()`,
+`namespace-node()` and `document-node()`, which may default to another axis.
