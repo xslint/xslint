@@ -128,10 +128,10 @@ first element. Declare the output in the stylesheet a transformation starts at.<
   &lt;/xsl:template&gt;
 &lt;/xsl:stylesheet&gt;
 </code></pre>
-<p>Only an entry stylesheet is checked: one with a template matching the document
-root, the template named <code>xsl:initial-template</code>, or a default-mode template
-taking the top element. An unnamed <code>xsl:output</code> anywhere in its import tree
-counts. A library module or an <code>xsl:package</code> is left alone.</p>
+<p>Only an entry stylesheet is checked: one whose import tree holds a template
+matching the document root, the template named <code>xsl:initial-template</code>, or a
+default-mode template taking the top element. An unnamed <code>xsl:output</code> anywhere
+in its import tree counts. A library module or an <code>xsl:package</code> is left alone.</p>
 
   </div>
 </body>
