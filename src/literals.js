@@ -18,9 +18,10 @@ const {XSLT, since, versionOf} = require('./xsl-version')
 
 /**
  * Whether the element is data a processor never instantiates: top-level data
- * or inside it, a child of an XSLT root in no extension namespace, such as an
- * oXygen `doc:doc` block (#1006) and unlike an EXSLT `func:function` (#1306),
- * or the inline schema of an `xsl:import-schema` (#1174).
+ * or inside it, a non-XSLT child of an XSLT root such as an oXygen `doc:doc`
+ * block (#1006), or the inline schema of an `xsl:import-schema` (#1174).
+ * Below 2.0 a child in an extension namespace is code: xsltproc compiles an
+ * EXSLT `func:function`, which Saxon ignores at every version (#1306).
  * @param {Element} element - Element to test
  * @return {boolean} - True for data outside every sequence constructor
  */
@@ -34,7 +35,8 @@ const documentary = function(element) {
       top.localName === 'import-schema')
   }
   return xsl.documentElement.namespaceURI === XSLT &&
-    (schema || (top.namespaceURI !== XSLT && !instructed(top)))
+    (schema || (top.namespaceURI !== XSLT &&
+      (since(versionOf(top), '2.0') || !instructed(top))))
 }
 
 /**
