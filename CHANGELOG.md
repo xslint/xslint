@@ -15,10 +15,14 @@ publication date only; detailed notes begin with the Unreleased section.
   xsltproc run such a stylesheet. The check now leaves those references alone,
   as `undefined-named-template` leaves calls there. A `use-when` and a shadow
   attribute are still judged there, since Saxon evaluates them before it
-  compiles anything. Below version 2.0, a top-level element in an extension
-  namespace, such as an EXSLT `func:function`, is not data: xsltproc compiles
-  its body, so both checks judge the references and calls it holds. Saxon
-  ignores such an element at every version, so from 2.0 it stays data (#1306).
+  compiles anything. Below version 2.0, a top-level element in a declared
+  extension namespace is not data. xsltproc compiles the body of an EXSLT
+  `func:function`, so both checks judge the references and calls it holds.
+  `leaking-result-namespace` and `redundant-namespace-declarations` count a
+  literal result element there as they count one in a variable: the first
+  reports a prefix it carries, and the second withholds the deletion of one.
+  Saxon ignores such an element at every version, so from 2.0 it stays
+  data (#1306).
 - Judge a customization layer as the entry point it is. A module that only
   imports or includes a base holding its root template read as a library, so
   `undefined-variable`, `duplicate-global-binding` and `not-using-output`
