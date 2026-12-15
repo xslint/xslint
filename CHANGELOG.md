@@ -33,6 +33,13 @@ publication date only; detailed notes begin with the Unreleased section.
   declaring a version below 3.0, since 3.0 dropped the rule, and leaves alone
   an import, or an element in front of it, that a plain `use-when` may drop
   (#1220).
+- Report an empty `xsl:fallback`. A processor lacking the extension element or
+  newer instruction around it then writes nothing there and says nothing.
+  Without the fallback, Saxon stops on an unknown extension element with
+  XTDE1450, and xsltproc stops too. The new `empty-fallback` warning, in the
+  `recommended` preset, reads whitespace, comments and processing instructions
+  as empty, and leaves alone whitespace that `xml:space="preserve"` outputs
+  (#1058).
 - Offer no `missing-version-in-stylesheet` suggestion on a stylesheet using
   anything XSLT 1.0 does not define. The suggestion wrote `version="1.0"` onto
   every stylesheet declaring none. One holding an `xsl:function` came out of
@@ -68,6 +75,23 @@ publication date only; detailed notes begin with the Unreleased section.
   tree whose entry declares a version below 2.0, which xsltproc refuses all the
   same. Like `undefined-variable`, it judges each entry stylesheet's whole
   tree, and leaves alone a binding a `use-when` may drop (#1061).
+- Add the `undefined-named-template` check (error): an `xsl:call-template`
+  naming a template no module of its stylesheet declares. From XSLT 2.0 that
+  is static error `XTSE0650`, and Saxon refuses a 1.0 stylesheet over it as
+  well. XSLT 1.0 names no error, and xsltproc stops the transformation once
+  the call runs. Names compare as expanded names. A library may call a
+  template its importer declares, so, like `undefined-variable`, the check
+  judges each entry stylesheet's whole tree, and leaves alone a library no
+  entry reaches, a tree reaching past the linted files, a call a `use-when`
+  may drop, and a call inside top-level data such as a documentation block. It
+  reports 27 calls in TEI and 3 in DocBook-XSL, each one Saxon refuses (#208).
+- Report the `*:name` wildcard in a stylesheet declaring version 1.0. A name
+  test in any namespace is XPath 2.0's, and XPath 1.0 has only `*`, `prefix:*`
+  and a QName. xsltproc refuses `match="*:item"` and `select="*:item"` alike,
+  but the grammar read the wildcard at every version, so
+  `syntax-newer-than-xslt-version` said nothing. The grammar now admits it from
+  2.0, so the check reports it under 1.0, and `missing-version-in-stylesheet`
+  offers no `version="1.0"` over a stylesheet holding one (#1298).
 
 ## 0.8.0 - 2026-10-12
 

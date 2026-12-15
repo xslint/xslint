@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: undefined-named-template
+found:
+  amount: 1
+  positions: [ [ 7, 5 ] ]
+  fixes: [ null ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">
+    <xsl:template match="/">
+      <xsl:apply-templates/>
+    </xsl:template>
+    <xsl:template match="table">
+      <xsl:call-template name="make-column"/>
+    </xsl:template>
+    <xsl:template name="make-table">
+      <table/>
+    </xsl:template>
+  </xsl:stylesheet>

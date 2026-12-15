@@ -1,0 +1,51 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: undefined-named-template
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:include href="file1.xsl" use-when="system-property('xsl:version') = '2.0'"/>
+      <xsl:include href="file2.xsl"/>
+      <xsl:template match="/">
+        <xsl:call-template name="nowhere" use-when="system-property('xsl:version') = '2.0'"/>
+        <xsl:call-template name="nowhere" _use-when="system-property('xsl:version') = '2.0'"/>
+        <xsl:if test="true()" use-when="system-property('xsl:version') = '2.0'">
+          <xsl:call-template name="nowhere"/>
+        </xsl:if>
+        <section xsl:use-when="system-property('xsl:version') = '2.0'">
+          <xsl:call-template name="nowhere"/>
+        </section>
+        <xsl:call-template name="kept"/>
+      </xsl:template>
+      <xsl:template name="kept" use-when="system-property('xsl:version') = '3.0'">
+        <kept/>
+      </xsl:template>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:template match="item">
+        <xsl:call-template name="nowhere"/>
+      </xsl:template>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0" use-when="system-property('xsl:version') = '2.0'">
+      <xsl:include href="file3.xsl"/>
+      <xsl:template match="entry">
+        <xsl:call-template name="nowhere"/>
+      </xsl:template>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:template match="part">
+        <xsl:call-template name="nowhere"/>
+      </xsl:template>
+    </xsl:stylesheet>

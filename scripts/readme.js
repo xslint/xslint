@@ -73,6 +73,7 @@ const wrapped = function(pattern) {
  */
 const NAMED = {
   'undefined-variable': /([0-9,]+) references to a variable/,
+  'undefined-named-template': /([0-9,]+) calls to a named template/,
   'broken-href': /Another ([0-9,]+) are imports and includes/,
   'unused-function': /([0-9,]+) stylesheet functions nothing calls/,
 }

@@ -82,11 +82,11 @@ const ACCEPTS = [
 ]
 
 /**
- * Pattern productions XSLT 3.0 introduced, when it rewrote the pattern grammar
- * around the expression one. A gate is a lower bound, so each row proves both
- * halves: admitted where it belongs, refused where the version does not have
- * it. Reading a 3.0 pattern under 1.0 would report a stylesheet as valid that
- * no processor loads.
+ * Pattern productions a later XSLT introduced: most when 3.0 rewrote the
+ * pattern grammar around the expression one, and the `*:name` test with 2.0. A
+ * gate is a lower bound, so each row proves both halves: admitted where it
+ * belongs, refused where the version does not have it. Reading a 3.0 pattern
+ * under 1.0 would report a stylesheet as valid that no processor loads.
  * @type {Array.<{xpath: string, floor: string, below: string}>}
  */
 const GATED = [
@@ -103,6 +103,8 @@ const GATED = [
   {xpath: 'a/(b | c)', floor: '3.0', below: '2.0'},
   {xpath: '.', floor: '3.0', below: '2.0'},
   {xpath: '.[@x]', floor: '3.0', below: '2.0'},
+  {xpath: '*:item', floor: '2.0', below: '1.0'},
+  {xpath: 'list/*:item', floor: '2.0', below: '1.0'},
 ]
 
 /**
