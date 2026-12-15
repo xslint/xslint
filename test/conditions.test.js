@@ -10,7 +10,7 @@ const path = require('path')
 const assert = require('assert')
 
 /**
- * Stylesheets paired with what one of the two questions answers of the
+ * Stylesheets paired with what the question a row names answers of the
  * element an `at` selector picks out, the first parameter where none does.
  * @type {Array.<{name: string, asked: string, input: string, at: string,
  *  answer: boolean}>}

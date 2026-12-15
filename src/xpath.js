@@ -120,8 +120,7 @@ registerCustomXPathFunction(
 
 /**
  * `xslint:plainly-conditional`, the same question asked of a processor before
- * 3.0, which reads a plain `use-when` alone, so a check whose defect only such
- * a processor raises is not silenced by a shadow it never reads (#1220).
+ * 3.0, which reads a plain `use-when` alone and never a shadow (#1220).
  */
 registerCustomXPathFunction(
   {namespaceURI: FUNCTIONS, localName: 'plainly-conditional'},

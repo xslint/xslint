@@ -25,8 +25,7 @@ publication date only; detailed notes begin with the Unreleased section.
   stylesheet that breaks the rule with XTSE0200, xsltproc refuses it too, and
   no check reported it. The new `import-not-first` error judges a stylesheet
   declaring a version below 3.0, since 3.0 dropped the rule, and leaves alone
-  an import, or an element in front of it, that a plain `use-when` may drop. A
-  shadow `_use-when` does not count, since no processor before 3.0 reads one
+  an import, or an element in front of it, that a plain `use-when` may drop
   (#1220).
 - Stop `unabbreviated-axis` dropping `child::` before `attribute()`,
   `schema-attribute()`, `namespace-node()` and `document-node()`. Without an
