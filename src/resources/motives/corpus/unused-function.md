@@ -12,22 +12,26 @@ function called only from functions never reached is reported by
 Incorrect:
 
 ```xsl
-<xsl:function name="my:format">
-  <xsl:param name="value"/>
-  <xsl:value-of select="$value"/>
-</xsl:function>
-<!-- my:format is never referenced in match or select -->
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:my="urn:my" version="3.0">
+  <xsl:function name="my:format">
+    <xsl:param name="value"/>
+    <xsl:value-of select="$value"/>
+  </xsl:function>
+  <!-- my:format is never referenced in match or select -->
+</xsl:stylesheet>
 ```
 
 Correct:
 
 ```xsl
-<xsl:function name="my:format">
-  <xsl:param name="value"/>
-  <xsl:value-of select="$value"/>
-</xsl:function>
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:my="urn:my" version="3.0">
+  <xsl:function name="my:format">
+    <xsl:param name="value"/>
+    <xsl:value-of select="$value"/>
+  </xsl:function>
 
-<xsl:template match="/">
-  <p><xsl:value-of select="my:format(title)"/></p>
-</xsl:template>
+  <xsl:template match="/">
+    <p><xsl:value-of select="my:format(title)"/></p>
+  </xsl:template>
+</xsl:stylesheet>
 ```
