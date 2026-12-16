@@ -663,22 +663,29 @@ const sealed = function(dir, refuses) {
 /**
  * Every file under a directory, recursively, in the order the entries are read
  * and with each directory's own files standing where the directory does. The
- * subtree is joined on with `flatMap` rather than spread into a `push`, which
- * killed a run over 768,731 files (#758), and a sealed directory is never
- * opened at all rather than read and dropped after (#923).
+ * subtree is joined with `flatMap`, not spread into a `push` (#758), a sealed
+ * directory is never opened (#923), and a symlinked one is walked once, by
+ * real path (#1401).
  * @param {string} dir - Directory path
  * @param {function(string): boolean} refuses - Whether a directory is one this
  *  caller wants left shut, asked of its absolute path before it is opened
+ * @param {Set.<string>} seen - Real paths of the directories already opened
  * @return {Array.<string>} - Every file it holds, at any depth
  */
-const allFilesFrom = function(dir, refuses = none) {
+const allFilesFrom = function(dir, refuses = none, seen = new Set()) {
+  seen.add(fs.realpathSync(dir))
   return fs.readdirSync(dir, {withFileTypes: true}).flatMap((entry) => {
     const whole = path.resolve(dir, entry.name)
     let found = [whole]
-    if (entry.isDirectory() && sealed(whole, refuses)) {
+    let kind = entry
+    if (entry.isSymbolicLink()) {
+      kind = fs.statSync(whole, {throwIfNoEntry: false}) ?? entry
+    }
+    if (kind.isDirectory() && (sealed(whole, refuses) ||
+      seen.has(fs.realpathSync(whole)))) {
       found = []
-    } else if (entry.isDirectory()) {
-      found = allFilesFrom(whole, refuses)
+    } else if (kind.isDirectory()) {
+      found = allFilesFrom(whole, refuses, seen)
     }
     return found
   })
