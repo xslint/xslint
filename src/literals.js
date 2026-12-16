@@ -123,7 +123,8 @@ const along = function(element, test) {
  */
 const instructed = function(element) {
   return along(element, (node) =>
-    listOf(node, 'extension-element-prefixes').includes(element.prefix))
+    listOf(node, 'extension-element-prefixes')
+      .includes(element.prefix ?? '#default'))
 }
 
 /**
