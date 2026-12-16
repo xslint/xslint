@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: undefined-attribute-set
+found:
+  amount: 1
+  positions: [ [ 0, 6, 5 ] ]
+  fixes: [ null ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:include href="file1.xsl"/>
+      <xsl:template match="/">
+        <xsl:element name="x" use-attribute-sets="declared"/>
+        <xsl:element name="x" use-attribute-sets="missing"/>
+        <xsl:element name="x" use-attribute-sets="layered"/>
+      </xsl:template>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:attribute-set name="declared"/>
+      <xsl:attribute-set name="layered"/>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:attribute-set name="loose" use-attribute-sets="nowhere"/>
+    </xsl:stylesheet>

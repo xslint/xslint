@@ -195,6 +195,11 @@
           }
         }
       },
+      "undefined-attribute-set": {
+        "severity": "error",
+        "preset": "recommended",
+        "message": "A use-attribute-sets names an attribute set the stylesheet does not declare. Declare an xsl:attribute-set of that name, or correct the name to one declared."
+      },
       "undefined-named-template": {
         "severity": "error",
         "preset": "recommended",

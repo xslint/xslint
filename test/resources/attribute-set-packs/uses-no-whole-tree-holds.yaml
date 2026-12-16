@@ -1,0 +1,41 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: undefined-attribute-set
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:import href="elsewhere.xsl"/>
+      <xsl:template match="/">
+        <xsl:element name="x" use-attribute-sets="elsewhere"/>
+      </xsl:template>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:use-package name="urn:lib"/>
+      <xsl:template match="/">
+        <xsl:element name="x" use-attribute-sets="packaged"/>
+      </xsl:template>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:template match="item">
+        <xsl:element name="x" use-attribute-sets="importer"/>
+      </xsl:template>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:attribute-set _name="{$run}"/>
+      <xsl:template match="/">
+        <xsl:element name="x" use-attribute-sets="dynamic"/>
+        <xsl:element name="x" _use-attribute-sets="{$run}"/>
+      </xsl:template>
+    </xsl:stylesheet>

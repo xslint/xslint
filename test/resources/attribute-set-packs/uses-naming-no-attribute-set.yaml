@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: undefined-attribute-set
+found:
+  amount: 4
+  positions: [ [ 4, 5 ], [ 5, 5 ], [ 7, 7 ], [ 14, 3 ] ]
+  fixes: [ null, null, null, null ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+    <xsl:template match="/">
+      <item xsl:use-attribute-sets="fonts noset"/>
+      <xsl:element name="row" use-attribute-sets="noset"/>
+      <xsl:if test="true()">
+        <xsl:copy use-attribute-sets="fonts  borders noset">
+          <xsl:copy-of select="."/>
+        </xsl:copy>
+      </xsl:if>
+      <xsl:element name="cell" use-attribute-sets="fonts"/>
+      <plain/>
+    </xsl:template>
+    <xsl:attribute-set name="borders" use-attribute-sets="fonts noset"/>
+    <xsl:attribute-set name="fonts">
+      <xsl:attribute name="face">serif</xsl:attribute>
+    </xsl:attribute-set>
+  </xsl:stylesheet>
