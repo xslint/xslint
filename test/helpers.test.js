@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-const {absentOf, subsetsOf, xml, yaml} = require('../src/helpers')
+const {absentOf, allFilesFrom, subsetsOf, xml, yaml} = require('../src/helpers')
 const assert = require('assert')
 const fs = require('fs')
 const path = require('path')
@@ -113,6 +113,42 @@ describe('helpers', function() {
     }
     fs.rmSync(dir, {recursive: true, force: true})
     assert.ok(threw)
+  })
+  it('walks into a symlinked directory', function() {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-link-'))
+    fs.mkdirSync(path.join(dir, 'shared'))
+    fs.writeFileSync(path.join(dir, 'shared', 'a.xsl'), '<x/>')
+    fs.mkdirSync(path.join(dir, 'project'))
+    fs.symlinkSync(
+      path.join(dir, 'shared'), path.join(dir, 'project', 'lib'), 'dir',
+    )
+    const found = allFilesFrom(path.join(dir, 'project'))
+    fs.rmSync(dir, {recursive: true, force: true})
+    assert.deepStrictEqual(
+      found.map((one) => path.basename(one)), ['a.xsl'],
+      'a stylesheet below a symlinked directory is not found',
+    )
+  })
+  it('keeps a dangling symlink as a plain entry', function() {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-dangle-'))
+    fs.symlinkSync(path.join(dir, 'gone'), path.join(dir, 'broken'))
+    const found = allFilesFrom(dir)
+    fs.rmSync(dir, {recursive: true, force: true})
+    assert.deepStrictEqual(
+      found.map((one) => path.basename(one)), ['broken'],
+      'a dangling symlink is lost or breaks the walk',
+    )
+  })
+  it('survives a symlink cycle', function() {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-cycle-'))
+    fs.writeFileSync(path.join(dir, 'a.xsl'), '<x/>')
+    fs.symlinkSync(dir, path.join(dir, 'self'), 'dir')
+    const found = allFilesFrom(dir)
+    fs.rmSync(dir, {recursive: true, force: true})
+    assert.deepStrictEqual(
+      found.map((one) => path.basename(one)), ['a.xsl'],
+      'a symlink cycle is walked more than once',
+    )
   })
   it('reports YAML that does not parse', function() {
     assert.throws(() => yaml.parsedFromString('"unterminated'))
