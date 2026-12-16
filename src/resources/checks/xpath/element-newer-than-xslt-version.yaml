@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+xpath: "//xsl:*[xslint:version(.) < xslint:origin(.)]"
+severity: error
+preset: recommended
+message: "This XSLT element is newer than the version in force here, which a processor of that version rejects. Use an equivalent that version defines, or raise the version."

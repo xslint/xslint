@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+- name: names 1.0 the origin of an xsl:value-of
+  input: |-
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0"><xsl:template match="/"><xsl:value-of select="."/></xsl:template></xsl:stylesheet>
+  at: //xsl:value-of
+  origin: 1
+- name: names 2.0 the origin of an xsl:document
+  input: |-
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0"><xsl:template match="/"><xsl:document/></xsl:template></xsl:stylesheet>
+  at: //xsl:document
+  origin: 2
+- name: names 2.0 the origin of an xsl:non-matching-substring under another prefix
+  input: |-
+    <t:stylesheet xmlns:t="http://www.w3.org/1999/XSL/Transform" version="1.0"><t:template match="/"><t:analyze-string select="." regex="a"><t:non-matching-substring/></t:analyze-string></t:template></t:stylesheet>
+  at: //xsl:non-matching-substring
+  origin: 2
+- name: names 3.0 the origin of an xsl:where-populated
+  input: |-
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="2.0"><xsl:template match="/"><xsl:where-populated/></xsl:template></xsl:stylesheet>
+  at: //xsl:where-populated
+  origin: 3
+- name: names no origin of an xsl element no version defines
+  input: |-
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0"><xsl:template match="/"><xsl:sequel select="."/></xsl:template></xsl:stylesheet>
+  at: //xsl:sequel
+  origin: .nan
+- name: names no origin of a literal result element spelled like an xsl one
+  input: |-
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0"><xsl:template match="/"><iterate/></xsl:template></xsl:stylesheet>
+  at: //iterate
+  origin: .nan
