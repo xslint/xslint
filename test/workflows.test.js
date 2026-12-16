@@ -481,6 +481,17 @@ describe('workflows', function() {
         ].join(' '),
       )
     })
+  it('reports the failure of the weekly mutation workflow', function() {
+    assert.deepEqual(
+      JOBS.filter((job) => job.where.startsWith('mutation.yml:'))
+        .filter((job) => job.labels.length > 0).length,
+      1,
+      [
+        'the weekly mutation workflow holds no job reporting its own failure,',
+        'so a red run is a row in the Actions tab that nobody reads (#1087)',
+      ].join(' '),
+    )
+  })
   it('leaves no two reporting jobs filing under one label', function() {
     assert.deepEqual(
       JOBS.filter((job) => job.labels.some(
