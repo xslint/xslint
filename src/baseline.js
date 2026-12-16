@@ -58,15 +58,6 @@ const tallied = function(reported, base) {
 }
 
 /**
- * Whether a value is a plain mapping, neither a scalar, a list, nor null.
- * @param {*} value - The value
- * @return {boolean} - True for a mapping
- */
-const mapping = function(value) {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-/**
  * A baseline file's content, refused when it holds anything but a count for a
  * check, as one written before counts replaced line hashes does.
  * @param {object} baseline - What the baseline file holds
@@ -74,6 +65,7 @@ const mapping = function(value) {
  * @return {object} - The same content
  */
 const counted = function(baseline, file) {
+  const mapping = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)
   if (!mapping(baseline) || !Object.values(baseline).every(mapping)) {
     throw new Error(`Baseline file ${file} must map each path to counts by check`)
   }

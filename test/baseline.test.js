@@ -289,26 +289,14 @@ describe('baseline', function() {
       'read a baseline of the old shape as if it held counts',
     )
   })
-  it('refuses a baseline that is null and names its file', function() {
-    assert.throws(
-      () => counted(null, 'nil.json'),
-      /nil\.json must map each path/,
-      'crashed or accepted a null baseline without naming the file',
-    )
-  })
-  it('refuses a baseline that maps a path to a bare number', function() {
-    assert.throws(
-      () => counted({'a.xsl': 3}, 'flat.json'),
-      /flat\.json must map each path/,
-      'accepted a path mapped to a number instead of counts',
-    )
-  })
-  it('refuses a baseline that is a list', function() {
-    assert.throws(
-      () => counted([], 'list.json'),
-      /list\.json must map each path/,
-      'accepted a list as a baseline',
-    )
+  it('refuses a baseline of the wrong shape naming its file', function() {
+    for (const wrong of [null, [], {'a.xsl': null}, {'a.xsl': 3}, {'a.xsl': 'x'}]) {
+      assert.throws(
+        () => counted(wrong, 'bad.json'),
+        /Baseline file bad.json must map each path to counts by check/,
+        `accepted or crashed on a baseline ${JSON.stringify(wrong)} of the wrong shape`,
+      )
+    }
   })
   it('keeps the entries of a check a prune did not run', function() {
     const {sources, reported} = run('repaired.xsl')
