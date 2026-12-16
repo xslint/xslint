@@ -967,6 +967,14 @@ describe('stylesheetsOf and sourceOf (programmatic API)', function() {
       'did not find the stylesheets the command line reads, by both suffixes a stylesheet wears',
     )
   })
+  it('finds a stylesheet once when two paths reach it', function() {
+    const dir = planted('presets/regraded.yml', ['own/kept.xsl'])
+    assert.deepEqual(
+      stylesheetsOf([dir, path.join(dir, 'own', 'kept.xsl')], settingsOf(dir)).stylesheets,
+      [path.join(dir, 'own', 'kept.xsl')],
+      'found a stylesheet twice when a directory and a file argument both reach it',
+    )
+  })
   it('leaves out a directory the project ignores', function() {
     const dir = planted('presets/regraded.yml', ['shut/buried.xsl', 'own/kept.xsl'])
     fs.writeFileSync(path.join(dir, '.gitignore'), 'shut/\n')
