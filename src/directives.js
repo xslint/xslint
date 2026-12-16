@@ -35,7 +35,7 @@ const DIRECTIVE = new RegExp(
 
 /**
  * Inline directives found in a stylesheet's raw text, each with the line it
- * sits on and the rule names it names.
+ * ends on and the rule names it names.
  * @param {string} content - Raw stylesheet text
  * @return {Array.<{type: string, line: number, names: Array.<string>}>} -
  *  Directives in the order they appear
@@ -45,7 +45,7 @@ const directivesFrom = function(content) {
   for (const match of content.matchAll(DIRECTIVE)) {
     directives.push({
       type: match[1],
-      line: placeAt(content, match.index).line,
+      line: placeAt(content, match.index + match[0].length).line,
       names: match[2].trim().split(GAPS).filter((name) => name.length > 0),
     })
   }
