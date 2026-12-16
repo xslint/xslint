@@ -29,7 +29,7 @@ const {
  * @return {string} - The value with literals blanked
  */
 const masked = function(expression) {
-  const chars = Array.from(expression)
+  const chars = expression.split('')
   for (const token of tokenized(expression)) {
     if (OPAQUE.includes(token.type)) {
       for (let at = token.start; at < token.start + token.value.length; at++) {
