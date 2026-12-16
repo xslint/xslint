@@ -261,7 +261,7 @@ export default defineConfig([
       'local/no-orphan-docblock': 'error',
       'local/no-wrapped-concatenation': 'error',
       'local/no-sprawling-docblock':
-        ['error', {description: 5, tag: 3, top: 10}],
+        ['error', {description: 5, tag: 3, top: 10, run: 5}],
       'valid-jsdoc': 'off',
       'require-jsdoc': 'off',
       'semi': ['error', 'never'],
@@ -328,7 +328,8 @@ export default defineConfig([
   {
     files: ['src/attributes.js', 'src/xsl-version.js',
       'src/conditions.js', 'src/literals.js', 'src/xpath.js',
-      'src/linters/variable-linter.js', 'src/linters/template-linter.js'],
+      'src/linters/variable-linter.js', 'src/linters/template-linter.js',
+      'src/linters/attribute-linter.js'],
     rules: {
       'no-restricted-syntax': sparing(VERSIONED),
     },

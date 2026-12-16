@@ -159,11 +159,8 @@ const worded = function(comment) {
 }
 
 // The tags a docblock of ours gives a line of its own to, named without the
-// at-sign that marks one, since a literal marker here is a malformed puzzle to
-// the pdd job that reads every file. An at-sign is not the test either: this
-// repository's prose names @select, @name, @version and @xml:space on nearly
-// every page, so a sentence wrapping onto one of those closed the description
-// and opened a three-line "tag" — eight lines of prose under a cap of five.
+// at-sign, since a literal marker is a malformed puzzle to the pdd job. An
+// at-sign alone is no test: prose here names @select and @name on every page.
 const TAGGED = ['param', 'return', 'type', 'todo', 'throws']
 
 // Whether a line opens a tag entry rather than carrying the prose of one.
@@ -232,12 +229,10 @@ const LICENSED = [
   ['SPDX', 'License', 'Identifier'],
 ].map((parts) => `${parts.join('-')}:`)
 
-// The lines of the note a module opens with. The opening region is its
-// top-level statements up to and including the first that does not only open
-// the module; the note is every comment line in front of that last one that
-// shares no line with code, a directive or a bare import being none, bar the
-// first line of each licence tag, a shebang, and the docblock of any other
-// region statement (#1147).
+// The lines of the note a module opens with: every comment line before the
+// first statement that does more than open the module, off any line shared
+// with code, bar a licence tag's first line, a shebang, and the docblock of a
+// statement in that region (#1147).
 const noted = function(source) {
   const directives = source.getInlineConfigNodes()
   const body = source.ast.body
@@ -287,15 +282,52 @@ const noted = function(source) {
   return said.filter((one) => !licence.includes(one))
 }
 
-// A project-local ESLint plugin, kept out of eslint.config.mjs so it can be
-// unit-tested with ESLint's RuleTester (test/eslint-local-rules.test.js). Its
-// rules flag a variable bound only to be returned next, a call leaving out an
-// argument the callee declares, a function left through more than one return,
-// a docblock standing in front of another, a docblock or a module's opening
-// note past its cap, and a string wrapped across lines with `+` (#832, #1047,
-// #1147). Each asks what no no-restricted-syntax selector can: a name against
-// the next return, an arity against a declaration, the function a return
-// belongs to, or the lines of a comment, which is no node at all.
+// The runs of plain comment lines below a module's opening note: adjacent `//`
+// lines make one, a plain block makes one alone, and a comment beside code or
+// an ESLint directive makes none.
+const running = function(source) {
+  const directives = source.getInlineConfigNodes()
+  const reach = source.ast.body.find((statement) => !opening(statement))
+  const bound = reach?.range[0] ?? Infinity
+  const coded = new Set(
+    source.ast.tokens.flatMap((token) => [
+      token.loc.start.line,
+      token.loc.end.line,
+    ]),
+  )
+  const runs = []
+  let last = null
+  source
+    .getAllComments()
+    .filter((comment) => ['Line', 'Block'].includes(comment.type))
+    .filter(
+      (comment) =>
+        comment.range[0] > bound &&
+        !documents(comment) &&
+        !directives.includes(comment) &&
+        !coded.has(comment.loc.start.line) &&
+        !coded.has(comment.loc.end.line),
+    )
+    .forEach(function(comment) {
+      if (
+        comment.type === 'Line' &&
+        last?.type === 'Line' &&
+        last.loc.end.line + 1 === comment.loc.start.line
+      ) {
+        runs[runs.length - 1] = runs[runs.length - 1].concat(worded(comment))
+      } else {
+        runs.push(worded(comment))
+      }
+      last = comment
+    })
+  return runs
+}
+
+// A project-local ESLint plugin, unit-tested in test/eslint-local-rules.test.js
+// with RuleTester. Its rules ask what no no-restricted-syntax selector can: a
+// name against the next return, an arity against a declaration, the function a
+// return belongs to, or the lines of a comment, which is no node (#832, #1047,
+// #1147, #1050).
 
 // The operands a chain of `+` adds up, left to right, which JavaScript nests
 // on the left: a parenthesised sum on the right stays one operand.
@@ -512,7 +544,7 @@ module.exports = {
       meta: {
         type: 'suggestion',
         docs: {
-          description: 'cap how many lines a JSDoc block, or the note a module opens with, may spend',
+          description: 'cap how many lines a JSDoc block, a run of plain comments, or the note a module opens with, may spend',
         },
         messages: {
           sprawling:
@@ -523,6 +555,12 @@ module.exports = {
             ].join(' '),
           wordy:
             'Cut \'{{tag}}\' to {{max}} lines or fewer: it spends {{spent}}',
+          running:
+            [
+              'Cut this run of comment lines to {{max}} lines or fewer: it',
+              'spends {{spent}}, and the ticket it cites is where the',
+              'derivation stays recoverable',
+            ].join(' '),
           noted:
             [
               'Cut the note this module opens with to {{max}} lines or fewer:',
@@ -537,6 +575,7 @@ module.exports = {
               description: {type: 'integer', minimum: 1},
               tag: {type: 'integer', minimum: 1},
               top: {type: 'integer', minimum: 1},
+              run: {type: 'integer', minimum: 1},
             },
             additionalProperties: false,
           },
@@ -547,6 +586,7 @@ module.exports = {
           description: 5,
           tag: 3,
           top: 10,
+          run: 5,
           ...context.options[0],
         }
         return {
@@ -570,6 +610,15 @@ module.exports = {
                   })
                 }
               })
+            running(context.sourceCode)
+              .filter((run) => run.length > caps.run)
+              .forEach((run) =>
+                context.report({
+                  loc: {line: run[caps.run].at, column: 0},
+                  messageId: 'running',
+                  data: {max: caps.run, spent: run.length},
+                }),
+              )
             const note = noted(context.sourceCode)
             if (note.length > caps.top) {
               context.report({

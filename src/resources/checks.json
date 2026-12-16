@@ -37,6 +37,11 @@
       }
     },
     "format": {
+      "attribute-newer-than-xslt-version": {
+        "severity": "error",
+        "preset": "recommended",
+        "message": "This attribute belongs to a later XSLT version than the one in force, so a processor rejects or ignores it. Raise the version, or drop the attribute."
+      },
       "broken-href": {
         "severity": "error",
         "preset": "recommended",

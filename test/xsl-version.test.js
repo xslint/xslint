@@ -4,7 +4,7 @@
  */
 
 const {
-  ELEMENTS, LITERALS, accepts, admits, originOf, versionOf,
+  ELEMENTS, LITERALS, SHARED, accepts, admits, originOf, versionOf,
 } = require('../src/xsl-version')
 const {xml, yaml} = require('../src/helpers')
 const {nodes} = require('../src/xpath')
@@ -76,9 +76,10 @@ describe('xsl-version', function() {
       assert.deepStrictEqual(originOf(nodes(xsl, row.at)[0]), row.origin)
     })
   })
-  it('reads every value a 1.0 row writes', function() {
+  it('reads every value a row of any version writes', function() {
     assert.doesNotThrow(
-      () => Object.values(ELEMENTS['1.0']).concat(LITERALS['1.0'])
+      () => Object.values(ELEMENTS).flatMap((row) => Object.values(row))
+        .concat(Object.values(LITERALS), Object.values(SHARED))
         .flatMap((row) => Object.values(row))
         .map((notation) => accepts(notation, '')),
     )
