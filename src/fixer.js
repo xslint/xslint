@@ -19,15 +19,21 @@ const {logger} = require('./logger')
  */
 const decodes = function(content, from, value) {
   let raw = from
-  const matched = [...value].every((char) => {
-    let step = [null, raw]
+  let index = 0
+  let matched = true
+  while (matched && index < value.length) {
+    let step = [undefined, raw]
     if (raw < content.length) {
       step = character(content, raw)
     }
     const [decoded, next] = step
+    matched = decoded !== undefined && (
+      value.startsWith(decoded, index) ||
+      (value[index] === ' ' && decoded === '\n')
+    )
+    index += decoded?.length ?? 1
     raw = next
-    return decoded === char || (char === ' ' && decoded === '\n')
-  })
+  }
   let past = -1
   if (matched) {
     past = raw

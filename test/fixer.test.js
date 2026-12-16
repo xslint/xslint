@@ -55,6 +55,15 @@ describe('fixer', function() {
       ).contents.has('a.xsl'),
     )
   })
+  it('should fix a span holding a literal astral character', function() {
+    assert.equal(
+      fixed(
+        [{file: 'a.xsl', content: 'A \'😀\'  B'}],
+        [{file: 'a.xsl', fix: {line: 1, col: 3, value: '\'😀\'  B', replacement: 'Z'}}],
+      ).contents.get('a.xsl'),
+      'A Z',
+    )
+  })
   it('cannot fix a defect that belongs to another file', function() {
     assert.deepEqual(
       fixed(
