@@ -64,12 +64,22 @@
         "message": "count(...) is compared with 0 to test existence, which walks the whole sequence. Test existence directly instead (exists()/empty() on XSLT 2.0+, boolean()/not() on 1.0).",
         "fix": "safe"
       },
+      "duplicate-function": {
+        "severity": "error",
+        "preset": "recommended",
+        "message": "Two xsl:function elements share a name and arity at the same import precedence. Rename one, remove one, or move one to an importing module."
+      },
       "duplicate-global-binding": {
         "severity": "error",
         "preset": "recommended",
         "message": "A global xsl:variable or xsl:param repeats a name another binding holds at the same import precedence. Rename or remove one of them.",
         "included": "This xsl:include pulls in a module holding a global xsl:variable or xsl:param, which another xsl:include also brings into this import precedence. Remove this xsl:include.",
         "summary": "A global xsl:variable or xsl:param is bound twice at one import precedence, by another binding of its name or a repeated xsl:include. Remove the duplicate."
+      },
+      "duplicate-named-template": {
+        "severity": "error",
+        "preset": "recommended",
+        "message": "Two named xsl:template elements share a name at the same import precedence. Rename one, remove one, or move one to an importing module."
       },
       "function-newer-than-xslt-version": {
         "severity": "error",

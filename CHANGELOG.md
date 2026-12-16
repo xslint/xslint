@@ -165,6 +165,13 @@ publication date only; detailed notes begin with the Unreleased section.
   check. Where a tree holds several templates of the name, it reports only a
   parameter none of them declares. It reports nothing over the three corpora
   (#208).
+- Add the `duplicate-named-template` and `duplicate-function` checks (error):
+  two named templates of one expanded name, or two functions of one expanded
+  name and arity, at one import precedence, are static errors `XTSE0660` and
+  `XTSE0770`. A declaration of the name at a higher precedence excuses the
+  clash, and one a `use-when` may drop is not compared. Like the other name
+  checks, they judge each entry stylesheet's whole tree and leave a library
+  no entry reaches alone (#208).
 - Report the `*:name` wildcard in a stylesheet declaring version 1.0. A name
   test in any namespace is XPath 2.0's, and XPath 1.0 has only `*`, `prefix:*`
   and a QName. xsltproc refuses `match="*:item"` and `select="*:item"` alike,

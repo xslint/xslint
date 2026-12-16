@@ -1,0 +1,42 @@
+# Duplicate named template
+
+Two named templates of one expanded name at one import precedence are static
+error `XTSE0660`, and the processor refuses the whole stylesheet. Names compare
+by namespace, not prefix. Rename one template, remove it, or move it to an
+importing module, where the higher precedence makes it win.
+
+Incorrect:
+
+```xsl
+<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+  <xsl:template match="/">
+    <xsl:call-template name="row"/>
+  </xsl:template>
+  <xsl:template name="row">
+    <tr/>
+  </xsl:template>
+  <xsl:template name="row">
+    <td/>
+  </xsl:template>
+</xsl:stylesheet>
+```
+
+Correct:
+
+```xsl
+<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+  <xsl:template match="/">
+    <xsl:call-template name="row"/>
+    <xsl:call-template name="cell"/>
+  </xsl:template>
+  <xsl:template name="row">
+    <tr/>
+  </xsl:template>
+  <xsl:template name="cell">
+    <td/>
+  </xsl:template>
+</xsl:stylesheet>
+```
+
+Left alone: a template of the name at a higher import precedence, a `use-when`
+that may drop either, and modules no entry holds.

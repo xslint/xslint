@@ -5,9 +5,9 @@
 
 /*
  * The import precedence of a whole stylesheet: its levels from the lowest
- * precedence up, each with the bindings and named templates it declares. Two
- * linters ask which declaration wins, and a linter requires no other, so the
- * walk stands in the core (#1319, #208).
+ * precedence up, each with the bindings, named templates and functions it
+ * declares. Three linters ask which declaration wins, and a linter requires
+ * no other, so the walk stands in the core (#1319, #208).
  */
 
 const {nameOf} = require('./expressions')
@@ -82,7 +82,7 @@ const declaredIn = function(file, sure, chain, held) {
   const root = held.documents.get(file).documentElement
   const own = sure && !conditional(root)
   return Array.from(root.childNodes)
-    .filter((child) => xslt(root, ROOTS) && xslt(child, BINDINGS.concat(PULLS, ['template'])))
+    .filter((child) => xslt(root, ROOTS) && xslt(child, BINDINGS.concat(PULLS, ['template', 'function'])))
     .flatMap((child) => {
       const kept = own && !conditional(child)
       const to = held.targets.get(child)
@@ -99,14 +99,14 @@ const declaredIn = function(file, sure, chain, held) {
 
 /**
  * A stylesheet level by the module rooting it, read once: its bindings in
- * declaration order, each with its expanded name, its named templates, and
- * its imports.
+ * declaration order, each with its expanded name, its named templates, its
+ * functions, and its imports.
  * @param {string} file - The module rooting the level
  * @param {{documents: Map.<string, Document>, targets: Map.<Element, string>,
  *  levels: Map.<string, object>}} held - The corpus, and the levels read
  * @return {{bindings: Array.<{element: Element, sure: boolean, name: string,
  *  path: Array.<Element>}>, templates: Array.<object>,
- *  imports: Array.<object>}} - The level
+ *  functions: Array.<object>, imports: Array.<object>}} - The level
  */
 const levelOf = function(file, held) {
   if (!held.levels.has(file)) {
@@ -117,6 +117,10 @@ const levelOf = function(file, held) {
         .map((one) => ({...one, name: nameOf(one.element, 'name')})),
       templates: declared
         .filter(({element}) => xslt(element, ['template']))
+        .map((one) => ({...one, name: nameOf(one.element, 'name')}))
+        .filter(({name}) => name !== ''),
+      functions: declared
+        .filter(({element}) => xslt(element, ['function']))
         .map((one) => ({...one, name: nameOf(one.element, 'name')}))
         .filter(({name}) => name !== ''),
       imports: declared.filter(({element}) => xslt(element, ['import'])),
