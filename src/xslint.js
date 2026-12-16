@@ -365,7 +365,7 @@ const SUFFIXES = ['.xsl', '.xslt']
  * @return {boolean} - True when its suffix is one a stylesheet wears
  */
 const suffixed = function(file) {
-  return SUFFIXES.some((suffix) => file.endsWith(suffix))
+  return SUFFIXES.some((suffix) => file.toLowerCase().endsWith(suffix))
 }
 
 /**

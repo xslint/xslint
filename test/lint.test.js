@@ -992,6 +992,22 @@ describe('stylesheetsOf and sourceOf (programmatic API)', function() {
       'found a stylesheet under a directory the exclusions of the configuration name',
     )
   })
+  it('finds a stylesheet named in capitals while walking a directory', function() {
+    const dir = planted('presets/regraded.yml', ['SHEET.XSL', 'Report.Xslt'])
+    assert.deepEqual(
+      stylesheetsOf([dir], settingsOf(dir)).stylesheets.sort(),
+      [path.join(dir, 'Report.Xslt'), path.join(dir, 'SHEET.XSL')],
+      'skipped a stylesheet whose suffix is spelled in capitals',
+    )
+  })
+  it('accepts a stylesheet named in capitals as an argument', function() {
+    const dir = planted('presets/regraded.yml', ['SHEET.XSL'])
+    assert.deepEqual(
+      stylesheetsOf([path.join(dir, 'SHEET.XSL')], settingsOf(dir)).problems,
+      [],
+      'refused a named stylesheet whose suffix is spelled in capitals',
+    )
+  })
   it('answers the problems of the paths it was handed', function() {
     const dir = planted('presets/regraded.yml', ['own/kept.xsl', 'notes.txt'])
     assert.deepEqual(
