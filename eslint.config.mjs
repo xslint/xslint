@@ -328,7 +328,8 @@ export default defineConfig([
   {
     files: ['src/attributes.js', 'src/xsl-version.js',
       'src/conditions.js', 'src/literals.js', 'src/xpath.js',
-      'src/linters/variable-linter.js', 'src/linters/template-linter.js'],
+      'src/linters/variable-linter.js', 'src/linters/template-linter.js',
+      'src/linters/attribute-linter.js'],
     rules: {
       'no-restricted-syntax': sparing(VERSIONED),
     },
