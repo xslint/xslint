@@ -30,11 +30,40 @@ const MODERN = '2.0'
 const KNOWN = ['1.0', '2.0', '3.0']
 
 /**
+ * How the `validation` attribute XSLT 2.0 put on instructions building nodes
+ * writes its value, which every row naming it shares.
+ * @type {string}
+ */
+const VALIDATION = '"strict" | "lax" | "preserve" | "strip"'
+
+/**
+ * How the `visibility` attribute XSLT 3.0 put on named components writes its
+ * value, which every row naming it shares.
+ * @type {string}
+ */
+const VISIBILITY = '"public" | "private" | "final" | "abstract"'
+
+/**
+ * How `xsl:accept` and `xsl:expose` of XSLT 3.0 write the kind of component
+ * they are about.
+ * @type {string}
+ */
+const COMPONENT = [
+  '"template" | "function" | "attribute-set"', '"variable" | "mode" | "*"!',
+].join(' | ')
+
+/**
+ * How XSLT 3.0 writes the output method a JSON serializer uses for a node.
+ * @type {string}
+ */
+const SERIALIZED = '"xml" | "html" | "xhtml" | "text" | qname-but-not-ncname'
+
+/**
  * What each XSLT version added to the elements it defines, by local name, each
  * beside the attributes it added and their values, written as `accepts` reads
  * them. The 1.0 row is XSLT 1.0's element syntax summary (Appendix B) whole,
  * each `tokens` named for what the prose allows there (§3.4, §7.1.1, §14.1);
- * a later version's row names what that version adds (#1071, #1175).
+ * the 2.0 and 3.0 rows name what those versions add (#1071, #1175).
  * @type {{[version: string]: {[element: string]: {[name: string]: string}}}}
  */
 const ELEMENTS = {
@@ -139,6 +168,260 @@ const ELEMENTS = {
     'when': {'test': 'boolean-expression!'},
     'with-param': {'name': 'qname!', 'select': 'expression'},
   },
+  '2.0': {
+    'analyze-string': {
+      'select': 'expression!',
+      'regex': '{ string }!',
+      'flags': '{ string }',
+    },
+    'attribute': {
+      'select': 'expression',
+      'separator': '{ string }',
+      'type': 'qname',
+      'validation': VALIDATION,
+    },
+    'character-map': {'name': 'qname!', 'use-character-maps': 'qnames'},
+    'comment': {'select': 'expression'},
+    'copy': {
+      'copy-namespaces': '"yes" | "no"',
+      'inherit-namespaces': '"yes" | "no"',
+      'type': 'qname',
+      'validation': VALIDATION,
+    },
+    'copy-of': {
+      'copy-namespaces': '"yes" | "no"',
+      'type': 'qname',
+      'validation': VALIDATION,
+    },
+    'document': {'validation': VALIDATION, 'type': 'qname'},
+    'element': {
+      'inherit-namespaces': '"yes" | "no"',
+      'type': 'qname',
+      'validation': VALIDATION,
+    },
+    'for-each-group': {
+      'select': 'expression!',
+      'group-by': 'expression',
+      'group-adjacent': 'expression',
+      'group-starting-with': 'pattern',
+      'group-ending-with': 'pattern',
+      'collation': '{ uri-reference }',
+    },
+    'function': {
+      'name': 'qname!',
+      'as': 'sequence-type',
+      'override': '"yes" | "no"',
+    },
+    'import-schema': {
+      'namespace': 'uri-reference',
+      'schema-location': 'uri-reference',
+    },
+    'key': {'collation': 'uri-reference'},
+    'matching-substring': {},
+    'message': {'select': 'expression'},
+    'namespace': {'name': '{ ncname }!', 'select': 'expression'},
+    'next-match': {},
+    'non-matching-substring': {},
+    'number': {'select': 'expression', 'ordinal': '{ string }'},
+    'output': {
+      'name': 'qname',
+      'byte-order-mark': '"yes" | "no"',
+      'escape-uri-attributes': '"yes" | "no"',
+      'include-content-type': '"yes" | "no"',
+      'normalization-form': 'nmtoken',
+      'undeclare-prefixes': '"yes" | "no"',
+      'use-character-maps': 'qnames',
+    },
+    'output-character': {'character': 'char!', 'string': 'string!'},
+    'param': {
+      'as': 'sequence-type',
+      'required': '"yes" | "no"',
+      'tunnel': '"yes" | "no"',
+    },
+    'perform-sort': {'select': 'expression'},
+    'processing-instruction': {'select': 'expression'},
+    'result-document': {
+      'format': '{ qname }',
+      'href': '{ uri-reference }',
+      'validation': VALIDATION,
+      'type': 'qname',
+      'method': '{ "xml" | "html" | "xhtml" | "text" | qname-but-not-ncname }',
+      'byte-order-mark': '{ "yes" | "no" }',
+      'cdata-section-elements': '{ qnames }',
+      'doctype-public': '{ string }',
+      'doctype-system': '{ string }',
+      'encoding': '{ string }',
+      'escape-uri-attributes': '{ "yes" | "no" }',
+      'include-content-type': '{ "yes" | "no" }',
+      'indent': '{ "yes" | "no" }',
+      'media-type': '{ string }',
+      'normalization-form': '{ nmtoken }',
+      'omit-xml-declaration': '{ "yes" | "no" }',
+      'standalone': '{ "yes" | "no" | "omit" }',
+      'undeclare-prefixes': '{ "yes" | "no" }',
+      'use-character-maps': 'qnames',
+      'output-version': '{ nmtoken }',
+    },
+    'sequence': {'select': 'expression'},
+    'sort': {'collation': '{ uri-reference }', 'stable': '{ "yes" | "no" }'},
+    'stylesheet': {
+      'default-validation': '"preserve" | "strip"',
+      'input-type-annotations': '"preserve" | "strip" | "unspecified"',
+    },
+    'template': {'as': 'sequence-type'},
+    'transform': {
+      'default-validation': '"preserve" | "strip"',
+      'input-type-annotations': '"preserve" | "strip" | "unspecified"',
+    },
+    'value-of': {'separator': '{ string }'},
+    'variable': {'as': 'sequence-type'},
+    'with-param': {'as': 'sequence-type', 'tunnel': '"yes" | "no"'},
+  },
+  '3.0': {
+    'accept': {
+      'component': COMPONENT,
+      'names': 'tokens!',
+      'visibility': '"public" | "private" | "final" | "abstract" | "hidden"!',
+    },
+    'accumulator': {
+      'name': 'qname!',
+      'initial-value': 'expression!',
+      'as': 'sequence-type',
+      'streamable': 'boolean',
+    },
+    'accumulator-rule': {
+      'match': 'pattern!',
+      'phase': '"start" | "end"',
+      'select': 'expression',
+    },
+    'assert': {
+      'test': 'expression!',
+      'select': 'expression',
+      'error-code': '{ qname }',
+    },
+    'attribute-set': {'visibility': VISIBILITY, 'streamable': 'boolean'},
+    'break': {'select': 'expression'},
+    'catch': {'errors': 'tokens', 'select': 'expression'},
+    'context-item': {
+      'as': 'sequence-type',
+      'use': '"required" | "optional" | "absent"',
+    },
+    'copy': {'select': 'expression'},
+    'copy-of': {'copy-accumulators': 'boolean'},
+    'decimal-format': {'exponent-separator': 'char'},
+    'evaluate': {
+      'xpath': 'expression!',
+      'as': 'sequence-type',
+      'base-uri': '{ uri-reference }',
+      'with-params': 'expression',
+      'context-item': 'expression',
+      'namespace-context': 'expression',
+      'schema-aware': '{ boolean }',
+    },
+    'expose': {
+      'component': COMPONENT,
+      'names': 'tokens!',
+      'visibility': '"public" | "private" | "final" | "abstract"!',
+    },
+    'fork': {},
+    'for-each-group': {'composite': 'boolean'},
+    'function': {
+      'visibility': VISIBILITY,
+      'streamability': 'nmtoken',
+      'override-extension-function': 'boolean',
+      'new-each-time': 'boolean | "maybe"',
+      'cache': 'boolean',
+    },
+    'global-context-item': {
+      'as': 'sequence-type',
+      'use': '"required" | "optional" | "absent"',
+    },
+    'iterate': {'select': 'expression!'},
+    'key': {'composite': 'boolean'},
+    'map': {},
+    'map-entry': {'key': 'expression!', 'select': 'expression'},
+    'merge': {},
+    'merge-action': {},
+    'merge-key': {
+      'select': 'expression',
+      'lang': '{ nmtoken }',
+      'order': '{ "ascending" | "descending" }',
+      'collation': '{ uri-reference }',
+      'case-order': '{ "upper-first" | "lower-first" }',
+      'data-type': '{ "text" | "number" | qname-but-not-ncname }',
+    },
+    'merge-source': {
+      'name': 'ncname',
+      'for-each-item': 'expression',
+      'for-each-source': 'expression',
+      'select': 'expression!',
+      'streamable': 'boolean',
+      'use-accumulators': 'tokens',
+      'sort-before-merge': 'boolean',
+      'validation': VALIDATION,
+      'type': 'qname',
+    },
+    'message': {'error-code': '{ qname }'},
+    'mode': {
+      'name': 'qname',
+      'streamable': 'boolean',
+      'use-accumulators': 'tokens',
+      'on-no-match': [
+        '"deep-copy" | "shallow-copy" | "deep-skip" | "shallow-skip"',
+        '"text-only-copy" | "fail"',
+      ].join(' | '),
+      'on-multiple-match': '"use-last" | "fail"',
+      'warning-on-no-match': 'boolean',
+      'warning-on-multiple-match': 'boolean',
+      'typed': 'boolean | "strict" | "lax" | "unspecified"',
+      'visibility': '"public" | "private" | "final"',
+    },
+    'next-iteration': {},
+    'number': {'start-at': '{ string }'},
+    'on-completion': {'select': 'expression'},
+    'on-empty': {'select': 'expression'},
+    'on-non-empty': {'select': 'expression'},
+    'output': {
+      'allow-duplicate-names': 'boolean',
+      'build-tree': 'boolean',
+      'html-version': 'number',
+      'item-separator': 'string',
+      'json-node-output-method': SERIALIZED,
+      'parameter-document': 'uri-reference',
+      'suppress-indentation': 'qnames',
+    },
+    'override': {},
+    'package': {
+      'id': 'id',
+      'name': 'uri-reference',
+      'package-version': 'string',
+      'version': 'number!',
+      'input-type-annotations': '"preserve" | "strip" | "unspecified"',
+      'declared-modes': 'boolean',
+    },
+    'param': {'static': 'boolean'},
+    'result-document': {
+      'allow-duplicate-names': '{ boolean }',
+      'build-tree': '{ boolean }',
+      'html-version': '{ number }',
+      'item-separator': '{ string }',
+      'json-node-output-method': `{ ${SERIALIZED} }`,
+      'parameter-document': '{ uri-reference }',
+      'suppress-indentation': '{ qnames }',
+    },
+    'source-document': {
+      'href': '{ uri-reference }!',
+      'streamable': 'boolean',
+      'use-accumulators': 'tokens',
+      'validation': VALIDATION,
+      'type': 'qname',
+    },
+    'template': {'visibility': VISIBILITY},
+    'try': {'select': 'expression', 'rollback-output': 'boolean'},
+    'use-package': {'name': 'uri-reference!', 'package-version': 'string'},
+    'variable': {'static': 'boolean', 'visibility': VISIBILITY},
+    'where-populated': {},
+  },
 }
 
 /**
@@ -170,6 +453,42 @@ const LITERALS = {
     'exclude-result-prefixes': 'prefixes',
     'use-attribute-sets': 'qnames',
     'extension-element-prefixes': 'prefixes',
+  },
+  '2.0': {
+    'xpath-default-namespace': 'uri-reference',
+    'default-collation': 'tokens',
+    'use-when': 'expression',
+    'inherit-namespaces': '"yes" | "no"',
+    'type': 'qname',
+    'validation': VALIDATION,
+  },
+  '3.0': {
+    'default-mode': 'qname | "#unnamed"',
+    'default-validation': '"preserve" | "strip"',
+    'expand-text': 'boolean',
+  },
+}
+
+/**
+ * What each XSLT version added to the standard attributes, those any XSLT
+ * element may carry without a namespace, written as `accepts` reads them. XSLT
+ * 1.0 has none, its root alone declaring a version and prefixes; 2.0 opens them
+ * to every element (§3.5), and 3.0 adds three more (§3.4).
+ * @type {{[version: string]: {[name: string]: string}}}
+ */
+const SHARED = {
+  '2.0': {
+    'version': 'number',
+    'exclude-result-prefixes': 'prefixes',
+    'extension-element-prefixes': 'prefixes',
+    'xpath-default-namespace': 'uri-reference',
+    'default-collation': 'tokens',
+    'use-when': 'expression',
+  },
+  '3.0': {
+    'default-mode': 'qname | "#unnamed"',
+    'default-validation': '"preserve" | "strip"',
+    'expand-text': 'boolean',
   },
 }
 
@@ -412,13 +731,16 @@ const free = function() {
 }
 
 /**
- * The value spaces XSLT 1.0's syntax summary names (Appendix B), each a test
- * of an attribute value as written, untrimmed, as xsltproc reads one. A
- * `number` is XPath's with an optional minus (§5.5), a list of `prefixes` may
- * hold `#default` (§7.1.1), and `name-tests` are those of XPath 1.0 (§3.4).
+ * The value spaces the syntax summaries name, each a test of an attribute
+ * value as written, untrimmed, as xsltproc reads one. A `number` is XPath's
+ * with an optional minus (§5.5), a list of `prefixes` may hold `#default`
+ * (§7.1.1), `name-tests` are those of XPath 1.0 (§3.4), and a 3.0 `boolean`
+ * is trimmed before it is read (XSLT 3.0 §3.8.2).
  * @type {{[space: string]: function(string): boolean}}
  */
 const VALUES = {
+  'boolean': (value) => ['yes', 'no', 'true', 'false', '1', '0']
+    .includes(value.trim()),
   'boolean-expression': free,
   'char': (value) => [...value].length === 1,
   'expression': free,
@@ -441,8 +763,10 @@ const VALUES = {
   'qname': qualified,
   'qname-but-not-ncname': (value) => qualified(value) && value.includes(':'),
   'qnames': (value) => listed(value).every(qualified),
+  'sequence-type': free,
   'string': free,
   'string-expression': free,
+  'tokens': (value) => listed(value).length > 0,
   'uri-reference': free,
 }
 
@@ -614,6 +938,7 @@ module.exports = {
   ELEMENTS,
   CONTENT,
   LITERALS,
+  SHARED,
   FUNCTIONS,
   DECIMAL,
   rowsOf,
