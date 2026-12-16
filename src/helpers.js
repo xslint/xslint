@@ -128,6 +128,16 @@ const resolved = function(entities) {
 }
 
 /**
+ * The source with every comment blanked out by spaces of the same length, so
+ * a declaration a comment holds is never read and offsets stay put (#1420).
+ * @param {string} str - XML source
+ * @return {string} - The source, its comments blanked
+ */
+const uncommented = function(str) {
+  return str.replace(/<!--(?:[^-]|-(?!->))*-->/g, (comment) => ' '.repeat(comment.length))
+}
+
+/**
  * The general entities the given source declares in its internal DTD subset,
  * mapped to their replacement text, resolved. `@xmldom/xmldom` never expands
  * them, so a reference stays literal in the parsed value. XML binds the first
@@ -138,7 +148,7 @@ const resolved = function(entities) {
  */
 const declaredEntities = function(str) {
   const entities = new Map()
-  for (const match of str.matchAll(
+  for (const match of uncommented(str).matchAll(
     new RegExp(
       [
         `<!ENTITY${GAP}+([A-Za-z_][\\w.-]*)${GAP}+`,
@@ -170,7 +180,7 @@ const PARAMETER = new RegExp(
  * @return {Map.<string, string>} - Parameter entity names to system literals
  */
 const parametersOf = function(str) {
-  return new Map([...str.matchAll(PARAMETER)]
+  return new Map([...uncommented(str).matchAll(PARAMETER)]
     .map((match) => [match[1], match[2] ?? match[3]]))
 }
 

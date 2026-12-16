@@ -153,6 +153,17 @@ describe('helpers', function() {
       ].join(' '),
     )
   })
+  it('skips an entity declaration a comment holds', function() {
+    const file = path.resolve(
+      __dirname, 'resources', 'entities', 'commented-out.xsl')
+    const content = fs.readFileSync(file, 'utf-8')
+    assert.equal(
+      xml.parsedFromString(content, subsetsOf(file, content))
+        .getElementsByTagName('xsl:value-of')[0].getAttribute('select'),
+      'concat(\'a\', \':\', \'b\')',
+      'bound the declaration a comment holds, ahead of the live one (#1420)',
+    )
+  })
   it('names the relative hrefs that stand for no file beside the stylesheet',
     function() {
       const file = path.resolve(
