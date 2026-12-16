@@ -34,6 +34,12 @@ const DIRECTIVE = new RegExp(
 )
 
 /**
+ * Matches a CDATA section, whose text is data and never holds a comment.
+ * @type {RegExp}
+ */
+const CDATA = /<!\[CDATA\[[^]*?(?:\]\]>|$)/g
+
+/**
  * Inline directives found in a stylesheet's raw text, each with the line it
  * ends on and the rule names it names.
  * @param {string} content - Raw stylesheet text
@@ -42,7 +48,14 @@ const DIRECTIVE = new RegExp(
  */
 const directivesFrom = function(content) {
   const directives = []
+  const spans = Array.from(
+    content.matchAll(CDATA),
+    (cdata) => [cdata.index, cdata.index + cdata[0].length],
+  )
   for (const match of content.matchAll(DIRECTIVE)) {
+    if (spans.some(([from, to]) => match.index >= from && match.index < to)) {
+      continue
+    }
     directives.push({
       type: match[1],
       line: placeAt(content, match.index + match[0].length).line,

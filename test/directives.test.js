@@ -36,6 +36,11 @@ const PARSED = [
     text: 'a\r\nb\r\n<!-- xslint-disable-line -->\r\n',
     expected: {type: 'disable-line', line: 3, names: []},
   },
+  {
+    name: 'reads a directive that follows a CDATA section',
+    text: '<a><![CDATA[x]]></a>\n<!-- xslint-disable-line -->\n',
+    expected: {type: 'disable-line', line: 2, names: []},
+  },
 ]
 
 /**
@@ -100,6 +105,13 @@ describe('directives', function() {
     it(name, function() {
       assert.equal(Boolean(suppresses(directives, defect)), expected)
     })
+  })
+  it('ignores a directive written inside a CDATA section', function() {
+    assert.deepStrictEqual(
+      directivesFrom('<t><![CDATA[<!-- xslint-disable-file -->]]></t>'),
+      [],
+      'read a directive from a CDATA section',
+    )
   })
   UNUSED.forEach(({name, directives, defects, expected}) => {
     it(name, function() {
