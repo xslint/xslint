@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: function-newer-than-xslt-version
+# A 3.0 stylesheet has every function the table holds, under any spelling
+# of the function namespace, so no call in it is newer than its version.
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0" id="s">
+    <xsl:template match="/">
+      <xsl:value-of select="serialize(upper-case(item)), sort(item), round(1.25, 1), Q{http://www.w3.org/2005/xpath-functions}serialize(item)"/>
+    </xsl:template>
+  </xsl:stylesheet>

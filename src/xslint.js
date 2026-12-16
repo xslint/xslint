@@ -70,6 +70,8 @@ const {lintByBooleanCall, names: booleanCallChecks} =
 const {lintByStringLength, names: stringLengthChecks} =
   require('./linters/string-length-linter')
 const {lintByName, names: nameChecks} = require('./linters/name-linter')
+const {lintByFunctionVersion, names: functionVersionChecks} =
+  require('./linters/function-version-linter')
 const {lintByTranslate, names: translateChecks} =
   require('./linters/translate-linter')
 const {lintByBareName, names: bareNameChecks} =
@@ -123,6 +125,7 @@ const EXPRESSION_LINTERS = [
   {run: lintByCount, checks: countChecks},
   {run: lintByStringLength, checks: stringLengthChecks},
   {run: lintByName, checks: nameChecks},
+  {run: lintByFunctionVersion, checks: functionVersionChecks},
   {run: lintByTranslate, checks: translateChecks},
   {run: lintByDoubleNegation, checks: doubleNegationChecks},
   {run: lintByBooleanCall, checks: booleanCallChecks},
