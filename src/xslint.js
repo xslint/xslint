@@ -314,10 +314,11 @@ const selected = function(only, listed, graded) {
  * @return {Array.<string>} - Names of the checks run
  */
 const ranOf = function(
-  {suppress = [], overrides = {}, only = [], preset = PRESET},
+  {suppress = [], overrides = {}, only = [], preset = PRESET, off = []},
 ) {
   return selected(only, presetted(preset), Object.keys(overrides)).filter(
-    (check) => !suppressed(check, suppress.filter((sup) => sup !== '')),
+    (check) => !off.includes(check) &&
+      !suppressed(check, suppress.filter((sup) => sup !== '')),
   )
 }
 
@@ -535,13 +536,13 @@ const ranked = function(one, two) {
  *  absent: Set}>} sources - Raw stylesheets, what their parameter entities
  *  name, and the hrefs no file stands behind, read by the caller (#1010, #209)
  * @param {{suppress: Array, overrides: object, only: Array, preset: string,
- *  options: object, entry: Array, base: string}} settings - Skips, re-grades,
- *  choices, preset, options, entry-point globs under `base` (#1157)
+ *  options: object, entry: Array, base: string, off: Array}} settings -
+ *  Skips, re-grades, choices, options, entries, and `off` by exact name (#1407)
  * @return {Array.<object>} - The defects that survive suppression
  */
 const lint = function(sources, {
   suppress = [], overrides = {}, only = [], preset = PRESET, options = {},
-  entry = [], base = process.cwd(),
+  entry = [], base = process.cwd(), off = [],
 } = {}) {
   const chosen = chosenOf(only, presetted(preset), Object.keys(overrides))
   const suppressions = [
@@ -604,6 +605,7 @@ const lint = function(sources, {
   }
   return defects.filter(
     (defect) => chosen.includes(defect.name) &&
+      !off.includes(defect.name) &&
       !suppresses(directives.get(defect.file), defect),
   ).sort(ranked)
 }
@@ -619,9 +621,9 @@ const lint = function(sources, {
  *  entry: Array.<string>, baseline: string}} flags - What the caller says
  *  over the file
  * @param {string} from - Directory a relative baseline flag resolves against
- * @return {object} - Settings: `suppress`, `overrides`, `options`, `only`,
- *  `preset`, `excluded`, `exclude`, `entry`, `base`, `file`, `baseline`,
- *  and `problems`
+ * @return {object} - Settings: `suppress`, `off`, `overrides`, `options`,
+ *  `only`, `preset`, `excluded`, `exclude`, `entry`, `base`, `file`,
+ *  `baseline`, and `problems`
  */
 const settingsFrom = function(config, flags, from) {
   const preset = flags.preset ?? config.preset ?? PRESET
@@ -679,7 +681,8 @@ const settingsFrom = function(config, flags, from) {
     }
   }
   return {
-    suppress: [...flags.suppress ?? [], ...disabled],
+    suppress: flags.suppress ?? [],
+    off: disabled,
     overrides: overrides,
     options: options,
     only: only,

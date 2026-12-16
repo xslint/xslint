@@ -397,6 +397,16 @@ describe('lint (programmatic API)', function() {
       )
     })
   })
+  it('keeps a check whose name holds one the file turns off', function() {
+    assert.deepEqual(
+      lint(
+        [source('chosen/a-dead-function.xsl')],
+        settingsOf(configured('presets/disabled-function.yml')),
+      ).map((defect) => defect.name),
+      ['unused-function-template-parameter'],
+      'silenced unused-function-template-parameter along with unused-function',
+    )
+  })
   SETTLED.forEach(([config, flags, expected, what]) => {
     it(`reports what the settings of ${what} run`, function() {
       assert.deepEqual(
