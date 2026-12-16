@@ -209,11 +209,11 @@ const REFUSES = [
   {name: 'a prefixed name in a processing-instruction test',
     xpath: 'processing-instruction(my:a)', at: 23},
   {name: 'a wildcard whose prefix is a QName', xpath: 'my:a:*', at: 4},
-  {name: 'a wildcard whose local name is a QName', xpath: '*:my:b', at: 2},
+  {name: 'a wildcard whose local name is a QName', xpath: '*:my:b', at: 4},
   {name: 'an attribute wildcard whose prefix is a QName', xpath: '@my:a:*',
     at: 5},
   {name: 'a wildcard local name that is a QName behind an axis',
-    xpath: 'child::*:my:b', at: 9},
+    xpath: 'child::*:my:b', at: 11},
 ]
 
 describe('patterns', function() {

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-import {program, Option} from 'commander'
+import {program, Option, InvalidArgumentError} from 'commander'
 import version from './version.js'
 
 const listed = (value, values) => values.concat(value.split(','))
@@ -40,6 +40,11 @@ program
       'Drop the entries of the baseline file the run no longer draws',
     ).conflicts(['baselineWrite', 'fix', 'fixDryRun', 'fixSuggestions']),
   )
+  .option(
+    '--entry <globs>',
+    'Treat only the stylesheets matching these comma-separated globs as entry points',
+    listed, [],
+  )
   .option('--fix', 'Rewrite the fixable defects in place')
   .option(
     '--fix-suggestions',
@@ -55,7 +60,15 @@ program
       'Number of warnings to allow before the exit code becomes non-zero',
       '(-1 allows any number)',
     ].join(' '),
-    (value) => parseInt(value, 10),
+    (value) => {
+      const limit = Number(value)
+      if (value.trim() === '' || !Number.isInteger(limit)) {
+        throw new InvalidArgumentError(
+          `--max-warnings takes an integer, not "${value}"`,
+        )
+      }
+      return limit
+    },
   )
   .option(
     '--suppress <checks>',

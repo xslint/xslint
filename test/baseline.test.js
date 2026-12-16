@@ -289,6 +289,15 @@ describe('baseline', function() {
       'read a baseline of the old shape as if it held counts',
     )
   })
+  it('refuses a baseline of the wrong shape naming its file', function() {
+    for (const wrong of [null, [], {'a.xsl': null}, {'a.xsl': 3}, {'a.xsl': 'x'}]) {
+      assert.throws(
+        () => counted(wrong, 'bad.json'),
+        /Baseline file bad.json must map each path to counts by check/,
+        `accepted or crashed on a baseline ${JSON.stringify(wrong)} of the wrong shape`,
+      )
+    }
+  })
   it('keeps the entries of a check a prune did not run', function() {
     const {sources, reported} = run('repaired.xsl')
     assert.deepStrictEqual(
