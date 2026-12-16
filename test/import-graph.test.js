@@ -105,6 +105,31 @@ describe('import-graph', function() {
       'an absolute href did not reach the library at its own path',
     )
   })
+  it('resolves a file URI href to the path it names', function() {
+    const root = path.resolve(path.sep, 'repo')
+    const library = path.join(root, 'lib', 'common.xsl')
+    const content = placed('absolute-importer.xsl', [root, 'main.xsl']).content
+      .replace('LIBRARY', `file://${library.split(path.sep).join('/')}`)
+    assert.deepEqual(
+      graphOf([
+        {file: path.join(root, 'main.xsl'), content, xsl: xml.parsedFromString(content)},
+        {...placed('plugin-module.xsl', [library])},
+      ]).map((edge) => edge.to),
+      [library],
+      'a file URI href did not reach the library at its own path',
+    )
+  })
+  it('keeps a file URI href it cannot convert to a path', function() {
+    const root = path.resolve(path.sep, 'repo')
+    const content = placed('absolute-importer.xsl', [root, 'main.xsl']).content
+      .replace('LIBRARY', 'file://remote.example/lib/common.xsl')
+    assert.doesNotThrow(
+      () => graphOf([
+        {file: path.join(root, 'main.xsl'), content, xsl: xml.parsedFromString(content)},
+      ]),
+      'a file URI href with a foreign host was not tolerated',
+    )
+  })
   PLACES.forEach(function({title, parts, reached}) {
     it(`resolves a plugin href to ${title} only where it is meant to`, function() {
       assert.equal(

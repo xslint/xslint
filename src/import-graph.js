@@ -4,6 +4,7 @@
  */
 
 const path = require('path')
+const url = require('url')
 const {attributeOf} = require('./expressions')
 
 /**
@@ -27,16 +28,22 @@ const PLUGIN = /^plugin:([^:]+):(.+)$/
 const TEMPLATE = '_template'
 
 /**
- * The path an href names: itself where it is absolute, since a processor reads
- * it from the filesystem root, or else the one standing in the importer's
- * own directory.
+ * The path an href names: that of a `file:` URI (#1415), itself where it is
+ * absolute, since a processor reads it from the filesystem root, or else the
+ * one standing in the importer's own directory.
  * @param {string} file - The importing file's path
  * @param {string} href - The `@href` of an `xsl:import`/`xsl:include`
  * @return {string} - The path, not yet normalized
  */
 const located = function(file, href) {
   let named = href
-  if (!path.isAbsolute(href)) {
+  if (href.startsWith('file:')) {
+    try {
+      named = url.fileURLToPath(href)
+    } catch {
+      named = href
+    }
+  } else if (!path.isAbsolute(href)) {
     named = path.join(path.dirname(file), href)
   }
   return named
