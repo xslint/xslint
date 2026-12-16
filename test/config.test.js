@@ -47,6 +47,12 @@ const CASES = [
     expected: null,
   },
   {
+    name: 'reads the entry points as a list of globs',
+    content: 'entry:\n  - src/main.xsl\n  - "bin/*.xsl"\n',
+    field: 'entry',
+    expected: ['src/main.xsl', 'bin/*.xsl'],
+  },
+  {
     name: 'parses the chosen checks into a list',
     content: 'only:\n  - short\n  - unused-variable\n',
     field: 'only',
@@ -122,6 +128,30 @@ const CASES = [
     content: 'quiet: 3\n',
     field: 'problems',
     expected: [`Value of 'quiet' in .xslint.yml must be a boolean, ignoring it`],
+  },
+  {
+    name: 'answers rules given as a scalar as one problem',
+    content: 'rules: off\n',
+    field: 'problems',
+    expected: [
+      `Value of 'rules' in .xslint.yml must be a mapping of rule names, ignoring it`,
+    ],
+  },
+  {
+    name: 'answers rules given as a list as one problem',
+    content: 'rules: [unused-variable]\n',
+    field: 'problems',
+    expected: [
+      `Value of 'rules' in .xslint.yml must be a mapping of rule names, ignoring it`,
+    ],
+  },
+  {
+    name: 'answers rules given as a number as a problem',
+    content: 'rules: 5\n',
+    field: 'problems',
+    expected: [
+      `Value of 'rules' in .xslint.yml must be a mapping of rule names, ignoring it`,
+    ],
   },
   {
     name: 'reads the severity a rule gives beside its options',
@@ -233,6 +263,7 @@ describe('config', function() {
       maxWarnings: null,
       logLevel: null,
       quiet: null,
+      entry: [],
       baseline: null,
       problems: [],
       base: dir,

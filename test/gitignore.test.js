@@ -173,6 +173,13 @@ const IGNORING = [
     ignored: true,
   },
   {
+    name: 'drops the byte order mark standing before the first rule',
+    files: {'.gitignore': '\uFEFFbuild/\n'},
+    ask: 'build',
+    kind: 'directory',
+    ignored: true,
+  },
+  {
     name: 'reads a brace as the character it spells',
     files: {'.gitignore': '{one,two}\n'},
     ask: 'one',

@@ -10,30 +10,34 @@ variable.
 Incorrect:
 
 ```xsl
-<xsl:function name="my:even" as="xs:boolean">
-  <xsl:param name="number" as="xs:integer"/>
-  <xsl:sequence select="if ($number = 0) then true() else my:odd($number - 1)"/>
-</xsl:function>
-<xsl:function name="my:odd" as="xs:boolean">
-  <xsl:param name="number" as="xs:integer"/>
-  <xsl:sequence select="if ($number = 0) then false() else my:even($number - 1)"/>
-</xsl:function>
-<!-- neither my:even nor my:odd is ever called from a template -->
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:my="urn:my" version="3.0">
+  <xsl:function name="my:even" as="xs:boolean">
+    <xsl:param name="number" as="xs:integer"/>
+    <xsl:sequence select="if ($number = 0) then true() else my:odd($number - 1)"/>
+  </xsl:function>
+  <xsl:function name="my:odd" as="xs:boolean">
+    <xsl:param name="number" as="xs:integer"/>
+    <xsl:sequence select="if ($number = 0) then false() else my:even($number - 1)"/>
+  </xsl:function>
+  <!-- neither my:even nor my:odd is ever called from a template -->
+</xsl:stylesheet>
 ```
 
 Correct:
 
 ```xsl
-<xsl:function name="my:even" as="xs:boolean">
-  <xsl:param name="number" as="xs:integer"/>
-  <xsl:sequence select="if ($number = 0) then true() else my:odd($number - 1)"/>
-</xsl:function>
-<xsl:function name="my:odd" as="xs:boolean">
-  <xsl:param name="number" as="xs:integer"/>
-  <xsl:sequence select="if ($number = 0) then false() else my:even($number - 1)"/>
-</xsl:function>
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:my="urn:my" version="3.0">
+  <xsl:function name="my:even" as="xs:boolean">
+    <xsl:param name="number" as="xs:integer"/>
+    <xsl:sequence select="if ($number = 0) then true() else my:odd($number - 1)"/>
+  </xsl:function>
+  <xsl:function name="my:odd" as="xs:boolean">
+    <xsl:param name="number" as="xs:integer"/>
+    <xsl:sequence select="if ($number = 0) then false() else my:even($number - 1)"/>
+  </xsl:function>
 
-<xsl:template match="/">
-  <xsl:value-of select="my:even(count(//node()))"/>
-</xsl:template>
+  <xsl:template match="/">
+    <xsl:value-of select="my:even(count(//node()))"/>
+  </xsl:template>
+</xsl:stylesheet>
 ```
