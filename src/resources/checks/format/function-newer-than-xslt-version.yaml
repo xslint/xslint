@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+severity: error
+preset: recommended
+message: "This function belongs to a later XSLT version than the one in force, so a conformant processor refuses the call. Raise the version, or call an older function."
