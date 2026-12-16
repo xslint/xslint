@@ -45,7 +45,9 @@ const CATALOG = Object.assign({}, ...Object.values(kinds))
  */
 const located = function(file) {
   const relative = path.relative(process.cwd(), file)
-  const escapes = relative.startsWith('..') || path.isAbsolute(relative)
+  const escapes = relative === '..' ||
+    relative.startsWith(`..${path.sep}`) ||
+    path.isAbsolute(relative)
   let named = relative
   if (escapes) {
     named = file

@@ -413,7 +413,7 @@ const test = function(pair, operator, modern, spaced) {
     node = `self::${literal}`
   }
   let verdict = {replacement: node}
-  if (!qualified(literal) || (pair.local === 'local-name' && !modern)) {
+  if (!qualified(literal) || (pair.local === 'local-name' && (!modern || literal.includes(':')))) {
     verdict = null
   } else if (node.includes('*:') && !modern) {
     verdict = {replacement: null}

@@ -174,6 +174,13 @@ describe('reporters', function() {
     ))
     assert.equal(reported[0].file, outside.split(path.sep).join('/'))
   })
+  it('names a file under a dot-dot directory by its relative path', function() {
+    const reported = JSON.parse(capture(
+      reporterOf('json'),
+      [{...defect('warning'), file: path.join(process.cwd(), '..cache', 'a.xsl')}],
+    ))
+    assert.equal(reported[0].file, '..cache/a.xsl')
+  })
   it('reports the SARIF version', function() {
     assert.equal(
       JSON.parse(capture(reporterOf('sarif'), [defect('warning')])).version,
