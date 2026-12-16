@@ -114,16 +114,20 @@
 site a binding is just <code>$f</code>, and every reader of the template has to go back to
 the declaration to learn what it is for.</p>
 <p>Incorrect:</p>
-<pre><code class="language-xsl">&lt;xsl:template name=&quot;indent&quot;&gt;
-  &lt;xsl:param name=&quot;d&quot; as=&quot;xs:integer&quot;/&gt;
-  &lt;xsl:value-of select=&quot;string-join((for $i in 1 to $d return &#39;  &#39;), &#39;&#39;)&quot;/&gt;
-&lt;/xsl:template&gt;
+<pre><code class="language-xsl">&lt;xsl:stylesheet xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot; xmlns:xs=&quot;http://www.w3.org/2001/XMLSchema&quot; xmlns:my=&quot;urn:my&quot; version=&quot;3.0&quot;&gt;
+  &lt;xsl:template name=&quot;indent&quot;&gt;
+    &lt;xsl:param name=&quot;d&quot; as=&quot;xs:integer&quot;/&gt;
+    &lt;xsl:value-of select=&quot;string-join((for $i in 1 to $d return &#39;  &#39;), &#39;&#39;)&quot;/&gt;
+  &lt;/xsl:template&gt;
+&lt;/xsl:stylesheet&gt;
 </code></pre>
 <p>Correct:</p>
-<pre><code class="language-xsl">&lt;xsl:template name=&quot;indent&quot;&gt;
-  &lt;xsl:param name=&quot;depth&quot; as=&quot;xs:integer&quot;/&gt;
-  &lt;xsl:value-of select=&quot;string-join((for $i in 1 to $depth return &#39;  &#39;), &#39;&#39;)&quot;/&gt;
-&lt;/xsl:template&gt;
+<pre><code class="language-xsl">&lt;xsl:stylesheet xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot; xmlns:xs=&quot;http://www.w3.org/2001/XMLSchema&quot; xmlns:my=&quot;urn:my&quot; version=&quot;3.0&quot;&gt;
+  &lt;xsl:template name=&quot;indent&quot;&gt;
+    &lt;xsl:param name=&quot;depth&quot; as=&quot;xs:integer&quot;/&gt;
+    &lt;xsl:value-of select=&quot;string-join((for $i in 1 to $depth return &#39;  &#39;), &#39;&#39;)&quot;/&gt;
+  &lt;/xsl:template&gt;
+&lt;/xsl:stylesheet&gt;
 </code></pre>
 <p>The check covers <code>xsl:variable</code>, <code>xsl:param</code>, <code>xsl:template</code>, and
 <code>xsl:function</code>, and measures the local part, so <code>eo:k</code> is as short as <code>k</code>. An

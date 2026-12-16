@@ -115,20 +115,22 @@ for components only at the top level, as children of <code>xsl:stylesheet</code>
 <code>xsl:transform</code> or <code>xsl:package</code>. One nested inside another instruction is an
 error, and the stylesheet does not compile.</p>
 <p>Incorrect:</p>
-<pre><code class="language-xsl">&lt;xsl:stylesheet xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot; version=&quot;2.0&quot;&gt;
+<pre><code class="language-xsl">&lt;xsl:stylesheet xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot; xmlns:xs=&quot;http://www.w3.org/2001/XMLSchema&quot; xmlns:my=&quot;urn:my&quot; version=&quot;2.0&quot;&gt;
   &lt;xsl:template match=&quot;chapter&quot;&gt;
     &lt;xsl:function name=&quot;my:depth&quot; as=&quot;xs:integer&quot;&gt;
+      &lt;xsl:param name=&quot;node&quot; as=&quot;node()&quot;/&gt;
       &lt;xsl:sequence select=&quot;1&quot;/&gt;
     &lt;/xsl:function&gt;
   &lt;/xsl:template&gt;
 &lt;/xsl:stylesheet&gt;
 </code></pre>
 <p>Correct:</p>
-<pre><code class="language-xsl">&lt;xsl:stylesheet xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot; version=&quot;2.0&quot;&gt;
+<pre><code class="language-xsl">&lt;xsl:stylesheet xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot; xmlns:xs=&quot;http://www.w3.org/2001/XMLSchema&quot; xmlns:my=&quot;urn:my&quot; version=&quot;2.0&quot;&gt;
   &lt;xsl:template match=&quot;chapter&quot;&gt;
     &lt;xsl:value-of select=&quot;my:depth(.)&quot;/&gt;
   &lt;/xsl:template&gt;
   &lt;xsl:function name=&quot;my:depth&quot; as=&quot;xs:integer&quot;&gt;
+    &lt;xsl:param name=&quot;node&quot; as=&quot;node()&quot;/&gt;
     &lt;xsl:sequence select=&quot;1&quot;/&gt;
   &lt;/xsl:function&gt;
 &lt;/xsl:stylesheet&gt;

@@ -118,18 +118,28 @@ thing and call one another.</p>
 smell — it should fan out with <code>apply-templates</code> rather than be split into more
 functions — and is covered by <code>oversized-template</code>.</p>
 <p>Incorrect:</p>
-<pre><code class="language-xsl">&lt;xsl:function name=&quot;my:report&quot; as=&quot;xs:string&quot;&gt;
-  &lt;!-- more than 50 xsl:* descendant elements computing one value --&gt;
-&lt;/xsl:function&gt;
+<pre><code class="language-xsl">&lt;xsl:stylesheet xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot; xmlns:xs=&quot;http://www.w3.org/2001/XMLSchema&quot; xmlns:my=&quot;urn:my&quot; version=&quot;3.0&quot;&gt;
+  &lt;xsl:function name=&quot;my:report&quot; as=&quot;xs:string&quot;&gt;
+    &lt;!-- more than 50 xsl:* descendant elements computing one value --&gt;
+  &lt;/xsl:function&gt;
+&lt;/xsl:stylesheet&gt;
 </code></pre>
 <p>Correct:</p>
-<pre><code class="language-xsl">&lt;xsl:function name=&quot;my:report&quot; as=&quot;xs:string&quot;&gt;
-  &lt;xsl:sequence select=&quot;my:header() || my:body() || my:footer()&quot;/&gt;
-&lt;/xsl:function&gt;
+<pre><code class="language-xsl">&lt;xsl:stylesheet xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot; xmlns:xs=&quot;http://www.w3.org/2001/XMLSchema&quot; xmlns:my=&quot;urn:my&quot; version=&quot;3.0&quot;&gt;
+  &lt;xsl:function name=&quot;my:report&quot; as=&quot;xs:string&quot;&gt;
+    &lt;xsl:sequence select=&quot;my:header() || my:body() || my:footer()&quot;/&gt;
+  &lt;/xsl:function&gt;
 
-&lt;xsl:function name=&quot;my:header&quot; as=&quot;xs:string&quot;&gt;
-  &lt;!-- ... --&gt;
-&lt;/xsl:function&gt;
+  &lt;xsl:function name=&quot;my:header&quot; as=&quot;xs:string&quot;&gt;
+    &lt;xsl:sequence select=&quot;&#39;header&#39;&quot;/&gt;
+  &lt;/xsl:function&gt;
+  &lt;xsl:function name=&quot;my:body&quot; as=&quot;xs:string&quot;&gt;
+    &lt;xsl:sequence select=&quot;&#39;body&#39;&quot;/&gt;
+  &lt;/xsl:function&gt;
+  &lt;xsl:function name=&quot;my:footer&quot; as=&quot;xs:string&quot;&gt;
+    &lt;xsl:sequence select=&quot;&#39;footer&#39;&quot;/&gt;
+  &lt;/xsl:function&gt;
+&lt;/xsl:stylesheet&gt;
 </code></pre>
 
   </div>
