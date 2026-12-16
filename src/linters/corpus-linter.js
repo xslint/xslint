@@ -17,7 +17,9 @@
  */
 
 const {chosen} = require('../selectors')
-const {attributeOf, enclosed, staticOf} = require('../expressions')
+const {
+  attributeOf, enclosed, expandedOf, staticOf,
+} = require('../expressions')
 const {expressionsOf} = require('../attributes')
 const {FUNCTIONS, parseOf} = require('../syntax')
 const {holding} = require('../tree')
@@ -103,7 +105,7 @@ const identified = function(usages) {
   if (!IDENTIFIED.has(usages)) {
     const index = new Map()
     for (const usage of usages) {
-      const name = staticOf(usage.value)
+      const name = expandedOf(usage.ownerElement, staticOf(usage.value).trim())
       if (!index.has(name)) {
         index.set(name, [])
       }
@@ -548,7 +550,9 @@ const keysOf = function(check, declaration) {
 const mentioning = function(usages, check, declaration) {
   let found
   if (check.reference === undefined) {
-    found = identified(usages).get(declaration.getAttribute('name')) ?? []
+    found = identified(usages).get(
+      expandedOf(declaration, declaration.getAttribute('name').trim()),
+    ) ?? []
   } else {
     const index = indexed(usages, kinded(check.reference))
     found = [...new Set(keysOf(check, declaration)

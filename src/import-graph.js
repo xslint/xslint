@@ -27,6 +27,22 @@ const PLUGIN = /^plugin:([^:]+):(.+)$/
 const TEMPLATE = '_template'
 
 /**
+ * The path an href names: itself where it is absolute, since a processor reads
+ * it from the filesystem root, or else the one standing in the importer's
+ * own directory.
+ * @param {string} file - The importing file's path
+ * @param {string} href - The `@href` of an `xsl:import`/`xsl:include`
+ * @return {string} - The path, not yet normalized
+ */
+const located = function(file, href) {
+  let named = href
+  if (!path.isAbsolute(href)) {
+    named = path.join(path.dirname(file), href)
+  }
+  return named
+}
+
+/**
  * The corpus file an href resolves to, relative to the importing file's own
  * directory and normalized. A plugin URI names the corpus file standing at its
  * path under a directory of the plugin's id, that being where DITA-OT keeps a
@@ -39,7 +55,7 @@ const TEMPLATE = '_template'
  */
 const target = function(file, href, files) {
   const plugged = PLUGIN.exec(href)
-  let resolved = path.normalize(path.join(path.dirname(file), href))
+  let resolved = path.normalize(located(file, href))
   if (plugged) {
     const tail = path.parse(path.normalize(path.join(plugged[1], plugged[2])))
     resolved = [tail.base, `${tail.name}${TEMPLATE}${tail.ext}`]
@@ -136,7 +152,48 @@ const superseded = function(corpus, imports) {
   }))
 }
 
+/**
+ * Every file reachable from some of them along the import graph, themselves
+ * included, walking each edge once however many walks would have crossed it.
+ * `graphOf` yields an edge only where the target is in the corpus, so a library
+ * nobody handed us settles nothing either way, which is the guardrail #468 asks
+ * for: a subset lint stays quiet rather than inventing an answer.
+ * @param {Set.<string>} files - Where the walk starts
+ * @param {Map.<string, Array.<string>>} links - Each file's neighbours
+ * @return {Set.<string>} - Files reachable from any of them
+ */
+const reaching = function(files, links) {
+  const seen = new Set(files)
+  const queue = Array.from(files)
+  for (let at = 0; at < queue.length; at++) {
+    (links.get(queue[at]) ?? [])
+      .filter((one) => !seen.has(one))
+      .forEach((one) => {
+        seen.add(one)
+        queue.push(one)
+      })
+  }
+  return seen
+}
+
+/**
+ * The import graph as each file's neighbours, read in one direction.
+ * @param {Array.<{from: string, to: string}>} edges - The import graph
+ * @param {string} side - Which end an edge is read from, `from` or `to`
+ * @param {string} other - Which end it leads to
+ * @return {Map.<string, Array.<string>>} - Neighbours by file
+ */
+const linked = function(edges, side, other) {
+  const links = new Map(edges.map((edge) => [edge[side], []]))
+  for (const edge of edges) {
+    links.get(edge[side]).push(edge[other])
+  }
+  return links
+}
+
 module.exports = {
+  reaching,
+  linked,
   importsOf,
   graphOf,
   superseded,

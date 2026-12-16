@@ -92,6 +92,10 @@ const VALIDATIONS = Object.keys(kinds.validation)
  * @type {{[name: string]: string}}
  */
 const TETHERED = {
+  'unreachable-module': [
+    'which modules are entry points is a fact of the configuration, which no',
+    'example carries',
+  ].join(' '),
   'broken-href': [
     'whether an href names a missing file is a fact of the disk, which no',
     'example carries',

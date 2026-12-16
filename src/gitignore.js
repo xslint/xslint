@@ -30,6 +30,13 @@ const {logger} = require('./logger')
 const IGNORE = '.gitignore'
 
 /**
+ * The byte order mark an editor may write before the first rule, which git
+ * drops before it parses an ignore file.
+ * @type {RegExp}
+ */
+const MARK = /^\uFEFF/u
+
+/**
  * What marks the top of a repository: a directory in a checkout, a file in a
  * worktree linking one.
  * @type {string}
@@ -121,7 +128,7 @@ const rulesOf = function(dir) {
   let rules = []
   const file = path.join(dir, IGNORE)
   if (fs.existsSync(file)) {
-    rules = fs.readFileSync(file, 'utf-8').split('\n')
+    rules = fs.readFileSync(file, 'utf-8').replace(MARK, '').split('\n')
       .flatMap((line) => ruled(line, dir))
   }
   return rules
