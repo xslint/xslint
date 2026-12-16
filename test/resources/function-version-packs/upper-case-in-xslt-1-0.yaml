@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: function-newer-than-xslt-version
+# XPath 2.0 brought upper-case, ends-with and a collation for contains, so a
+# 1.0 processor such as xsltproc refuses each call as an unregistered function.
+found:
+  amount: 3
+  positions: [ [ 4, 34 ], [ 4, 52 ], [ 4, 74 ] ]
+  fixes: [ null, null, null ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0" id="s">
+    <xsl:template match="/">
+      <xsl:value-of select="concat(upper-case(item), ends-with(item, 'x'), contains(item, 'y', 'z'))"/>
+    </xsl:template>
+  </xsl:stylesheet>

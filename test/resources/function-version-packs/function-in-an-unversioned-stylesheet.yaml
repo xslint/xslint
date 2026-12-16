@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: function-newer-than-xslt-version
+# A stylesheet declaring no version, or one nobody can place, leaves the
+# processor and so its library unknown, which leaves every call unjudged.
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" id="s">
+    <xsl:template match="/">
+      <xsl:value-of select="serialize(upper-case(item))"/>
+    </xsl:template>
+    <xsl:template match="item" version="two">
+      <xsl:value-of select="serialize(upper-case(item))"/>
+    </xsl:template>
+  </xsl:stylesheet>

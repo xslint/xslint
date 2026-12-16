@@ -9,6 +9,15 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Add `function-newer-than-xslt-version`, an error that reports a call of a
+  standard function the version in force lacks and a later version defines.
+  xsltproc refuses `upper-case(item)` in a 1.0 stylesheet as an unregistered
+  function, and Saxon 9.1 refuses `serialize(item)` in a 2.0 one with
+  XPST0017, yet both linted clean. The table in `src/xsl-version.js` now
+  names the version that introduced each function of XPath 1.0, 2.0 and 3.1
+  and of XSLT 1.0, 2.0 and 3.0, arity included, so `round(1.25, 1)` is 3.0
+  and `contains` with a collation is 2.0. A call a `use-when` guards, and any
+  call in a stylesheet declaring no known version, stays unjudged (#1071).
 - Stop `undefined-variable` reporting a `$name` inside top-level data, such as
   XSLT shown as an example in an `xd:doc` block. No processor compiles the
   expressions a non-XSLT child of the stylesheet element holds, so Saxon and
