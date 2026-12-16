@@ -1,0 +1,44 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: missing-template-parameter
+found:
+  amount: 4
+  positions: [ [ 4, 5 ], [ 5, 5 ], [ 8, 5 ], [ 18, 11 ] ]
+  fixes: [ null, null, null, null ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+    <xsl:template match="/">
+      <xsl:call-template name="heading"/>
+      <xsl:call-template name="heading">
+        <xsl:with-param name="lang" select="'en'"/>
+      </xsl:call-template>
+      <xsl:call-template name="heading">
+        <xsl:with-param name="level" select="1" tunnel="yes"/>
+      </xsl:call-template>
+      <xsl:call-template name="heading">
+        <xsl:with-param name="level" select="1"/>
+      </xsl:call-template>
+      <xsl:call-template name="plain"/>
+      <xsl:if test="true()">
+        <section>
+          <xsl:variable name="body">
+            <xsl:call-template name="heading"/>
+          </xsl:variable>
+          <xsl:copy-of select="$body"/>
+        </section>
+      </xsl:if>
+    </xsl:template>
+    <xsl:template name="heading">
+      <xsl:param name="level" required="yes"/>
+      <xsl:param name="lang" select="'en'"/>
+      <xsl:param name="size" required="no"/>
+      <xsl:param name="title" required="yes" tunnel="yes"/>
+      <h1/>
+    </xsl:template>
+    <xsl:template name="plain">
+      <xsl:param name="level"/>
+      <p/>
+    </xsl:template>
+  </xsl:stylesheet>

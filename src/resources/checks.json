@@ -82,6 +82,11 @@
         "message": "The xsl:stylesheet declares a namespace prefix used only in stylesheet logic, which a literal result element copies into the output. Add the prefix to exclude-result-prefixes.",
         "fix": "suggestion"
       },
+      "missing-template-parameter": {
+        "severity": "error",
+        "preset": "recommended",
+        "message": "An xsl:call-template omits a parameter the called template requires. Pass an xsl:with-param of that name, or drop required=\"yes\" from the xsl:param."
+      },
       "name-compared-to-string": {
         "severity": "warning",
         "preset": "all",

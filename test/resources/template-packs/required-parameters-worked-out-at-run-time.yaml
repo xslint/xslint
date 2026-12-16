@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: missing-template-parameter
+found:
+  amount: 1
+  positions: [ [ 11, 5 ] ]
+  fixes: [ null ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+    <xsl:param name="on" static="yes" select="'yes'"/>
+    <xsl:template match="/">
+      <xsl:call-template name="heading">
+        <xsl:with-param _name="{$on}" select="1"/>
+      </xsl:call-template>
+      <xsl:call-template name="heading">
+        <xsl:with-param name="level" select="1" _tunnel="{$on}"/>
+      </xsl:call-template>
+      <xsl:call-template name="heading"/>
+      <xsl:call-template name="loose"/>
+    </xsl:template>
+    <xsl:template name="heading">
+      <xsl:param name="level" required="yes"/>
+      <h1/>
+    </xsl:template>
+    <xsl:template name="loose">
+      <xsl:param name="level" _required="{$on}"/>
+      <xsl:param _name="{$on}" required="yes"/>
+      <p/>
+    </xsl:template>
+  </xsl:stylesheet>
