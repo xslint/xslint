@@ -831,6 +831,21 @@ const rowsOf = function(table, version) {
 }
 
 /**
+ * The version that introduced an XSLT element, as a number: the first row of
+ * `ELEMENTS` naming it. An element no version defines, or one outside the XSLT
+ * namespace, answers `NaN`, which clears no floor and so leaves a gate's report
+ * unmade (#1071).
+ * @param {Node} node - Any element of a stylesheet
+ * @return {number} - The version its name arrived in, or `NaN`
+ */
+const originOf = function(node) {
+  return Number(Object.keys(ELEMENTS).find(
+    (version) => node.namespaceURI === XSLT &&
+      Object.hasOwn(ELEMENTS[version], node.localName),
+  ))
+}
+
+/**
  * Whether a value fits the notation a row writes it in, which is that of XSLT
  * 1.0's syntax summary: alternatives split by `|`, each a literal in double
  * quotes or a space of `VALUES`, braces around an attribute value template and
@@ -945,6 +960,7 @@ module.exports = {
   accepts,
   required,
   admits,
+  originOf,
   since,
   versionOf,
   numbered,

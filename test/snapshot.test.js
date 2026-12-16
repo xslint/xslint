@@ -194,9 +194,9 @@ const REFUSED = {
     'XTSE0500, a mode or a priority on a template with nothing to match',
   'duplicate-param-name':
     'XTSE0580, two parameters of one template sharing a name',
-  'function-use-in-xslt-1':
+  'element-newer-than-xslt-version':
     [
-      'an xsl:function in a sheet whose declared version has none, which a',
+      'an XSLT element introduced after the version in force, which a',
       'conformant processor of that version rejects',
     ].join(' '),
   'undefined-variable':

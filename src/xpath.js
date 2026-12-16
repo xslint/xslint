@@ -23,7 +23,7 @@ const {
 const {nameOf, saidOf} = require('./expressions')
 const {conditional, plainly} = require('./conditions')
 const {normalized} = require('./tokens')
-const {numbered} = require('./xsl-version')
+const {numbered, originOf} = require('./xsl-version')
 
 /**
  * Namespace URI of the xslint custom XPath functions.
@@ -79,6 +79,18 @@ registerCustomXPathFunction(
   {namespaceURI: FUNCTIONS, localName: 'version'},
   ['node()'], 'xs:double',
   (context, node) => numbered(node),
+)
+
+/**
+ * `xslint:origin`, the version that introduced an XSLT element, which a gate
+ * compares against `xslint:version`, so one table answers every version
+ * boundary. It is `NaN` for a name no version defines, so no comparison holds
+ * there (#1071).
+ */
+registerCustomXPathFunction(
+  {namespaceURI: FUNCTIONS, localName: 'origin'},
+  ['node()'], 'xs:double',
+  (context, node) => originOf(node),
 )
 
 /**
