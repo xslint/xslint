@@ -42,6 +42,9 @@ const {lintByNamespace, names: namespaceChecks} =
 const {lintByResultNamespace, names: resultNamespaceChecks} =
   require('./linters/result-namespace-linter')
 const {lintByImports, names: importChecks} = require('./linters/import-linter')
+const {
+  lintByEntry, unreached, names: entryChecks, FOLDED,
+} = require('./linters/entry-linter')
 const {lintByOutput, names: outputChecks} =
   require('./linters/output-linter')
 const {lintByParameter, names: parameterChecks} =
@@ -88,9 +91,9 @@ const {minimatch} = require('minimatch')
 /**
  * Linters paired with the checks they own, each given the corpus of well-
  * formed stylesheets. `checks` feeds `CHECKS`, so a linter and its names stay
- * in step. What is left here reads the document rather than the expressions it
- * carries: the two declarative loaders and the four asking about namespaces,
- * imports and parameters.
+ * in step. Each `run` is handed the documents whole, where `EXPRESSION_LINTERS`
+ * get the expressions the validator kept, and calls `expressionsOf` itself
+ * where it needs one.
  * @type {Array.<{run: function(Array.<{file: string, xsl: Document}>,
  *  Array.<string>): Array.<object>, checks: Array.<string>}>}
  */
@@ -149,6 +152,7 @@ const CHECKS = [
   ...VALIDATOR_CHECKS,
   ...LINTERS.flatMap((linter) => linter.checks),
   ...EXPRESSION_LINTERS.flatMap((linter) => linter.checks),
+  ...entryChecks,
 ]
 
 /**
@@ -530,13 +534,14 @@ const ranked = function(one, two) {
  * @param {Array.<{file: string, content: string, subsets: Map,
  *  absent: Set}>} sources - Raw stylesheets, what their parameter entities
  *  name, and the hrefs no file stands behind, read by the caller (#1010, #209)
- * @param {{suppress: Array.<string>, overrides: object, only: Array,
- *  preset: string, options: object}} settings - Skips, re-grades, choices, the
- *  preset, `recommended` unless named, and each check's options (#1094, #1172)
+ * @param {{suppress: Array, overrides: object, only: Array, preset: string,
+ *  options: object, entry: Array, base: string}} settings - Skips, re-grades,
+ *  choices, preset, options, entry-point globs under `base` (#1157)
  * @return {Array.<object>} - The defects that survive suppression
  */
 const lint = function(sources, {
   suppress = [], overrides = {}, only = [], preset = PRESET, options = {},
+  entry = [], base = process.cwd(),
 } = {}) {
   const chosen = chosenOf(only, presetted(preset), Object.keys(overrides))
   const suppressions = [
@@ -549,6 +554,12 @@ const lint = function(sources, {
   }))
   const {corpus, defects: malformed} = validateXsls(read, suppressions)
   const {expressions, defects: invalid} = validateXpaths(corpus, suppressions)
+  const starting = new Set(
+    corpus
+      .filter(({file}) => excluded(file, entry, base))
+      .map(({file}) => path.normalize(file)),
+  )
+  const dead = unreached(corpus, starting)
   const defects = [
     ...malformed,
     ...invalid,
@@ -556,7 +567,13 @@ const lint = function(sources, {
     ...EXPRESSION_LINTERS.flatMap(
       ({run}) => run(expressions, suppressions, options),
     ),
-  ]
+    ...lintByEntry(corpus, suppressions, starting),
+  ].filter(
+    (defect) => !FOLDED.includes(defect.name) ||
+      !dead.has(path.normalize(defect.file)) ||
+      !chosen.includes('unreachable-module') ||
+      suppressed('unreachable-module', suppressions),
+  )
   for (const defect of defects) {
     if (overrides[defect.name]) {
       defect.severity = overrides[defect.name]
@@ -599,11 +616,12 @@ const lint = function(sources, {
  * alone takes options; a glob re-grades only what runs (#1094, #1128, #1172).
  * @param {object} config - The configuration, as `configFrom` resolves it
  * @param {{preset: string, only: Array.<string>, suppress: Array.<string>,
- *  baseline: string}} flags - What the caller says over the file
+ *  entry: Array.<string>, baseline: string}} flags - What the caller says
+ *  over the file
  * @param {string} from - Directory a relative baseline flag resolves against
- * @return {{suppress: Array, overrides: object, options: object, only: Array,
- *  preset: string, excluded: function(string): boolean, exclude: Array,
- *  base: string, file?: string, baseline?: string, problems: Array}} - Settings
+ * @return {object} - Settings: `suppress`, `overrides`, `options`, `only`,
+ *  `preset`, `excluded`, `exclude`, `entry`, `base`, `file`, `baseline`,
+ *  and `problems`
  */
 const settingsFrom = function(config, flags, from) {
   const preset = flags.preset ?? config.preset ?? PRESET
@@ -616,6 +634,10 @@ const settingsFrom = function(config, flags, from) {
   const disabled = []
   const overrides = {}
   const problems = []
+  let entry = config.entry
+  if (flags.entry?.length > 0) {
+    entry = flags.entry
+  }
   let baseline
   if (flags.baseline) {
     baseline = path.resolve(from, flags.baseline)
@@ -663,6 +685,7 @@ const settingsFrom = function(config, flags, from) {
     only: only,
     preset: preset,
     excluded: (file) => excluded(file, config.exclude, config.base),
+    entry: entry,
     exclude: config.exclude,
     base: config.base,
     file: config.file,
@@ -680,9 +703,9 @@ const settingsFrom = function(config, flags, from) {
  * @param {{config: string, preset: string, only: Array.<string>,
  *  suppress: Array.<string>, baseline: string}} flags - What the caller says
  *  over the file
- * @return {{suppress: Array, overrides: object, options: object, only: Array,
- *  preset: string, excluded: function(string): boolean, exclude: Array,
- *  base: string, file?: string, baseline?: string, problems: Array}} - Settings
+ * @return {object} - Settings: `suppress`, `overrides`, `options`, `only`,
+ *  `preset`, `excluded`, `exclude`, `entry`, `base`, `file`, `baseline`,
+ *  and `problems`
  * @throws {Error} - On a preset naming no check list, a choice naming no
  *  check, or a file no YAML parser reads, as the command line fails on each
  *  before it lints

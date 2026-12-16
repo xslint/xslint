@@ -49,17 +49,18 @@ const ARGUMENTS = 1
 
 /**
  * The text that stands where the call did once its argument carries over: the
- * argument as the author wrote it, bracketed where an expression stands around
- * the call and the argument binds looser than a step, since
- * `exsl:node-set($one | $two)/alpha` is not the bare union's `alpha` and this
- * fix is safe-tier (#774). Nothing stands around a whole expression.
+ * argument as written, bracketed where it binds looser than a step or a
+ * predicate follows the call, since `ancestor::x[1]` is not `(ancestor::x)[1]`
+ * (#774, #1358). Nothing stands around a whole expression.
  * @param {{node: Node, expression: string, pattern: boolean}} found - Record
  * @param {object} node - The call a fix would replace
+ * @param {boolean} filtered - True when a predicate follows the call
  * @return {string} - The text to write there
  */
-const carried = function(found, node) {
+const carried = function(found, node, filtered) {
   let text = textOf(found, node.children[0])
-  if (node !== parseOf(found).tree && !stepped(node.children[0])) {
+  if (node !== parseOf(found).tree &&
+    (filtered || !stepped(node.children[0]))) {
     text = `(${text})`
   }
   return text
@@ -78,13 +79,14 @@ const carried = function(found, node) {
  */
 const wrappers = function(found) {
   const results = []
+  const heads = gathered(found, ['filter']).map((node) => node.children[0])
   for (const node of gathered(found, ['call'])) {
     if (calls(found, node, 'node-set', EXTENSIONS) &&
       node.children.length === ARGUMENTS) {
       results.push({
         offset: offsetOf(found, node),
         value: textOf(found, node),
-        replacement: carried(found, node),
+        replacement: carried(found, node, heads.includes(node)),
       })
     }
   }

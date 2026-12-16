@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+severity: warning
+preset: recommended
+message: No entry point reaches this module through xsl:import or xsl:include. Delete it, or import it from one that a build runs.

@@ -12,6 +12,9 @@ publication date only; detailed notes begin with the Unreleased section.
 - Report a `rules` key in `.xslint.yml` that is not a mapping as one problem
   and ignore it, as every other known key is, instead of reading its characters
   or items as rule names (#1322).
+- Stop reading `xsl:_use-when` on a literal result element as a shadow
+  `use-when`: only an XSLT element has a shadow one, so such an element is no
+  longer pruned or treated as conditional (#1117).
 - Add the `element-newer-than-xslt-version` check (error). It reports an XSLT
   element introduced after the version in force, such as `xsl:iterate` or
   `xsl:try` in a 2.0 stylesheet, or `xsl:document` in a 1.0 one. One table

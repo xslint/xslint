@@ -103,3 +103,9 @@
   input: |-
     <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0"><xsl:param name="width" _use-when="false()"/></xsl:stylesheet>
   answer: true
+- name: keeps a literal result element carrying an xsl:_use-when in a 3.0 stylesheet
+  asked: excluded
+  input: |-
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0"><div xsl:_use-when="false()"/></xsl:stylesheet>
+  at: /*/*
+  answer: false

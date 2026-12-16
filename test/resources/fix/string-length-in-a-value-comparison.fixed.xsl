@@ -6,8 +6,8 @@
 <xsl:stylesheet version="2.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
   <xsl:template match="/">
     <xsl:if test="string(@name) eq ''">
-      <xsl:value-of select="@title ne ''"/>
-      <xsl:value-of select="@note ne ''"/>
+      <xsl:value-of select="string(@title) ne ''"/>
+      <xsl:value-of select="string(@note) ne ''"/>
     </xsl:if>
   </xsl:template>
 </xsl:stylesheet>
