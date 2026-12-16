@@ -5855,7 +5855,7 @@ rdf/rdf.xsl:2:1 too-many-templates
 rdf/rdf.xsl:13:5 leaking-result-namespace suggestion "tei rdf rdfs owl xsd crm xsl xs oo foaf     service ox-service html"
 rdf/rdf.xsl:155:5 use-choose-without-otherwise
 rdf/rdf.xsl:236:5 use-choose-without-otherwise
-rdf/rdf.xsl:379:3 function-use-in-xslt-1
+rdf/rdf.xsl:379:3 element-newer-than-xslt-version
 rdf/tei2rdf.xsl:2:1 missing-id-in-stylesheet
 rdf/tei2rdf.xsl:2:1 too-many-templates
 simple/mapatts.xsl:2:1 missing-id-in-stylesheet

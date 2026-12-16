@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
 # SPDX-License-Identifier: MIT
 ---
-pack: function-use-in-xslt-1
+pack: element-newer-than-xslt-version
 found:
   amount: 1
   positions: [ [ 2, 1, missing-version-in-stylesheet ] ]
