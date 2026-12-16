@@ -9,6 +9,11 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Stop `text-outside-xsl-text` reporting text inside `xsl:namespace`,
+  `xsl:value-of`, `xsl:sequence` and `xsl:assert`. Like `xsl:attribute`, they
+  take their value from the text they hold, so wrapping it in `xsl:text` is not
+  needed.
+
 - Add `attribute-newer-than-xslt-version`, which reports an attribute a later
   XSLT version introduced than the one in force at its element, such as
   `tunnel`, `required`, `separator` or `copy-namespaces` under 1.0, and
@@ -16,6 +21,7 @@ publication date only; detailed notes begin with the Unreleased section.
   ignores `tunnel="yes"` without a word, so the parameter downstream reads
   empty. The version tables now name what XSLT 2.0 and 3.0 add to every
   element, to literal result elements, and to the standard attributes (#1071).
+
 - Stop `undefined-variable` reporting a `$name` inside top-level data, such as
   XSLT shown as an example in an `xd:doc` block. No processor compiles the
   expressions a non-XSLT child of the stylesheet element holds, so Saxon and
