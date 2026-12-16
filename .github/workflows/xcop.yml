@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '3.3'
+          ruby-version: '4.0'
       - run: gem install xcop -v 0.11.3
       - uses: actions/setup-node@v7
         with:
