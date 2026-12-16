@@ -40,6 +40,11 @@ program
       'Drop the entries of the baseline file the run no longer draws',
     ).conflicts(['baselineWrite', 'fix', 'fixDryRun', 'fixSuggestions']),
   )
+  .option(
+    '--entry <globs>',
+    'Treat only the stylesheets matching these comma-separated globs as entry points',
+    listed, [],
+  )
   .option('--fix', 'Rewrite the fixable defects in place')
   .option(
     '--fix-suggestions',

@@ -47,6 +47,12 @@ const CASES = [
     expected: null,
   },
   {
+    name: 'reads the entry points as a list of globs',
+    content: 'entry:\n  - src/main.xsl\n  - "bin/*.xsl"\n',
+    field: 'entry',
+    expected: ['src/main.xsl', 'bin/*.xsl'],
+  },
+  {
     name: 'parses the chosen checks into a list',
     content: 'only:\n  - short\n  - unused-variable\n',
     field: 'only',
@@ -233,6 +239,7 @@ describe('config', function() {
       maxWarnings: null,
       logLevel: null,
       quiet: null,
+      entry: [],
       baseline: null,
       problems: [],
       base: dir,

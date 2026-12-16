@@ -206,8 +206,12 @@ rules:
   unabbreviated-axis: [warning, {prefer: {parent: verbose}}]
 exclude:
   - "test/**"
+entry:
+  - "src/main.xsl"
 ```
 
+Name the stylesheets a build runs under `entry:` (or `--entry`), and a module
+no entry point imports or includes is reported as dead, not as broken.
 A rule takes options beside its severity, in ESLint's shape. The
 [configuration guide][configuration] explains every key.
 

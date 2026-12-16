@@ -204,20 +204,19 @@ The nightly `corpora` budgets, read off the wall clock, are the only timing.
 
 - `--suppress=<substring>` turns off every check whose name matches, and
   outranks `--only=<substring>` (or `only:`), which reports only those named.
-  Either flag splits its value on commas, so a list means a repeat, and
-  `settingsOf` and `lint` throw on a chosen substring that is empty or no check
-  name holds. `lint` throws on a suppression no check name holds, and drops an
-  empty one with a warning.
+  Either flag splits its value on commas, so a list means a repeat. `settingsOf`
+  and `lint` throw on a chosen substring that is empty or no check name holds,
+  and `lint` on a suppression none holds, dropping an empty one with a warning.
 - `--preset` (or `preset:`) is `recommended` unless `all`. `--only` replaces it,
   a re-grade naming a check exactly adds to it, and `off` outranks both.
-- `.xslint.yml`, found by walking up or named by `--config`, turns checks
-  `off`, re-grades severity, excludes globs, and defaults `max-warnings`,
-  `log-level`, `quiet` and `baseline`. A rule naming a check exactly may give
-  it the options its YAML declares under `options:`, as `[severity, options]`.
-  Flags override the file, which overrides the defaults. Unknown keys, options
-  a check does not declare, and patterns matching nothing are reported. A
-  `dir/**` exclusion is not walked at all, nor is what the project's
-  `.gitignore` files name, unless git's index holds the path.
+- `.xslint.yml`, found by walking up or named by `--config`, turns checks `off`,
+  re-grades severity, excludes globs, and defaults `max-warnings`, `log-level`,
+  `quiet`, `baseline` and `entry`. A rule naming a check exactly may give it the
+  options its YAML declares under `options:`, as `[severity, options]`. Flags
+  override the file, which overrides the defaults. Unknown keys, options a check
+  does not declare, and patterns matching nothing are reported. A `dir/**`
+  exclusion is not walked at all, nor is what the project's `.gitignore` files
+  name, unless git's index holds the path.
 - Comments `xslint-disable-next-line`, `xslint-disable-line` and
   `xslint-disable-file` take optional rule names; an unused one is reported.
 
@@ -248,6 +247,7 @@ left-most, then the wider, wins, and the other waits for the next run.
 | `src/linters/element-linter.js` | `not-creating-element-correctly` |
 | `src/linters/root-template-linter.js` | `template-writes-nothing` and `output-method-xml` |
 | `src/linters/output-linter.js` | `not-using-output`, asked of the import tree and reported on the entry point |
+| `src/linters/entry-linter.js` | `unreachable-module`, asked only under `entry:`, folding in the name errors of the module |
 | `src/linters/bare-name-linter.js` | `confusing-variable-and-node` |
 | `src/linters/variable-linter.js` | `undefined-variable` and `duplicate-global-binding`, judged over an entry point's whole import tree |
 | `src/linters/*-linter.js` | Code-based `checks/format/*.yaml`, one construct each |

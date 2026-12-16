@@ -136,7 +136,48 @@ const superseded = function(corpus, imports) {
   }))
 }
 
+/**
+ * Every file reachable from some of them along the import graph, themselves
+ * included, walking each edge once however many walks would have crossed it.
+ * `graphOf` yields an edge only where the target is in the corpus, so a library
+ * nobody handed us settles nothing either way, which is the guardrail #468 asks
+ * for: a subset lint stays quiet rather than inventing an answer.
+ * @param {Set.<string>} files - Where the walk starts
+ * @param {Map.<string, Array.<string>>} links - Each file's neighbours
+ * @return {Set.<string>} - Files reachable from any of them
+ */
+const reaching = function(files, links) {
+  const seen = new Set(files)
+  const queue = Array.from(files)
+  for (let at = 0; at < queue.length; at++) {
+    (links.get(queue[at]) ?? [])
+      .filter((one) => !seen.has(one))
+      .forEach((one) => {
+        seen.add(one)
+        queue.push(one)
+      })
+  }
+  return seen
+}
+
+/**
+ * The import graph as each file's neighbours, read in one direction.
+ * @param {Array.<{from: string, to: string}>} edges - The import graph
+ * @param {string} side - Which end an edge is read from, `from` or `to`
+ * @param {string} other - Which end it leads to
+ * @return {Map.<string, Array.<string>>} - Neighbours by file
+ */
+const linked = function(edges, side, other) {
+  const links = new Map(edges.map((edge) => [edge[side], []]))
+  for (const edge of edges) {
+    links.get(edge[side]).push(edge[other])
+  }
+  return links
+}
+
 module.exports = {
+  reaching,
+  linked,
   importsOf,
   graphOf,
   superseded,

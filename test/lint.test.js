@@ -484,6 +484,13 @@ describe('lint (programmatic API)', function() {
       'did not let the baseline a caller names outrank the one the configuration names',
     )
   })
+  it('answers the entry points a flag names over the configuration', function() {
+    assert.deepEqual(
+      settingsOf(configured('presets/baselined.yml'), {entry: ['own-4k.xsl']}).entry,
+      ['own-4k.xsl'],
+      'did not let the entry points a caller names outrank the configuration',
+    )
+  })
   it('resolves a relative baseline flag against the directory it starts in', function() {
     const dir = configured('presets/baselined.yml')
     assert.equal(
@@ -1022,6 +1029,47 @@ describe('stylesheetsOf and sourceOf (programmatic API)', function() {
       ],
       ['shared.ent'],
       'did not read the parameter entity file the content names beside the file',
+    )
+  })
+  it('folds the name errors of an unreachable module into one report', function() {
+    const head = '<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">'
+    assert.deepEqual(
+      lint(
+        [
+          {file: 'ent/main.xsl', content: `${head}<xsl:template match="/"><a/></xsl:template></xsl:stylesheet>`},
+          {file: 'ent/dead.xsl', content: `${head}<xsl:include href="gone.xsl"/><xsl:template match="/"><xsl:value-of select="$nope"/></xsl:template></xsl:stylesheet>`},
+        ],
+        {entry: ['ent/main.xsl'], base: process.cwd(), only: ['unreachable', 'undefined-variable', 'broken-href']},
+      ).map((defect) => defect.name),
+      ['unreachable-module'],
+      'did not fold the errors of a module no entry point reaches into one report',
+    )
+  })
+  it('keeps the name errors of every module where no entry point is given', function() {
+    const head = '<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">'
+    assert.deepEqual(
+      lint(
+        [
+          {file: 'ent/dead.xsl', content: `${head}<xsl:template match="/"><xsl:value-of select="$nope"/></xsl:template></xsl:stylesheet>`},
+        ],
+        {only: ['unreachable', 'undefined-variable']},
+      ).map((defect) => defect.name),
+      ['undefined-variable'],
+      'dropped an error although no entry point was given',
+    )
+  })
+  it('keeps the name errors of a module where the check is suppressed', function() {
+    const head = '<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">'
+    assert.deepEqual(
+      lint(
+        [
+          {file: 'ent/main.xsl', content: `${head}<xsl:template match="/"><a/></xsl:template></xsl:stylesheet>`},
+          {file: 'ent/dead.xsl', content: `${head}<xsl:template match="/"><xsl:value-of select="$nope"/></xsl:template></xsl:stylesheet>`},
+        ],
+        {entry: ['ent/main.xsl'], base: process.cwd(), suppress: ['unreachable']},
+      ).map((defect) => defect.name),
+      ['undefined-variable'],
+      'dropped an error although the report it folds into was suppressed',
     )
   })
 })
