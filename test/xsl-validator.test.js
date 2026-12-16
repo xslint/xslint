@@ -475,6 +475,42 @@ describe('xsl-validator', function() {
       )
     })
   })
+  it('should prune top-level data from the corpus', function() {
+    const content = [
+      '<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"',
+      ' xmlns:d="urn:d"><d:pre><xsl:import href="lib.xsl"/></d:pre></xsl:stylesheet>',
+    ].join('')
+    assert.equal(
+      validate([{file: 'd.xsl', content}]).corpus[0].xsl
+        .getElementsByTagName('xsl:import').length,
+      0,
+      'top-level data is not pruned from the corpus',
+    )
+  })
+  it('should keep a use-when that top-level data holds', function() {
+    const content = [
+      '<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"',
+      ' xmlns:d="urn:d"><d:pre><xsl:value-of use-when="$nowhere"/></d:pre></xsl:stylesheet>',
+    ].join('')
+    assert.equal(
+      validate([{file: 'd.xsl', content}]).corpus[0].xsl
+        .getElementsByTagName('xsl:value-of').length,
+      1,
+      'a use-when inside top-level data is pruned from the corpus',
+    )
+  })
+  it('should keep a top-level extension element in 1.0', function() {
+    const content = [
+      '<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"',
+      ' xmlns:func="http://exslt.org/functions" extension-element-prefixes="func"><func:function name="f"><xsl:value-of select="1"/></func:function></xsl:stylesheet>',
+    ].join('')
+    assert.equal(
+      validate([{file: 'd.xsl', content}]).corpus[0].xsl
+        .getElementsByTagName('xsl:value-of').length,
+      1,
+      'an extension function is pruned from the corpus',
+    )
+  })
   it('should not leak parser diagnostics to the console', function() {
     const original = console.error
     const lines = []
