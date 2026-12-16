@@ -9,6 +9,9 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Report a `rules` key in `.xslint.yml` that is not a mapping as one problem
+  and ignore it, as every other known key is, instead of reading its characters
+  or items as rule names (#1322).
 - Add the `element-newer-than-xslt-version` check (error). It reports an XSLT
   element introduced after the version in force, such as `xsl:iterate` or
   `xsl:try` in a 2.0 stylesheet, or `xsl:document` in a 1.0 one. One table

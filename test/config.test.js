@@ -118,6 +118,12 @@ const CASES = [
     ],
   },
   {
+    name: 'answers rules that are no mapping as one problem',
+    content: 'rules: off\n',
+    field: 'problems',
+    expected: [`Value of 'rules' in .xslint.yml must be a mapping of rule names, ignoring it`],
+  },
+  {
     name: 'answers a mistyped value as a problem',
     content: 'quiet: 3\n',
     field: 'problems',
