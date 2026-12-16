@@ -140,6 +140,18 @@ describe('import-graph', function() {
       'a plugin href did not reach the module it names over its template',
     )
   })
+  it('resolves a percent-encoded href to the module it spells', function() {
+    const entry = (file, href) => {
+      const content = `<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0"><xsl:import href="${href}"/></xsl:stylesheet>`
+      return {file, content, xsl: xml.parsedFromString(content)}
+    }
+    assert.deepEqual(
+      graphOf([entry('a.xsl', 'b%20c.xsl'), entry('b c.xsl', 'a.xsl')])
+        .map((edge) => edge.to),
+      ['b c.xsl', 'a.xsl'],
+      'a percent-encoded href did not reach the module it spells',
+    )
+  })
   TWINS.forEach(function({title, parts, spent}) {
     it(`supersedes ${title} only where a build generates it`, function() {
       const corpus = [

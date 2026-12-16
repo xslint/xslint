@@ -35,9 +35,15 @@ const TEMPLATE = '_template'
  * @return {string} - The path, not yet normalized
  */
 const located = function(file, href) {
-  let named = href
-  if (!path.isAbsolute(href)) {
-    named = path.join(path.dirname(file), href)
+  let spelled
+  try {
+    spelled = decodeURI(href)
+  } catch {
+    spelled = href
+  }
+  let named = spelled
+  if (!path.isAbsolute(spelled)) {
+    named = path.join(path.dirname(file), spelled)
   }
   return named
 }
