@@ -118,8 +118,9 @@ const braced = function(template) {
 /**
  * The values a shadow attribute names statically: its own where it holds no
  * brace — `_version="2.0"` names 2.0 — what a string literal alone in its
- * braces holds, and none where the run supplies it, a value unknown being no
- * empty one: `_href="{$base}"` names a module, `_href="{''}"` none.
+ * braces holds, what doubled braces alone spell — `_href="lib{{v1}}.xsl"`
+ * names lib{v1}.xsl — and none where the run supplies it, a value unknown
+ * being no empty one: `_href="{$base}"` names a module, `_href="{''}"` none.
  * @param {string} template - The attribute value
  * @return {Array.<string>} - What it names, or nothing
  */
@@ -130,6 +131,9 @@ const statics = function(template) {
     named = []
     if (carried.length === 1 && carried[0].type === TOKENS.STRING) {
       named = [unquoted(carried[0])]
+    } else if (enclosed(template).length === 0 &&
+      !/[{}]/.test(template.replaceAll('{{', '').replaceAll('}}', ''))) {
+      named = [template.replaceAll('{{', '{').replaceAll('}}', '}')]
     }
   }
   return named

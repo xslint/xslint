@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-const {enclosed, nameOf} = require('../src/expressions')
+const {enclosed, nameOf, staticOf} = require('../src/expressions')
 const {xml, yaml} = require('../src/helpers')
 const {nodes} = require('../src/xpath')
 const path = require('path')
@@ -94,5 +94,20 @@ describe('expressions', function() {
         `cannot enclose the expressions of "${value}"`,
       )
     })
+  })
+
+  it('names a template of escaped braces by their literal form', function() {
+    assert.equal(
+      staticOf('lib{{v1}}.xsl'),
+      'lib{v1}.xsl',
+      'cannot name a template of escaped braces as the literal it spells',
+    )
+  })
+  it('names nothing for an escaped brace beside an expression', function() {
+    assert.equal(
+      staticOf('lib{{v1}}{$x}.xsl'),
+      '',
+      'named a template holding an expression beside escaped braces',
+    )
   })
 })
