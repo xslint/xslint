@@ -54,7 +54,7 @@ const localOf = function(found, call) {
  * @param {object} call - A call of its tree
  * @return {boolean} - True when only a later version defines the call
  * @todo #1071:60min Report a call no row of `FUNCTIONS` names, such as
- *  `strng()`, and gate the `map`, `array` and `math` functions XSLT 3.0 adds
+ *  `blah()`, and gate the `map`, `array` and `math` functions XSLT 3.0 adds
  *  outside the default namespace, which this check reads as extensions.
  */
 const newer = function(found, call) {
