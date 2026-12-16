@@ -13,7 +13,7 @@ jobs:
   fixtures:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Fail on inline stylesheet fixtures in tests
         run: |
           if grep -rnE '<\?xml|<xsl:' test/ --include='*.test.js'; then
