@@ -74,6 +74,20 @@ const REFUSALS = [
 ]
 
 /**
+ * The lines of one 1.0 fixture each carrying an `as` that XSLT 2.0 added, on
+ * the four elements taking one and once in the shadow spelling, each of which
+ * draws one report, the attribute's, and no second for the element (#1071).
+ * @type {Array.<Array>}
+ */
+const TYPED = [
+  [7, 'an as on a top-level xsl:param'],
+  [8, 'an as on an xsl:template'],
+  [9, 'an as on an xsl:variable'],
+  [11, 'an as on an xsl:with-param'],
+  [14, 'a shadow _as on an xsl:template'],
+]
+
+/**
  * What a run narrowed to some checks reports: the fixture, the substrings
  * `only` names, the ones `suppress` names, and the checks left in the report.
  * A suppression outranks a choice, so a check both name stays quiet, and a
@@ -719,6 +733,17 @@ describe('lint (programmatic API)', function() {
           'force being what parts a stylesheet breaking a promise it made',
           'from one holding a fault no version of the language admits',
         ].join(' '),
+      )
+    })
+  })
+  TYPED.forEach(([line, what]) => {
+    it(`reports ${what} in a 1.0 stylesheet once`, function() {
+      assert.deepEqual(
+        lint([source('refused/typed-in-xslt-1.xsl')], {preset: 'all'})
+          .filter((defect) => defect.line === line)
+          .map((defect) => defect.name),
+        ['attribute-newer-than-xslt-version'],
+        `cannot report ${what} under any check but the attribute's own`,
       )
     })
   })

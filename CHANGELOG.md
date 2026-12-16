@@ -17,9 +17,10 @@ publication date only; detailed notes begin with the Unreleased section.
   `xsl:try` in a 2.0 stylesheet, or `xsl:document` in a 1.0 one. One table
   names the version that introduced each element, so the check covers the 1.0
   to 2.0 and 2.0 to 3.0 boundaries alike. It replaces `function-use-in-xslt-1`
-  and the element list of `modern-construct-in-xslt-1`, which keeps only the
-  `as` attribute on `xsl:param`, `xsl:template`, `xsl:variable` and
-  `xsl:with-param` (#1071).
+  and `modern-construct-in-xslt-1`. The `as` attribute the latter reported on
+  `xsl:param`, `xsl:template`, `xsl:variable` and `xsl:with-param` below 2.0
+  is `attribute-newer-than-xslt-version`'s alone, so it draws one error where
+  it drew two (#1071).
 
 - Add `function-newer-than-xslt-version`, an error that reports a call of a
   standard function the version in force lacks and a later version defines.
