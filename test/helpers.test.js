@@ -194,6 +194,17 @@ describe('helpers', function() {
       )
     })
   })
+  it('decodes the references an entity holds inside an attribute', function() {
+    const where = path.resolve(
+      __dirname, 'resources', 'entities', 'a-reference-inside-an-entity.xsl')
+    const content = fs.readFileSync(where, 'utf-8')
+    assert.equal(
+      xml.parsedFromString(content, subsetsOf(where, content))
+        .getElementsByTagName('xsl:if')[0].getAttribute('test'),
+      '$a < 3 and \'x & y\' = $b > 2',
+      'left a reference undecoded in an attribute built from an entity',
+    )
+  })
   GROWN.forEach(({name, file, read, expected}) => {
     it(name, function() {
       this.timeout(5000)

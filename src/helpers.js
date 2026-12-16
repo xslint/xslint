@@ -21,7 +21,7 @@ const path = require('path')
 const {DOMParser} = require('@xmldom/xmldom')
 const {GAP, WHITESPACE} = require('./tokens')
 const {staticOf} = require('./expressions')
-const {NAMED, parted, offsetAt, placeAt} = require('./source')
+const {NAMED, referenced: character, parted, offsetAt, placeAt} = require('./source')
 const {delimited, escaped} = require('./fixes')
 
 /**
@@ -579,6 +579,23 @@ const standing = function(text, entities, bare, left) {
 }
 
 /**
+ * A reference to a predefined or numbered character, which a parser reads as
+ * the character it stands for.
+ * @type {RegExp}
+ */
+const CHARACTER = /&([A-Za-z_][\w.-]*|#[0-9]+|#x[0-9A-Fa-f]+);/g
+
+/**
+ * The text with each predefined and numbered character reference decoded, as a
+ * parser reads an attribute value; any other reference stays as written.
+ * @param {string} text - Replacement text of an entity
+ * @return {string} - The text a processor reads from it
+ */
+const decoded = function(text) {
+  return text.replace(CHARACTER, (whole, name) => character(name) ?? whole)
+}
+
+/**
  * Replace every reference to a declared entity in the subtree with what it
  * stands for, in place. `@xmldom/xmldom` leaves the reference literal, so an
  * expression or text that uses one would otherwise read `&lowercase;` rather
@@ -597,9 +614,9 @@ const expand = function(node, entities, bare, left) {
     let grown = 0
     const value = node.nodeValue.replace(REFERENCE, (whole, name, index) => {
       let text = whole
-      const growth = (entities.get(name) ?? whole).length - whole.length
+      const growth = decoded(entities.get(name) ?? whole).length - whole.length
       if (entities.has(name) && affordable(grown + growth, rest)) {
-        text = entities.get(name)
+        text = decoded(entities.get(name))
         spans.push([index + grown, text.length])
         grown += growth
       }
