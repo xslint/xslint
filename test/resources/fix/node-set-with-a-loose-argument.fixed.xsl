@@ -10,6 +10,7 @@
       <widget name="{($x | $y)/name}"/>
     </xsl:if>
     <xsl:value-of select="(alpha/beta)[1]"/>
+    <xsl:value-of select="(ancestor::section)[1]/@id"/>
     <xsl:value-of select="$x | $y"/>
   </xsl:template>
 </xsl:stylesheet>

@@ -17,7 +17,9 @@
  */
 
 const {chosen} = require('../selectors')
-const {attributeOf, enclosed, expandedOf, staticOf} = require('../expressions')
+const {
+  attributeOf, enclosed, expandedOf, staticOf,
+} = require('../expressions')
 const {expressionsOf} = require('../attributes')
 const {FUNCTIONS, parseOf} = require('../syntax')
 const {holding} = require('../tree')

@@ -12,19 +12,29 @@ functions — and is covered by `oversized-template`.
 Incorrect:
 
 ```xsl
-<xsl:function name="my:report" as="xs:string">
-  <!-- more than 50 xsl:* descendant elements computing one value -->
-</xsl:function>
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:my="urn:my" version="3.0">
+  <xsl:function name="my:report" as="xs:string">
+    <!-- more than 50 xsl:* descendant elements computing one value -->
+  </xsl:function>
+</xsl:stylesheet>
 ```
 
 Correct:
 
 ```xsl
-<xsl:function name="my:report" as="xs:string">
-  <xsl:sequence select="my:header() || my:body() || my:footer()"/>
-</xsl:function>
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:my="urn:my" version="3.0">
+  <xsl:function name="my:report" as="xs:string">
+    <xsl:sequence select="my:header() || my:body() || my:footer()"/>
+  </xsl:function>
 
-<xsl:function name="my:header" as="xs:string">
-  <!-- ... -->
-</xsl:function>
+  <xsl:function name="my:header" as="xs:string">
+    <xsl:sequence select="'header'"/>
+  </xsl:function>
+  <xsl:function name="my:body" as="xs:string">
+    <xsl:sequence select="'body'"/>
+  </xsl:function>
+  <xsl:function name="my:footer" as="xs:string">
+    <xsl:sequence select="'footer'"/>
+  </xsl:function>
+</xsl:stylesheet>
 ```

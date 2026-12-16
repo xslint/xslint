@@ -17,6 +17,7 @@
 const {ON} = require('../attributes')
 const {attributeOf, nameOf, resolvable, saidOf} = require('../expressions')
 const {importsOf} = require('../import-graph')
+const {heldOf, rankedOf} = require('../precedence')
 const {wholeOf} = require('../roots')
 const {named} = require('../tree')
 const {metaOf, suppressed} = require('../checks')
@@ -133,20 +134,53 @@ const surely = function(entry, pulls, documents) {
 }
 
 /**
+ * The templates a call of each name may reach in one tree: those of the
+ * highest import precedence declaring the name, and of each lower one while
+ * no template of the name above it is surely compiled. A template outside the
+ * top level, in an `xsl:override`, may win anywhere, so it is always one.
+ * @param {string} entry - The entry point of the tree
+ * @param {Map.<string, Array.<Element>>} known - Every template of the tree
+ *  by name
+ * @param {object} held - The corpus, as `heldOf` reads it
+ * @return {Map.<string, Array.<Element>>} - The templates by name that win
+ */
+const winnersOf = function(entry, known, held) {
+  const levels = rankedOf(entry, true, [entry], held).reverse()
+  const seen = new Set(levels.flatMap(
+    ({level}) => level.templates.map(({element}) => element),
+  ))
+  const winners = new Map()
+  for (const [name, templates] of known) {
+    let settled = false
+    let reached = templates.filter((one) => !seen.has(one))
+    for (const {level, sure} of levels) {
+      const here = level.templates.filter((one) => one.name === name)
+      if (!settled) {
+        reached = reached.concat(here.map(({element}) => element))
+        settled = sure && here.some((one) => one.sure)
+      }
+    }
+    winners.set(name, reached)
+  }
+  return winners
+}
+
+/**
  * The named templates of every whole tree surely compiling each module, each
- * tree as its templates by the expanded name they declare. A tree holding a
- * template whose name is worked out at run time may declare any name, so it
- * judges nothing.
+ * tree as its templates by the expanded name they declare, and those of them
+ * a call resolves to. A tree holding a template whose name is worked out at
+ * run time may declare any name, so it judges nothing.
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {Array.<{file: string, node: Element, to: string}>} imports - What
  *  `importsOf` reads
- * @return {Map.<string, Array.<Map.<string, Array.<Element>>>>} - Each
- *  module's trees' templates
+ * @return {Map.<string, Array.<{all: Map, won: Map}>>} - Each module's trees'
+ *  templates
  */
 const treesOf = function(corpus, imports) {
   const documents = new Map(
     corpus.map(({file, xsl}) => [path.normalize(file), xsl]),
   )
+  const held = heldOf(corpus, imports)
   const pulls = new Map()
   for (const edge of imports) {
     pulls.set(edge.file, (pulls.get(edge.file) ?? []).concat([edge]))
@@ -164,8 +198,9 @@ const treesOf = function(corpus, imports) {
           known.set(name, (known.get(name) ?? []).concat([template]))
         }
       }
+      const both = {all: known, won: winnersOf(tree[0], known, held)}
       for (const one of surely(tree[0], pulls, documents)) {
-        trees.set(one, (trees.get(one) ?? []).concat([known]))
+        trees.set(one, (trees.get(one) ?? []).concat([both]))
       }
     }
   }
@@ -205,13 +240,13 @@ const sought = function(element, name) {
 /**
  * Whether a call names a template some tree surely compiling it lacks.
  * @param {Element} call - An `xsl:call-template`
- * @param {Array.<Map.<string, Array.<Element>>>} known - The templates of
+ * @param {Array.<{all: Map, won: Map}>} known - The templates of
  *  each tree compiling it
  * @return {boolean} - True when some tree declares no template of its name
  */
 const unmatched = function(call, known) {
   const name = nameOf(call, 'name')
-  return sought(call, name) && known.some((tree) => !tree.has(name))
+  return sought(call, name) && known.some((tree) => !tree.all.has(name))
 }
 
 /**
@@ -238,7 +273,7 @@ const declaring = function(template, name, apart) {
  * a template declaring none, and XSLT 1.0 ignores a parameter nothing
  * declares (§11.6), so a call processed below 2.0 is passed over.
  * @param {Element} passed - An `xsl:with-param` of an `xsl:call-template`
- * @param {Array.<Map.<string, Array.<Element>>>} known - The templates of
+ * @param {Array.<{all: Map, won: Map}>} known - The templates of
  *  each tree compiling it
  * @return {boolean} - True when some tree's templates of that name lack it
  */
@@ -250,7 +285,7 @@ const unpassed = function(passed, known) {
   return since(version, MODERN) && sought(passed, name) &&
     resolvable(call, attributeOf(call, 'name')) &&
     !vague(passed, 'tunnel') && !tunnelled(passed) &&
-    known.some((tree) => tree.has(called) && tree.get(called).every(
+    known.some((tree) => tree.won.has(called) && tree.won.get(called).every(
       (template) => !declaring(template, name, since(version, APART)),
     ))
 }
@@ -259,7 +294,7 @@ const unpassed = function(passed, known) {
  * What each check judges: the elements of a document it reads, and whether
  * one is at fault against the trees compiling its module.
  * @type {{[name: string]: {held: function(Document): Array.<Element>,
- *  faulty: function(Element, Array.<Map>): boolean}}}
+ *  faulty: function(Element, Array.<object>): boolean}}}
  */
 const JUDGED = {
   [CHECK]: {held: (xsl) => elementsOf(xsl, 'call-template'), faulty: unmatched},
