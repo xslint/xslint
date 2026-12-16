@@ -7,6 +7,8 @@ const {validate} = require('../src/validators/xsl-validator')
 const {kinds} = require('../src/resources/checks.json')
 const {XMLSerializer} = require('@xmldom/xmldom')
 const assert = require('assert')
+const fs = require('fs')
+const path = require('path')
 
 /**
  * Sources whose content is well-formed enough to stay in the corpus.
@@ -474,6 +476,39 @@ describe('xsl-validator', function() {
         expanded,
       )
     })
+  })
+  it('should prune top-level data from the corpus', function() {
+    const content = fs.readFileSync(
+      path.join(__dirname, 'resources/top-level-data/import.xsl'), 'utf8',
+    )
+    assert.equal(
+      validate([{file: 'd.xsl', content}]).corpus[0].xsl
+        .getElementsByTagName('xsl:import').length,
+      0,
+      'top-level data is not pruned from the corpus',
+    )
+  })
+  it('should keep a use-when that top-level data holds', function() {
+    const content = fs.readFileSync(
+      path.join(__dirname, 'resources/top-level-data/use-when.xsl'), 'utf8',
+    )
+    assert.equal(
+      validate([{file: 'd.xsl', content}]).corpus[0].xsl
+        .getElementsByTagName('xsl:value-of').length,
+      1,
+      'a use-when inside top-level data is pruned from the corpus',
+    )
+  })
+  it('should keep a top-level extension element in 1.0', function() {
+    const content = fs.readFileSync(
+      path.join(__dirname, 'resources/top-level-data/extension.xsl'), 'utf8',
+    )
+    assert.equal(
+      validate([{file: 'd.xsl', content}]).corpus[0].xsl
+        .getElementsByTagName('xsl:value-of').length,
+      1,
+      'an extension function is pruned from the corpus',
+    )
   })
   it('should not leak parser diagnostics to the console', function() {
     const original = console.error

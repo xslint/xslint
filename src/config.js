@@ -27,7 +27,7 @@ const SEVERITIES = ['off', 'warning', 'error']
  */
 const KEYS = [
   'rules', 'exclude', 'only', 'preset', 'max-warnings', 'log-level', 'quiet',
-  'baseline',
+  'baseline', 'entry',
 ]
 
 /**
@@ -93,7 +93,7 @@ const mapping = function(value) {
  * the caller to print or show where it will (#1128, #1172).
  * @param {object|null} raw - Parsed YAML, or null when there is no file
  * @return {{rules: object, options: object, exclude: Array, only: Array,
- *  preset: ?string, maxWarnings: ?number, logLevel: ?string,
+ *  entry: Array, preset: ?string, maxWarnings: ?number, logLevel: ?string,
  *  quiet: ?boolean, baseline: ?string, problems: Array}} - Configuration
  */
 const normalized = function(raw) {
@@ -158,6 +158,11 @@ const normalized = function(raw) {
     quiet: typed(
       raw, 'quiet', (val) => typeof val === 'boolean', 'a boolean', null,
       problems,
+    ),
+    entry: typed(
+      raw, 'entry',
+      (val) => Array.isArray(val) && val.every((it) => typeof it === 'string'),
+      'a list of strings', [], problems,
     ),
     baseline: typed(
       raw, 'baseline', (val) => typeof val === 'string', 'a string', null,
