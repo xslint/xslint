@@ -18,6 +18,11 @@ publication date only; detailed notes begin with the Unreleased section.
   `as` attribute on `xsl:param`, `xsl:template`, `xsl:variable` and
   `xsl:with-param` (#1071).
 
+- Stop `text-outside-xsl-text` reporting text inside `xsl:namespace`,
+  `xsl:value-of`, `xsl:sequence` and `xsl:assert`. Like `xsl:attribute`, they
+  take their value from the text they hold, so wrapping it in `xsl:text` is not
+  needed.
+
 - Stop `undefined-variable` reporting a `$name` inside top-level data, such as
   XSLT shown as an example in an `xd:doc` block. No processor compiles the
   expressions a non-XSLT child of the stylesheet element holds, so Saxon and
