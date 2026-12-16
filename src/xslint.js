@@ -725,7 +725,7 @@ const stylesheetsOf = function(pths, settings) {
       stylesheets = [...stylesheets, ...sheets(pth, reach)]
     }
   }
-  stylesheets = stylesheets.filter((file) => !reach.file(file))
+  stylesheets = [...new Set(stylesheets)].filter((file) => !reach.file(file))
   return {
     stylesheets: stylesheets,
     problems: [

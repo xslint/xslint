@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: name-compared-to-string
+# A local name never holds a colon, so `local-name()` compared with a
+# prefixed string is always false and no node test spells it. Writing the
+# `*:` wildcard in front of the prefix gives `self::*:dc:title`, which
+# refuses to compile, so nothing is reported (#1357).
+found:
+  amount: 1
+  positions: [ [ 6, 36 ] ]
+  fixes: [ "self::*:echo" ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:dc="http://purl.org/dc/elements/1.1/" version="3.0" id="s">
+    <xsl:template match="/">
+      <xsl:variable name="a" select="local-name() = 'dc:title'"/>
+      <xsl:variable name="b" select="local-name() != 'dc:title'"/>
+      <xsl:variable name="c" select="local-name() = 'echo'"/>
+    </xsl:template>
+  </xsl:stylesheet>
