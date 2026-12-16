@@ -9,6 +9,8 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Name `xsl:for-each` and `xsl:if` outright in the message of
+  `empty-content-in-instructions`, the only two elements it judges (#1321).
 - Add the `element-newer-than-xslt-version` check (error). It reports an XSLT
   element introduced after the version in force, such as `xsl:iterate` or
   `xsl:try` in a 2.0 stylesheet, or `xsl:document` in a 1.0 one. One table

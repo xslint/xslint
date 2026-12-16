@@ -1285,6 +1285,13 @@ describe('conformance', function() {
       }
     }
   })
+  it('names both elements empty-content-in-instructions judges', function() {
+    assert.equal(
+      kinds.xpath['empty-content-in-instructions'].message,
+      'An xsl:for-each or xsl:if has no content. Add content or remove the empty element.',
+      'the message of empty-content-in-instructions says "such as" of the only two elements it judges',
+    )
+  })
   it('maps every motive and pack back to a real check', function() {
     for (const kind of KINDS) {
       const checks = new Set(names(kind))
