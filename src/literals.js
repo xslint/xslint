@@ -167,6 +167,7 @@ module.exports = {
   carried,
   documentary,
   extensionsOf,
+  instructed,
   literal,
   spelled,
 }
