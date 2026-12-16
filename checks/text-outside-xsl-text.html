@@ -106,7 +106,7 @@
   <a class="back" href="../index.html">← all checks</a>
   <div class="meta">
     <span class="severity-warning">warning</span> <span class="fix-suggestion">suggested fix</span>
-    <code class="xpath">//xsl:*[text()[xslint:normalize-space(.)] and not(local-name() = ('text','attribute','comment','processing-instruction','message','variable','param','with-param'))]</code>
+    <code class="xpath">//xsl:*[text()[xslint:normalize-space(.)] and not(local-name() = ('text','attribute','comment','processing-instruction','message','variable','param','with-param','namespace','value-of','sequence','assert'))]</code>
   </div>
   <p class="fix-note"><code>--fix-suggestions</code> rewrites this one, and a plain
   <code>--fix</code> leaves it alone: the correction changes what the
