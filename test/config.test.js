@@ -101,6 +101,18 @@ const CASES = [
     expected: [],
   },
   {
+    name: 'reads the globs of the names declared public',
+    content: 'public:\n  - "logo*"\n',
+    field: 'exposed',
+    expected: ['logo*'],
+  },
+  {
+    name: 'ignores a public that is not a list',
+    content: 'public: nope\n',
+    field: 'exposed',
+    expected: [],
+  },
+  {
     name: 'answers an unknown key as a problem',
     content: 'bogus: 1\n',
     field: 'problems',
@@ -234,6 +246,7 @@ describe('config', function() {
       logLevel: null,
       quiet: null,
       baseline: null,
+      exposed: [],
       problems: [],
       base: dir,
       file: undefined,

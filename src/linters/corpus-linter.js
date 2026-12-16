@@ -22,9 +22,10 @@ const {expressionsOf} = require('../attributes')
 const {FUNCTIONS, parseOf} = require('../syntax')
 const {holding} = require('../tree')
 const {XSLT} = require('../xsl-version')
-const {TOKENS, TRIVIA, tokenized} = require('../tokens')
+const {GAPS, TOKENS, TRIVIA, tokenized} = require('../tokens')
 const {kinds} = require('../resources/checks.json')
 const {logger} = require('../logger')
+const {minimatch} = require('minimatch')
 
 /**
  * Corpus checks: the name suppressions match against, plus the
@@ -115,6 +116,69 @@ const identified = function(usages) {
 }
 
 /**
+ * The visibilities XSLT 3.0 gives a component an outside package may reach.
+ * @type {Array.<string>}
+ */
+const REACHABLE = ['public', 'final', 'abstract']
+
+/**
+ * The kind of component an `xsl:expose` names for a declaring element.
+ * @type {{[element: string]: string}}
+ */
+const COMPONENTS = {
+  template: 'named-template', function: 'function', variable: 'variable',
+}
+
+/**
+ * Whether an `xsl:expose` of the stylesheet makes the declaration reachable,
+ * its `names` a list of names or globs, `*:local` and `prefix:*` among
+ * them, for the component kind it names or `*` for any (#1158).
+ * @param {Node} declaration - Declaring node
+ * @return {boolean} - True when an `xsl:expose` reaches it
+ */
+const exposing = function(declaration) {
+  const name = declaration.getAttribute('name')
+  return Array.from(declaration.ownerDocument.getElementsByTagNameNS(
+    XSLT, 'expose',
+  )).some((expose) =>
+    REACHABLE.includes(expose.getAttribute('visibility')) &&
+    ['*', COMPONENTS[declaration.localName]]
+      .includes(expose.getAttribute('component')) &&
+    expose.getAttribute('names').split(GAPS)
+      .some((given) => minimatch(name, given)))
+}
+
+/**
+ * Whether the stylesheet means the declaration to be called from outside the
+ * corpus: a global one the `public:` globs of the configuration match by name,
+ * or one the stylesheet itself declares reachable, through `@visibility` or an
+ * `xsl:expose` (#1158).
+ * @param {Node} declaration - Declaring node
+ * @param {Array.<string>} globs - The `public` globs of the configuration
+ * @return {boolean} - True when the declaration is a public one
+ */
+const exposed = function(declaration, globs) {
+  const root = declaration.ownerDocument.documentElement
+  return declaration.parentNode === root && (
+    REACHABLE.includes(declaration.getAttribute('visibility')) ||
+    globs.some((glob) =>
+      minimatch(declaration.getAttribute('name'), glob)) ||
+    exposing(declaration)
+  )
+}
+
+/**
+ * The declarations of a check across the corpus.
+ * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
+ * @param {object} check - The check to apply
+ * @return {Array.<{file: string, node: Node}>} - Declaring nodes, by file
+ */
+const declared = function(corpus, check) {
+  return corpus.flatMap(({file, xsl}) =>
+    chosen(xsl, check.declaration).map((node) => ({file, node})))
+}
+
+/**
  * Defects of a check matching a declaration's name against the usage values by
  * exact identity, followed through the call graph: a template only a loop of
  * its own calls never runs (#1009), while one nothing calls may be what a run
@@ -122,19 +186,20 @@ const identified = function(usages) {
  * static reading places silences the check (#851).
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {object} check - The check to apply
+ * @param {Array.<string>} globs - The `public` globs of the configuration
  * @return {Array.<object>} - Defects found
  */
-const byName = function(corpus, check) {
+const byName = function(corpus, check, globs) {
   const usages = across(corpus, check.usage)
   let defects = []
   if (!identified(usages).has('')) {
-    const declarations = corpus.flatMap(({file, xsl}) =>
-      chosen(xsl, check.declaration).map((node) => ({file, node})))
+    const declarations = declared(corpus, check)
     const used = reachable(check, declarations, usages, new Set(declarations
-      .filter(({node}) => mentioning(usages, check, node).length === 0)
+      .filter(({node}) => exposed(node, globs) ||
+        mentioning(usages, check, node).length === 0)
       .map(({node}) => node)))
     defects = declarations
-      .filter(({node}) => !used.has(node))
+      .filter(({node}) => !used.has(node) && !exposed(node, globs))
       .map(({file, node}) => defect(check, file, node))
   }
   return defects
@@ -618,13 +683,15 @@ const reachable = function(check, declarations, usages, entered) {
  * itself is referenced and left to the reachability check instead.
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {object} check - The check to apply, carrying a `reference` template
+ * @param {Array.<string>} globs - The `public` globs of the configuration
  * @return {Array.<object>} - Defects found
  */
-const byCall = function(corpus, check) {
+const byCall = function(corpus, check, globs) {
   const usages = usagesOf(corpus, check)
-  return corpus.flatMap(({file, xsl}) => chosen(xsl, check.declaration)
-    .filter((node) => mentioning(usages, check, node).length === 0)
-    .map((node) => defect(check, file, node)))
+  return declared(corpus, check)
+    .filter(({node}) => !exposed(node, globs))
+    .filter(({node}) => mentioning(usages, check, node).length === 0)
+    .map(({file, node}) => defect(check, file, node))
 }
 
 /**
@@ -633,14 +700,16 @@ const byCall = function(corpus, check) {
  * subtree is excluded, so a self-reference is not use.
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {object} check - The check to apply, carrying a `reference` template
+ * @param {Array.<string>} globs - The `public` globs of the configuration
  * @return {Array.<object>} - Defects found
  */
-const byScope = function(corpus, check) {
+const byScope = function(corpus, check, globs) {
   const usages = usagesOf(corpus, check)
-  return corpus.flatMap(({file, xsl}) => chosen(xsl, check.declaration)
-    .filter((node) => !mentioning(usages, check, node).some((usage) =>
+  return declared(corpus, check)
+    .filter(({node}) => !exposed(node, globs))
+    .filter(({node}) => !mentioning(usages, check, node).some((usage) =>
       !within(node, usage) && inScope(check, node, usage)))
-    .map((node) => defect(check, file, node)))
+    .map(({file, node}) => defect(check, file, node))
 }
 
 /**
@@ -651,15 +720,16 @@ const byScope = function(corpus, check) {
  * not double-reported here.
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {object} check - The check to apply, carrying a `reference` template
+ * @param {Array.<string>} globs - The `public` globs of the configuration
  * @return {Array.<object>} - Defects found
  */
-const byReachability = function(corpus, check) {
+const byReachability = function(corpus, check, globs) {
   const usages = usagesOf(corpus, check)
-  const declarations = corpus.flatMap(({file, xsl}) =>
-    chosen(xsl, check.declaration).map((node) => ({file, node})))
-  const used = reachable(check, declarations, usages, new Set())
+  const declarations = declared(corpus, check)
+  const used = reachable(check, declarations, usages, new Set(declarations
+    .filter(({node}) => exposed(node, globs)).map(({node}) => node)))
   return declarations
-    .filter(({node}) => !used.has(node))
+    .filter(({node}) => !used.has(node) && !exposed(node, globs))
     .filter(({node}) => mentioning(usages, check, node).length > 0)
     .map(({file, node}) => defect(check, file, node))
 }
@@ -671,9 +741,10 @@ const byReachability = function(corpus, check) {
  * and a variable by an in-scope reference.
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {object} check - The check to apply
+ * @param {Array.<string>} globs - The `public` globs of the configuration
  * @return {Array.<object>} - Defects found
  */
-const defectsOf = function(corpus, check) {
+const defectsOf = function(corpus, check, globs) {
   let strategy = byCall
   if (!check.reference) {
     strategy = byName
@@ -682,7 +753,7 @@ const defectsOf = function(corpus, check) {
   } else if (check.scoped) {
     strategy = byScope
   }
-  return strategy(corpus, check)
+  return strategy(corpus, check, globs)
 }
 
 /**
@@ -711,14 +782,16 @@ const defect = function(check, file, node) {
  * variable — so one defined in one file but used from another is not flagged.
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {Array.<string>} suppressions - Array of suppressed checks
+ * @param {Array.<string>} globs - Globs over the names of the templates,
+ *  functions and global variables the configuration declares public (#1158)
  * @return {{name: string, severity: string, message: string, file: string,
  *  line: number, pos: number}[]} - Defects found
  */
-const lintByCorpus = function(corpus, suppressions = []) {
+const lintByCorpus = function(corpus, suppressions = [], globs = []) {
   logger.debug(`Corpus linting started`)
   const defects = CHECKS
     .filter((check) => !suppressions.some((sup) => check.name.includes(sup)))
-    .flatMap((check) => defectsOf(corpus, check))
+    .flatMap((check) => defectsOf(corpus, check, globs))
   logger.debug(`Found ${defects.length} corpus defects`)
   return defects
 }

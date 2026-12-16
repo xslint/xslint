@@ -92,7 +92,7 @@ const {minimatch} = require('minimatch')
  * carries: the two declarative loaders and the four asking about namespaces,
  * imports and parameters.
  * @type {Array.<{run: function(Array.<{file: string, xsl: Document}>,
- *  Array.<string>): Array.<object>, checks: Array.<string>}>}
+ *  Array.<string>, Array.<string>): Array.<object>, checks: Array.<string>}>}
  */
 const LINTERS = [
   {run: lintByXpath, checks: xpathChecks},
@@ -531,12 +531,13 @@ const ranked = function(one, two) {
  *  absent: Set}>} sources - Raw stylesheets, what their parameter entities
  *  name, and the hrefs no file stands behind, read by the caller (#1010, #209)
  * @param {{suppress: Array.<string>, overrides: object, only: Array,
- *  preset: string, options: object}} settings - Skips, re-grades, choices, the
- *  preset, `recommended` unless named, and each check's options (#1094, #1172)
+ *  preset: string, options: object, exposed: Array.<string>}} settings - Skips,
+ *  re-grades, choices, preset, options, public globs (#1094, #1172, #1158)
  * @return {Array.<object>} - The defects that survive suppression
  */
 const lint = function(sources, {
   suppress = [], overrides = {}, only = [], preset = PRESET, options = {},
+  exposed = [],
 } = {}) {
   const chosen = chosenOf(only, presetted(preset), Object.keys(overrides))
   const suppressions = [
@@ -552,7 +553,7 @@ const lint = function(sources, {
   const defects = [
     ...malformed,
     ...invalid,
-    ...LINTERS.flatMap(({run}) => run(corpus, suppressions)),
+    ...LINTERS.flatMap(({run}) => run(corpus, suppressions, exposed)),
     ...EXPRESSION_LINTERS.flatMap(
       ({run}) => run(expressions, suppressions, options),
     ),
@@ -660,6 +661,7 @@ const settingsFrom = function(config, flags, from) {
     suppress: [...flags.suppress ?? [], ...disabled],
     overrides: overrides,
     options: options,
+    exposed: config.exposed,
     only: only,
     preset: preset,
     excluded: (file) => excluded(file, config.exclude, config.base),

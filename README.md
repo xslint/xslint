@@ -206,9 +206,12 @@ rules:
   unabbreviated-axis: [warning, {prefer: {parent: verbose}}]
 exclude:
   - "test/**"
+public:
+  - "logoPicture"
 ```
 
-A rule takes options beside its severity, in ESLint's shape. The
+A rule takes options beside its severity, in ESLint's shape, and `public` lists
+the names a downstream project calls, which the dead-code checks leave alone. The
 [configuration guide][configuration] explains every key.
 
 ## Inline suppression
