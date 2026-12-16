@@ -61,6 +61,27 @@ const IGNORING = [
     ignored: true,
   },
   {
+    name: 'ignores a file whose name ends in the space a backslash escapes',
+    files: {'.gitignore': 'draft\\ \n'},
+    ask: 'draft ',
+    kind: 'file',
+    ignored: true,
+  },
+  {
+    name: 'strips the carriage return after an escaped trailing space',
+    files: {'.gitignore': 'draft\\ \r\n'},
+    ask: 'draft ',
+    kind: 'file',
+    ignored: true,
+  },
+  {
+    name: 'keeps a file when the space follows an escaped backslash',
+    files: {'.gitignore': 'draft\\\\ \n'},
+    ask: 'draft\\ ',
+    kind: 'file',
+    ignored: false,
+  },
+  {
     name: 'anchors a name a slash of its own stands inside',
     files: {'.gitignore': 'doc/gen\n'},
     ask: 'doc/gen',

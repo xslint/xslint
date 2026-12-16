@@ -21,6 +21,7 @@ const path = require('path')
 const {execFileSync} = require('child_process')
 const {Minimatch} = require('minimatch')
 const {slashed} = require('./helpers')
+const {GAP} = require('./tokens')
 const {logger} = require('./logger')
 
 /**
@@ -35,6 +36,12 @@ const IGNORE = '.gitignore'
  * @type {RegExp}
  */
 const MARK = /^\uFEFF/u
+
+/**
+ * Trailing whitespace no backslash escapes, which git drops (#1405).
+ * @type {RegExp}
+ */
+const UNESCAPED = new RegExp(`(?<!\\\\)((?:\\\\\\\\)*)${GAP}+$`, 'u')
 
 /**
  * What marks the top of a repository: a directory in a checkout, a file in a
@@ -111,7 +118,7 @@ const patterned = function(line, base) {
  */
 const ruled = function(line, base) {
   let rules = []
-  const spelled = line.trimEnd()
+  const spelled = line.replace(UNESCAPED, '$1')
   if (spelled !== '' && !spelled.startsWith('#')) {
     rules = [patterned(spelled, base)]
   }
