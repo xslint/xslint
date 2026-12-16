@@ -17,6 +17,11 @@ const PARSED = [
     expected: {type: 'disable-next-line', line: 3, names: ['short-names']},
   },
   {
+    name: 'reads the closing line of a wrapped disable-next-line directive',
+    text: 'a\n<!-- xslint-disable-next-line\n  short-names -->\n',
+    expected: {type: 'disable-next-line', line: 3, names: ['short-names']},
+  },
+  {
     name: 'reads a nameless disable-file directive as covering everything',
     text: '<!-- xslint-disable-file -->\n',
     expected: {type: 'disable-file', line: 1, names: []},
