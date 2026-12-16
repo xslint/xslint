@@ -91,6 +91,19 @@ const TWINS = [
 ]
 
 describe('import-graph', function() {
+  it('resolves an absolute href from the filesystem root', function() {
+    const root = path.resolve(path.sep, 'repo')
+    const library = path.join(root, 'lib', 'common.xsl')
+    const content = `<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0"><xsl:import href="${library.split(path.sep).join('/')}"/></xsl:stylesheet>`
+    assert.deepEqual(
+      graphOf([
+        {file: path.join(root, 'main.xsl'), content, xsl: xml.parsedFromString(content)},
+        {file: library, content: '', xsl: xml.parsedFromString('<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0"/>')},
+      ]).map((edge) => edge.to),
+      [library],
+      'an absolute href did not reach the library at its own path',
+    )
+  })
   PLACES.forEach(function({title, parts, reached}) {
     it(`resolves a plugin href to ${title} only where it is meant to`, function() {
       assert.equal(

@@ -27,6 +27,22 @@ const PLUGIN = /^plugin:([^:]+):(.+)$/
 const TEMPLATE = '_template'
 
 /**
+ * The path an href names: itself where it is absolute, since a processor reads
+ * it from the filesystem root, or else the one standing in the importer's
+ * own directory.
+ * @param {string} file - The importing file's path
+ * @param {string} href - The `@href` of an `xsl:import`/`xsl:include`
+ * @return {string} - The path, not yet normalized
+ */
+const located = function(file, href) {
+  let named = href
+  if (!path.isAbsolute(href)) {
+    named = path.join(path.dirname(file), href)
+  }
+  return named
+}
+
+/**
  * The corpus file an href resolves to, relative to the importing file's own
  * directory and normalized. A plugin URI names the corpus file standing at its
  * path under a directory of the plugin's id, that being where DITA-OT keeps a
@@ -39,7 +55,7 @@ const TEMPLATE = '_template'
  */
 const target = function(file, href, files) {
   const plugged = PLUGIN.exec(href)
-  let resolved = path.normalize(path.join(path.dirname(file), href))
+  let resolved = path.normalize(located(file, href))
   if (plugged) {
     const tail = path.parse(path.normalize(path.join(plugged[1], plugged[2])))
     resolved = [tail.base, `${tail.name}${TEMPLATE}${tail.ext}`]
