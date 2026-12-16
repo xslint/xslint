@@ -12,7 +12,7 @@ const {PRESETS} = require('../src/xslint')
 const {DECIMAL, XSLT} = require('../src/xsl-version')
 const {walked} = require('../src/tree')
 const {authored, rendered, PLACE} = require('../scripts/generate-checks')
-const {DOCUMENTS, NEARBY, worded} = require('./guides')
+const {CHECKOUT, DOCUMENTS, NEARBY, worded} = require('./guides')
 const {Linter} = require('eslint')
 const path = require('path')
 const fs = require('fs')
@@ -333,7 +333,7 @@ const DEEP = '.deep.test.js'
  * @return {boolean} - TRUE when the rule reports the file
  */
 const sprawls = function(named, rule) {
-  const whole = path.resolve(__dirname, '..', named)
+  const whole = path.resolve(CHECKOUT, named)
   let found = []
   if (fs.existsSync(whole)) {
     found = new Linter().verify(
