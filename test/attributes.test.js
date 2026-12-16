@@ -79,6 +79,18 @@ const EXPANDED = xml.parsedFromString(
   ),
 )
 
+/**
+ * A 1.0 stylesheet whose extension instruction selects with a brace inside a
+ * string literal, which an attribute value template would misread.
+ * @type {Document}
+ */
+const EXTENSION = xml.parsedFromString(
+  fs.readFileSync(
+    path.resolve(__dirname, 'resources', 'attributes', 'extension-select.xsl'),
+    'utf-8',
+  ),
+)
+
 describe('attributes', function() {
   it('reads every bare and enclosed expression in document order', function() {
     assert.deepEqual(
@@ -168,6 +180,13 @@ describe('attributes', function() {
         ['#text', 'name(.)', '1.0'],
       ],
       'cannot read a text value template a 3.0 processor expands below 3.0',
+    )
+  })
+  it('reads the select of an extension instruction whole', function() {
+    assert.deepEqual(
+      expressionsOf(EXTENSION).map((found) => [found.start, found.expression]),
+      [[0, 'concat(\'{\', 1)']],
+      'cannot read an extension select as an expression',
     )
   })
 })

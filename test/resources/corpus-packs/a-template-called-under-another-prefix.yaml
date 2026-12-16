@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: unused-named-template
+found:
+  amount: 0
+  positions: [ ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:l="urn:example:lib" version="2.0" id="main">
+      <xsl:import href="lib.xsl"/>
+      <xsl:template match="/">
+        <xsl:call-template name="l:banner"/>
+      </xsl:template>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:lib="urn:example:lib" version="2.0" id="lib">
+      <xsl:template name="lib:banner">
+        <xsl:text>hi</xsl:text>
+      </xsl:template>
+    </xsl:stylesheet>

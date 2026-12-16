@@ -11,6 +11,9 @@ publication date only; detailed notes begin with the Unreleased section.
 
 - Name `xsl:for-each` and `xsl:if` outright in the message of
   `empty-content-in-instructions`, the only two elements it judges (#1321).
+- Stop reading `xsl:_use-when` on a literal result element as a shadow
+  `use-when`: only an XSLT element has a shadow one, so such an element is no
+  longer pruned or treated as conditional (#1117).
 - Add the `element-newer-than-xslt-version` check (error). It reports an XSLT
   element introduced after the version in force, such as `xsl:iterate` or
   `xsl:try` in a 2.0 stylesheet, or `xsl:document` in a 1.0 one. One table

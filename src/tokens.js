@@ -429,6 +429,20 @@ const joins = function(xpath, at, from) {
 }
 
 /**
+ * Whether the tokens end in a `*:` welded together and to the offset, where
+ * the local name is an NCName and a later colon is a map entry's (#1317).
+ * @param {Array.<{type: string, value: string, start: number}>} tokens - Lexed
+ * @param {number} at - Offset of the name
+ * @return {boolean} - True when a `*:` stands right in front of it
+ */
+const wildcarded = function(tokens, at) {
+  const [multi, colon] = tokens.slice(-2)
+  return colon !== undefined && multi.type === TOKENS.MULTI &&
+    colon.type === TOKENS.COLON && multi.start + 1 === colon.start &&
+    colon.start + 1 === at
+}
+
+/**
  * Offset just past the name spelled at the given offset. A name is taken whole
  * and greedily, so an operator's letters inside one — the `or` of `border`, the
  * `and` of `grandchild`, the `union` of `unionist` — stay part of the name they
@@ -766,7 +780,10 @@ const tokenized = function(xpath) {
       type = TOKENS.URI
       at = uri
     } else if (STARTS.test(xpath[at])) {
-      const name = xpath.slice(at, afterName(xpath, at))
+      let name = xpath.slice(at, afterName(xpath, at))
+      if (wildcarded(tokens, start)) {
+        name = name.split(':')[0]
+      }
       type = TOKENS.NAME
       if (WORDS.includes(name) && operates(last, spaced)) {
         type = worded(name)

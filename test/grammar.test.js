@@ -162,6 +162,8 @@ const ACCEPTS = [
   {xpath: 'map{my:a: 1}', kind: 'map'},
   {xpath: 'map{a/b: 1}', kind: 'map'},
   {xpath: 'map{*:a: 1}', kind: 'map'},
+  {xpath: 'map{*:my:b}', kind: 'map'},
+  {xpath: 'map{*:a:b}', kind: 'map'},
   {xpath: 'map{my:a:*}', kind: 'map'},
   {xpath: 'map{Q{urn:my}a: 1}', kind: 'map'},
   {xpath: 'map{a: 1, b: 2}', kind: 'map'},
@@ -413,11 +415,11 @@ const REFUSES = [
   {name: 'a wildcard whose prefix stands apart from its colon',
     xpath: 'my :*', at: 3},
   {name: 'a wildcard whose prefix is a QName', xpath: 'my:a:*', at: 4},
-  {name: 'a wildcard whose local name is a QName', xpath: '*:my:b', at: 2},
+  {name: 'a wildcard whose local name is a QName', xpath: '*:my:b', at: 4},
   {name: 'an attribute wildcard whose prefix is a QName', xpath: '@my:a:*',
     at: 5},
   {name: 'a wildcard local name that is a QName behind an axis',
-    xpath: 'child::*:my:b', at: 9},
+    xpath: 'child::*:my:b', at: 11},
 ]
 
 /**
