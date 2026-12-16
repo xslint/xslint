@@ -3,8 +3,6 @@ anttools/xspec/coverage-report.xsl:11:1 not-using-output
 anttools/xspec/coverage-report.xsl:14:3 leaking-result-namespace suggestion "xs saxon test"
 anttools/xspec/coverage-report.xsl:42:3 unused-variable
 anttools/xspec/coverage-report.xsl:80:3 unused-variable
-anttools/xspec/coverage-report.xsl:124:3 text-outside-xsl-text
-anttools/xspec/coverage-report.xsl:139:3 text-outside-xsl-text
 anttools/xspec/coverage-report.xsl:239:53 unabbreviated-axis fix ".."
 anttools/xspec/coverage-report.xsl:278:1 text-outside-xsl-text suggestion "<xsl:text>ignored</xsl:text>"
 anttools/xspec/coverage-report.xsl:280:1 text-outside-xsl-text suggestion "<xsl:text>ignored</xsl:text>"
@@ -138,12 +136,12 @@ contrib/samples/assembly/assemble.xsl:140:4 unused-function-template-parameter
 contrib/samples/assembly/assemble.xsl:146:3 unused-function-template-parameter
 contrib/samples/assembly/assemble.xsl:153:5 use-single-option-for-choose
 contrib/samples/assembly/assemble.xsl:190:5 use-choose-without-otherwise
-contrib/samples/assembly/assemble.xsl:239:21 string-length-compared-to-zero suggestion "$renderas != ''"
-contrib/samples/assembly/assemble.xsl:259:21 string-length-compared-to-zero suggestion "$renderas != ''"
-contrib/samples/assembly/assemble.xsl:263:21 string-length-compared-to-zero suggestion "$topic.default.renderas != ''"
-contrib/samples/assembly/assemble.xsl:266:21 string-length-compared-to-zero suggestion "$ref.name != ''"
-contrib/samples/assembly/assemble.xsl:287:21 string-length-compared-to-zero suggestion "$renderas != ''"
-contrib/samples/assembly/assemble.xsl:290:21 string-length-compared-to-zero suggestion "$root.default.renderas != ''"
+contrib/samples/assembly/assemble.xsl:239:21 string-length-compared-to-zero suggestion "string($renderas) != ''"
+contrib/samples/assembly/assemble.xsl:259:21 string-length-compared-to-zero suggestion "string($renderas) != ''"
+contrib/samples/assembly/assemble.xsl:263:21 string-length-compared-to-zero suggestion "string($topic.default.renderas) != ''"
+contrib/samples/assembly/assemble.xsl:266:21 string-length-compared-to-zero suggestion "string($ref.name) != ''"
+contrib/samples/assembly/assemble.xsl:287:21 string-length-compared-to-zero suggestion "string($renderas) != ''"
+contrib/samples/assembly/assemble.xsl:290:21 string-length-compared-to-zero suggestion "string($root.default.renderas) != ''"
 contrib/samples/assembly/assemble.xsl:304:3 unused-function-template-parameter
 contrib/samples/assembly/assemble.xsl:309:3 use-choose-without-otherwise
 contrib/samples/assembly/assemble.xsl:341:21 string-length-compared-to-zero suggestion "string($fileref) = ''"
@@ -156,8 +154,8 @@ contrib/samples/assembly/topic-maker-chunk.xsl:66:5 not-creating-attribute-corre
 contrib/samples/assembly/topic-maker-chunk.xsl:69:5 not-creating-attribute-correctly
 contrib/samples/assembly/topic-maker-chunk.xsl:93:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 contrib/samples/assembly/topic-maker-chunk.xsl:94:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-contrib/samples/assembly/topic-maker-chunk.xsl:116:19 string-length-compared-to-zero suggestion "$base.dir != ''"
-contrib/samples/assembly/topic-maker-chunk.xsl:159:21 string-length-compared-to-zero suggestion "$title != ''"
+contrib/samples/assembly/topic-maker-chunk.xsl:116:19 string-length-compared-to-zero suggestion "string($base.dir) != ''"
+contrib/samples/assembly/topic-maker-chunk.xsl:159:21 string-length-compared-to-zero suggestion "string($title) != ''"
 contrib/samples/assembly/topic-maker-chunk.xsl:183:5 not-creating-attribute-correctly
 contrib/samples/assembly/topic-maker.xsl:2:1 missing-id-in-stylesheet
 contrib/tools/emacs/docbook-menu/doc/html-common.xsl:1:1 missing-id-in-stylesheet
@@ -695,49 +693,49 @@ xsl/assembly/assemble.xsl:168:3 unused-function-template-parameter
 xsl/assembly/assemble.xsl:170:3 unused-variable
 xsl/assembly/assemble.xsl:177:5 use-single-option-for-choose
 xsl/assembly/assemble.xsl:224:5 use-choose-without-otherwise
-xsl/assembly/assemble.xsl:273:21 string-length-compared-to-zero suggestion "$renderas != ''"
-xsl/assembly/assemble.xsl:293:21 string-length-compared-to-zero suggestion "$renderas != ''"
-xsl/assembly/assemble.xsl:297:21 string-length-compared-to-zero suggestion "$topic.default.renderas != ''"
-xsl/assembly/assemble.xsl:300:21 string-length-compared-to-zero suggestion "$ref.name != ''"
-xsl/assembly/assemble.xsl:322:21 string-length-compared-to-zero suggestion "$renderas != ''"
-xsl/assembly/assemble.xsl:325:21 string-length-compared-to-zero suggestion "$ref.name != ''"
-xsl/assembly/assemble.xsl:328:21 string-length-compared-to-zero suggestion "$root.default.renderas != ''"
+xsl/assembly/assemble.xsl:273:21 string-length-compared-to-zero suggestion "string($renderas) != ''"
+xsl/assembly/assemble.xsl:293:21 string-length-compared-to-zero suggestion "string($renderas) != ''"
+xsl/assembly/assemble.xsl:297:21 string-length-compared-to-zero suggestion "string($topic.default.renderas) != ''"
+xsl/assembly/assemble.xsl:300:21 string-length-compared-to-zero suggestion "string($ref.name) != ''"
+xsl/assembly/assemble.xsl:322:21 string-length-compared-to-zero suggestion "string($renderas) != ''"
+xsl/assembly/assemble.xsl:325:21 string-length-compared-to-zero suggestion "string($ref.name) != ''"
+xsl/assembly/assemble.xsl:328:21 string-length-compared-to-zero suggestion "string($root.default.renderas) != ''"
 xsl/assembly/assemble.xsl:341:1 oversized-template
 xsl/assembly/assemble.xsl:342:3 unused-function-template-parameter
 xsl/assembly/assemble.xsl:352:34 unabbreviated-axis fix ""
 xsl/assembly/assemble.xsl:352:54 unabbreviated-axis fix ""
 xsl/assembly/assemble.xsl:356:3 use-choose-without-otherwise
-xsl/assembly/assemble.xsl:383:23 string-length-compared-to-zero suggestion "$fragment.id != ''"
+xsl/assembly/assemble.xsl:383:23 string-length-compared-to-zero suggestion "string($fragment.id) != ''"
 xsl/assembly/assemble.xsl:406:21 string-length-compared-to-zero suggestion "string($fileref) = ''"
 xsl/assembly/assemble.xsl:433:21 count-compared-to-zero fix "not($ref.content)"
 xsl/assembly/assemble.xsl:530:13 use-choose-without-otherwise
 xsl/assembly/assemble.xsl:589:7 use-choose-without-otherwise
-xsl/assembly/assemble.xsl:621:21 string-length-compared-to-zero suggestion "$fileref != ''"
+xsl/assembly/assemble.xsl:621:21 string-length-compared-to-zero suggestion "string($fileref) != ''"
 xsl/assembly/effectivity.xsl:2:1 missing-id-in-stylesheet
 xsl/assembly/effectivity.xsl:55:3 oversized-template
-xsl/assembly/effectivity.xsl:58:31 string-length-compared-to-zero suggestion "$effectivity.arch != ''"
-xsl/assembly/effectivity.xsl:67:35 string-length-compared-to-zero suggestion "$effectivity.audience != ''"
-xsl/assembly/effectivity.xsl:76:36 string-length-compared-to-zero suggestion "$effectivity.condition != ''"
-xsl/assembly/effectivity.xsl:85:38 string-length-compared-to-zero suggestion "$effectivity.conformance != ''"
-xsl/assembly/effectivity.xsl:94:29 string-length-compared-to-zero suggestion "$effectivity.os != ''"
-xsl/assembly/effectivity.xsl:103:39 string-length-compared-to-zero suggestion "$effectivity.outputformat != ''"
-xsl/assembly/effectivity.xsl:112:35 string-length-compared-to-zero suggestion "$effectivity.revision != ''"
-xsl/assembly/effectivity.xsl:121:35 string-length-compared-to-zero suggestion "$effectivity.security != ''"
-xsl/assembly/effectivity.xsl:130:36 string-length-compared-to-zero suggestion "$effectivity.userlevel != ''"
-xsl/assembly/effectivity.xsl:139:33 string-length-compared-to-zero suggestion "$effectivity.vendor != ''"
-xsl/assembly/effectivity.xsl:148:35 string-length-compared-to-zero suggestion "$effectivity.wordsize != ''"
+xsl/assembly/effectivity.xsl:58:31 string-length-compared-to-zero suggestion "string($effectivity.arch) != ''"
+xsl/assembly/effectivity.xsl:67:35 string-length-compared-to-zero suggestion "string($effectivity.audience) != ''"
+xsl/assembly/effectivity.xsl:76:36 string-length-compared-to-zero suggestion "string($effectivity.condition) != ''"
+xsl/assembly/effectivity.xsl:85:38 string-length-compared-to-zero suggestion "string($effectivity.conformance) != ''"
+xsl/assembly/effectivity.xsl:94:29 string-length-compared-to-zero suggestion "string($effectivity.os) != ''"
+xsl/assembly/effectivity.xsl:103:39 string-length-compared-to-zero suggestion "string($effectivity.outputformat) != ''"
+xsl/assembly/effectivity.xsl:112:35 string-length-compared-to-zero suggestion "string($effectivity.revision) != ''"
+xsl/assembly/effectivity.xsl:121:35 string-length-compared-to-zero suggestion "string($effectivity.security) != ''"
+xsl/assembly/effectivity.xsl:130:36 string-length-compared-to-zero suggestion "string($effectivity.userlevel) != ''"
+xsl/assembly/effectivity.xsl:139:33 string-length-compared-to-zero suggestion "string($effectivity.vendor) != ''"
+xsl/assembly/effectivity.xsl:148:35 string-length-compared-to-zero suggestion "string($effectivity.wordsize) != ''"
 xsl/assembly/effectivity.xsl:220:3 oversized-template
-xsl/assembly/effectivity.xsl:223:31 string-length-compared-to-zero suggestion "$effectivity.arch != ''"
-xsl/assembly/effectivity.xsl:232:35 string-length-compared-to-zero suggestion "$effectivity.audience != ''"
-xsl/assembly/effectivity.xsl:241:36 string-length-compared-to-zero suggestion "$effectivity.condition != ''"
-xsl/assembly/effectivity.xsl:250:38 string-length-compared-to-zero suggestion "$effectivity.conformance != ''"
-xsl/assembly/effectivity.xsl:259:29 string-length-compared-to-zero suggestion "$effectivity.os != ''"
-xsl/assembly/effectivity.xsl:268:39 string-length-compared-to-zero suggestion "$effectivity.outputformat != ''"
-xsl/assembly/effectivity.xsl:277:35 string-length-compared-to-zero suggestion "$effectivity.revision != ''"
-xsl/assembly/effectivity.xsl:286:35 string-length-compared-to-zero suggestion "$effectivity.security != ''"
-xsl/assembly/effectivity.xsl:295:36 string-length-compared-to-zero suggestion "$effectivity.userlevel != ''"
-xsl/assembly/effectivity.xsl:304:33 string-length-compared-to-zero suggestion "$effectivity.vendor != ''"
-xsl/assembly/effectivity.xsl:313:35 string-length-compared-to-zero suggestion "$effectivity.wordsize != ''"
+xsl/assembly/effectivity.xsl:223:31 string-length-compared-to-zero suggestion "string($effectivity.arch) != ''"
+xsl/assembly/effectivity.xsl:232:35 string-length-compared-to-zero suggestion "string($effectivity.audience) != ''"
+xsl/assembly/effectivity.xsl:241:36 string-length-compared-to-zero suggestion "string($effectivity.condition) != ''"
+xsl/assembly/effectivity.xsl:250:38 string-length-compared-to-zero suggestion "string($effectivity.conformance) != ''"
+xsl/assembly/effectivity.xsl:259:29 string-length-compared-to-zero suggestion "string($effectivity.os) != ''"
+xsl/assembly/effectivity.xsl:268:39 string-length-compared-to-zero suggestion "string($effectivity.outputformat) != ''"
+xsl/assembly/effectivity.xsl:277:35 string-length-compared-to-zero suggestion "string($effectivity.revision) != ''"
+xsl/assembly/effectivity.xsl:286:35 string-length-compared-to-zero suggestion "string($effectivity.security) != ''"
+xsl/assembly/effectivity.xsl:295:36 string-length-compared-to-zero suggestion "string($effectivity.userlevel) != ''"
+xsl/assembly/effectivity.xsl:304:33 string-length-compared-to-zero suggestion "string($effectivity.vendor) != ''"
+xsl/assembly/effectivity.xsl:313:35 string-length-compared-to-zero suggestion "string($effectivity.wordsize) != ''"
 xsl/assembly/topic-maker-chunk.xsl:1:1 missing-id-in-stylesheet
 xsl/assembly/topic-maker-chunk.xsl:4:17 redundant-namespace-declarations
 xsl/assembly/topic-maker-chunk.xsl:12:1 broken-href
@@ -747,8 +745,8 @@ xsl/assembly/topic-maker-chunk.xsl:72:9 not-creating-attribute-correctly
 xsl/assembly/topic-maker-chunk.xsl:85:9 not-creating-attribute-correctly
 xsl/assembly/topic-maker-chunk.xsl:109:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/assembly/topic-maker-chunk.xsl:110:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/assembly/topic-maker-chunk.xsl:132:19 string-length-compared-to-zero suggestion "$base.dir != ''"
-xsl/assembly/topic-maker-chunk.xsl:175:21 string-length-compared-to-zero suggestion "$title != ''"
+xsl/assembly/topic-maker-chunk.xsl:132:19 string-length-compared-to-zero suggestion "string($base.dir) != ''"
+xsl/assembly/topic-maker-chunk.xsl:175:21 string-length-compared-to-zero suggestion "string($title) != ''"
 xsl/assembly/topic-maker.xsl:2:1 missing-id-in-stylesheet
 xsl/assembly/topic-maker.xsl:13:1 broken-href
 xsl/common/addns.xsl:2:1 missing-id-in-stylesheet
@@ -926,7 +924,7 @@ xsl/common/labels.xsl:501:3 use-choose-without-otherwise
 xsl/common/labels.xsl:542:5 blank-nested-if
 xsl/common/labels.xsl:552:3 use-single-option-for-choose
 xsl/common/labels.xsl:588:7 use-choose-without-otherwise
-xsl/common/labels.xsl:593:25 string-length-compared-to-zero suggestion "$div.label != ''"
+xsl/common/labels.xsl:593:25 string-length-compared-to-zero suggestion "string($div.label) != ''"
 xsl/common/labels.xsl:627:3 use-choose-without-otherwise
 xsl/common/labels.xsl:628:21 count-compared-to-zero fix "$label"
 xsl/common/labels.xsl:681:19 count-compared-to-zero fix "$pchap"
@@ -1279,27 +1277,27 @@ xsl/epub3/epub3-element-mods.xsl:58:21 string-length-compared-to-zero suggestion
 xsl/epub3/epub3-element-mods.xsl:306:5 setting-value-of-variable-incorrectly
 xsl/epub3/epub3-element-mods.xsl:345:7 not-creating-attribute-correctly
 xsl/epub3/epub3-element-mods.xsl:376:7 not-creating-attribute-correctly
-xsl/epub3/epub3-element-mods.xsl:436:21 string-length-compared-to-zero suggestion "$utc.datetime != ''"
+xsl/epub3/epub3-element-mods.xsl:436:21 string-length-compared-to-zero suggestion "string($utc.datetime) != ''"
 xsl/epub3/epub3-element-mods.xsl:497:3 short-names
-xsl/epub3/epub3-element-mods.xsl:516:17 string-length-compared-to-zero suggestion "$n != ''"
+xsl/epub3/epub3-element-mods.xsl:516:17 string-length-compared-to-zero suggestion "string($n) != ''"
 xsl/epub3/epub3-element-mods.xsl:527:9 not-creating-attribute-correctly
 xsl/epub3/epub3-element-mods.xsl:537:3 short-names
-xsl/epub3/epub3-element-mods.xsl:552:23 string-length-compared-to-zero suggestion "$editor.property != ''"
+xsl/epub3/epub3-element-mods.xsl:552:23 string-length-compared-to-zero suggestion "string($editor.property) != ''"
 xsl/epub3/epub3-element-mods.xsl:645:3 blank-nested-if
-xsl/epub3/epub3-element-mods.xsl:645:17 string-length-compared-to-zero suggestion "$date != ''"
+xsl/epub3/epub3-element-mods.xsl:645:17 string-length-compared-to-zero suggestion "string($date) != ''"
 xsl/epub3/epub3-element-mods.xsl:676:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/epub3/epub3-element-mods.xsl:678:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/epub3/epub3-element-mods.xsl:680:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/epub3/epub3-element-mods.xsl:682:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/epub3/epub3-element-mods.xsl:684:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 xsl/epub3/epub3-element-mods.xsl:961:7 use-choose-without-otherwise
-xsl/epub3/epub3-element-mods.xsl:1146:17 string-length-compared-to-zero suggestion "$docbook.css.source != ''"
-xsl/epub3/epub3-element-mods.xsl:1160:17 string-length-compared-to-zero suggestion "$custom.css.source != ''"
+xsl/epub3/epub3-element-mods.xsl:1146:17 string-length-compared-to-zero suggestion "string($docbook.css.source) != ''"
+xsl/epub3/epub3-element-mods.xsl:1160:17 string-length-compared-to-zero suggestion "string($custom.css.source) != ''"
 xsl/epub3/epub3-element-mods.xsl:1240:3 use-choose-without-otherwise
-xsl/epub3/epub3-element-mods.xsl:1475:21 string-length-compared-to-zero suggestion "$properties != ''"
+xsl/epub3/epub3-element-mods.xsl:1475:21 string-length-compared-to-zero suggestion "string($properties) != ''"
 xsl/epub3/epub3-element-mods.xsl:1588:17 count-compared-to-zero fix "$intersection"
 xsl/epub3/epub3-element-mods.xsl:1593:1 unused-named-template
-xsl/epub3/epub3-element-mods.xsl:1614:23 string-length-compared-to-zero suggestion "tmp-href != ''"
+xsl/epub3/epub3-element-mods.xsl:1614:23 string-length-compared-to-zero suggestion "string(tmp-href) != ''"
 xsl/epub3/epub3-element-mods.xsl:1844:5 setting-value-of-variable-incorrectly
 xsl/epub3/epub3-element-mods.xsl:1894:13 unused-variable
 xsl/epub3/epub3-element-mods.xsl:1918:13 unused-variable
@@ -1639,7 +1637,7 @@ xsl/fo/block.xsl:445:9 text-outside-xsl-text suggestion "<xsl:text>0pt</xsl:text
 xsl/fo/block.xsl:447:9 text-outside-xsl-text suggestion "<xsl:text>0pt</xsl:text>"
 xsl/fo/callout.xsl:2:1 missing-id-in-stylesheet
 xsl/fo/callout.xsl:94:23 string-length-compared-to-zero suggestion "normalize-space(@linkends) != ''"
-xsl/fo/callout.xsl:103:21 string-length-compared-to-zero suggestion "$linkend != ''"
+xsl/fo/callout.xsl:103:21 string-length-compared-to-zero suggestion "string($linkend) != ''"
 xsl/fo/callout.xsl:214:13 use-choose-without-otherwise
 xsl/fo/callout.xsl:215:15 text-outside-xsl-text suggestion "<xsl:text>❶</xsl:text>"
 xsl/fo/callout.xsl:216:15 text-outside-xsl-text suggestion "<xsl:text>❷</xsl:text>"
@@ -1692,7 +1690,7 @@ xsl/fo/component.xsl:47:7 text-outside-xsl-text suggestion "<xsl:text>4</xsl:tex
 xsl/fo/component.xsl:48:7 text-outside-xsl-text suggestion "<xsl:text>3</xsl:text>"
 xsl/fo/component.xsl:49:7 text-outside-xsl-text suggestion "<xsl:text>2</xsl:text>"
 xsl/fo/component.xsl:50:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/component.xsl:778:21 string-length-compared-to-zero suggestion "$content != ''"
+xsl/fo/component.xsl:778:21 string-length-compared-to-zero suggestion "string($content) != ''"
 xsl/fo/component.xsl:781:9 not-creating-attribute-correctly
 xsl/fo/component.xsl:784:9 not-creating-attribute-correctly
 xsl/fo/component.xsl:788:9 not-creating-attribute-correctly
@@ -1755,7 +1753,7 @@ xsl/fo/fo.xsl:93:7 text-outside-xsl-text suggestion "<xsl:text>-</xsl:text>"
 xsl/fo/fo.xsl:94:7 text-outside-xsl-text suggestion "<xsl:text>o</xsl:text>"
 xsl/fo/fo.xsl:111:3 unused-function-template-parameter
 xsl/fo/footnote.xsl:2:1 missing-id-in-stylesheet
-xsl/fo/footnote.xsl:80:21 string-length-compared-to-zero suggestion "@label != ''"
+xsl/fo/footnote.xsl:80:21 string-length-compared-to-zero suggestion "string(@label) != ''"
 xsl/fo/fop.xsl:2:1 missing-id-in-stylesheet
 xsl/fo/fop.xsl:5:3 redundant-namespace-declarations
 xsl/fo/fop.xsl:26:3 setting-value-of-variable-incorrectly
@@ -1865,7 +1863,7 @@ xsl/fo/htmltbl.xsl:203:11 text-outside-xsl-text suggestion "<xsl:text>0</xsl:tex
 xsl/fo/htmltbl.xsl:273:21 count-compared-to-zero fix "not($rows)"
 xsl/fo/htmltbl.xsl:299:3 use-choose-without-otherwise
 xsl/fo/htmltbl.xsl:357:5 use-choose-without-otherwise
-xsl/fo/htmltbl.xsl:361:23 string-length-compared-to-zero suggestion "@bgcolor != ''"
+xsl/fo/htmltbl.xsl:361:23 string-length-compared-to-zero suggestion "string(@bgcolor) != ''"
 xsl/fo/index.xsl:6:1 missing-id-in-stylesheet
 xsl/fo/index.xsl:6:1 too-many-templates
 xsl/fo/index.xsl:42:21 count-compared-to-zero fix "not(d:indexentry)"
@@ -2098,11 +2096,11 @@ xsl/fo/qandaset.xsl:2:1 too-many-templates
 xsl/fo/qandaset.xsl:76:15 text-outside-xsl-text suggestion "<xsl:text>2.5em</xsl:text>"
 xsl/fo/qandaset.xsl:133:5 text-outside-xsl-text suggestion "<xsl:text>2.5em</xsl:text>"
 xsl/fo/qandaset.xsl:193:15 text-outside-xsl-text suggestion "<xsl:text>2.5em</xsl:text>"
-xsl/fo/qandaset.xsl:263:25 string-length-compared-to-zero suggestion "$label.content != ''"
+xsl/fo/qandaset.xsl:263:25 string-length-compared-to-zero suggestion "string($label.content) != ''"
 xsl/fo/qandaset.xsl:275:36 unabbreviated-axis fix ""
 xsl/fo/qandaset.xsl:298:3 unused-variable
 xsl/fo/qandaset.xsl:304:3 unused-variable
-xsl/fo/qandaset.xsl:315:25 string-length-compared-to-zero suggestion "$answer.label != ''"
+xsl/fo/qandaset.xsl:315:25 string-length-compared-to-zero suggestion "string($answer.label) != ''"
 xsl/fo/qandaset.xsl:327:36 unabbreviated-axis fix ""
 xsl/fo/refentry.xsl:2:1 missing-id-in-stylesheet
 xsl/fo/refentry.xsl:2:1 too-many-templates
@@ -2265,7 +2263,7 @@ xsl/fo/xref.xsl:459:3 unused-function-template-parameter
 xsl/fo/xref.xsl:464:3 unused-function-template-parameter
 xsl/fo/xref.xsl:465:3 unused-function-template-parameter
 xsl/fo/xref.xsl:466:3 unused-function-template-parameter
-xsl/fo/xref.xsl:662:21 string-length-compared-to-zero suggestion "d:label != ''"
+xsl/fo/xref.xsl:662:21 string-length-compared-to-zero suggestion "string(d:label) != ''"
 xsl/fo/xref.xsl:690:3 unused-function-template-parameter
 xsl/fo/xref.xsl:691:3 unused-function-template-parameter
 xsl/fo/xref.xsl:692:3 unused-function-template-parameter
@@ -2291,7 +2289,7 @@ xsl/fo/xref.xsl:1122:1 oversized-template
 xsl/fo/xref.xsl:1133:9 use-choose-without-otherwise
 xsl/fo/xref.xsl:1145:9 use-choose-without-otherwise
 xsl/fo/xref.xsl:1190:21 string-length-compared-to-zero suggestion "string($olink.key) = ''"
-xsl/fo/xref.xsl:1215:27 string-length-compared-to-zero suggestion "$content != ''"
+xsl/fo/xref.xsl:1215:27 string-length-compared-to-zero suggestion "string($content) != ''"
 xsl/fo/xref.xsl:1334:3 setting-value-of-variable-incorrectly
 xsl/fo/xref.xsl:1338:3 setting-value-of-variable-incorrectly
 xsl/fo/xref.xsl:1374:1 unused-named-template
@@ -2686,7 +2684,7 @@ xsl/html/ebnf.xsl:2:1 too-many-templates
 xsl/html/ebnf.xsl:155:17 count-compared-to-zero fix "not($targets)"
 xsl/html/footnote.xsl:2:1 missing-id-in-stylesheet
 xsl/html/footnote.xsl:2:1 too-many-templates
-xsl/html/footnote.xsl:90:21 string-length-compared-to-zero suggestion "@label != ''"
+xsl/html/footnote.xsl:90:21 string-length-compared-to-zero suggestion "string(@label) != ''"
 xsl/html/footnote.xsl:163:3 unused-variable
 xsl/html/footnote.xsl:284:46 scans-whole-document
 xsl/html/footnote.xsl:292:36 scans-whole-document
@@ -2774,9 +2772,9 @@ xsl/html/html.xsl:36:5 text-outside-xsl-text suggestion "<xsl:text>ltr</xsl:text
 xsl/html/html.xsl:37:5 text-outside-xsl-text suggestion "<xsl:text>rtl</xsl:text>"
 xsl/html/html.xsl:38:5 text-outside-xsl-text suggestion "<xsl:text>ltr</xsl:text>"
 xsl/html/html.xsl:118:3 use-choose-without-otherwise
-xsl/html/html.xsl:119:21 string-length-compared-to-zero suggestion "$gentext.title != ''"
+xsl/html/html.xsl:119:21 string-length-compared-to-zero suggestion "string($gentext.title) != ''"
 xsl/html/html.xsl:142:3 use-choose-without-otherwise
-xsl/html/html.xsl:143:21 string-length-compared-to-zero suggestion "$label.text != ''"
+xsl/html/html.xsl:143:21 string-length-compared-to-zero suggestion "string($label.text) != ''"
 xsl/html/html.xsl:161:5 use-choose-without-otherwise
 xsl/html/html.xsl:182:3 use-choose-without-otherwise
 xsl/html/html.xsl:201:3 use-choose-without-otherwise
@@ -2801,8 +2799,8 @@ xsl/html/html.xsl:281:7 use-choose-without-otherwise
 xsl/html/html.xsl:335:17 string-length-compared-to-zero suggestion "normalize-space($class.value) != ''"
 xsl/html/html.xsl:404:3 use-choose-without-otherwise
 xsl/html/html.xsl:473:21 count-compared-to-zero fix "not($css.node)"
-xsl/html/html.xsl:530:17 string-length-compared-to-zero suggestion "$css.filename != ''"
-xsl/html/html.xsl:547:17 string-length-compared-to-zero suggestion "$script.filename != ''"
+xsl/html/html.xsl:530:17 string-length-compared-to-zero suggestion "string($css.filename) != ''"
+xsl/html/html.xsl:547:17 string-length-compared-to-zero suggestion "string($script.filename) != ''"
 xsl/html/html.xsl:549:7 not-creating-attribute-correctly
 xsl/html/html.xsl:552:7 not-creating-attribute-correctly
 xsl/html/html.xsl:563:3 unused-function-template-parameter
@@ -2909,12 +2907,12 @@ xsl/html/publishers.xsl:2:1 missing-id-in-stylesheet
 xsl/html/publishers.xsl:2:1 too-many-templates
 xsl/html/qandaset.xsl:2:1 missing-id-in-stylesheet
 xsl/html/qandaset.xsl:2:1 too-many-templates
-xsl/html/qandaset.xsl:176:21 string-length-compared-to-zero suggestion "$label.content != ''"
+xsl/html/qandaset.xsl:176:21 string-length-compared-to-zero suggestion "string($label.content) != ''"
 xsl/html/qandaset.xsl:218:3 unused-variable
-xsl/html/qandaset.xsl:230:21 string-length-compared-to-zero suggestion "$answer.label != ''"
+xsl/html/qandaset.xsl:230:21 string-length-compared-to-zero suggestion "string($answer.label) != ''"
 xsl/html/qandaset.xsl:275:3 unused-variable
 xsl/html/qandaset.xsl:278:3 unused-variable
-xsl/html/qandaset.xsl:287:17 string-length-compared-to-zero suggestion "$div.label != ''"
+xsl/html/qandaset.xsl:287:17 string-length-compared-to-zero suggestion "string($div.label) != ''"
 xsl/html/qandaset.xsl:384:3 unused-variable
 xsl/html/refentry.xsl:2:1 missing-id-in-stylesheet
 xsl/html/refentry.xsl:2:1 too-many-templates
@@ -3026,7 +3024,7 @@ xsl/html/xref.xsl:412:3 unused-function-template-parameter
 xsl/html/xref.xsl:499:3 unused-function-template-parameter
 xsl/html/xref.xsl:500:3 unused-function-template-parameter
 xsl/html/xref.xsl:501:3 unused-function-template-parameter
-xsl/html/xref.xsl:695:21 string-length-compared-to-zero suggestion "d:label != ''"
+xsl/html/xref.xsl:695:21 string-length-compared-to-zero suggestion "string(d:label) != ''"
 xsl/html/xref.xsl:723:3 unused-function-template-parameter
 xsl/html/xref.xsl:724:3 unused-function-template-parameter
 xsl/html/xref.xsl:750:3 unused-function-template-parameter
@@ -3048,7 +3046,7 @@ xsl/html/xref.xsl:1063:31 unabbreviated-axis fix ""
 xsl/html/xref.xsl:1096:9 use-choose-without-otherwise
 xsl/html/xref.xsl:1108:9 use-choose-without-otherwise
 xsl/html/xref.xsl:1155:21 string-length-compared-to-zero suggestion "string($olink.key) = ''"
-xsl/html/xref.xsl:1171:27 string-length-compared-to-zero suggestion "$content != ''"
+xsl/html/xref.xsl:1171:27 string-length-compared-to-zero suggestion "string($content) != ''"
 xsl/html/xref.xsl:1274:3 unused-function-template-parameter
 xsl/html/xref.xsl:1289:3 unused-function-template-parameter
 xsl/html/xref.xsl:1305:3 unused-function-template-parameter
@@ -3769,12 +3767,12 @@ xsl/xhtml5/html5-element-mods.xsl:6:1 too-many-templates
 xsl/xhtml5/html5-element-mods.xsl:41:3 using-disable-output-escaping
 xsl/xhtml5/html5-element-mods.xsl:54:1 oversized-template
 xsl/xhtml5/html5-element-mods.xsl:61:3 unused-variable
-xsl/xhtml5/html5-element-mods.xsl:198:23 string-length-compared-to-zero suggestion "$table.width != ''"
-xsl/xhtml5/html5-element-mods.xsl:297:19 string-length-compared-to-zero suggestion "$table.style != ''"
+xsl/xhtml5/html5-element-mods.xsl:198:23 string-length-compared-to-zero suggestion "string($table.width) != ''"
+xsl/xhtml5/html5-element-mods.xsl:297:19 string-length-compared-to-zero suggestion "string($table.style) != ''"
 xsl/xhtml5/html5-element-mods.xsl:345:7 use-choose-without-otherwise
 xsl/xhtml5/html5-element-mods.xsl:411:3 setting-value-of-variable-incorrectly
 xsl/xhtml5/html5-element-mods.xsl:416:3 setting-value-of-variable-incorrectly
-xsl/xhtml5/html5-element-mods.xsl:421:19 string-length-compared-to-zero suggestion "$style != ''"
+xsl/xhtml5/html5-element-mods.xsl:421:19 string-length-compared-to-zero suggestion "string($style) != ''"
 xsl/xhtml5/html5-element-mods.xsl:455:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/xhtml5/onechunk.xsl:4:1 missing-id-in-stylesheet
 xsl/xhtml5/profile-chunk.xsl:2:1 missing-id-in-stylesheet
