@@ -102,7 +102,10 @@ const normalized = function(raw) {
     .map((key) => `Unknown key '${key}' in ${NAME}`)
   const rules = {}
   const options = {}
-  for (const [name, given] of Object.entries(raw && raw.rules || {})) {
+  const graded = typed(
+    raw, 'rules', mapping, 'a mapping of rule names', {}, problems,
+  )
+  for (const [name, given] of Object.entries(graded)) {
     const [severity, ...rest] = [given].flat()
     if (!SEVERITIES.includes(severity)) {
       problems.push(
