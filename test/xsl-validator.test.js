@@ -7,6 +7,8 @@ const {validate} = require('../src/validators/xsl-validator')
 const {kinds} = require('../src/resources/checks.json')
 const {XMLSerializer} = require('@xmldom/xmldom')
 const assert = require('assert')
+const fs = require('fs')
+const path = require('path')
 
 /**
  * Sources whose content is well-formed enough to stay in the corpus.
@@ -476,10 +478,9 @@ describe('xsl-validator', function() {
     })
   })
   it('should prune top-level data from the corpus', function() {
-    const content = [
-      '<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"',
-      ' xmlns:d="urn:d"><d:pre><xsl:import href="lib.xsl"/></d:pre></xsl:stylesheet>',
-    ].join('')
+    const content = fs.readFileSync(
+      path.join(__dirname, 'resources/top-level-data/import.xsl'), 'utf8',
+    )
     assert.equal(
       validate([{file: 'd.xsl', content}]).corpus[0].xsl
         .getElementsByTagName('xsl:import').length,
@@ -488,10 +489,9 @@ describe('xsl-validator', function() {
     )
   })
   it('should keep a use-when that top-level data holds', function() {
-    const content = [
-      '<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"',
-      ' xmlns:d="urn:d"><d:pre><xsl:value-of use-when="$nowhere"/></d:pre></xsl:stylesheet>',
-    ].join('')
+    const content = fs.readFileSync(
+      path.join(__dirname, 'resources/top-level-data/use-when.xsl'), 'utf8',
+    )
     assert.equal(
       validate([{file: 'd.xsl', content}]).corpus[0].xsl
         .getElementsByTagName('xsl:value-of').length,
@@ -500,10 +500,9 @@ describe('xsl-validator', function() {
     )
   })
   it('should keep a top-level extension element in 1.0', function() {
-    const content = [
-      '<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"',
-      ' xmlns:func="http://exslt.org/functions" extension-element-prefixes="func"><func:function name="f"><xsl:value-of select="1"/></func:function></xsl:stylesheet>',
-    ].join('')
+    const content = fs.readFileSync(
+      path.join(__dirname, 'resources/top-level-data/extension.xsl'), 'utf8',
+    )
     assert.equal(
       validate([{file: 'd.xsl', content}]).corpus[0].xsl
         .getElementsByTagName('xsl:value-of').length,
