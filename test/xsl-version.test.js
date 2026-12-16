@@ -4,7 +4,7 @@
  */
 
 const {
-  ELEMENTS, LITERALS, accepts, admits, versionOf,
+  ELEMENTS, LITERALS, accepts, admits, originOf, versionOf,
 } = require('../src/xsl-version')
 const {xml, yaml} = require('../src/helpers')
 const {nodes} = require('../src/xpath')
@@ -40,6 +40,15 @@ const SIGNATURES = yaml.parsedFromFile(
   path.resolve(__dirname, 'resources', 'xsl-version', 'signatures.yaml'),
 )
 
+/**
+ * Elements beside the number of the version that introduced each, `NaN` for
+ * one no version of XSLT defines.
+ * @type {Array.<{name: string, input: string, at: string, origin: number}>}
+ */
+const ORIGINS = yaml.parsedFromFile(
+  path.resolve(__dirname, 'resources', 'xsl-version', 'origins.yaml'),
+)
+
 describe('xsl-version', function() {
   ROOTS.forEach((root) => {
     it(root.name, function() {
@@ -59,6 +68,12 @@ describe('xsl-version', function() {
   SIGNATURES.forEach((row) => {
     it(row.name, function() {
       assert.equal(admits(row.signature, row.count), row.admitted)
+    })
+  })
+  ORIGINS.forEach((row) => {
+    it(row.name, function() {
+      const xsl = xml.parsedFromString(row.input)
+      assert.deepStrictEqual(originOf(nodes(xsl, row.at)[0]), row.origin)
     })
   })
   it('reads every value a 1.0 row writes', function() {

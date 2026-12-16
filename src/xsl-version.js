@@ -34,7 +34,10 @@ const KNOWN = ['1.0', '2.0', '3.0']
  * beside the attributes it added and their values, written as `accepts` reads
  * them. The 1.0 row is XSLT 1.0's element syntax summary (Appendix B) whole,
  * each `tokens` named for what the prose allows there (§3.4, §7.1.1, §14.1);
- * a later version's row names what that version adds (#1071, #1175).
+ * the 2.0 and 3.0 rows name the elements each version adds (#1071, #1175).
+ * @todo #1071:60min Give the 2.0 and 3.0 rows the attributes and values each
+ *  version adds, off the element syntax summaries of XSLT 2.0 and 3.0, and gate
+ *  them with an attribute-newer-than-xslt-version check over this table.
  * @type {{[version: string]: {[element: string]: {[name: string]: string}}}}
  */
 const ELEMENTS = {
@@ -138,6 +141,53 @@ const ELEMENTS = {
     'variable': {'name': 'qname!', 'select': 'expression'},
     'when': {'test': 'boolean-expression!'},
     'with-param': {'name': 'qname!', 'select': 'expression'},
+  },
+  '2.0': {
+    'analyze-string': {},
+    'character-map': {},
+    'document': {},
+    'for-each-group': {},
+    'function': {},
+    'import-schema': {},
+    'matching-substring': {},
+    'namespace': {},
+    'next-match': {},
+    'non-matching-substring': {},
+    'output-character': {},
+    'perform-sort': {},
+    'result-document': {},
+    'sequence': {},
+  },
+  '3.0': {
+    'accept': {},
+    'accumulator': {},
+    'accumulator-rule': {},
+    'assert': {},
+    'break': {},
+    'catch': {},
+    'context-item': {},
+    'evaluate': {},
+    'expose': {},
+    'fork': {},
+    'global-context-item': {},
+    'iterate': {},
+    'map': {},
+    'map-entry': {},
+    'merge': {},
+    'merge-action': {},
+    'merge-key': {},
+    'merge-source': {},
+    'mode': {},
+    'next-iteration': {},
+    'on-completion': {},
+    'on-empty': {},
+    'on-non-empty': {},
+    'override': {},
+    'package': {},
+    'source-document': {},
+    'try': {},
+    'use-package': {},
+    'where-populated': {},
   },
 }
 
@@ -345,6 +395,21 @@ const rowsOf = function(table, version) {
 }
 
 /**
+ * The version that introduced an XSLT element, as a number: the first row of
+ * `ELEMENTS` naming it. An element no version defines, or one outside the XSLT
+ * namespace, answers `NaN`, which clears no floor and so leaves a gate's report
+ * unmade (#1071).
+ * @param {Node} node - Any element of a stylesheet
+ * @return {number} - The version its name arrived in, or `NaN`
+ */
+const originOf = function(node) {
+  return Number(Object.keys(ELEMENTS).find(
+    (version) => node.namespaceURI === XSLT &&
+      Object.hasOwn(ELEMENTS[version], node.localName),
+  ))
+}
+
+/**
  * Whether a value fits the notation a row writes it in, which is that of XSLT
  * 1.0's syntax summary: alternatives split by `|`, each a literal in double
  * quotes or a space of `VALUES`, braces around an attribute value template and
@@ -458,6 +523,7 @@ module.exports = {
   accepts,
   required,
   admits,
+  originOf,
   since,
   versionOf,
   numbered,

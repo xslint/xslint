@@ -9,6 +9,15 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Add the `element-newer-than-xslt-version` check (error). It reports an XSLT
+  element introduced after the version in force, such as `xsl:iterate` or
+  `xsl:try` in a 2.0 stylesheet, or `xsl:document` in a 1.0 one. One table
+  names the version that introduced each element, so the check covers the 1.0
+  to 2.0 and 2.0 to 3.0 boundaries alike. It replaces `function-use-in-xslt-1`
+  and the element list of `modern-construct-in-xslt-1`, which keeps only the
+  `as` attribute on `xsl:param`, `xsl:template`, `xsl:variable` and
+  `xsl:with-param` (#1071).
+
 - Stop `undefined-variable` reporting a `$name` inside top-level data, such as
   XSLT shown as an example in an `xd:doc` block. No processor compiles the
   expressions a non-XSLT child of the stylesheet element holds, so Saxon and

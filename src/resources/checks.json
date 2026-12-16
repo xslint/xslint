@@ -260,6 +260,12 @@
         "preset": "recommended",
         "message": "A single call passes two xsl:with-param with the same @name. Each parameter can be supplied only once."
       },
+      "element-newer-than-xslt-version": {
+        "xpath": "//xsl:*[xslint:version(.) < xslint:origin(.)]",
+        "severity": "error",
+        "preset": "recommended",
+        "message": "This XSLT element is newer than the version in force here, which a processor of that version rejects. Use an equivalent that version defines, or raise the version."
+      },
       "empty-choose": {
         "xpath": "//xsl:choose[not(xsl:when)]",
         "severity": "error",
@@ -295,12 +301,6 @@
         "severity": "error",
         "preset": "recommended",
         "message": "An xsl:function or xsl:template is nested inside another element. Move it up to the top level, as a child of the stylesheet element."
-      },
-      "function-use-in-xslt-1": {
-        "xpath": "//xsl:function[xslint:version(.) < 2.0]",
-        "severity": "error",
-        "preset": "recommended",
-        "message": "An xsl:function requires XSLT 2.0 or later, and the version in force here is below that. Use a named template, or raise that version to 2.0."
       },
       "import-not-first": {
         "xpath": "(/xsl:stylesheet | /xsl:transform | /xsl:package)[xslint:version(.) < 3.0]/xsl:import[not(xslint:plainly-conditional(.)) and preceding-sibling::*[not(self::xsl:import or xslint:plainly-conditional(.))]]",
@@ -354,10 +354,10 @@
         "fix": "suggestion"
       },
       "modern-construct-in-xslt-1": {
-        "xpath": "//(xsl:for-each-group | xsl:sequence | xsl:analyze-string | xsl:next-match | xsl:perform-sort | xsl:namespace | xsl:character-map | xsl:result-document | xsl:import-schema | xsl:*[(@as or @_as) and not(self::xsl:function)])[xslint:version(.) < 2.0]",
+        "xpath": "//(xsl:param | xsl:template | xsl:variable | xsl:with-param)[(@as or @_as) and xslint:version(.) < 2.0]",
         "severity": "error",
         "preset": "recommended",
-        "message": "This XSLT 2.0 construct stands where the version in force is below 2.0, which a conformant 1.0 processor rejects. Use a 1.0 equivalent, or raise that version to 2.0."
+        "message": "This as attribute arrived in XSLT 2.0 and stands where the version in force is below 2.0, so a 1.0 processor rejects it. Drop the type, or raise the version."
       },
       "name-starts-with-numeric": {
         "xpath": "//(xsl:variable | xsl:param | xsl:template | xsl:function)[matches(@name, '^(Q[{][^}]*[}]|[^:{]*:)?[0-9]')]",

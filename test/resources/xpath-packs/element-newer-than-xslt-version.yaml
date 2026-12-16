@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: element-newer-than-xslt-version
+found:
+  amount: 8
+  positions: [ [ 4, 3 ], [ 6, 5 ], [ 9, 5 ], [ 10, 7 ], [ 14, 5 ], [ 16, 7 ], [ 27, 5 ], [ 28, 7 ] ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:my" version="1.0" id="sheet" extension-element-prefixes="my">
+    <xsl:output encoding="UTF-8" method="xml"/>
+    <xsl:function name="my:twice">
+      <xsl:param name="span"/>
+      <xsl:sequence select="$span * 2"/>
+    </xsl:function>
+    <xsl:template match="/fleet">
+      <xsl:for-each-group select="ship" group-by="@port">
+        <xsl:document>
+          <xsl:copy-of select="current-group()"/>
+        </xsl:document>
+      </xsl:for-each-group>
+      <xsl:iterate select="ship">
+        <xsl:param name="tally" select="0"/>
+        <xsl:next-iteration>
+          <xsl:with-param name="tally" select="$tally + 1"/>
+        </xsl:next-iteration>
+      </xsl:iterate>
+      <xsl:value-of select="@name"/>
+      <xsl:sequel select="@flag"/>
+      <sequence count="3"/>
+      <my:iterate times="2"/>
+    </xsl:template>
+    <xsl:template match="/fleet/ship" version="2.0">
+      <xsl:sequence select="@name"/>
+      <xsl:try select="@tonnage">
+        <xsl:catch select="0"/>
+      </xsl:try>
+    </xsl:template>
+  </xsl:stylesheet>
