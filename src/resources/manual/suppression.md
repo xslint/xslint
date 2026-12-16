@@ -12,7 +12,7 @@ suppressed.
 ```
 
 - **`xslint-disable-next-line [rules]`** — the line after the comment.
-- **`xslint-disable-line [rules]`** — the comment's own line.
+- **`xslint-disable-line [rules]`** — the line the comment opens on.
 - **`xslint-disable-file [rules]`** — the whole file (put it near the top).
 
 A directive that suppresses nothing is reported as unused, so stale ones can be
