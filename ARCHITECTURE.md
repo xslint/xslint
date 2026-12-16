@@ -244,8 +244,7 @@ left-most, then the wider, wins, and the other waits for the next run.
 | `src/validators/xpath-validator.js` | Splits the expressions into kept and refused, and says whether a later version admits a refused one |
 | `src/linters/xpath-linter.js` | Loads `checks/xpath/*.yaml`, the per-file declarative kind |
 | `src/linters/corpus-linter.js` | Loads `checks/corpus/*.yaml`, the cross-file declarative kind |
-| `src/linters/parameter-linter.js` | `unused-function-template-parameter` |
-| `src/linters/element-linter.js` | `not-creating-element-correctly` |
+| `src/linters/parameter-linter.js` | `unused-function-template-parameter`; `src/linters/element-linter.js` holds `not-creating-element-correctly` |
 | `src/linters/root-template-linter.js` | `template-writes-nothing` and `output-method-xml` |
 | `src/linters/output-linter.js` | `not-using-output`, asked of the import tree and reported on the entry point |
 | `src/linters/bare-name-linter.js` | `confusing-variable-and-node` |
@@ -268,6 +267,7 @@ left-most, then the wider, wins, and the other waits for the next run.
 | `src/grammar.js` | 1953 lines: `parsed` and `matched`, the XPath 3.1 and pattern grammars as recursive descent, at the version in force |
 | `src/syntax.js` | The door between a record and its parse: `parseOf`, `isValid`, `raised`, `gathered`, `textOf`, `calls`, `filters` |
 | `src/import-graph.js` | Resolves `xsl:import`/`xsl:include` hrefs: `importsOf`, `graphOf`, and `superseded`, the DITA-OT templates a generated module stands beside |
+| `src/precedence.js` | `rankedOf`: the levels of an import tree from the lowest precedence up, each with its bindings and named templates |
 | `src/fixers.js` | Maps a declarative check to a `node => fix` builder |
 | `src/fixes.js` | Fix builders over the raw source: `deletion`, `substitution`, `excision`, `standsAt` |
 | `src/fixer.js` | Applies fixes to source: decode-walk, verify, end to start |
