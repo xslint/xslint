@@ -91,9 +91,9 @@ const {minimatch} = require('minimatch')
 /**
  * Linters paired with the checks they own, each given the corpus of well-
  * formed stylesheets. `checks` feeds `CHECKS`, so a linter and its names stay
- * in step. What is left here reads the document rather than the expressions it
- * carries: the two declarative loaders and the four asking about namespaces,
- * imports and parameters.
+ * in step. Each `run` is handed the documents whole, where `EXPRESSION_LINTERS`
+ * get the expressions the validator kept, and calls `expressionsOf` itself
+ * where it needs one.
  * @type {Array.<{run: function(Array.<{file: string, xsl: Document}>,
  *  Array.<string>): Array.<object>, checks: Array.<string>}>}
  */
