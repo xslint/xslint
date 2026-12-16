@@ -70,7 +70,10 @@ const PULLS = ['import', 'include']
  */
 const rooted = function(found) {
   return gathered(found, ['branch']).some(
-    (branch) => branch.children.length === 0,
+    (branch) => branch.children.length === 0 ||
+      (branch.children.length === 1 && tokensOf(found, branch).find(
+        (token) => !TRIVIA.includes(token.type),
+      ).value === 'document-node'),
   )
 }
 
