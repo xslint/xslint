@@ -66,6 +66,11 @@
         "included": "This xsl:include pulls in a module holding a global xsl:variable or xsl:param, which another xsl:include also brings into this import precedence. Remove this xsl:include.",
         "summary": "A global xsl:variable or xsl:param is bound twice at one import precedence, by another binding of its name or a repeated xsl:include. Remove the duplicate."
       },
+      "function-newer-than-xslt-version": {
+        "severity": "error",
+        "preset": "recommended",
+        "message": "This function belongs to a later XSLT version than the one in force, so a conformant processor refuses the call. Raise the version, or call an older function."
+      },
       "leaking-result-namespace": {
         "severity": "warning",
         "preset": "all",
