@@ -43,6 +43,18 @@ describe('fixer', function() {
       'X Y',
     )
   })
+  it('should fix a value whose space stands for a tab in the source', function() {
+    assert.equal(
+      fixed(
+        [{file: 'a.xsl', content: 'count(item)\t!= 0'}],
+        [{
+          file: 'a.xsl',
+          fix: {line: 1, col: 1, value: 'count(item) != 0', replacement: 'item'},
+        }],
+      ).contents.get('a.xsl'),
+      'item',
+    )
+  })
   it('cannot fix a run whose span no longer matches', function() {
     assert.ok(
       !fixed(

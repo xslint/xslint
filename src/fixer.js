@@ -9,9 +9,9 @@ const {logger} = require('./logger')
 /**
  * The raw offset just past the source that decodes to `value` starting at
  * `from`, or `-1` when the source there does not decode to it (an already-
- * edited file). A line ending answers to a space as well as to itself, XML
- * normalising one inside an attribute value, without which no fix could reach
- * an expression a line wrap crossed (#629). The licence is not `character`'s.
+ * edited file). A line ending or a tab answers to a space as well as to
+ * itself, XML normalising each inside an attribute value (#629, #1328). The
+ * licence is not `character`'s.
  * @param {string} content - Raw source text
  * @param {number} from - Zero-based offset to match from
  * @param {string} value - The decoded fix value
@@ -26,7 +26,8 @@ const decodes = function(content, from, value) {
     }
     const [decoded, next] = step
     raw = next
-    return decoded === char || (char === ' ' && decoded === '\n')
+    return decoded === char ||
+      (char === ' ' && (decoded === '\n' || decoded === '\t'))
   })
   let past = -1
   if (matched) {
