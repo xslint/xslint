@@ -21,6 +21,16 @@ const PARSED = [
     text: '<!-- xslint-disable-file -->\n',
     expected: {type: 'disable-file', line: 1, names: []},
   },
+  {
+    name: 'counts a line ended by a bare carriage return',
+    text: 'a\rb\r<!-- xslint-disable-line -->\r',
+    expected: {type: 'disable-line', line: 3, names: []},
+  },
+  {
+    name: 'counts a line ended by a carriage return and a line feed once',
+    text: 'a\r\nb\r\n<!-- xslint-disable-line -->\r\n',
+    expected: {type: 'disable-line', line: 3, names: []},
+  },
 ]
 
 /**

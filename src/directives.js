@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
+const {placeAt} = require('./source')
 const {GAP, GAPS, WHITESPACE} = require('./tokens')
 
 /**
@@ -44,7 +45,7 @@ const directivesFrom = function(content) {
   for (const match of content.matchAll(DIRECTIVE)) {
     directives.push({
       type: match[1],
-      line: content.slice(0, match.index).split('\n').length,
+      line: placeAt(content, match.index).line,
       names: match[2].trim().split(GAPS).filter((name) => name.length > 0),
     })
   }
