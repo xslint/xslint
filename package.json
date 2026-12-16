@@ -59,6 +59,7 @@
   },
   "overrides": {
     "diff": "^9.0.0",
+    "glob@^13": "^14.0.6",
     "grunt": {
       "js-yaml": "^5.6.0"
     },
@@ -68,6 +69,7 @@
     "grunt-mocha-cli": {
       "mocha": "$mocha"
     },
+    "minimatch@^10": "^11.0.8",
     "serialize-javascript": "^7.1.4",
     "typed-rest-client": {
       "qs": "^6.16.0"
