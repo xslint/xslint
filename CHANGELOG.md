@@ -9,6 +9,11 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Warn about an `entry:` or `--entry` glob that matches no stylesheet. Without
+  an entry point the run reported no `unreachable-module` and brought back
+  every `undefined-variable` and `broken-href` it folds, with no sign the glob
+  was wrong. A run that walked a directory now names each such glob the way it
+  names an exclusion that excluded nothing (#1157).
 - Stop reading `xsl:_use-when` on a literal result element as a shadow
   `use-when`: only an XSLT element has a shadow one, so such an element is no
   longer pruned or treated as conditional (#1117).
