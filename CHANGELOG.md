@@ -18,6 +18,12 @@ publication date only; detailed notes begin with the Unreleased section.
   and of XSLT 1.0, 2.0 and 3.0, arity included, so `round(1.25, 1)` is 3.0
   and `contains` with a collation is 2.0. A call a `use-when` guards, and any
   call in a stylesheet declaring no known version, stays unjudged (#1071).
+
+- Stop `text-outside-xsl-text` reporting text inside `xsl:namespace`,
+  `xsl:value-of`, `xsl:sequence` and `xsl:assert`. Like `xsl:attribute`, they
+  take their value from the text they hold, so wrapping it in `xsl:text` is not
+  needed.
+
 - Stop `undefined-variable` reporting a `$name` inside top-level data, such as
   XSLT shown as an example in an `xd:doc` block. No processor compiles the
   expressions a non-XSLT child of the stylesheet element holds, so Saxon and
