@@ -145,8 +145,8 @@
   that has shipped for decades.</p>
 
   <h2>Checks</h2>
-  <p>77 checks, each with its rationale. A run reports the
-  39 marked
+  <p>78 checks, each with its rationale. A run reports the
+  40 marked
   <span class="preset-recommended">recommended</span> unless asked for
   <code>--preset all</code>: what a processor refuses, and the dead code whose
   report is almost never wrong.</p>
@@ -441,6 +441,12 @@
     <td>validation</td>
     <td><span class="severity-error">error</span> <span class="preset-recommended">recommended</span></td>
     <td>This XPath syntax belongs to a later XSLT version than the one in force, so a conformant processor rejects it. Raise the version, or respell the construct.</td>
+  </tr>
+  <tr>
+    <td><a href="checks/attribute-newer-than-xslt-version.html">attribute-newer-than-xslt-version</a></td>
+    <td>format</td>
+    <td><span class="severity-error">error</span> <span class="preset-recommended">recommended</span></td>
+    <td>This attribute belongs to a later XSLT version than the one in force, so a processor rejects or ignores it. Raise the version, or drop the attribute.</td>
   </tr>
   <tr>
     <td><a href="checks/broken-href.html">broken-href</a></td>
