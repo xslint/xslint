@@ -7,7 +7,7 @@ options:
 paths: [ main.xsl, lib/part.xsl ]
 found:
   amount: 0
-  positions: []
+  positions: [ ]
   fixes: [ ]
 inputs:
   - |-

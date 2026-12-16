@@ -1032,25 +1032,23 @@ describe('stylesheetsOf and sourceOf (programmatic API)', function() {
     )
   })
   it('folds the name errors of an unreachable module into one report', function() {
-    const head = '<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">'
     assert.deepEqual(
       lint(
         [
-          {file: 'ent/main.xsl', content: `${head}<xsl:template match="/"><a/></xsl:template></xsl:stylesheet>`},
-          {file: 'ent/dead.xsl', content: `${head}<xsl:include href="gone.xsl"/><xsl:template match="/"><xsl:value-of select="$nope"/></xsl:template></xsl:stylesheet>`},
+          source('entry-modules/main.xsl'),
+          source('entry-modules/dead-with-include.xsl'),
         ],
-        {entry: ['ent/main.xsl'], base: process.cwd(), only: ['unreachable', 'undefined-variable', 'broken-href']},
+        {entry: ['entry-modules/main.xsl'], base: process.cwd(), only: ['unreachable', 'undefined-variable', 'broken-href']},
       ).map((defect) => defect.name),
       ['unreachable-module'],
       'did not fold the errors of a module no entry point reaches into one report',
     )
   })
   it('keeps the name errors of every module where no entry point is given', function() {
-    const head = '<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">'
     assert.deepEqual(
       lint(
         [
-          {file: 'ent/dead.xsl', content: `${head}<xsl:template match="/"><xsl:value-of select="$nope"/></xsl:template></xsl:stylesheet>`},
+          source('entry-modules/dead.xsl'),
         ],
         {only: ['unreachable', 'undefined-variable']},
       ).map((defect) => defect.name),
@@ -1059,14 +1057,13 @@ describe('stylesheetsOf and sourceOf (programmatic API)', function() {
     )
   })
   it('keeps the name errors of a module where the check is suppressed', function() {
-    const head = '<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">'
     assert.deepEqual(
       lint(
         [
-          {file: 'ent/main.xsl', content: `${head}<xsl:template match="/"><a/></xsl:template></xsl:stylesheet>`},
-          {file: 'ent/dead.xsl', content: `${head}<xsl:template match="/"><xsl:value-of select="$nope"/></xsl:template></xsl:stylesheet>`},
+          source('entry-modules/main.xsl'),
+          source('entry-modules/dead.xsl'),
         ],
-        {entry: ['ent/main.xsl'], base: process.cwd(), suppress: ['unreachable']},
+        {entry: ['entry-modules/main.xsl'], base: process.cwd(), suppress: ['unreachable']},
       ).map((defect) => defect.name),
       ['undefined-variable'],
       'dropped an error although the report it folds into was suppressed',

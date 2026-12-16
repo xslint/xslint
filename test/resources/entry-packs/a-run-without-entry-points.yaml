@@ -3,11 +3,11 @@
 ---
 pack: unreachable-module
 options:
-  entry: []
+  entry: [ ]
 paths: [ main.xsl, orphan.xsl ]
 found:
   amount: 0
-  positions: []
+  positions: [ ]
   fixes: [ ]
 inputs:
   - |-
