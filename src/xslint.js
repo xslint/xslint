@@ -48,6 +48,8 @@ const {lintByParameter, names: parameterChecks} =
   require('./linters/parameter-linter')
 const {lintByElement, names: elementChecks} =
   require('./linters/element-linter')
+const {lintByAttribute, names: attributeChecks} =
+  require('./linters/attribute-linter')
 const {lintByVariable, names: variableChecks} =
   require('./linters/variable-linter')
 const {lintByTemplate, names: templateChecks} =
@@ -99,6 +101,7 @@ const LINTERS = [
   {run: lintByOutput, checks: outputChecks},
   {run: lintByParameter, checks: parameterChecks},
   {run: lintByElement, checks: elementChecks},
+  {run: lintByAttribute, checks: attributeChecks},
   {run: lintByVariable, checks: variableChecks},
   {run: lintByTemplate, checks: templateChecks},
   {run: lintByRootTemplate, checks: rootTemplateChecks},

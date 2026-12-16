@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+severity: error
+preset: recommended
+message: "This attribute belongs to a later XSLT version than the one in force, so a processor rejects or ignores it. Raise the version, or drop the attribute."
