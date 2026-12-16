@@ -133,3 +133,15 @@
   notation: '"yes" | "no"'
   value: "true"
   accepted: false
+- name: accepts a padded true where a 3.0 boolean stands
+  notation: boolean
+  value: " true "
+  accepted: true
+- name: refuses a maybe where a 3.0 boolean stands
+  notation: boolean
+  value: maybe
+  accepted: false
+- name: refuses white space alone where tokens stand
+  notation: tokens
+  value: "  "
+  accepted: false

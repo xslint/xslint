@@ -54,8 +54,9 @@ ESLint (`eslint.config.mjs` and `eslint-local-rules.js`) refuses each of these.
 - A source file outside `test/` stops at 1000 lines. The one exemption is named
   in `SPRAWLING` in `eslint.config.mjs`, and `ARCHITECTURE.md` states its length.
 - A docblock description stops at five lines, a tag entry at three, the note a
-  module opens with at ten, and no docblock stands orphaned. What does not fit
-  is cut to the ticket that derived it, never moved elsewhere.
+  module opens with at ten, a `//` run or a plain `/* */` block below it at
+  five, and no docblock stands orphaned. What does not fit is cut to the ticket
+  that derived it, never moved into a comment beside it.
 - No string wrapped across lines with `+`: join an array.
 - An array grows by `concat`, `flatMap`, or an array literal, never by spreading
   a list into `push`.

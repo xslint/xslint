@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: attribute-newer-than-xslt-version
+found:
+  amount: 10
+  positions: [ [ 4, 51 ], [ 4, 36 ], [ 5, 45 ], [ 6, 45 ], [ 8, 39 ], [ 9, 42 ], [ 9, 24 ], [ 15, 50 ], [ 16, 38 ], [ 16, 22 ] ]
+  fixes: [ null, null, null, null, null, null, null, null, null, null ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">
+    <xsl:template name="outline">
+      <xsl:param name="depth" tunnel="yes" required="yes"/>
+      <xsl:value-of select="$depth" separator=", "/>
+      <xsl:copy-of select="." copy-namespaces="no"/>
+      <xsl:for-each select="item">
+        <xsl:sort select="@rank" stable="yes"/>
+        <li xsl:use-when="true()" xsl:type="xs:string">
+          <xsl:value-of select="."/>
+        </li>
+      </xsl:for-each>
+    </xsl:template>
+    <xsl:template match="/" version="2.0">
+      <xsl:variable name="total" select="1" static="yes"/>
+      <xsl:copy select="." _validation="strip"/>
+      <xsl:call-template name="outline">
+        <xsl:with-param name="depth" select="3" tunnel="yes"/>
+      </xsl:call-template>
+    </xsl:template>
+  </xsl:stylesheet>
