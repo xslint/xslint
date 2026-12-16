@@ -32,6 +32,11 @@ const TEMPLATES = [
     found: [[2, 'concat("}", $y)']],
   },
   {
+    name: 'keeps an astral character in a literal from shifting the closing brace',
+    value: '{concat(\'\u{1F600}\', @name)}',
+    found: [[1, 'concat(\'\u{1F600}\', @name)']],
+  },
+  {
     name: 'balances the braces a map constructor opens',
     value: '{map{"a": 1}("a")}',
     found: [[1, 'map{"a": 1}("a")']],

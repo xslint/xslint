@@ -210,6 +210,11 @@
         "preset": "recommended",
         "message": "A variable is referenced where no binding in scope declares it. Declare it, or correct the name to one in scope."
       },
+      "unreachable-module": {
+        "severity": "warning",
+        "preset": "recommended",
+        "message": "No entry point reaches this module through xsl:import or xsl:include. Delete it, or import it from one that a build runs."
+      },
       "unused-function-template-parameter": {
         "severity": "warning",
         "preset": "all",
@@ -286,7 +291,7 @@
         "xpath": "//(xsl:for-each | xsl:if)[not(* | processing-instruction()) and xslint:normalize-space(.) = \"\" and not(text()[ancestor::*[@xml:space][1]/@xml:space = 'preserve'])]",
         "severity": "warning",
         "preset": "recommended",
-        "message": "An instruction element such as xsl:for-each or xsl:if has no content. Add content or remove the empty element."
+        "message": "An xsl:for-each or xsl:if has no content. Add content or remove the empty element."
       },
       "empty-fallback": {
         "xpath": "//xsl:fallback[not(*) and xslint:normalize-space(.) = \"\" and not(text()[ancestor::*[@xml:space][1]/@xml:space = 'preserve'])]",

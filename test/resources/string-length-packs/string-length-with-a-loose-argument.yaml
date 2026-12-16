@@ -4,18 +4,16 @@
 pack: string-length-compared-to-zero
 # Each argument binds at least as loosely as the comparison it would be
 # substituted into. A non-emptiness test would regroup the expression or fail
-# to parse at all — `@a or @b != ''` reads as `@a or (@b != '')` and
-# `@a = @b != ''` chains two comparisons no version admits — so it is reported
-# and carries no fix. An emptiness test wraps the argument in `string(...)`,
-# whose brackets keep it whole, so it is rewritten as any other.
+# to parse at all — `@a or @b != ''` reads as `@a or (@b != '')` — so every
+# argument is wrapped in `string(...)`, whose brackets keep it whole.
 found:
   amount: 4
   positions: [ [ 4, 36 ], [ 5, 36 ], [ 6, 36 ], [ 7, 36 ] ]
   fixes:
     - "string(@a or @b) = ''"
-    - null
+    - "string(@a = @b) != ''"
     - "string(if (@a) then @b else @c) = ''"
-    - null
+    - "string(for $v in @a return $v) != ''"
 input: |-
   <?xml version="1.0"?>
   <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="2.0" id="s">
