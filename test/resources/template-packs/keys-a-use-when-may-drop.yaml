@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: undefined-key
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:include href="file1.xsl" use-when="system-property('xsl:version') = '2.0'"/>
+      <xsl:template match="/">
+        <xsl:copy-of select="key('nowhere', 1)" use-when="system-property('xsl:version') = '2.0'"/>
+        <xsl:if test="true()" use-when="system-property('xsl:version') = '2.0'">
+          <xsl:copy-of select="key('nowhere', 1)"/>
+        </xsl:if>
+        <xsl:copy-of select="key('guarded', 1)"/>
+      </xsl:template>
+      <xsl:key name="guarded" match="item" use="@id" use-when="system-property('xsl:version') = '3.0'"/>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:key name="guarded" match="item" use="@id"/>
+    </xsl:stylesheet>

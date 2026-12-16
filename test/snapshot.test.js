@@ -206,6 +206,8 @@ const REFUSED = {
       'XTSE0650, an xsl:call-template naming a template no module of its',
       'stylesheet declares',
     ].join(' '),
+  'undefined-key':
+    'XTDE1260, a key() call naming a key no module of its stylesheet declares',
 }
 
 /**

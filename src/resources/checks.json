@@ -195,6 +195,11 @@
           }
         }
       },
+      "undefined-key": {
+        "severity": "error",
+        "preset": "recommended",
+        "message": "A key() call names a key the stylesheet does not declare. Declare an xsl:key of that name, or correct the name to one declared."
+      },
       "undefined-named-template": {
         "severity": "error",
         "preset": "recommended",

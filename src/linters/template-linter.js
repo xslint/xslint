@@ -4,23 +4,29 @@
  */
 
 /*
- * Two checks of #208's name-resolution tier, both asking what the named
- * templates of a stylesheet declare: `undefined-named-template`, an
- * `xsl:call-template` naming no template (XTSE0650), and
+ * Three checks of #208's name-resolution tier, asking what the named
+ * templates and keys of a stylesheet declare: `undefined-named-template`, an
+ * `xsl:call-template` naming no template (XTSE0650),
  * `undefined-template-parameter`, an `xsl:with-param` of one naming no
- * parameter of the template called (XTSE0680). A library calls templates its
+ * parameter of the template called (XTSE0680), and `undefined-key`, a `key()`
+ * call naming no `xsl:key` (XTDE1260). A library calls templates its
  * importer declares as readily as it reads its importer's globals, so a
  * module is judged against each tree an entry point makes, through `wholeOf`
  * in `src/roots.js`, and a library no such tree holds is left alone.
  */
 
 const {ON} = require('../attributes')
-const {attributeOf, nameOf, resolvable, saidOf} = require('../expressions')
+const {
+  attributeOf, expandedOf, nameOf, resolvable, saidOf,
+} = require('../expressions')
+const {expressionsOf} = require('../attributes')
+const {calls, gathered, isValid, offsetOf, stringOf} = require('../syntax')
+const {holding} = require('../tree')
 const {importsOf} = require('../import-graph')
 const {heldOf, rankedOf} = require('../precedence')
 const {wholeOf} = require('../roots')
 const {named} = require('../tree')
-const {metaOf, suppressed} = require('../checks')
+const {defect, metaOf, suppressed} = require('../checks')
 const {conditional} = require('../conditions')
 const {documentary} = require('../literals')
 const {normalized} = require('../tokens')
@@ -41,16 +47,26 @@ const CHECK = 'undefined-named-template'
 const PASSED = 'undefined-template-parameter'
 
 /**
+ * Name of the check on a `key()` call naming no key.
+ * @type {string}
+ */
+const KEYED = 'undefined-key'
+
+/**
  * Defect metadata of each check, by name.
  * @type {{[name: string]: {severity: string, message: string}}}
  */
-const META = {[CHECK]: metaOf(CHECK), [PASSED]: metaOf(PASSED)}
+const META = {
+  [CHECK]: metaOf(CHECK),
+  [PASSED]: metaOf(PASSED),
+  [KEYED]: metaOf(KEYED),
+}
 
 /**
  * Names of the checks this linter owns.
  * @type {Array.<string>}
  */
-const names = [CHECK, PASSED]
+const names = [CHECK, PASSED, KEYED]
 
 /**
  * The version from which a tunnel parameter of the template called no longer
@@ -166,6 +182,21 @@ const winnersOf = function(entry, known, held) {
 }
 
 /**
+ * The keys the modules of a tree declare, as the expanded names they take. A
+ * key whose name is worked out at run time may be any, which `null` says.
+ * @param {Array.<Document>} modules - The modules of the tree
+ * @return {?Set.<string>} - The names declared, or null where any may be
+ */
+const keysOf = function(modules) {
+  const keys = modules.flatMap((one) => elementsOf(one, 'key'))
+  let declared = new Set(keys.map((one) => nameOf(one, 'name')))
+  if (keys.some((one) => vague(one, 'name'))) {
+    declared = null
+  }
+  return declared
+}
+
+/**
  * The named templates of every whole tree surely compiling each module, each
  * tree as its templates by the expanded name they declare, and those of them
  * a call resolves to. A tree holding a template whose name is worked out at
@@ -198,7 +229,11 @@ const treesOf = function(corpus, imports) {
           known.set(name, (known.get(name) ?? []).concat([template]))
         }
       }
-      const both = {all: known, won: winnersOf(tree[0], known, held)}
+      const both = {
+        all: known,
+        won: winnersOf(tree[0], known, held),
+        keys: keysOf(tree.map((one) => documents.get(one))),
+      }
       for (const one of surely(tree[0], pulls, documents)) {
         trees.set(one, (trees.get(one) ?? []).concat([both]))
       }
@@ -291,6 +326,32 @@ const unpassed = function(passed, known) {
 }
 
 /**
+ * The `key()` calls of a document naming a key by a string literal, each with
+ * the expanded name it spells and the record it stands in. A name worked out
+ * at run time, or spelled with a prefix bound nowhere, is not one.
+ * @param {Document} xsl - Parsed stylesheet
+ * @return {Array.<{found: object, node: object, name: string}>} - The calls
+ */
+const keyCallsOf = function(xsl) {
+  return expressionsOf(xsl).filter((found) => isValid(found)).flatMap(
+    (found) => gathered(found, ['call'])
+      .filter((node) => calls(found, node, 'key') && node.children.length > 0)
+      .map((node) => ({
+        found: found,
+        node: node,
+        written: stringOf(found, node.children[0])?.trim() ?? '',
+      }))
+      .filter(({found: where, written}) => written !== '' &&
+        resolvable(holding(where.node), written) &&
+        !documentary(holding(where.node)) && !doubtful(holding(where.node)))
+      .map(({written, ...call}) => ({
+        ...call,
+        name: expandedOf(holding(found.node), written),
+      })),
+  )
+}
+
+/**
  * What each check judges: the elements of a document it reads, and whether
  * one is at fault against the trees compiling its module.
  * @type {{[name: string]: {held: function(Document): Array.<Element>,
@@ -321,19 +382,33 @@ const lintByTemplate = function(corpus, suppressions = []) {
   let defects = []
   if (asked.length > 0) {
     const trees = treesOf(corpus, importsOf(corpus))
-    defects = asked.flatMap((name) => corpus.flatMap(({file, xsl}) => {
-      const known = trees.get(path.normalize(file)) ?? []
-      return JUDGED[name].held(xsl)
-        .filter((element) => JUDGED[name].faulty(element, known))
-        .map((element) => ({
-          name: name,
-          severity: META[name].severity,
-          message: META[name].message,
-          file: file,
-          line: element.lineNumber,
-          pos: element.columnNumber,
-        }))
-    }))
+    defects = asked.filter((name) => name !== KEYED).flatMap(
+      (name) => corpus.flatMap(({file, xsl}) => {
+        const known = trees.get(path.normalize(file)) ?? []
+        return JUDGED[name].held(xsl)
+          .filter((element) => JUDGED[name].faulty(element, known))
+          .map((element) => ({
+            name: name,
+            severity: META[name].severity,
+            message: META[name].message,
+            file: file,
+            line: element.lineNumber,
+            pos: element.columnNumber,
+          }))
+      }),
+    )
+    if (asked.includes(KEYED)) {
+      defects = defects.concat(corpus.flatMap((source) => {
+        const known = trees.get(path.normalize(source.file)) ?? []
+        return keyCallsOf(source.xsl)
+          .filter(({name}) => known.some(
+            (tree) => tree.keys !== null && !tree.keys.has(name),
+          ))
+          .map(({found, node}) => defect(
+            KEYED, META[KEYED], source, found, offsetOf(found, node),
+          ))
+      }))
+    }
   }
   logger.debug(`Found ${defects.length} template defects`)
   return defects

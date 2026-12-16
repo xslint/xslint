@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: undefined-key
+found:
+  amount: 2
+  positions: [ [ 9, 26 ], [ 10, 26 ] ]
+  fixes: [ null, null ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:mine" xmlns:other="urn:mine" xmlns:odd="urn:odd" version="2.0">
+    <xsl:key name="my:by-id" match="item" use="@id"/>
+    <xsl:template match="/">
+      <xsl:copy-of select="key('other:by-id', 1)"/>
+      <xsl:copy-of select="key('Q{urn:mine}by-id', 1)"/>
+      <xsl:copy-of select="key(' my:by-id ', 1)"/>
+      <xsl:copy-of select="key('nowhere:by-id', 1)"/>
+      <xsl:copy-of select="key('odd:by-id', 1)"/>
+      <xsl:copy-of select="key('by-id', 1)"/>
+    </xsl:template>
+  </xsl:stylesheet>

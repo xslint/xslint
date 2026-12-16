@@ -154,6 +154,14 @@ publication date only; detailed notes begin with the Unreleased section.
   entry reaches, a tree reaching past the linted files, a call a `use-when`
   may drop, and a call inside top-level data such as a documentation block. It
   reports 27 calls in TEI and 3 in DocBook-XSL, each one Saxon refuses (#208).
+- Add the `undefined-key` check (error): a `key()` call whose first argument is
+  a string naming no `xsl:key` of the stylesheet, which raises `XTDE1260` as
+  the call runs. Names compare by expanded name, so `d:styles` is not
+  `styles`. Like `undefined-named-template`, it judges each entry stylesheet's
+  whole tree, and leaves a name worked out at run time, a call a `use-when`
+  may drop and a call inside top-level data alone. Over DocBook it draws nine
+  rows in `pages2normalise.xsl`, which calls `d:styles` where the key is
+  `styles`, and nothing over TEI and DITA-OT (#208).
 - Add the `undefined-template-parameter` check (error): an `xsl:with-param`
   of an `xsl:call-template` naming no `xsl:param` of the template it calls.
   From XSLT 2.0 that is static error `XTSE0680`, and in 3.0 a tunnel

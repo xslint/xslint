@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+severity: error
+preset: recommended
+message: A key() call names a key the stylesheet does not declare. Declare an xsl:key of that name, or correct the name to one declared.

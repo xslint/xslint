@@ -3365,15 +3365,24 @@ xsl/roundtrip/normalise2sections.xsl:4:4 leaking-result-namespace
 xsl/roundtrip/pages2normalise.xsl:1:1 missing-id-in-stylesheet
 xsl/roundtrip/pages2normalise.xsl:1:1 too-many-templates
 xsl/roundtrip/pages2normalise.xsl:3:3 leaking-result-namespace suggestion "sfa sf xsi appsl d"
+xsl/roundtrip/pages2normalise.xsl:68:13 undefined-key
 xsl/roundtrip/pages2normalise.xsl:98:11 use-choose-without-otherwise
+xsl/roundtrip/pages2normalise.xsl:119:13 undefined-key
+xsl/roundtrip/pages2normalise.xsl:141:36 undefined-key
+xsl/roundtrip/pages2normalise.xsl:147:15 undefined-key
 xsl/roundtrip/pages2normalise.xsl:153:15 count-compared-to-zero fix "not($model/sf:grid/sf:horizontal-gridline-styles/*)"
 xsl/roundtrip/pages2normalise.xsl:156:15 count-compared-to-zero fix "not($model/sf:grid/sf:horizontal-gridline-styles/*)"
 xsl/roundtrip/pages2normalise.xsl:159:15 count-compared-to-zero fix "not($model/sf:grid/sf:vertical-gridline-styles/*)"
 xsl/roundtrip/pages2normalise.xsl:162:15 count-compared-to-zero fix "not($model/sf:grid/sf:vertical-gridline-styles/*)"
 xsl/roundtrip/pages2normalise.xsl:177:11 use-choose-without-otherwise
+xsl/roundtrip/pages2normalise.xsl:331:17 undefined-key
+xsl/roundtrip/pages2normalise.xsl:333:17 undefined-key
 xsl/roundtrip/pages2normalise.xsl:335:5 use-choose-without-otherwise
 xsl/roundtrip/pages2normalise.xsl:340:7 text-outside-xsl-text suggestion "<xsl:text>superscript</xsl:text>"
+xsl/roundtrip/pages2normalise.xsl:340:23 undefined-key
 xsl/roundtrip/pages2normalise.xsl:341:7 text-outside-xsl-text suggestion "<xsl:text>subscript</xsl:text>"
+xsl/roundtrip/pages2normalise.xsl:341:23 undefined-key
+xsl/roundtrip/pages2normalise.xsl:343:9 undefined-key
 xsl/roundtrip/sections2blocks.xsl:2:1 missing-id-in-stylesheet
 xsl/roundtrip/sections2blocks.xsl:2:1 too-many-templates
 xsl/roundtrip/sections2blocks.xsl:3:4 leaking-result-namespace
