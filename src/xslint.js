@@ -535,9 +535,8 @@ const ranked = function(one, two) {
  *  absent: Set}>} sources - Raw stylesheets, what their parameter entities
  *  name, and the hrefs no file stands behind, read by the caller (#1010, #209)
  * @param {{suppress: Array, overrides: object, only: Array, preset: string,
- *  options: object, entry: Array, base: string, exposed: Array.<string>}}
- *  settings - Skips, re-grades, choices, preset, options, entry-point globs
- *  under `base`, public globs (#1094, #1172, #1157, #1158)
+ *  options: object, entry: Array, base: string, exposed: Array}} settings -
+ *  Skips, re-grades, choices, preset, options, entry and public globs
  * @return {Array.<object>} - The defects that survive suppression
  */
 const lint = function(sources, {
