@@ -2894,6 +2894,8 @@ xsl/html/math.xsl:262:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>
 xsl/html/math.xsl:263:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 xsl/html/math.xsl:264:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/html/oldchunker.xsl:1:1 missing-id-in-stylesheet
+xsl/html/oldchunker.xsl:102:7 element-newer-than-xslt-version
+xsl/html/oldchunker.xsl:161:7 element-newer-than-xslt-version
 xsl/html/onechunk.xsl:2:1 missing-id-in-stylesheet
 xsl/html/pi.xsl:2:1 missing-id-in-stylesheet
 xsl/html/pi.xsl:2:1 too-many-templates

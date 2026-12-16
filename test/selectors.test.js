@@ -86,9 +86,9 @@ const SPLIT = [
     tail: kinds.xpath['text-outside-xsl-text'].xpath.slice('//xsl:*'.length),
   },
   {
-    xpath: kinds.xpath['function-use-in-xslt-1'].xpath,
-    locals: ['function'],
-    tail: '[xslint:version(.) < 2.0]',
+    xpath: kinds.xpath['element-newer-than-xslt-version'].xpath,
+    locals: [EVERY],
+    tail: '[xslint:version(.) < xslint:origin(.)]',
   },
 ]
 
@@ -369,7 +369,7 @@ const MERGING = xml.parsedFromString(
  */
 const MERGED = [
   kinds.xpath['short-names'].xpath,
-  kinds.xpath['function-use-in-xslt-1'].xpath,
+  kinds.xpath['element-newer-than-xslt-version'].xpath,
   kinds.xpath['name-starts-with-numeric'].xpath,
   kinds.xpath['when-or-otherwise-outside-choose'].xpath,
   '//xsl:variable | //xsl:template',
@@ -618,7 +618,12 @@ const APART = [
     why: 'a tail the arms have to carry apiece',
   },
   {
-    xpath: kinds.xpath['modern-construct-in-xslt-1'].xpath,
+    xpath: [
+      '//(xsl:for-each-group | xsl:sequence | xsl:analyze-string |',
+      'xsl:next-match | xsl:perform-sort | xsl:namespace | xsl:character-map |',
+      'xsl:result-document | xsl:import-schema | xsl:*[(@as or @_as) and',
+      'not(self::xsl:function)])[xslint:version(.) < 2.0]',
+    ].join(' '),
     why: 'nine named arms, a wildcard, and a version guard over all ten',
   },
   {

@@ -3,8 +3,8 @@
 ---
 pack: with-param-use-in-invalid-parent-node
 found:
-  amount: 3
-  positions: [ [ 11, 5, modern-construct-in-xslt-1 ], [ 7, 7 ], [ 36, 5 ] ]
+  amount: 5
+  positions: [ [ 11, 5, element-newer-than-xslt-version ], [ 16, 5, element-newer-than-xslt-version ], [ 18, 7, element-newer-than-xslt-version ], [ 7, 7 ], [ 36, 5 ] ]
 input: |-
   <?xml version="1.0"?>
   <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0" id="style1">
