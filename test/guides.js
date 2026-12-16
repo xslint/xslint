@@ -14,6 +14,29 @@ const fs = require('fs')
 const ROOT = path.resolve(__dirname, '..')
 
 /**
+ * The nearest directory up from `from` holding `.git`, or `ROOT` where none
+ * does. Stryker copies the tree into a sandbox under it without `.git` and
+ * rewrites `src/` there, so the files a test measures are read here (#1343).
+ * @param {string} from - Directory the search starts at
+ * @return {string} - The checkout the suite was copied from
+ */
+const checkout = function(from) {
+  let found = ROOT
+  if (fs.existsSync(path.join(from, '.git'))) {
+    found = from
+  } else if (path.dirname(from) !== from) {
+    found = checkout(path.dirname(from))
+  }
+  return found
+}
+
+/**
+ * Directory of the checkout itself, whose files no instrumentation touched.
+ * @type {string}
+ */
+const CHECKOUT = checkout(ROOT)
+
+/**
  * A path as a guide spells one: from the repository root, and with the
  * separator a guide writes rather than the one the platform walks in, since the
  * suite runs on Windows as well.
@@ -136,6 +159,6 @@ const globbed = function(row) {
 }
 
 module.exports = {
-  ROOT, NESTED, CAPS, IMPORTED, DOCUMENTS, NEARBY, slashed,
+  ROOT, CHECKOUT, NESTED, CAPS, IMPORTED, DOCUMENTS, NEARBY, slashed,
   worded, indexed, globbed,
 }

@@ -18,6 +18,7 @@
 
 const {GAP, WHITESPACE} = require('../src/tokens')
 const {allFilesFrom, yaml} = require('../src/helpers')
+const {CHECKOUT} = require('./guides')
 const path = require('path')
 const assert = require('assert')
 const fs = require('fs')
@@ -285,7 +286,7 @@ const PLAIN = /^(?:[^\\.[\]*^$]|\\\.)+$/
  * @return {string} - What it holds
  */
 const sourced = function(named) {
-  return fs.readFileSync(path.resolve(__dirname, '..', named), 'utf-8')
+  return fs.readFileSync(path.resolve(CHECKOUT, named), 'utf-8')
 }
 
 /**
