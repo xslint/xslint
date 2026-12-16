@@ -5,6 +5,7 @@
 
 const crypto = require('crypto')
 const path = require('path')
+const url = require('url')
 const {delimited} = require('./fixes')
 const {out} = require('./output')
 const version = require('./version')
@@ -50,6 +51,21 @@ const located = function(file) {
     named = file
   }
   return named.split(path.sep).join('/')
+}
+
+/**
+ * Name a stylesheet by a URI reference, which SARIF requires, where a relative
+ * path gets each segment percent-encoded and an absolute one a file URI.
+ * @param {string} file - Absolute path of the stylesheet
+ * @return {string} - URI reference of the stylesheet
+ */
+const addressed = function(file) {
+  const named = located(file)
+  let uri = named.split('/').map(encodeURIComponent).join('/')
+  if (path.isAbsolute(file) && named === file.split(path.sep).join('/')) {
+    uri = url.pathToFileURL(file).href
+  }
+  return uri
 }
 
 /**
@@ -144,7 +160,7 @@ const sarif = function(defects, overrides = {}) {
         message: {text: defect.message},
         locations: [{
           physicalLocation: {
-            artifactLocation: {uri: located(defect.file)},
+            artifactLocation: {uri: addressed(defect.file)},
             region: {startLine: defect.line, startColumn: defect.pos},
           },
         }],

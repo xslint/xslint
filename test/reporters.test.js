@@ -187,6 +187,30 @@ describe('reporters', function() {
       {startLine: 16, startColumn: 3},
     )
   })
+  it('encodes a hash and a percent in a SARIF file URI', function() {
+    const log = JSON.parse(capture(reporterOf('sarif'), [{
+      ...defect('warning'),
+      file: path.join(process.cwd(), 'xsl', 'lists#2 100%.xsl'),
+    }]))
+    assert.strictEqual(
+      log.runs[0].results[0].locations[0].physicalLocation.artifactLocation.uri,
+      'xsl/lists%232%20100%25.xsl',
+      'left a raw hash, space or percent in the SARIF file URI',
+    )
+  })
+  it('names an out-of-tree SARIF file by a file URI', function() {
+    const log = JSON.parse(capture(reporterOf('sarif'), [{
+      ...defect('warning'),
+      file: path.resolve(path.sep, 'outside dir', 'a#b.xsl'),
+    }]))
+    assert.ok(
+      /^file:\/\/\/.*outside%20dir\/a%23b\.xsl$/.test(
+        log.runs[0].results[0].locations[0].physicalLocation
+          .artifactLocation.uri,
+      ),
+      'did not name an out-of-tree SARIF file by an encoded file URI',
+    )
+  })
   it('derives a SARIF rule from the defect', function() {
     const log = JSON.parse(capture(reporterOf('sarif'), [defect('warning')]))
     assert.equal(log.runs[0].tool.driver.rules[0].id, 'short-names')
