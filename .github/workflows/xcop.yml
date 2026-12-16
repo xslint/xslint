@@ -20,7 +20,7 @@ jobs:
       - run: gem install xcop -v 0.11.3
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 26
       - run: npm install
       - run: npx mocha test/xcop.deep.test.js --timeout 30000 --forbid-pending
       - run: >-
