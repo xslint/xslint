@@ -431,10 +431,7 @@ describe('lint (programmatic API)', function() {
   it('reports a stylesheet without a version under the default preset', function() {
     assert.deepEqual(
       lint(
-        [{
-          file: 'unversioned-k7.xsl',
-          content: '<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform"><xsl:template match="/"/></xsl:stylesheet>',
-        }],
+        [source('unversioned/unversioned-k7.xsl')],
         {},
       ).filter((defect) => defect.name === 'missing-version-in-stylesheet')
         .map((defect) => defect.severity),
