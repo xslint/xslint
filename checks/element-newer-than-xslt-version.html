@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>function-use-in-xslt-1</title>
+  <title>element-newer-than-xslt-version</title>
   <style>
   * { box-sizing: border-box; }
   body {
@@ -106,34 +106,32 @@
   <a class="back" href="../index.html">← all checks</a>
   <div class="meta">
     <span class="severity-error">error</span> <span class="preset-recommended">recommended</span>
-    <code class="xpath">//xsl:function[xslint:version(.) &lt; 2.0]</code>
+    <code class="xpath">//xsl:*[xslint:version(.) &lt; xslint:origin(.)]</code>
   </div>
   <div class="check-content">
-<h1>Function use in a pre-2.0 stylesheet</h1>
-<p><code>xsl:function</code> arrives in XSLT 2.0, so a function standing where the version in
-force is below 2.0 cannot run on the processor that version names. The version
-in force is the nearest <code>version</code> (or <code>xsl:version</code>) declared above it.</p>
-<p>Either replace the function with an <code>xsl:template</code> that has a <code>name</code>, or raise
-the stylesheet to <code>version=&quot;2.0&quot;</code>.</p>
+<h1>Element newer than the XSLT version</h1>
+<p>A stylesheet promises to run on a processor of the version in force, the
+nearest <code>version</code> (or <code>xsl:version</code>) declared above an element. Such a
+processor rejects an XSLT element a later version introduced: XSLT 1.0 has no
+<code>xsl:for-each-group</code> or <code>xsl:function</code>, and XSLT 2.0 has no <code>xsl:iterate</code> or
+<code>xsl:try</code>. Rewrite the element with what the version in force defines, or
+raise that version.</p>
 <p>Incorrect:</p>
-<pre><code class="language-xsl">&lt;xsl:stylesheet xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot; version=&quot;1.0&quot;&gt;
-  &lt;xsl:function name=&quot;my:foo&quot;&gt;
-    &lt;!-- body logic --&gt;
-  &lt;/xsl:function&gt;
-&lt;/xsl:stylesheet&gt;
-</code></pre>
-<p>Correct:</p>
-<pre><code class="language-xsl">&lt;xsl:stylesheet xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot; version=&quot;1.0&quot;&gt;
-  &lt;xsl:template name=&quot;foo&quot;&gt;
-    &lt;!-- body logic --&gt;
+<pre><code class="language-xsl">&lt;xsl:stylesheet xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot; version=&quot;2.0&quot;&gt;
+  &lt;xsl:template match=&quot;/objects&quot;&gt;
+    &lt;xsl:iterate select=&quot;*&quot;&gt;
+      &lt;xsl:copy-of select=&quot;.&quot;/&gt;
+    &lt;/xsl:iterate&gt;
   &lt;/xsl:template&gt;
 &lt;/xsl:stylesheet&gt;
 </code></pre>
-<p>or:</p>
+<p>Correct:</p>
 <pre><code class="language-xsl">&lt;xsl:stylesheet xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot; version=&quot;2.0&quot;&gt;
-  &lt;xsl:function name=&quot;my:foo&quot;&gt;
-    &lt;!-- body logic --&gt;
-  &lt;/xsl:function&gt;
+  &lt;xsl:template match=&quot;/objects&quot;&gt;
+    &lt;xsl:for-each select=&quot;*&quot;&gt;
+      &lt;xsl:copy-of select=&quot;.&quot;/&gt;
+    &lt;/xsl:for-each&gt;
+  &lt;/xsl:template&gt;
 &lt;/xsl:stylesheet&gt;
 </code></pre>
 

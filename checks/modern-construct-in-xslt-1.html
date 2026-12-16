@@ -106,36 +106,32 @@
   <a class="back" href="../index.html">← all checks</a>
   <div class="meta">
     <span class="severity-error">error</span> <span class="preset-recommended">recommended</span>
-    <code class="xpath">//(xsl:for-each-group | xsl:sequence | xsl:analyze-string | xsl:next-match | xsl:perform-sort | xsl:namespace | xsl:character-map | xsl:result-document | xsl:import-schema | xsl:*[(@as or @_as) and not(self::xsl:function)])[xslint:version(.) &lt; 2.0]</code>
+    <code class="xpath">//(xsl:param | xsl:template | xsl:variable | xsl:with-param)[(@as or @_as) and xslint:version(.) &lt; 2.0]</code>
   </div>
   <div class="check-content">
 <h1>Modern construct in a 1.0 stylesheet</h1>
 <p>A stylesheet whose version in force is below 2.0 promises to run on an XSLT 1.0
-processor, which rejects the instructions XSLT 2.0 added. Rewrite the construct
-with its 1.0 equivalent (a Muenchian key for <code>xsl:for-each-group</code>, a named
-template for <code>xsl:sequence</code>), or raise the version to 2.0.</p>
+processor, which rejects the <code>as</code> attribute XSLT 2.0 added to declare a type.
+Drop the type from the variable, parameter or template, or raise the version
+to 2.0.</p>
 <p>Incorrect:</p>
 <pre><code class="language-xsl">&lt;xsl:stylesheet xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot; version=&quot;1.0&quot;&gt;
   &lt;xsl:template match=&quot;/objects&quot;&gt;
-    &lt;xsl:for-each-group select=&quot;*&quot; group-by=&quot;@key&quot;&gt;
-      &lt;xsl:sequence select=&quot;current-group()&quot;/&gt;
-    &lt;/xsl:for-each-group&gt;
+    &lt;xsl:variable name=&quot;items&quot; as=&quot;node()*&quot; select=&quot;*&quot;/&gt;
+    &lt;xsl:copy-of select=&quot;$items&quot;/&gt;
   &lt;/xsl:template&gt;
 &lt;/xsl:stylesheet&gt;
 </code></pre>
 <p>Correct:</p>
-<pre><code class="language-xsl">&lt;xsl:stylesheet xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot; version=&quot;2.0&quot;&gt;
+<pre><code class="language-xsl">&lt;xsl:stylesheet xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot; version=&quot;1.0&quot;&gt;
   &lt;xsl:template match=&quot;/objects&quot;&gt;
-    &lt;xsl:for-each-group select=&quot;*&quot; group-by=&quot;@key&quot;&gt;
-      &lt;xsl:sequence select=&quot;current-group()&quot;/&gt;
-    &lt;/xsl:for-each-group&gt;
+    &lt;xsl:variable name=&quot;items&quot; select=&quot;*&quot;/&gt;
+    &lt;xsl:copy-of select=&quot;$items&quot;/&gt;
   &lt;/xsl:template&gt;
 &lt;/xsl:stylesheet&gt;
 </code></pre>
-<p>The check covers <code>xsl:for-each-group</code>, <code>xsl:sequence</code>, <code>xsl:analyze-string</code>,
-<code>xsl:next-match</code>, <code>xsl:perform-sort</code>, <code>xsl:namespace</code>, <code>xsl:character-map</code>,
-<code>xsl:result-document</code>, <code>xsl:import-schema</code>, and an <code>as</code> attribute on any XSLT
-element but <code>xsl:function</code>.</p>
+<p>The check covers an <code>as</code> attribute on <code>xsl:param</code>, <code>xsl:template</code>,
+<code>xsl:variable</code> and <code>xsl:with-param</code>.</p>
 
   </div>
 </body>
