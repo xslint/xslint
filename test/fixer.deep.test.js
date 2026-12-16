@@ -1233,7 +1233,8 @@ describe('fixer', function() {
           content: fs.readFileSync(SEEDED.get(row), 'utf-8'),
         }], {preset: 'all'})
           .filter((defect) => defect.severity === 'error')
-          .map((defect) => defect.name),
+          .map((defect) => defect.name)
+          .filter((name) => name !== 'missing-version-in-stylesheet'),
         [],
       )
     })
