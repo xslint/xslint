@@ -57,6 +57,8 @@ const {lintByVariable, names: variableChecks} =
   require('./linters/variable-linter')
 const {lintByTemplate, names: templateChecks} =
   require('./linters/template-linter')
+const {lintByFunction, names: functionChecks} =
+  require('./linters/function-linter')
 const {lintByRootTemplate, names: rootTemplateChecks} =
   require('./linters/root-template-linter')
 const {lintByNodeSet, names: nodeSetChecks} =
@@ -109,6 +111,7 @@ const LINTERS = [
   {run: lintByAttribute, checks: attributeChecks},
   {run: lintByVariable, checks: variableChecks},
   {run: lintByTemplate, checks: templateChecks},
+  {run: lintByFunction, checks: functionChecks},
   {run: lintByRootTemplate, checks: rootTemplateChecks},
 ]
 

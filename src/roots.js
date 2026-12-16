@@ -17,6 +17,7 @@
 
 const {expressionsOf, whole} = require('./attributes')
 const {attributeOf} = require('./expressions')
+const {conditional} = require('./conditions')
 const {superseded} = require('./import-graph')
 const {gathered, isValid, parseOf, tokensOf} = require('./syntax')
 const {GAP, TOKENS, TRIVIA} = require('./tokens')
@@ -297,8 +298,36 @@ const wholeOf = function(corpus, imports) {
     .filter((tree) => !tree.some((one) => leaky.has(one)))
 }
 
+/**
+ * The modules of a tree a processor surely compiles: its entry, and each
+ * module it pulls in along a way where no `xsl:import`, `xsl:include` or
+ * module root carries a `use-when` a processor may honour.
+ * @param {string} entry - The entry point of the tree
+ * @param {Map.<string, Array.<{node: Element, to: string}>>} pulls - What each
+ *  module pulls in that the corpus holds
+ * @param {Map.<string, Document>} documents - Each module by path
+ * @return {Set.<string>} - The modules surely compiled
+ */
+const surely = function(entry, pulls, documents) {
+  const sure = new Set([entry])
+  const queue = [entry]
+  while (queue.length > 0) {
+    const one = queue.shift()
+    if (!conditional(documents.get(one).documentElement)) {
+      for (const {node, to} of pulls.get(one) ?? []) {
+        if (!sure.has(to) && !conditional(node)) {
+          sure.add(to)
+          queue.push(to)
+        }
+      }
+    }
+  }
+  return sure
+}
+
 module.exports = {
   entries,
   roots,
+  surely,
   wholeOf,
 }

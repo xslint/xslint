@@ -19,8 +19,8 @@ src/index.mjs             CLI entry (commander.js, ESM)
     src/linters/, document — (corpus, suppressions) => defects:
       xpath-linter.js            declarative checks/xpath/*.yaml (per file)
       corpus-linter.js           declarative checks/corpus/*.yaml (cross file)
-      namespace, result-namespace, import, output, parameter, element,
-      attribute, variable, template, root-template — the DOM, not an expression
+      namespace, result-namespace, import, output, parameter, element, attribute,
+      variable, template, function, root-template — the DOM, not an expression
     src/linters/, expression — (expressions, suppressions) => defects:
       *-linter.js                code-based checks/format/*.yaml (one construct each)
 ```
@@ -247,7 +247,7 @@ left-most, then the wider, wins, and the other waits for the next run.
 | `src/linters/root-template-linter.js` | `template-writes-nothing` and `output-method-xml` |
 | `src/linters/output-linter.js` | `not-using-output`, asked of the import tree and reported on the entry point |
 | `src/linters/entry-linter.js` | `unreachable-module`, asked only under `entry:`, folding in the name errors of the module |
-| `src/linters/bare-name-linter.js` | `confusing-variable-and-node` |
+| `src/calls.js` | `called`, `answering` and `expanded`: the calls an expression makes and the calls a stylesheet function answers to |
 | `src/linters/variable-linter.js` | `undefined-variable` and `duplicate-global-binding`, judged over an entry point's whole import tree |
 | `src/linters/*-linter.js` | Code-based `checks/format/*.yaml`, one construct each |
 | `src/checks.js` | `metaOf`, `suppressed`, `defect`, `rawly` for code-based linters |
@@ -256,10 +256,10 @@ left-most, then the wider, wins, and the other waits for the next run.
 | `src/predicates.js` | `predicateOf`: a served predicate answered off the walk, or nothing |
 | `src/attributes.js` | `expressionsOf`, `PATTERNS`, and `whole` |
 | `src/xsl-version.js` | `versionOf`, `numbered`, `originOf` and `since`; `ELEMENTS`, `CONTENT`, `LITERALS`, `SHARED` and `FUNCTIONS`, what each version defines, read through `rowsOf`, `accepts`, `required` and `admits` |
-| `src/conditions.js` | `excluded`, `conditional` and `plainly`: whether a `use-when` drops an element surely, may, or may on a processor before 3.0 |
+| `src/conditions.js` | `excluded`, `conditional`, `doubtful` and `plainly`: whether a `use-when` drops an element surely, may, or may on a processor before 3.0, and whether one holding it up to the root may |
 | `src/tree.js` | One walk per document: `walked`, `named`, `attributed`, `ranked`, `holding` |
 | `src/literals.js` | `spelled`, `extensionsOf`, `documentary`, `literal` and `carried`: how a prefix list is spelled and read, which elements are data no processor instantiates, which copy the namespaces in scope into the output, and whether any does unexcluded |
-| `src/roots.js` | `roots`, `entries` and `wholeOf`: the root templates, the modules a transformation starts at through what they pull in, and the whole tree each one reaches |
+| `src/roots.js` | `roots`, `entries`, `wholeOf` and `surely`: the root templates, the modules a transformation starts at through what they pull in, the whole tree each one reaches, and the modules of it surely compiled |
 | `src/comparisons.js` | `comparedToZero`: a call compared with `0` or `1` |
 | `src/booleans.js` | `coerced` and `unwrapped`: where only an effective boolean value is taken |
 | `src/expressions.js` | `enclosed`, `staticOf`, `saidOf`, `attributeOf`, `nameOf`, `resolvable` |

@@ -154,6 +154,12 @@ publication date only; detailed notes begin with the Unreleased section.
   entry reaches, a tree reaching past the linted files, a call a `use-when`
   may drop, and a call inside top-level data such as a documentation block. It
   reports 27 calls in TEI and 3 in DocBook-XSL, each one Saxon refuses (#208).
+- Add the `unimported-function-call` check (error): a call to a function a
+  module of the linted files declares, made from a stylesheet none of whose
+  modules do. That is static error `XPST0017`. A function declared nowhere in
+  the linted files is an extension or a host's and stays silent, as does a
+  library no entry reaches, a tree reaching past the linted files, and a call a
+  `use-when` may drop. It reports 25 calls in TEI and 2 in DITA-OT (#208).
 - Add the `undefined-template-parameter` check (error): an `xsl:with-param`
   of an `xsl:call-template` naming no `xsl:param` of the template it calls.
   From XSLT 2.0 that is static error `XTSE0680`, and in 3.0 a tunnel

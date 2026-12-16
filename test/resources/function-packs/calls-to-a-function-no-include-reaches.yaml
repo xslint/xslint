@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: unimported-function-call
+found:
+  amount: 4
+  positions: [ [ 0, 4, 18 ], [ 0, 5, 37 ], [ 0, 6, 27 ], [ 0, 6, 36 ] ]
+  fixes: [ null, null, null, null ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:my" version="2.0">
+      <xsl:template match="/">
+        <out value="{my:twice(1)}"/>
+        <xsl:value-of select="count((1, my:twice(2), 3))"/>
+        <xsl:value-of select="my:twice(my:twice(3))"/>
+      </xsl:template>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:my" version="2.0">
+      <xsl:function name="my:twice">
+        <xsl:param name="n"/>
+        <xsl:sequence select="$n * 2"/>
+      </xsl:function>
+    </xsl:stylesheet>
