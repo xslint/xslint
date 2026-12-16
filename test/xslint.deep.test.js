@@ -568,6 +568,14 @@ describe('xslint', function() {
     ])
     assert.equal(status, 0)
   })
+  it('should refuse a max-warnings value that is not an integer', function() {
+    const status = xslintStatus([
+      '--preset', 'all',
+      'test/resources/stylesheets/xsl-with-some-violations.xsl',
+      '--max-warnings=ten',
+    ])
+    assert.notEqual(status, 0, 'the run passed with a bad max-warnings value')
+  })
   it('should exit one when an error is found', function() {
     const status = xslintStatus([
       '--preset', 'all',

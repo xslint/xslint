@@ -6,6 +6,7 @@
 const {enclosed} = require('./expressions')
 const {XSLT, versionOf} = require('./xsl-version')
 const {walked} = require('./tree')
+const {instructed} = require('./literals')
 
 /**
  * Attributes that hold an XPath expression or a pattern — every place a
@@ -102,12 +103,14 @@ const TEMPLATES = new Map(Object.entries({
 /**
  * Whether the attribute's braces enclose expressions: any attribute of a
  * literal result element, a shadow attribute or a foreign one, and on an XSLT
- * element a plain attribute only where `TEMPLATES` names it.
+ * element a plain attribute only where `TEMPLATES` names it. An extension
+ * instruction keeps the XPath attributes `NAMED` lists out (#1318).
  * @param {Node} attribute - The attribute node
  * @return {boolean} - True when its value is an attribute value template
  */
 const templated = function(attribute) {
-  let taken = true
+  let taken = !(NAMED.has(attribute.nodeName) &&
+    !attribute.namespaceURI && instructed(attribute.ownerElement))
   if (attribute.ownerElement.namespaceURI === XSLT &&
     !attribute.namespaceURI && !attribute.nodeName.startsWith('_')) {
     taken = Boolean(
@@ -199,7 +202,9 @@ const overruled = function(attribute) {
 const wholly = function(attribute) {
   return (NAMED.has(attribute.nodeName) &&
     attribute.ownerElement.namespaceURI === XSLT) ||
-    (NAMED.has(attribute.localName) && attribute.namespaceURI === XSLT)
+    (NAMED.has(attribute.localName) && attribute.namespaceURI === XSLT) ||
+    (NAMED.has(attribute.nodeName) && !attribute.namespaceURI &&
+      instructed(attribute.ownerElement))
 }
 
 /**

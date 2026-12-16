@@ -19,6 +19,8 @@ max-warnings: 10                        # default for --max-warnings
 log-level: info                         # default for --log-level
 quiet: false                            # default for --quiet
 baseline: xslint-baseline.json          # default for --baseline
+entry:
+  - "src/main.xsl"                      # stylesheets a build runs, default for --entry
 public:
   - "logoPicture"                       # names called from outside the corpus
   - "tei:*"
@@ -47,6 +49,11 @@ public:
   An entry no check name holds stops the run, naming that entry.
 - **`max-warnings`**, **`log-level`**, and **`quiet`** set the defaults for the
   matching command-line flags.
+- **`entry`** lists globs, relative to this file, of the stylesheets a build
+  runs. Once given, `unreachable-module` reports each module no entry point
+  reaches through `xsl:import` or `xsl:include`, and the `undefined-variable`
+  and `broken-href` errors inside it fold into that report. Without it every
+  stylesheet is an entry point. Passing `--entry` replaces it.
 - **`public`** lists globs over the names of templates, functions and global
   variables a downstream project calls or overrides. The checks that report
   dead code count each name a glob matches as used, along with what it calls.
@@ -57,7 +64,7 @@ public:
 
 Unknown top-level keys, rule names that match no check, options a check does
 not take or given to a glob, and values of the wrong type (a non-numeric
-`max-warnings`, a non-list `exclude`, `only` or `public`, a non-boolean `quiet`, a
+`max-warnings`, a non-list `exclude`, `only`, `entry` or `public`, a non-boolean `quiet`, a
 non-string `log-level`, `preset`, or `baseline`) are reported and ignored, so
 typos do not pass silently. A preset that does not exist, or an
 `only` entry no check name holds, fails the run instead, before a file is read,

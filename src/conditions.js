@@ -43,12 +43,13 @@ const falsy = function(condition) {
 /**
  * The `use-when` an element carries, plain and shadowed: an XSLT element
  * spells it unprefixed, any other element under the XSLT namespace (#1048).
+ * Only an XSLT element has a shadow one (#1117).
  * @param {Element} element - The element to read
  * @return {{plain: string, shadowed: string}} - Both spellings, empty if absent
  */
 const spellings = function(element) {
   let plain = element.getAttributeNS(XSLT, 'use-when')
-  let shadowed = element.getAttributeNS(XSLT, '_use-when')
+  let shadowed = ''
   if (element.namespaceURI === XSLT) {
     plain = element.getAttribute('use-when')
     shadowed = element.getAttribute('_use-when')

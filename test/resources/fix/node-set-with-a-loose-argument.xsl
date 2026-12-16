@@ -10,6 +10,7 @@
       <widget name="{exsl:node-set($x | $y)/name}"/>
     </xsl:if>
     <xsl:value-of select="exsl:node-set(alpha/beta)[1]"/>
+    <xsl:value-of select="exsl:node-set(ancestor::section)[1]/@id"/>
     <xsl:value-of select="exsl:node-set($x | $y)"/>
   </xsl:template>
 </xsl:stylesheet>

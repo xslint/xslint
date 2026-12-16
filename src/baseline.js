@@ -65,6 +65,10 @@ const tallied = function(reported, base) {
  * @return {object} - The same content
  */
 const counted = function(baseline, file) {
+  const mapping = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)
+  if (!mapping(baseline) || !Object.values(baseline).every(mapping)) {
+    throw new Error(`Baseline file ${file} must map each path to counts by check`)
+  }
   for (const checks of Object.values(baseline)) {
     for (const count of Object.values(checks)) {
       if (!Number.isInteger(count)) {

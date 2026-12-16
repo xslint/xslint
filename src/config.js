@@ -27,7 +27,7 @@ const SEVERITIES = ['off', 'warning', 'error']
  */
 const KEYS = [
   'rules', 'exclude', 'only', 'preset', 'max-warnings', 'log-level', 'quiet',
-  'baseline', 'public',
+  'baseline', 'entry', 'public',
 ]
 
 /**
@@ -92,8 +92,10 @@ const mapping = function(value) {
  * holding the wrong type as a problem rather than dropping them silently, for
  * the caller to print or show where it will (#1128, #1172).
  * @param {object|null} raw - Parsed YAML, or null when there is no file
- * @return {object} - The rules, options, exclusions, choice, preset, limits,
- *  baseline, public globs as `exposed`, and problems
+ * @return {{rules: object, options: object, exclude: Array, only: Array,
+ *  entry: Array, preset: ?string, maxWarnings: ?number, logLevel: ?string,
+ *  quiet: ?boolean, baseline: ?string, exposed: Array, problems: Array}} -
+ *  Configuration, with the `public` globs as `exposed`
  */
 const normalized = function(raw) {
   const problems = Object.keys(raw || {})
@@ -101,7 +103,10 @@ const normalized = function(raw) {
     .map((key) => `Unknown key '${key}' in ${NAME}`)
   const rules = {}
   const options = {}
-  for (const [name, given] of Object.entries(raw && raw.rules || {})) {
+  const graded = typed(
+    raw, 'rules', mapping, 'a mapping of rule names', {}, problems,
+  )
+  for (const [name, given] of Object.entries(graded)) {
     const [severity, ...rest] = [given].flat()
     if (!SEVERITIES.includes(severity)) {
       problems.push(
@@ -154,6 +159,11 @@ const normalized = function(raw) {
     quiet: typed(
       raw, 'quiet', (val) => typeof val === 'boolean', 'a boolean', null,
       problems,
+    ),
+    entry: typed(
+      raw, 'entry',
+      (val) => Array.isArray(val) && val.every((it) => typeof it === 'string'),
+      'a list of strings', [], problems,
     ),
     baseline: typed(
       raw, 'baseline', (val) => typeof val === 'string', 'a string', null,

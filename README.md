@@ -206,12 +206,16 @@ rules:
   unabbreviated-axis: [warning, {prefer: {parent: verbose}}]
 exclude:
   - "test/**"
+entry:
+  - "src/main.xsl"
 public:
   - "logoPicture"
 ```
 
-A rule takes options beside its severity, in ESLint's shape, and `public` lists
-the names a downstream project calls, which the dead-code checks leave alone. The
+Name the stylesheets a build runs under `entry:` (or `--entry`), and a module
+no entry point imports or includes is reported as dead, not as broken.
+`public` lists the names a downstream project calls, which the dead-code checks
+leave alone. A rule takes options beside its severity, in ESLint's shape. The
 [configuration guide][configuration] explains every key.
 
 ## Inline suppression

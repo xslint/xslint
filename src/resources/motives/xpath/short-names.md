@@ -7,19 +7,23 @@ the declaration to learn what it is for.
 Incorrect:
 
 ```xsl
-<xsl:template name="indent">
-  <xsl:param name="d" as="xs:integer"/>
-  <xsl:value-of select="string-join((for $i in 1 to $d return '  '), '')"/>
-</xsl:template>
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:my="urn:my" version="3.0">
+  <xsl:template name="indent">
+    <xsl:param name="d" as="xs:integer"/>
+    <xsl:value-of select="string-join((for $i in 1 to $d return '  '), '')"/>
+  </xsl:template>
+</xsl:stylesheet>
 ```
 
 Correct:
 
 ```xsl
-<xsl:template name="indent">
-  <xsl:param name="depth" as="xs:integer"/>
-  <xsl:value-of select="string-join((for $i in 1 to $depth return '  '), '')"/>
-</xsl:template>
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:my="urn:my" version="3.0">
+  <xsl:template name="indent">
+    <xsl:param name="depth" as="xs:integer"/>
+    <xsl:value-of select="string-join((for $i in 1 to $depth return '  '), '')"/>
+  </xsl:template>
+</xsl:stylesheet>
 ```
 
 The check covers `xsl:variable`, `xsl:param`, `xsl:template`, and
