@@ -170,4 +170,20 @@ describe('attributes', function() {
       'cannot read a text value template a 3.0 processor expands below 3.0',
     )
   })
+  it('reads the select of an extension instruction whole', function() {
+    assert.deepEqual(
+      expressionsOf(xml.parsedFromString(
+        [
+          '<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform"',
+          ' xmlns:func="http://exslt.org/functions"',
+          ' extension-element-prefixes="func" version="1.0">',
+          '<func:function name="f">',
+          '<func:result select="concat(\'{\', 1)"/>',
+          '</func:function></xsl:stylesheet>',
+        ].join(''),
+      )).map((found) => [found.start, found.expression]),
+      [[0, 'concat(\'{\', 1)']],
+      'cannot read an extension select as an expression',
+    )
+  })
 })
