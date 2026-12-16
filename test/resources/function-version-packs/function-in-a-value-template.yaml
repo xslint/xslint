@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: function-newer-than-xslt-version
+# An attribute value template and a pattern compile like any expression, and
+# a 3.0 template version over a 2.0 root opens the 3.0 library below it.
+found:
+  amount: 2
+  positions: [ [ 3, 29 ], [ 4, 33 ] ]
+  fixes: [ null, null ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="2.0" id="s">
+    <xsl:template match="item[has-children()]">
+      <out name="{generate-id()}-{format-integer(1, 'w')}"/>
+    </xsl:template>
+    <xsl:template match="part" version="3.0">
+      <xsl:value-of select="serialize(.)"/>
+    </xsl:template>
+  </xsl:stylesheet>
