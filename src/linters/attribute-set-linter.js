@@ -19,7 +19,7 @@ const {attributed, named} = require('../tree')
 const {metaOf, suppressed} = require('../checks')
 const {documentary} = require('../literals')
 const {GAP} = require('../tokens')
-const {XSLT} = require('../xsl-version')
+const {MODERN, XSLT, since, versionOf} = require('../xsl-version')
 const {logger} = require('../logger')
 const path = require('path')
 
@@ -126,7 +126,9 @@ const treesOf = function(corpus, imports) {
 
 /**
  * Whether an element names an attribute set some tree surely compiling it
- * lacks, while every name it holds can be read off it statically.
+ * lacks, while every name it holds can be read off it statically. XSLT 1.0
+ * defines no error for a name no attribute set declares, so an element
+ * processed below 2.0 is passed over.
  * @param {Element} element - A user of attribute sets
  * @param {Array.<Set.<string>>} known - The attribute sets of each tree
  *  compiling it
@@ -134,7 +136,8 @@ const treesOf = function(corpus, imports) {
  */
 const unmatched = function(element, known) {
   const used = usedBy(element)
-  return used.length > 0 && !documentary(element) && !doubtful(element) &&
+  return used.length > 0 && since(versionOf(element), MODERN) &&
+    !documentary(element) && !doubtful(element) &&
     used.every((word) => resolvable(element, word)) &&
     known.some(
       (tree) => used.some((word) => !tree.has(expandedOf(element, word))),

@@ -330,7 +330,7 @@ const surely = function(entry, pulls, documents) {
 /**
  * Whether a processor may leave the element out: it, or an element holding it
  * up to its module's root, carries a `use-when` a processor may honour.
- * @param {Element} element - An `xsl:call-template` or one of its parameters
+ * @param {Element} element - Any element of a stylesheet
  * @return {boolean} - True when whether it is compiled is not ours to say
  */
 const doubtful = function(element) {

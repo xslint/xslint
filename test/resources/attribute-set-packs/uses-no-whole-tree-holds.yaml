@@ -33,6 +33,7 @@ inputs:
   - |-
     <?xml version="1.0"?>
     <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:param name="run" static="yes" select="'dynamic'"/>
       <xsl:attribute-set _name="{$run}"/>
       <xsl:template match="/">
         <xsl:element name="x" use-attribute-sets="dynamic"/>

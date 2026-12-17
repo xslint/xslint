@@ -4,13 +4,15 @@
 pack: undefined-attribute-set
 found:
   amount: 1
-  positions: [ [ 0, 6, 5 ] ]
+  positions: [ [ 0, 8, 5 ] ]
   fixes: [ null ]
 inputs:
   - |-
     <?xml version="1.0"?>
     <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:import href="file3.xsl"/>
       <xsl:include href="file1.xsl"/>
+      <xsl:attribute-set name="outer"/>
       <xsl:template match="/">
         <xsl:element name="x" use-attribute-sets="declared"/>
         <xsl:element name="x" use-attribute-sets="missing"/>
@@ -21,10 +23,17 @@ inputs:
     <?xml version="1.0"?>
     <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
       <xsl:attribute-set name="declared"/>
-      <xsl:attribute-set name="layered"/>
     </xsl:stylesheet>
   - |-
     <?xml version="1.0"?>
     <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
       <xsl:attribute-set name="loose" use-attribute-sets="nowhere"/>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:attribute-set name="layered" use-attribute-sets="outer"/>
+      <xsl:template name="lower">
+        <xsl:element name="x" use-attribute-sets="outer"/>
+      </xsl:template>
     </xsl:stylesheet>

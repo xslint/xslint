@@ -169,11 +169,12 @@ publication date only; detailed notes begin with the Unreleased section.
   reports 27 calls in TEI and 3 in DocBook-XSL, each one Saxon refuses (#208).
 - Add the `undefined-attribute-set` check (error): a `use-attribute-sets`
   naming an `xsl:attribute-set` no module of its stylesheet declares, static
-  error `XTSE0710`. It reads `xsl:element`, `xsl:copy`, `xsl:attribute-set`
-  and the `xsl:use-attribute-sets` of a literal result element, compares
-  expanded names, and judges each entry stylesheet's whole tree like
-  `undefined-named-template`. It draws nothing over TEI, DocBook-XSL and
-  DITA-OT (#208).
+  error `XTSE0710` from XSLT 2.0. XSLT 1.0 defines no such error, so the
+  check leaves an element processed below 2.0 alone. It reads `xsl:element`,
+  `xsl:copy`, `xsl:attribute-set` and the `xsl:use-attribute-sets` of a
+  literal result element, compares expanded names, and judges each entry
+  stylesheet's whole tree like `undefined-named-template`. It draws nothing
+  over TEI, DocBook-XSL and DITA-OT (#208).
 - Add the `undefined-template-parameter` check (error): an `xsl:with-param`
   of an `xsl:call-template` naming no `xsl:param` of the template it calls.
   From XSLT 2.0 that is static error `XTSE0680`, and in 3.0 a tunnel
