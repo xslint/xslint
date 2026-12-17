@@ -9,6 +9,13 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Add the `public:` key in `.xslint.yml`, a list of globs over the names of
+  templates, functions and global variables that a downstream project calls.
+  `unused-named-template`, `unused-function`, `unreachable-function` and
+  `unused-variable` count each name a glob matches as used, along with what it
+  calls. A glob reads a name as the declaring stylesheet spells it, prefix
+  included. A run that walked a directory names each glob that matches nothing
+  (#1158).
 - Add the `entry:` key in `.xslint.yml` and the `--entry` flag, which
   overrides it. Each takes globs naming the stylesheets a build runs. Once
   entry points are given, the new `unreachable-module` check (warning) reports

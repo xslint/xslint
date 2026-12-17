@@ -5,13 +5,15 @@ pack: unused-variable
 options:
   public: [ "title" ]
 found:
-  amount: 1
-  positions: [ [ 0, 4, 3 ] ]
+  amount: 2
+  positions: [ [ 0, 4, 3 ], [ 0, 6, 5 ] ]
 inputs:
   - |-
     <?xml version="1.0"?>
     <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">
       <xsl:variable name="title"/>
       <xsl:variable name="other"/>
-      <xsl:template match="/"/>
+      <xsl:template match="/">
+        <xsl:variable name="title"/>
+      </xsl:template>
     </xsl:stylesheet>

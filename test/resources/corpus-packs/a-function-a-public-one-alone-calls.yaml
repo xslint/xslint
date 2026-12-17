@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: unreachable-function
+options:
+  public: [ "f:api" ]
+found:
+  amount: 2
+  positions: [ [ 12, 3 ], [ 3, 3, unused-function ] ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:f="urn:f" version="2.0">
+    <xsl:function name="f:orphan">
+      <xsl:sequence select="f:api(), f:lost()"/>
+    </xsl:function>
+    <xsl:function name="f:api">
+      <xsl:sequence select="f:inner()"/>
+    </xsl:function>
+    <xsl:function name="f:inner">
+      <xsl:sequence select="1"/>
+    </xsl:function>
+    <xsl:function name="f:lost">
+      <xsl:sequence select="2"/>
+    </xsl:function>
+    <xsl:template match="/"/>
+  </xsl:stylesheet>

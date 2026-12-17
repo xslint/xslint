@@ -210,13 +210,13 @@ The nightly `corpora` budgets, read off the wall clock, are the only timing.
 - `--preset` (or `preset:`) is `recommended` unless `all`. `--only` replaces it,
   a re-grade naming a check exactly adds to it, and `off` outranks both.
 - `.xslint.yml`, found by walking up or named by `--config`, turns checks `off`,
-  re-grades severity, excludes globs, and defaults `max-warnings`, `log-level`,
-  `quiet`, `baseline` and `entry`. A rule naming a check exactly may give it the
-  options its YAML declares under `options:`, as `[severity, options]`. Flags
-  override the file, which overrides the defaults. Unknown keys, options a check
-  does not declare, and patterns matching nothing are reported. A `dir/**`
-  exclusion is not walked at all, nor is what the project's `.gitignore` files
-  name, unless git's index holds the path.
+  re-grades severity, excludes globs, keeps dead-code checks off `public` names,
+  and defaults `max-warnings`, `log-level`, `quiet`, `baseline` and `entry`. A
+  rule naming a check exactly may give it the `options:` its YAML declares, as
+  `[severity, options]`. Flags override the file, which overrides the defaults.
+  Unknown keys, options a check does not declare, and patterns matching nothing
+  are reported. A `dir/**` exclusion is not walked at all, nor is what the
+  project's `.gitignore` files name, unless git's index holds the path.
 - Comments `xslint-disable-next-line`, `xslint-disable-line` and
   `xslint-disable-file` take optional rule names; an unused one is reported.
 

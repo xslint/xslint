@@ -33,7 +33,9 @@ const {
   validate: validateXpaths, names: xpathValidatorChecks,
 } = require('./validators/xpath-validator')
 const {lintByXpath, names: xpathChecks} = require('./linters/xpath-linter')
-const {lintByCorpus, names: corpusChecks} = require('./linters/corpus-linter')
+const {
+  lintByCorpus, names: corpusChecks, unexposed,
+} = require('./linters/corpus-linter')
 const {lintByAxis, names: axisChecks} = require('./linters/xpath-axis-linter')
 const {lintByNamespaceAxis, names: namespaceAxisChecks} =
   require('./linters/using-namespace-axis-linter')
@@ -425,12 +427,13 @@ const pruned = function(dir, patterns, base) {
 /**
  * What a walk reached: the exclusions met at the two doors it asks, whether
  * to leave a directory unopened and whether to drop a file it handed back,
- * so `unreached` names the ones met at neither (#951), and `unmatched` the
- * entry globs none of the stylesheets it kept matches (#1157).
+ * so `unreached` names the ones met at neither (#951), `unmatched` the
+ * entry globs none of the stylesheets it kept matches (#1157), and `walked`
+ * whether a directory was opened at all (#1158).
  * @param {Array.<string>} patterns - Exclusion globs from the configuration
  * @param {string} base - Directory the globs resolve against
  * @return {object} - `walking()`, `directory(dir)`, `file(file)`,
- *  `unreached()` and `unmatched(globs, files)`
+ *  `unreached()`, `unmatched(globs, files)` and `walked()`
  */
 const reaching = function(patterns, base) {
   const met = new Set()
@@ -473,6 +476,7 @@ const reaching = function(patterns, base) {
         (glob) => !files.some((file) => excluded(file, [glob], base)),
       ),
     ),
+    walked: () => walked,
   }
 }
 
@@ -540,13 +544,13 @@ const ranked = function(one, two) {
  *  absent: Set}>} sources - Raw stylesheets, what their parameter entities
  *  name, and the hrefs no file stands behind, read by the caller (#1010, #209)
  * @param {{suppress: Array, overrides: object, only: Array, preset: string,
- *  options: object, entry: Array, base: string, exposed: Array}} settings -
- *  Skips, re-grades, choices, preset, options, entry and public globs
+ *  options: object, entry: Array, base: string, exposed: Array, walked:
+ *  boolean}} settings - What to run, and whether a walk found the sources
  * @return {Array.<object>} - The defects that survive suppression
  */
 const lint = function(sources, {
   suppress = [], overrides = {}, only = [], preset = PRESET, options = {},
-  entry = [], base = process.cwd(), exposed = [],
+  entry = [], base = process.cwd(), exposed = [], walked = false,
 } = {}) {
   const chosen = chosenOf(only, presetted(preset), Object.keys(overrides))
   const suppressions = [
@@ -565,6 +569,14 @@ const lint = function(sources, {
       .map(({file}) => path.normalize(file)),
   )
   const dead = unreached(corpus, starting)
+  if (walked) {
+    unexposed(corpus, exposed).forEach((glob) => logger.warn(
+      [
+        `Public name '${glob}' in configuration matched no template,`,
+        'function or global variable the run reads',
+      ].join(' '),
+    ))
+  }
   const defects = [
     ...malformed,
     ...invalid,
@@ -625,8 +637,8 @@ const lint = function(sources, {
  *  over the file
  * @param {string} from - Directory a relative baseline flag resolves against
  * @return {object} - Settings: `suppress`, `overrides`, `options`, `only`,
- *  `preset`, `excluded`, `exclude`, `entry`, `base`, `file`, `baseline`,
- *  and `problems`
+ *  `preset`, `excluded`, `exclude`, `entry`, `exposed`, `base`, `file`,
+ *  `baseline`, and `problems`
  */
 const settingsFrom = function(config, flags, from) {
   const preset = flags.preset ?? config.preset ?? PRESET
@@ -710,8 +722,8 @@ const settingsFrom = function(config, flags, from) {
  *  suppress: Array.<string>, baseline: string}} flags - What the caller says
  *  over the file
  * @return {object} - Settings: `suppress`, `overrides`, `options`, `only`,
- *  `preset`, `excluded`, `exclude`, `entry`, `base`, `file`, `baseline`,
- *  and `problems`
+ *  `preset`, `excluded`, `exclude`, `entry`, `exposed`, `base`, `file`,
+ *  `baseline`, and `problems`
  * @throws {Error} - On a preset naming no check list, a choice naming no
  *  check, or a file no YAML parser reads, as the command line fails on each
  *  before it lints
@@ -732,8 +744,9 @@ const settingsOf = function(from, flags = {}) {
  * @param {{exclude: Array.<string>, entry: Array.<string>, base: string}}
  *  settings - What `settingsOf` answers, whose exclusions prune the walk and
  *  whose entry globs are each to match a stylesheet found
- * @return {{stylesheets: Array.<string>, problems: Array.<string>}} - The
- *  absolute paths of the stylesheets found, and one sentence per warning
+ * @return {{stylesheets: Array.<string>, problems: Array.<string>,
+ *  walked: boolean}} - The absolute paths of the stylesheets found, one
+ *  sentence per warning, and whether a directory was walked for them
  */
 const stylesheetsOf = function(pths, settings) {
   const reach = reaching(settings.exclude, settings.base)
@@ -765,6 +778,7 @@ const stylesheetsOf = function(pths, settings) {
         (glob) => `Entry '${glob}' matched no stylesheet the run reads`,
       ),
     ],
+    walked: reach.walked(),
   }
 }
 
@@ -855,7 +869,7 @@ module.exports = function xslint(pths, options) {
   const sources = found.stylesheets.map(
     (stylesheet) => sourceOf(stylesheet, fs.readFileSync(stylesheet, 'utf-8')),
   )
-  const drawn = lint(sources, settings)
+  const drawn = lint(sources, {...settings, walked: found.walked})
   let reported = drawn
   if (fixing) {
     /**

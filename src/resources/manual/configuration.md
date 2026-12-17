@@ -57,18 +57,20 @@ public:
 - **`public`** lists globs over the names of templates, functions and global
   variables a downstream project calls or overrides. The checks that report
   dead code count each name a glob matches as used, along with what it calls.
-  A stylesheet that declares a component reachable itself, through
-  `@visibility` or `xsl:expose`, is read the same way.
+  A glob reads a name as the declaring stylesheet spells it, prefix included,
+  since this file binds no prefix to a namespace: `tei:*` matches
+  `tei:hook`, and misses `t:hook` even where `t` is bound to the TEI namespace.
 - **`baseline`** names the [baseline](baseline.html) file a run compares
   against, relative to this file. Passing `--baseline` replaces it.
 
 Unknown top-level keys, rule names that match no check, options a check does
 not take or given to a glob, and values of the wrong type (a non-numeric
-`max-warnings`, a non-list `exclude`, `only`, `entry` or `public`, a non-boolean `quiet`, a
-non-string `log-level`, `preset`, or `baseline`) are reported and ignored, so
+`max-warnings`, a non-list `exclude`, `only`, `entry` or `public`, a non-boolean
+`quiet`, a non-string `log-level`, `preset`, or `baseline`) are reported and ignored, so
 typos do not pass silently. A preset that does not exist, or an
 `only` entry no check name holds, fails the run instead, before a file is read,
 since a run over the wrong checks would read as a clean report. An
 `exclude` glob is named the same way when a run walks a directory and the glob
 excludes nothing anywhere under it, and so is an `entry` glob, or one
-`--entry` gives, that matches none of the stylesheets such a run reads.
+`--entry` gives, that matches none of the stylesheets such a run reads, and a
+`public` glob that matches no template, function or global variable in them.
