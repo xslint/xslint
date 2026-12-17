@@ -145,8 +145,8 @@
   that has shipped for decades.</p>
 
   <h2>Checks</h2>
-  <p>80 checks, each with its rationale. A run reports the
-  43 marked
+  <p>81 checks, each with its rationale. A run reports the
+  44 marked
   <span class="preset-recommended">recommended</span> unless asked for
   <code>--preset all</code>: what a processor refuses, and the dead code whose
   report is almost never wrong.</p>
@@ -609,6 +609,12 @@
     <td>format</td>
     <td><span class="severity-error">error</span> <span class="preset-recommended">recommended</span></td>
     <td>A variable is referenced where no binding in scope declares it. Declare it, or correct the name to one in scope.</td>
+  </tr>
+  <tr>
+    <td><a href="checks/unimported-function-call.html">unimported-function-call</a></td>
+    <td>format</td>
+    <td><span class="severity-error">error</span> <span class="preset-recommended">recommended</span></td>
+    <td>A call names a stylesheet function that a module of the linted files declares, but no module of the call's stylesheet does. Import or include the declaring module.</td>
   </tr>
   <tr>
     <td><a href="checks/unreachable-module.html">unreachable-module</a></td>
