@@ -9,6 +9,9 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Let `--fix` accept a literal tab in an attribute value as the space the
+  parser leaves there, as it does a line ending, so a tab-separated expression
+  is no longer skipped as edited (#1328).
 - Add the `entry:` key in `.xslint.yml` and the `--entry` flag, which
   overrides it. Each takes globs naming the stylesheets a build runs. Once
   entry points are given, the new `unreachable-module` check (warning) reports
