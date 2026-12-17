@@ -9,6 +9,13 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Add the `entry:` key in `.xslint.yml` and the `--entry` flag, which
+  overrides it. Each takes globs naming the stylesheets a build runs. Once
+  entry points are given, the new `unreachable-module` check (warning) reports
+  each module no entry point reaches through `xsl:import` or `xsl:include`,
+  and the `undefined-variable` and `broken-href` errors inside that module fold
+  into its one report, since nothing runs it. Without entry points every
+  stylesheet counts as one and the check reports nothing (#1157).
 - Warn about an `entry:` or `--entry` glob that matches no stylesheet. Without
   an entry point the run reported no `unreachable-module` and brought back
   every `undefined-variable` and `broken-href` it folds, with no sign the glob
