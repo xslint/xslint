@@ -23,7 +23,7 @@ const {surely, wholeOf} = require('../roots')
 const {isValid, offsetOf, parseOf} = require('../syntax')
 const {holding, named} = require('../tree')
 const {metaOf, suppressed, defect} = require('../checks')
-const {XSLT} = require('../xsl-version')
+const {MODERN, XSLT, since} = require('../xsl-version')
 const {logger} = require('../logger')
 const path = require('path')
 
@@ -57,8 +57,9 @@ const functionsOf = function(xsl) {
 
 /**
  * The calls the functions of a document answer to, each as its expanded name
- * and arity. A function worked out at run time, naming nothing static, may
- * answer to any, so it is told by `null`.
+ * and arity. A function carrying no plain `name` is named through its shadow
+ * `_name`, which this linter does not read, so it may answer to any call and
+ * is told by `null`.
  * @param {Document} xsl - Parsed stylesheet
  * @return {?Array.<string>} - The keys, or null where any call may be met
  */
@@ -73,8 +74,8 @@ const declaredIn = function(xsl) {
 
 /**
  * What the functions of every whole tree surely compiling each module
- * declare, one set to a tree. A tree holding a function whose name is worked
- * out at run time may declare any, so it judges nothing.
+ * declare, one set to a tree. A tree holding a function named through its
+ * shadow `_name` may declare any, so it judges nothing.
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {Array.<{file: string, node: Element, to: string}>} imports - What
  *  `importsOf` reads
@@ -104,9 +105,11 @@ const treesOf = function(corpus, imports, declared) {
 
 /**
  * The calls of one expression to a function the corpus declares and some tree
- * compiling the module lacks. An expression in top-level data or under a
- * `use-when` a processor may honour is left alone.
- * @param {{node: Node, expression: string, pattern: boolean}} found - Record
+ * compiling the module lacks. An expression in top-level data, under a
+ * `use-when` a processor may honour, or below 2.0, where an unknown function
+ * fails only once a call to it is evaluated, is left alone.
+ * @param {{node: Node, expression: string, pattern: boolean, version: string}}
+ *  found - Record
  * @param {Set.<string>} every - What the corpus declares
  * @param {Array.<Set.<string>>} known - What each tree compiling it declares
  * @return {Array.<{found: object, at: number}>} - Where each one stands
@@ -114,8 +117,8 @@ const treesOf = function(corpus, imports, declared) {
 const unreached = function(found, every, known) {
   const element = holding(found.node)
   let missed = []
-  if (found.expression.includes(':') && isValid(found) &&
-    !documentary(element) && !doubtful(element)) {
+  if (found.expression.includes(':') && since(found.version, MODERN) &&
+    isValid(found) && !documentary(element) && !doubtful(element)) {
     missed = called(found, parseOf(found))
       .filter(({key}) => every.has(key) && known.some((tree) => !tree.has(key)))
       .map(({node}) => ({found, at: offsetOf(found, node)}))

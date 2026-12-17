@@ -3,9 +3,9 @@
 ---
 pack: unimported-function-call
 found:
-  amount: 3
-  positions: [ [ 0, 5, 27 ], [ 0, 6, 27 ], [ 0, 7, 32 ] ]
-  fixes: [ null, null, null ]
+  amount: 4
+  positions: [ [ 0, 5, 27 ], [ 0, 6, 27 ], [ 0, 7, 32 ], [ 0, 8, 44 ] ]
+  fixes: [ null, null, null, null ]
 inputs:
   - |-
     <?xml version="1.0"?>
@@ -15,6 +15,7 @@ inputs:
         <xsl:value-of select="other:twice(1)"/>
         <xsl:value-of select="Q{urn:my}twice(1)"/>
         <xsl:value-of select="1 => other:twice()"/>
+        <xsl:value-of select="for-each(1 to 3, other:twice#1)"/>
       </xsl:template>
     </xsl:stylesheet>
   - |-

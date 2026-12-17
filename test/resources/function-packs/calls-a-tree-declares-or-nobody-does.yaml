@@ -1,6 +1,9 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
 # SPDX-License-Identifier: MIT
 ---
+# my:twice(1, 2) is out of this check's scope: Saxon refuses it with XPST0017
+# over its arity, which no include cures, and it is left to a check of its own
+# under #208. The row only shows this check does not read it as one.
 pack: unimported-function-call
 found:
   amount: 0

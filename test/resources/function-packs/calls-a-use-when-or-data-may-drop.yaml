@@ -15,10 +15,15 @@ inputs:
         <section xsl:use-when="false()">
           <xsl:value-of select="my:twice(1)"/>
         </section>
+        <xsl:value-of select="my:twice(1)" use-when="system-property('xsl:vendor') = 'nobody'"/>
+        <section xsl:use-when="system-property('xsl:vendor') = 'nobody'">
+          <xsl:value-of select="my:twice(1)"/>
+        </section>
+        <xsl:value-of select="my:twice(1)" _use-when="system-property('xsl:vendor') = 'nobody'"/>
       </xsl:template>
-      <doc>
+      <d:doc xmlns:d="urn:d">
         <xsl:value-of select="my:twice(1)"/>
-      </doc>
+      </d:doc>
     </xsl:stylesheet>
   - |-
     <?xml version="1.0"?>

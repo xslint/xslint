@@ -1,11 +1,11 @@
 # Unimported function call
 
-A call to a stylesheet function that no module of the calling stylesheet
-declares is static error `XPST0017`, and the processor refuses the whole
-stylesheet. A function is known by its expanded name and its arity, and it
-reaches only the stylesheets that import or include the module declaring it.
-Another module of the linted files declares this one, so the call is a
-forgotten `xsl:import` or `xsl:include`.
+From XSLT 2.0, a call to a stylesheet function no module of the calling
+stylesheet declares is static error `XPST0017`, and the processor refuses the
+whole stylesheet. Functions are global: every module of a stylesheet sees each
+one, known by its expanded name and arity. Another linted module declares this
+one, but no stylesheet compiling the caller holds that module, so an
+`xsl:import` or `xsl:include` is missing.
 
 Incorrect:
 
@@ -49,5 +49,5 @@ Correct:
 ```
 
 Left alone: functions no linted file declares, modules no entry holds, trees
-reaching past the linted files, and calls a `use-when` may drop or top-level
-data holds.
+reaching past the linted files, calls at version 1.0, and calls a `use-when`
+may drop or top-level data holds.

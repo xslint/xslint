@@ -25,8 +25,7 @@ src/index.mjs             CLI entry (commander.js, ESM)
       *-linter.js                code-based checks/format/*.yaml (one construct each)
 ```
 
-An expression linter is handed the `expressionsOf` records the XPath validator
-kept, so a refused expression reaches no check at all.
+An expression linter sees only the `expressionsOf` records the XPath validator kept.
 
 `lint(sources, {suppress, overrides, only, preset, options}) => defects` in
 `src/xslint.js` is the whole staging as a pure function: no file I/O, no
@@ -247,6 +246,7 @@ left-most, then the wider, wins, and the other waits for the next run.
 | `src/linters/root-template-linter.js` | `template-writes-nothing` and `output-method-xml` |
 | `src/linters/output-linter.js` | `not-using-output`, asked of the import tree and reported on the entry point |
 | `src/linters/entry-linter.js` | `unreachable-module`, asked only under `entry:`, folding in the name errors of the module |
+| `src/linters/bare-name-linter.js` | `confusing-variable-and-node` |
 | `src/calls.js` | `called`, `answering` and `expanded`: the calls an expression makes and the calls a stylesheet function answers to |
 | `src/linters/variable-linter.js` | `undefined-variable` and `duplicate-global-binding`, judged over an entry point's whole import tree |
 | `src/linters/*-linter.js` | Code-based `checks/format/*.yaml`, one construct each |

@@ -1,6 +1,8 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
 # SPDX-License-Identifier: MIT
 ---
+# A shadow _name is worked out at compile time, so file1 declares my:twice and
+# file0 runs; a tree holding a function named that way judges no call.
 pack: unimported-function-call
 found:
   amount: 0
@@ -18,7 +20,7 @@ inputs:
   - |-
     <?xml version="1.0"?>
     <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:my" version="3.0">
-      <xsl:function _name="{'my:' || 'thrice'}">
+      <xsl:function _name="{'my:' || 'twice'}">
         <xsl:param name="n"/>
         <xsl:sequence select="3"/>
       </xsl:function>
