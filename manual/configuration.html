@@ -125,6 +125,9 @@ quiet: false                            # default for --quiet
 baseline: xslint-baseline.json          # default for --baseline
 entry:
   - &quot;src/main.xsl&quot;                      # stylesheets a build runs, default for --entry
+public:
+  - &quot;logoPicture&quot;                       # names called from outside the corpus
+  - &quot;tei:*&quot;
 </code></pre>
 <ul>
 <li><strong><code>preset</code></strong> names the preset a run starts from, <code>recommended</code> unless it
@@ -155,19 +158,26 @@ runs. Once given, <code>unreachable-module</code> reports each module no entry p
 reaches through <code>xsl:import</code> or <code>xsl:include</code>, and the <code>undefined-variable</code>
 and <code>broken-href</code> errors inside it fold into that report. Without it every
 stylesheet is an entry point. Passing <code>--entry</code> replaces it.</li>
+<li><strong><code>public</code></strong> lists globs over the names of templates, functions and global
+variables a downstream project calls or overrides. The checks that report
+dead code count each name a glob matches as used, along with what it calls.
+A glob reads a name as the declaring stylesheet spells it, prefix included,
+since this file binds no prefix to a namespace: <code>tei:*</code> matches
+<code>tei:hook</code>, and misses <code>t:hook</code> even where <code>t</code> is bound to the TEI namespace.</li>
 <li><strong><code>baseline</code></strong> names the <a href="baseline.html">baseline</a> file a run compares
 against, relative to this file. Passing <code>--baseline</code> replaces it.</li>
 </ul>
 <p>Unknown top-level keys, rule names that match no check, options a check does
 not take or given to a glob, and values of the wrong type (a non-numeric
-<code>max-warnings</code>, a non-list <code>exclude</code>, <code>only</code> or <code>entry</code>, a non-boolean <code>quiet</code>, a
-non-string <code>log-level</code>, <code>preset</code>, or <code>baseline</code>) are reported and ignored, so
+<code>max-warnings</code>, a non-list <code>exclude</code>, <code>only</code>, <code>entry</code> or <code>public</code>, a non-boolean
+<code>quiet</code>, a non-string <code>log-level</code>, <code>preset</code>, or <code>baseline</code>) are reported and ignored, so
 typos do not pass silently. A preset that does not exist, or an
 <code>only</code> entry no check name holds, fails the run instead, before a file is read,
 since a run over the wrong checks would read as a clean report. An
 <code>exclude</code> glob is named the same way when a run walks a directory and the glob
 excludes nothing anywhere under it, and so is an <code>entry</code> glob, or one
-<code>--entry</code> gives, that matches none of the stylesheets such a run reads.</p>
+<code>--entry</code> gives, that matches none of the stylesheets such a run reads, and a
+<code>public</code> glob that matches no template, function or global variable in them.</p>
 
   </div>
 </body>
