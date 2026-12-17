@@ -166,7 +166,8 @@ typos do not pass silently. A preset that does not exist, or an
 <code>only</code> entry no check name holds, fails the run instead, before a file is read,
 since a run over the wrong checks would read as a clean report. An
 <code>exclude</code> glob is named the same way when a run walks a directory and the glob
-excludes nothing anywhere under it.</p>
+excludes nothing anywhere under it, and so is an <code>entry</code> glob, or one
+<code>--entry</code> gives, that matches none of the stylesheets such a run reads.</p>
 
   </div>
 </body>
