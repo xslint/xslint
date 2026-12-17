@@ -61,21 +61,23 @@ const PULLS = ['import', 'include']
 
 /**
  * Whether the pattern matches the root of the document. A pattern is a union
- * of branches and the root is the branch holding no step at all — the whole of
- * `match="/"`, and one arm of `match="/ | alpha"`. A `starts-with(@match,
- * '/')` was the question before, and every absolute pattern begins that way,
- * so `match="/alpha"` was read as the root template.
+ * of branches, and the root is a branch holding no step at all, as `match="/"`
+ * and one arm of `match="/ | alpha"` do, or one holding the lone kind test
+ * `document-node(...)`, a bare `document-node` being an element name (#1352).
+ * The pattern `match="/alpha"` opens with `/` and still matches no root.
  * @param {{node: Node, expression: string, pattern: boolean}} found - The
  *  pattern, whole, as `expressionsOf` yields it
  * @return {boolean} - True when the root is one of the nodes it matches
  */
 const rooted = function(found) {
-  return gathered(found, ['branch']).some(
-    (branch) => branch.children.length === 0 ||
-      (branch.children.length === 1 && tokensOf(found, branch).find(
-        (token) => !TRIVIA.includes(token.type),
-      ).value === 'document-node'),
-  )
+  return gathered(found, ['branch']).some((branch) => {
+    const [head, next] = tokensOf(found, branch)
+      .filter((token) => !TRIVIA.includes(token.type))
+    return branch.children.length === 0 || (
+      branch.children.length === 1 && head.value === 'document-node' &&
+        next?.type === TOKENS.LPAREN
+    )
+  })
 }
 
 /**
