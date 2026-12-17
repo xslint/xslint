@@ -1,10 +1,11 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
 # SPDX-License-Identifier: MIT
 ---
-pack: modern-construct-in-xslt-1
+pack: attribute-newer-than-xslt-version
 found:
   amount: 3
-  positions: [ [ 5, 5 ], [ 8, 9 ], [ 17, 3 ] ]
+  positions: [ [ 5, 41 ], [ 8, 41 ], [ 17, 43 ] ]
+  fixes: [ null, null, null ]
 input: |-
   <?xml version="1.0"?>
   <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" version="1.0" id="style1">
