@@ -69,9 +69,9 @@ const STRINGS = [
 /**
  * Classify a `string-length(...)`-versus-`0`/`1` comparison for
  * `comparedToZero`, rewritten where the argument can stand as an operand and
- * report-only otherwise (#578), in the class it was handed (#763). Either test
- * compares `string(argument)`, bracketing any argument and keeping the first
- * node's value (#1354, #1002).
+ * report-only otherwise (#578), in the class it was handed (#763). An
+ * emptiness test compares `string(argument)`, bracketing any argument, which
+ * an absent node answers with `''` where `@x = ''` answers false (#1002).
  * @param {{node: Node, expression: string, pattern: boolean}} found - Record
  * @param {{operator: string, zero: string, worded: boolean}} comparison - The
  *  operator, in the forward direction and spelled with symbols, the digit
@@ -97,7 +97,7 @@ const decide = function(found, {operator, zero, worded}, args) {
       carries = tight(args[0])
     }
     if (
-      args.length === 1 &&
+      hollow && args.length === 1 &&
       !STRINGS.some((name) => calls(found, args[0], name))
     ) {
       argument = `string(${argument})`
@@ -126,8 +126,8 @@ const comparisons = function(found) {
 /**
  * Lint the valid expressions for `string-length(...)` compared with zero to
  * test emptiness, reporting one defect per comparison with a *suggestion* fix
- * that rewrites it to `string(X) != ''` or `string(X) = ''` when the
- * argument is a simple operand.
+ * that rewrites it to `X != ''` or `string(X) = ''` when the argument is a
+ * simple operand. A suggestion because the first differs on a multi-node set.
  * @param {Array.<{source: object, found: object}>} expressions - The valid
  *  expressions the validator kept, each paired with the file it came from
  * @param {Array.<string>} suppressions - Array of suppressed checks
