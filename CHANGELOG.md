@@ -9,6 +9,11 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Grade `missing-version-in-stylesheet` an error in the `recommended` preset.
+  A stylesheet root with no `version` is a static error: Saxon stops with
+  `XTSE0010`, yet the check was a warning reported only under `--preset all`.
+  Under the default preset, `--fix-suggestions` now declares the missing
+  version as 1.0 wherever nothing the root governs needs a later one (#1315).
 - Let `--fix` accept a literal tab in an attribute value as the space the
   parser leaves there, as it does a line ending, so a tab-separated expression
   is no longer skipped as edited (#1328).
@@ -189,6 +194,14 @@ publication date only; detailed notes begin with the Unreleased section.
   check. Where a tree holds several templates of the name, it reports only a
   parameter none of them declares. It reports nothing over the three corpora
   (#208).
+- Add the `missing-template-parameter` check (error): an `xsl:call-template`
+  omitting an `xsl:param` of the template it calls that says `required="yes"`
+  and is not a tunnel one, which from XSLT 2.0 is static error `XTSE0690`.
+  The check leaves alone a call processed below 2.0, a call passing a
+  parameter whose name is worked out at run time, a `use-when` that may drop
+  either side, and a call naming no template. Like
+  `undefined-template-parameter`, it judges each entry stylesheet's whole
+  tree. It reports nothing over the three corpora (#208).
 - Report the `*:name` wildcard in a stylesheet declaring version 1.0. A name
   test in any namespace is XPath 2.0's, and XPath 1.0 has only `*`, `prefix:*`
   and a QName. xsltproc refuses `match="*:item"` and `select="*:item"` alike,
