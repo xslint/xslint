@@ -1,0 +1,37 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: unimported-function-call
+found:
+  amount: 1
+  positions: [ [ 1, 4, 27 ] ]
+  fixes: [ null ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:include href="file1.xsl"/>
+      <xsl:include href="file2.xsl"/>
+      <xsl:template match="/"/>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:my" version="3.0">
+      <xsl:template match="item">
+        <xsl:value-of select="my:twice(1)"/>
+      </xsl:template>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:my" version="3.0">
+      <xsl:function name="my:twice">
+        <xsl:param name="n"/>
+        <xsl:sequence select="2"/>
+      </xsl:function>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:include href="file1.xsl"/>
+      <xsl:template match="/"/>
+    </xsl:stylesheet>

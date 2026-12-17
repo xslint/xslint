@@ -175,6 +175,13 @@ publication date only; detailed notes begin with the Unreleased section.
   entry reaches, a tree reaching past the linted files, a call a `use-when`
   may drop, and a call inside top-level data such as a documentation block. It
   reports 27 calls in TEI and 3 in DocBook-XSL, each one Saxon refuses (#208).
+- Add the `unimported-function-call` check (error): a call to a function a
+  module of the linted files declares, made from a stylesheet none of whose
+  modules do. From XSLT 2.0 that is static error `XPST0017`. A function
+  declared nowhere in the linted files is an extension or a host's and stays
+  silent, as does a library no entry reaches, a tree reaching past the linted
+  files, a call at version 1.0, and a call a `use-when` may drop. It reports 25
+  calls in TEI and 2 in DITA-OT (#208).
 - Add the `undefined-attribute-set` check (error): a `use-attribute-sets`
   naming an `xsl:attribute-set` no module of its stylesheet declares, static
   error `XTSE0710` from XSLT 2.0. XSLT 1.0 defines no such error, so the

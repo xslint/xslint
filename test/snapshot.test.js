@@ -206,6 +206,11 @@ const REFUSED = {
       'XTSE0650, an xsl:call-template naming a template no module of its',
       'stylesheet declares',
     ].join(' '),
+  'unimported-function-call':
+    [
+      'XPST0017, a call to a function declared in a module the calling',
+      'stylesheet does not import or include',
+    ].join(' '),
 }
 
 /**
