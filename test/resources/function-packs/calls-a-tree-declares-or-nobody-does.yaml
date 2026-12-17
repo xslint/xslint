@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+# my:twice(1, 2) is out of this check's scope: Saxon refuses it with XPST0017
+# over its arity, which no include cures, and it is left to a check of its own
+# under #208. The row only shows this check does not read it as one.
+pack: unimported-function-call
+found:
+  amount: 0
+  positions: [  ]
+  fixes: [  ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:my" version="2.0">
+      <xsl:include href="file1.xsl"/>
+      <xsl:template match="/">
+        <xsl:value-of select="my:twice(1)"/>
+        <xsl:value-of select="my:nowhere(1)"/>
+        <xsl:value-of select="my:twice(1, 2)"/>
+        <xsl:value-of select="my:twice(1)" use-when="false()"/>
+      </xsl:template>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:my" version="2.0">
+      <xsl:function name="my:twice">
+        <xsl:param name="n"/>
+        <xsl:sequence select="$n * 2"/>
+      </xsl:function>
+    </xsl:stylesheet>

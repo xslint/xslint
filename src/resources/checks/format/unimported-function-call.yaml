@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+severity: error
+preset: recommended
+message: A call names a stylesheet function that a module of the linted files declares, but no module of the call's stylesheet does. Import or include the declaring module.

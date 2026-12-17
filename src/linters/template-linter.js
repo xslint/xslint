@@ -4,11 +4,12 @@
  */
 
 /*
- * Three checks of #208's name-resolution tier, asking what the named
+ * Four checks of #208's name-resolution tier, asking what the named
  * templates and keys of a stylesheet declare: `undefined-named-template`, an
  * `xsl:call-template` naming no template (XTSE0650),
  * `undefined-template-parameter`, an `xsl:with-param` of one naming no
- * parameter of the template called (XTSE0680), and `undefined-key`, a `key()`
+ * parameter of the template called (XTSE0680), `missing-template-parameter`,
+ * a call omitting a required one (XTSE0690), and `undefined-key`, a `key()`
  * call naming no `xsl:key` (XTDE1260). A library calls templates its
  * importer declares as readily as it reads its importer's globals, so a
  * module is judged against each tree an entry point makes, through `wholeOf`
@@ -24,7 +25,7 @@ const {calls, gathered, isValid, offsetOf, stringOf} = require('../syntax')
 const {holding} = require('../tree')
 const {importsOf} = require('../import-graph')
 const {heldOf, rankedOf} = require('../precedence')
-const {wholeOf} = require('../roots')
+const {doubtful, surely, wholeOf} = require('../roots')
 const {named} = require('../tree')
 const {defect, metaOf, suppressed} = require('../checks')
 const {conditional} = require('../conditions')
@@ -47,6 +48,12 @@ const CHECK = 'undefined-named-template'
 const PASSED = 'undefined-template-parameter'
 
 /**
+ * Name of the check on a call omitting a parameter the template requires.
+ * @type {string}
+ */
+const OMITTED = 'missing-template-parameter'
+
+/**
  * Name of the check on a `key()` call naming no key.
  * @type {string}
  */
@@ -59,6 +66,7 @@ const KEYED = 'undefined-key'
 const META = {
   [CHECK]: metaOf(CHECK),
   [PASSED]: metaOf(PASSED),
+  [OMITTED]: metaOf(OMITTED),
   [KEYED]: metaOf(KEYED),
 }
 
@@ -66,7 +74,7 @@ const META = {
  * Names of the checks this linter owns.
  * @type {Array.<string>}
  */
-const names = [CHECK, PASSED, KEYED]
+const names = [CHECK, PASSED, OMITTED, KEYED]
 
 /**
  * The version from which a tunnel parameter of the template called no longer
@@ -135,33 +143,6 @@ const vague = function(element, name) {
  */
 const tunnelled = function(element) {
   return ON.includes(normalized(attributeOf(element, 'tunnel')))
-}
-
-/**
- * The modules of a tree a processor surely compiles: its entry, and each
- * module it pulls in along a way where no `xsl:import`, `xsl:include` or
- * module root carries a `use-when` a processor may honour.
- * @param {string} entry - The entry point of the tree
- * @param {Map.<string, Array.<{node: Element, to: string}>>} pulls - What each
- *  module pulls in that the corpus holds
- * @param {Map.<string, Document>} documents - Each module by path
- * @return {Set.<string>} - The modules surely compiled
- */
-const surely = function(entry, pulls, documents) {
-  const sure = new Set([entry])
-  const queue = [entry]
-  while (queue.length > 0) {
-    const one = queue.shift()
-    if (!conditional(documents.get(one).documentElement)) {
-      for (const {node, to} of pulls.get(one) ?? []) {
-        if (!sure.has(to) && !conditional(node)) {
-          sure.add(to)
-          queue.push(to)
-        }
-      }
-    }
-  }
-  return sure
 }
 
 /**
@@ -271,22 +252,6 @@ const treesOf = function(corpus, imports) {
     }
   }
   return trees
-}
-
-/**
- * Whether a processor may leave the element out: it, or an element holding it
- * up to its module's root, carries a `use-when` a processor may honour.
- * @param {Element} element - An element a check reads a name off
- * @return {boolean} - True when whether it is compiled is not ours to say
- */
-const doubtful = function(element) {
-  let node = element
-  let doubt = false
-  while (node?.nodeType === 1 && !doubt) {
-    doubt = conditional(node)
-    node = node.parentNode
-  }
-  return doubt
 }
 
 /**
@@ -407,6 +372,46 @@ const keyCallsOf = function(xsl) {
 }
 
 /**
+ * Whether a template declares a parameter that a call must pass: a
+ * non-tunnel `xsl:param` saying `required` which no `xsl:with-param` of the
+ * call names. A parameter whose name, `required` or `tunnel` is worked out at
+ * run time, or which a `use-when` may drop, is none to ask for.
+ * @param {Element} template - The template called
+ * @param {Set.<string>} passed - The expanded names the call passes
+ * @return {boolean} - True when the template requires one the call omits
+ */
+const requiring = function(template, passed) {
+  return childrenOf(template, 'param').some(
+    (param) => !vague(param, 'name') && !vague(param, 'tunnel') &&
+      !tunnelled(param) && !conditional(param) &&
+      ON.includes(normalized(attributeOf(param, 'required'))) &&
+      !passed.has(nameOf(param, 'name')),
+  )
+}
+
+/**
+ * Whether a call omits a required parameter of every template it may reach in
+ * some tree surely compiling it, any `xsl:with-param` of the name passing it,
+ * tunnel or not, as Saxon reads it. A call below 2.0 is passed over, as is one
+ * passing a parameter whose name may be any or is none to read, and a tree
+ * holding no template of the name is `undefined-named-template`'s.
+ * @param {Element} call - An `xsl:call-template`
+ * @param {Array.<{all: Map, won: Map}>} known - The templates of
+ *  each tree compiling it
+ * @return {boolean} - True when some tree's templates all require one
+ */
+const omitted = function(call, known) {
+  const called = nameOf(call, 'name')
+  const passed = new Set(
+    childrenOf(call, 'with-param').map((one) => nameOf(one, 'name')),
+  )
+  return since(versionOf(call), MODERN) && sought(call, called) &&
+    !passed.has('') &&
+    known.some((tree) => (tree.won.get(called) ?? []).length > 0 &&
+      tree.won.get(called).every((template) => requiring(template, passed)))
+}
+
+/**
  * What each check judges: the elements of a document it reads, and whether
  * one is at fault against the trees compiling its module.
  * @type {{[name: string]: {held: function(Document): Array.<Element>,
@@ -419,12 +424,17 @@ const JUDGED = {
       .flatMap((call) => childrenOf(call, 'with-param')),
     faulty: unpassed,
   },
+  [OMITTED]: {
+    held: (xsl) => elementsOf(xsl, 'call-template'),
+    faulty: omitted,
+  },
 }
 
 /**
  * Lint the corpus for an `xsl:call-template` naming a template its
  * stylesheet does not declare, for an `xsl:with-param` of one naming no
- * parameter of the template it calls, and for a `key()` call naming no key.
+ * parameter of the template it calls, for a call omitting a parameter the
+ * template requires, and for a `key()` call naming no key.
  * @param {Array.<{file: string, content: string, xsl: Document}>} corpus -
  *  Parsed stylesheets
  * @param {Array.<string>} suppressions - Array of suppressed checks

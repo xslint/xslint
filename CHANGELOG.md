@@ -185,6 +185,21 @@ publication date only; detailed notes begin with the Unreleased section.
   and leaves a match pattern, a name worked out at run time, a call a
   `use-when` may drop and a call inside top-level data alone. It draws
   nothing over DocBook-XSL, TEI and DITA-OT (#208).
+- Add the `unimported-function-call` check (error): a call to a function a
+  module of the linted files declares, made from a stylesheet none of whose
+  modules do. From XSLT 2.0 that is static error `XPST0017`. A function
+  declared nowhere in the linted files is an extension or a host's and stays
+  silent, as does a library no entry reaches, a tree reaching past the linted
+  files, a call at version 1.0, and a call a `use-when` may drop. It reports 25
+  calls in TEI and 2 in DITA-OT (#208).
+- Add the `undefined-attribute-set` check (error): a `use-attribute-sets`
+  naming an `xsl:attribute-set` no module of its stylesheet declares, static
+  error `XTSE0710` from XSLT 2.0. XSLT 1.0 defines no such error, so the
+  check leaves an element processed below 2.0 alone. It reads `xsl:element`,
+  `xsl:copy`, `xsl:attribute-set` and the `xsl:use-attribute-sets` of a
+  literal result element, compares expanded names, and judges each entry
+  stylesheet's whole tree like `undefined-named-template`. It draws nothing
+  over TEI, DocBook-XSL and DITA-OT (#208).
 - Add the `undefined-template-parameter` check (error): an `xsl:with-param`
   of an `xsl:call-template` naming no `xsl:param` of the template it calls.
   From XSLT 2.0 that is static error `XTSE0680`, and in 3.0 a tunnel
@@ -196,6 +211,14 @@ publication date only; detailed notes begin with the Unreleased section.
   check. Where a tree holds several templates of the name, it reports only a
   parameter none of them declares. It reports nothing over the three corpora
   (#208).
+- Add the `missing-template-parameter` check (error): an `xsl:call-template`
+  omitting an `xsl:param` of the template it calls that says `required="yes"`
+  and is not a tunnel one, which from XSLT 2.0 is static error `XTSE0690`.
+  The check leaves alone a call processed below 2.0, a call passing a
+  parameter whose name is worked out at run time, a `use-when` that may drop
+  either side, and a call naming no template. Like
+  `undefined-template-parameter`, it judges each entry stylesheet's whole
+  tree. It reports nothing over the three corpora (#208).
 - Report the `*:name` wildcard in a stylesheet declaring version 1.0. A name
   test in any namespace is XPath 2.0's, and XPath 1.0 has only `*`, `prefix:*`
   and a QName. xsltproc refuses `match="*:item"` and `select="*:item"` alike,
