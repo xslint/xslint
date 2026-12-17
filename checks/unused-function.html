@@ -119,7 +119,7 @@ declaration with two parameters stays dead under a call passing one. A
 function called only from functions never reached is reported by
 <code>unreachable-function</code> instead.</p>
 <p>Incorrect:</p>
-<pre><code class="language-xsl">&lt;xsl:stylesheet xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot; xmlns:xs=&quot;http://www.w3.org/2001/XMLSchema&quot; xmlns:my=&quot;urn:my&quot; version=&quot;3.0&quot;&gt;
+<pre><code class="language-xsl">&lt;xsl:stylesheet xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot; xmlns:my=&quot;urn:my&quot; version=&quot;3.0&quot; id=&quot;format&quot;&gt;
   &lt;xsl:function name=&quot;my:format&quot;&gt;
     &lt;xsl:param name=&quot;value&quot;/&gt;
     &lt;xsl:value-of select=&quot;$value&quot;/&gt;
@@ -128,7 +128,8 @@ function called only from functions never reached is reported by
 &lt;/xsl:stylesheet&gt;
 </code></pre>
 <p>Correct:</p>
-<pre><code class="language-xsl">&lt;xsl:stylesheet xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot; xmlns:xs=&quot;http://www.w3.org/2001/XMLSchema&quot; xmlns:my=&quot;urn:my&quot; version=&quot;3.0&quot;&gt;
+<pre><code class="language-xsl">&lt;xsl:stylesheet xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot; xmlns:my=&quot;urn:my&quot; version=&quot;3.0&quot; id=&quot;format&quot; exclude-result-prefixes=&quot;my&quot;&gt;
+  &lt;xsl:output method=&quot;html&quot;/&gt;
   &lt;xsl:function name=&quot;my:format&quot;&gt;
     &lt;xsl:param name=&quot;value&quot;/&gt;
     &lt;xsl:value-of select=&quot;$value&quot;/&gt;

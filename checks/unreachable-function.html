@@ -118,7 +118,7 @@ enters, such as <code>my:even</code> and <code>my:odd</code> calling only each o
 callers with what they alone call, or call them from a template or a global
 variable.</p>
 <p>Incorrect:</p>
-<pre><code class="language-xsl">&lt;xsl:stylesheet xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot; xmlns:xs=&quot;http://www.w3.org/2001/XMLSchema&quot; xmlns:my=&quot;urn:my&quot; version=&quot;3.0&quot;&gt;
+<pre><code class="language-xsl">&lt;xsl:stylesheet xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot; xmlns:xs=&quot;http://www.w3.org/2001/XMLSchema&quot; xmlns:my=&quot;urn:my&quot; version=&quot;3.0&quot; id=&quot;parity&quot;&gt;
   &lt;xsl:function name=&quot;my:even&quot; as=&quot;xs:boolean&quot;&gt;
     &lt;xsl:param name=&quot;number&quot; as=&quot;xs:integer&quot;/&gt;
     &lt;xsl:sequence select=&quot;if ($number = 0) then true() else my:odd($number - 1)&quot;/&gt;
@@ -131,7 +131,8 @@ variable.</p>
 &lt;/xsl:stylesheet&gt;
 </code></pre>
 <p>Correct:</p>
-<pre><code class="language-xsl">&lt;xsl:stylesheet xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot; xmlns:xs=&quot;http://www.w3.org/2001/XMLSchema&quot; xmlns:my=&quot;urn:my&quot; version=&quot;3.0&quot;&gt;
+<pre><code class="language-xsl">&lt;xsl:stylesheet xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot; xmlns:xs=&quot;http://www.w3.org/2001/XMLSchema&quot; xmlns:my=&quot;urn:my&quot; version=&quot;3.0&quot; id=&quot;parity&quot;&gt;
+  &lt;xsl:output method=&quot;text&quot;/&gt;
   &lt;xsl:function name=&quot;my:even&quot; as=&quot;xs:boolean&quot;&gt;
     &lt;xsl:param name=&quot;number&quot; as=&quot;xs:integer&quot;/&gt;
     &lt;xsl:sequence select=&quot;if ($number = 0) then true() else my:odd($number - 1)&quot;/&gt;
