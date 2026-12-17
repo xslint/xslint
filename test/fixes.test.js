@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-const {substitution} = require('../src/fixes')
+const {escaped, substitution} = require('../src/fixes')
 const {xml} = require('../src/helpers')
 const {walked} = require('../src/tree')
 const path = require('path')
@@ -41,10 +41,9 @@ const QUOTED = {'"': 0, '\'': 2}
 
 /**
  * What a value holding a character XML forbids inside an attribute must be
- * written as, one row per character and per delimiter. A `>` is left bare on
- * purpose, an attribute value being allowed one (#718). The last row is why
- * the `&` goes first: escaping the delimiter introduces an `&` of its own,
- * which a later pass would spell `&amp;quot;`.
+ * written as, one row per character and per delimiter. A `>`, a `]]>` and a
+ * carriage return stay untouched in `delimited` (#718, #1427). The ampersand
+ * goes first so escaping the delimiter never turns `&quot;` into `&amp;quot;`.
  * @type {Array.<{name: string, quote: string, value: string, spelt: string}>}
  */
 const CASES = [
@@ -80,6 +79,51 @@ const CASES = [
     name: 'writes an ampersand once where the delimiter needs one too',
     quote: '"', value: 'a & "b"', spelt: 'a &amp; &quot;b&quot;',
   },
+  {
+    name: 'leaves a CDATA close sequence inside an attribute value alone',
+    quote: '"', value: 'a ]]> b', spelt: 'a ]]> b',
+  },
+  {
+    name: 'leaves a carriage return inside an attribute value alone',
+    quote: '"', value: 'a \r b', spelt: 'a \r b',
+  },
+]
+
+/**
+ * What character data must be written as when a fix spells it into an element
+ * body: `&` and `<`, the `>` of `]]>`, and `\r` as `&#13;` (#982, #1427).
+ * @type {Array.<{name: string, value: string, spelt: string}>}
+ */
+const CHARACTER = [
+  {
+    name: 'writes an ampersand in character data as a reference',
+    value: 'alpha & beta', spelt: 'alpha &amp; beta',
+  },
+  {
+    name: 'writes a less-than in character data as a reference',
+    value: 'a < b', spelt: 'a &lt; b',
+  },
+  {
+    name: 'leaves a lone greater-than in character data alone',
+    value: 'a > b', spelt: 'a > b',
+  },
+  {
+    name: 'leaves a single bracket before greater-than in character data alone',
+    value: 'a ]> b', spelt: 'a ]> b',
+  },
+  {
+    name: 'writes the greater-than of a CDATA close sequence as a reference',
+    value: 'a ]]> b', spelt: 'a ]]&gt; b',
+  },
+  {
+    name: 'writes a carriage return in character data as a numeric reference',
+    value: 'a \r b', spelt: 'a &#13; b',
+  },
+  {
+    name: 'writes an ampersand once where character data also holds ]]> and CR',
+    value: 'a & b < c ]]> d \r e',
+    spelt: 'a &amp; b &lt; c ]]&gt; d &#13; e',
+  },
 ]
 
 describe('fixes', function() {
@@ -93,6 +137,18 @@ describe('fixes', function() {
         [
           'a value written back into an attribute cannot spell a character',
           'XML forbids there as itself',
+        ].join(' '),
+      )
+    })
+  })
+  CHARACTER.forEach((row) => {
+    it(row.name, function() {
+      assert.equal(
+        escaped(row.value),
+        row.spelt,
+        [
+          'character data written by a fix must escape what XML forbids or',
+          'would normalize away on re-parse',
         ].join(' '),
       )
     })
