@@ -55,6 +55,15 @@ describe('fixer', function() {
       ).contents.has('a.xsl'),
     )
   })
+  it('should fix an expression a tab crosses in an attribute', function() {
+    assert.equal(
+      fixed(
+        [{file: 'a.xsl', content: 'a="X\tY"'}],
+        [{file: 'a.xsl', fix: {line: 1, col: 4, value: 'X Y', replacement: 'Z'}}],
+      ).contents.get('a.xsl'),
+      'a="Z"',
+    )
+  })
   it('cannot fix a defect that belongs to another file', function() {
     assert.deepEqual(
       fixed(
