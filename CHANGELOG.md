@@ -11,8 +11,9 @@ publication date only; detailed notes begin with the Unreleased section.
 
 - Grade `missing-version-in-stylesheet` an error in the `recommended` preset.
   A stylesheet root with no `version` is a static error: Saxon stops with
-  `XTSE0010`, yet the check was a warning reported only under `--preset all`
-  (#1315).
+  `XTSE0010`, yet the check was a warning reported only under `--preset all`.
+  Under the default preset, `--fix-suggestions` now declares the missing
+  version as 1.0 wherever nothing the root governs needs a later one (#1315).
 - Add the `entry:` key in `.xslint.yml` and the `--entry` flag, which
   overrides it. Each takes globs naming the stylesheets a build runs. Once
   entry points are given, the new `unreachable-module` check (warning) reports

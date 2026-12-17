@@ -1065,46 +1065,55 @@ const DROPPED = [
 ]
 
 /**
- * Cases where the stylesheet a fixing run leaves draws no error on the run
- * after it, since a version the fix declares holds every construct the
- * stylesheet uses (#1175).
- * @type {Array.<{name: string, flag: string, sheet: string}>}
+ * Cases where the stylesheet a fixing run leaves draws exactly the errors a
+ * row names on the run after it. A version the fix declares holds every
+ * construct the stylesheet uses, and where 1.0 cannot, the fix declines and
+ * the missing version stays the one error (#1175, #1315).
+ * @type {Array.<{name: string, flag: string, sheet: string,
+ *  errors: Array.<string>}>}
  */
 const SETTLED = [
   {
     name: 'cannot leave a declared version refusing a plain stylesheet',
     flag: '--fix-suggestions',
     sheet: 'missing-version-in-stylesheet.xsl',
+    errors: [],
   },
   {
     name: 'cannot leave a declared version refusing an xsl:function',
     flag: '--fix-suggestions',
     sheet: 'missing-version-over-a-function.xsl',
+    errors: ['missing-version-in-stylesheet'],
   },
   {
     name: 'cannot leave a declared version refusing an xsl:sequence',
     flag: '--fix-suggestions',
     sheet: 'missing-version-over-a-sequence.xsl',
+    errors: ['missing-version-in-stylesheet'],
   },
   {
     name: 'cannot leave a declared version refusing an expression',
     flag: '--fix-suggestions',
     sheet: 'missing-version-over-a-conditional.xsl',
+    errors: ['missing-version-in-stylesheet'],
   },
   {
     name: 'cannot leave a declared version refusing what an inner 2.0 holds',
     flag: '--fix-suggestions',
     sheet: 'missing-version-over-a-nested-version.xsl',
+    errors: [],
   },
   {
     name: 'cannot leave a declared version refusing an extension',
     flag: '--fix-suggestions',
     sheet: 'missing-version-over-an-extension.xsl',
+    errors: [],
   },
   {
     name: 'cannot leave a declared version refusing a parameter it imports',
     flag: '--fix-suggestions',
     sheet: 'missing-version-over-an-imports-param.xsl',
+    errors: ['missing-version-in-stylesheet'],
   },
 ]
 
@@ -1233,9 +1242,8 @@ describe('fixer', function() {
           content: fs.readFileSync(SEEDED.get(row), 'utf-8'),
         }], {preset: 'all'})
           .filter((defect) => defect.severity === 'error')
-          .map((defect) => defect.name)
-          .filter((name) => name !== 'missing-version-in-stylesheet'),
-        [],
+          .map((defect) => defect.name),
+        row.errors,
       )
     })
   })
