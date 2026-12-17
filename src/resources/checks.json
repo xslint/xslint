@@ -82,6 +82,11 @@
         "message": "The xsl:stylesheet declares a namespace prefix used only in stylesheet logic, which a literal result element copies into the output. Add the prefix to exclude-result-prefixes.",
         "fix": "suggestion"
       },
+      "missing-template-parameter": {
+        "severity": "error",
+        "preset": "recommended",
+        "message": "An xsl:call-template omits a parameter the called template requires. Pass an xsl:with-param of that name, or drop required=\"yes\" from the xsl:param."
+      },
       "name-compared-to-string": {
         "severity": "warning",
         "preset": "all",
@@ -194,6 +199,11 @@
             ]
           }
         }
+      },
+      "undefined-attribute-set": {
+        "severity": "error",
+        "preset": "recommended",
+        "message": "A use-attribute-sets names an attribute set the stylesheet does not declare. Declare an xsl:attribute-set of that name, or correct the name to one declared."
       },
       "undefined-named-template": {
         "severity": "error",
@@ -361,8 +371,8 @@
       },
       "missing-version-in-stylesheet": {
         "xpath": "/*[if (self::xsl:*) then (not(@version) and not(@_version)) else (not(@xsl:version) and .//xsl:* and not(.//(xsl:stylesheet | xsl:transform | xsl:package)))] | /*[not(self::xsl:*)]//(xsl:stylesheet | xsl:transform | xsl:package)[not(@version) and not(@_version)]",
-        "severity": "warning",
-        "preset": "all",
+        "severity": "error",
+        "preset": "recommended",
         "message": "The version attribute is missing on the stylesheet's root element. Declare it to specify the stylesheet version explicitly.",
         "fix": "suggestion"
       },

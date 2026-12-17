@@ -20,7 +20,7 @@ src/index.mjs             CLI entry (commander.js, ESM)
       xpath-linter.js            declarative checks/xpath/*.yaml (per file)
       corpus-linter.js           declarative checks/corpus/*.yaml (cross file)
       namespace, result-namespace, import, output, parameter, element, attribute,
-      variable, template, function, root-template — the DOM, not an expression
+      variable, template, attribute-set, function, root-template — the DOM, not an expression
     src/linters/, expression — (expressions, suppressions) => defects:
       *-linter.js                code-based checks/format/*.yaml (one construct each)
 ```
@@ -256,10 +256,10 @@ left-most, then the wider, wins, and the other waits for the next run.
 | `src/predicates.js` | `predicateOf`: a served predicate answered off the walk, or nothing |
 | `src/attributes.js` | `expressionsOf`, `PATTERNS`, and `whole` |
 | `src/xsl-version.js` | `versionOf`, `numbered`, `originOf` and `since`; `ELEMENTS`, `CONTENT`, `LITERALS`, `SHARED` and `FUNCTIONS`, what each version defines, read through `rowsOf`, `accepts`, `required` and `admits` |
-| `src/conditions.js` | `excluded`, `conditional`, `doubtful` and `plainly`: whether a `use-when` drops an element surely, may, or may on a processor before 3.0, and whether one holding it up to the root may |
+| `src/conditions.js` | `excluded`, `conditional` and `plainly`: whether a `use-when` drops an element surely, may, or may on a processor before 3.0 |
 | `src/tree.js` | One walk per document: `walked`, `named`, `attributed`, `ranked`, `holding` |
 | `src/literals.js` | `spelled`, `extensionsOf`, `documentary`, `literal` and `carried`: how a prefix list is spelled and read, which elements are data no processor instantiates, which copy the namespaces in scope into the output, and whether any does unexcluded |
-| `src/roots.js` | `roots`, `entries`, `wholeOf` and `surely`: the root templates, the modules a transformation starts at through what they pull in, the whole tree each one reaches, and the modules of it surely compiled |
+| `src/roots.js` | `roots`, `entries`, `wholeOf`, `surely` and `doubtful`: the root templates, the modules a transformation starts at through what they pull in, the whole tree each one reaches, and what of it a processor surely compiles |
 | `src/comparisons.js` | `comparedToZero`: a call compared with `0` or `1` |
 | `src/booleans.js` | `coerced` and `unwrapped`: where only an effective boolean value is taken |
 | `src/expressions.js` | `enclosed`, `staticOf`, `saidOf`, `attributeOf`, `nameOf`, `resolvable` |

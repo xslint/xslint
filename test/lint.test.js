@@ -486,6 +486,17 @@ describe('lint (programmatic API)', function() {
       )
     })
   })
+  it('reports a stylesheet without a version under the default preset', function() {
+    assert.deepEqual(
+      lint(
+        [source('unversioned/unversioned-k7.xsl')],
+        {},
+      ).filter((defect) => defect.name === 'missing-version-in-stylesheet')
+        .map((defect) => defect.severity),
+      ['error'],
+      'did not report a missing version as an error under the default preset',
+    )
+  })
   it('reports an abbreviation the configuration prefers spelled out', function() {
     assert.deepEqual(
       lint(

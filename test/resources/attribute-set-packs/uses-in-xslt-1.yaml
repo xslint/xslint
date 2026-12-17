@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: undefined-attribute-set
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">
+    <xsl:template match="/">
+      <item xsl:use-attribute-sets="fonts noset"/>
+      <xsl:element name="row" use-attribute-sets="noset"/>
+      <xsl:copy use-attribute-sets="fonts noset"/>
+    </xsl:template>
+    <xsl:attribute-set name="fonts" use-attribute-sets="noset">
+      <xsl:attribute name="face">serif</xsl:attribute>
+    </xsl:attribute-set>
+  </xsl:stylesheet>

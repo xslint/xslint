@@ -16,8 +16,8 @@
  */
 
 const {expressionsOf, whole} = require('./attributes')
-const {attributeOf} = require('./expressions')
 const {conditional} = require('./conditions')
+const {attributeOf} = require('./expressions')
 const {superseded} = require('./import-graph')
 const {gathered, isValid, parseOf, tokensOf} = require('./syntax')
 const {GAP, TOKENS, TRIVIA} = require('./tokens')
@@ -327,7 +327,24 @@ const surely = function(entry, pulls, documents) {
   return sure
 }
 
+/**
+ * Whether a processor may leave the element out: it, or an element holding it
+ * up to its module's root, carries a `use-when` a processor may honour.
+ * @param {Element} element - Any element of a stylesheet
+ * @return {boolean} - True when whether it is compiled is not ours to say
+ */
+const doubtful = function(element) {
+  let node = element
+  let doubt = false
+  while (node?.nodeType === 1 && !doubt) {
+    doubt = conditional(node)
+    node = node.parentNode
+  }
+  return doubt
+}
+
 module.exports = {
+  doubtful,
   entries,
   roots,
   surely,

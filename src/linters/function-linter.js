@@ -16,10 +16,9 @@
 
 const {expressionsOf} = require('../attributes')
 const {answering, called} = require('../calls')
-const {doubtful} = require('../conditions')
 const {importsOf} = require('../import-graph')
 const {documentary} = require('../literals')
-const {surely, wholeOf} = require('../roots')
+const {doubtful, surely, wholeOf} = require('../roots')
 const {isValid, offsetOf, parseOf} = require('../syntax')
 const {holding, named} = require('../tree')
 const {metaOf, suppressed, defect} = require('../checks')
