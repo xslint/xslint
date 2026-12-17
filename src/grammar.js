@@ -878,6 +878,9 @@ const tested = function(cursor) {
     admits(cursor, 'any-namespace')
     take(cursor)
     take(cursor)
+    if (!unprefixed(cursor)) {
+      refuse(cursor, 'a local name with no prefix')
+    }
     take(cursor)
   } else if (sees(cursor, TOKENS.MULTI)) {
     take(cursor)

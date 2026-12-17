@@ -5,8 +5,6 @@
 
 const {xml} = require('../helpers')
 const {excluded} = require('../conditions')
-const {documentary} = require('../literals')
-const {XSLT} = require('../xsl-version')
 const {kinds} = require('../resources/checks.json')
 const {logger} = require('../logger')
 
@@ -30,59 +28,11 @@ const META = kinds.validation[CHECK]
 const names = [CHECK]
 
 /**
- * Whether an element carries what a static phase reads even on data: a
- * `use-when`, a `version`, or a shadow attribute (#1316).
- * @param {Element} element - Element to test
- * @return {boolean} - True when a processor reads one of its attributes
- */
-const read = function(element) {
-  return Array.from(element.attributes).some((attr) =>
-    ['use-when', 'version'].includes(attr.localName) ||
-    attr.localName.startsWith('_'))
-}
-
-/**
- * Whether neither an element nor anything under it is read as data.
- * @param {Element} element - Element to test
- * @return {boolean} - True when the whole subtree may go
- */
-const idle = function(element) {
-  return !read(element) && Array.from(element.childNodes).every(
-    (child) => child.nodeType !== 1 || idle(child))
-}
-
-/**
- * XSLT elements inside top-level data that nothing compiles: every idle
- * subtree rooted in one, the data around it kept so its namespaces and its
- * place among the imports still count (#1316).
- * @param {Element} root - The root of the stylesheet
- * @return {Array.<Element>} - The maximal idle XSLT subtrees of the data
- */
-const inert = function(root) {
-  const found = []
-  const pending = Array.from(root.childNodes).filter(
-    (child) => child.nodeType === 1 && documentary(child))
-  while (pending.length) {
-    const element = pending.pop()
-    if (element.namespaceURI === XSLT && idle(element)) {
-      found.push(element)
-    } else {
-      Array.from(element.childNodes).forEach((child) => {
-        if (child.nodeType === 1) {
-          pending.push(child)
-        }
-      })
-    }
-  }
-  return found
-}
-
-/**
  * The document as a processor compiles it: every element `excluded` answers
  * for is removed with all it holds, so no check judges what is never there,
- * and so is XSLT inside top-level data, but for what a static phase reads
- * (#1316). The root stays whatever it says; the walk keeps a list of its own
- * rather than recursing, and removes nothing until it ends.
+ * nor a parent as if it still held it. The root is kept whatever it says, a
+ * document with no element being one no check reads; the walk keeps a list of
+ * its own rather than recursing, and removes nothing until it ends.
  * @param {Document} xsl - The parsed stylesheet
  * @return {Document} - The same document, pruned
  */
@@ -101,10 +51,8 @@ const compiled = function(xsl) {
       }
     }
   }
-  for (const element of doomed.concat(inert(xsl.documentElement))) {
-    if (element.parentNode) {
-      element.parentNode.removeChild(element)
-    }
+  for (const element of doomed) {
+    element.parentNode.removeChild(element)
   }
   return xsl
 }
