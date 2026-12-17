@@ -5,7 +5,10 @@
 -->
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="2.0" id="unused">
   <xsl:template match="/">
-    <!-- xslint-disable-next-line short-names -->
+    <!--
+    xslint-disable-next-line
+    short-names
+    -->
     <xsl:value-of select="$total"/>
   </xsl:template>
 </xsl:stylesheet>
