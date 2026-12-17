@@ -57,34 +57,58 @@ const UNREADABLE = [
 ]
 
 /**
- * Which of the validator's two refusals each line of one fixture draws. What
- * parts them is whether a version later than the one in force admits the
- * expression, so the fixture nests a `version` on three of its templates and
- * asks the question at 1.0, 2.0 and 3.0 at once — a fault every version
- * refuses being the text's own wherever it stands (#925).
+ * The one check each line of a fixture draws. Whether a version later than
+ * the one in force admits an expression parts the validator's two refusals,
+ * so one fixture nests a `version` on three of its templates (#925); an `as`
+ * XSLT 2.0 added draws the attribute's check in a 1.0 sheet and none on its
+ * element (#1071).
  * @type {Array.<Array>}
  */
 const REFUSALS = [
-  [7, 'syntax-newer-than-xslt-version', 'a parenthesized pattern step at 2.0'],
-  [10, 'syntax-newer-than-xslt-version', 'a self axis pattern at 2.0'],
-  [14, 'syntax-newer-than-xslt-version', 'a cast under a 1.0 template'],
-  [15, 'invalid-xpath-expression', 'a fault no version admits at 1.0'],
-  [18, 'invalid-xpath-expression', 'a fault no version admits at 3.0'],
-  [20, 'invalid-xpath-expression', 'a pattern axis no version admits'],
-]
-
-/**
- * The lines of one 1.0 fixture each carrying an `as` that XSLT 2.0 added, on
- * the four elements taking one and once in the shadow spelling, each of which
- * draws one report, the attribute's, and no second for the element (#1071).
- * @type {Array.<Array>}
- */
-const TYPED = [
-  [7, 'an as on a top-level xsl:param'],
-  [8, 'an as on an xsl:template'],
-  [9, 'an as on an xsl:variable'],
-  [11, 'an as on an xsl:with-param'],
-  [14, 'a shadow _as on an xsl:template'],
+  [
+    'refused/newer-than-the-declared-version.xsl', 7,
+    'syntax-newer-than-xslt-version', 'a parenthesized pattern step at 2.0',
+  ],
+  [
+    'refused/newer-than-the-declared-version.xsl', 10,
+    'syntax-newer-than-xslt-version', 'a self axis pattern at 2.0',
+  ],
+  [
+    'refused/newer-than-the-declared-version.xsl', 14,
+    'syntax-newer-than-xslt-version', 'a cast under a 1.0 template',
+  ],
+  [
+    'refused/newer-than-the-declared-version.xsl', 15,
+    'invalid-xpath-expression', 'a fault no version admits at 1.0',
+  ],
+  [
+    'refused/newer-than-the-declared-version.xsl', 18,
+    'invalid-xpath-expression', 'a fault no version admits at 3.0',
+  ],
+  [
+    'refused/newer-than-the-declared-version.xsl', 20,
+    'invalid-xpath-expression', 'a pattern axis no version admits',
+  ],
+  [
+    'refused/typed-in-xslt-1.xsl', 7,
+    'attribute-newer-than-xslt-version', 'an as on a top-level xsl:param',
+  ],
+  [
+    'refused/typed-in-xslt-1.xsl', 8,
+    'attribute-newer-than-xslt-version', 'an as on an xsl:template',
+  ],
+  [
+    'refused/typed-in-xslt-1.xsl', 9,
+    'attribute-newer-than-xslt-version', 'an as on an xsl:variable',
+  ],
+  [
+    'refused/typed-in-xslt-1.xsl', 11,
+    'attribute-newer-than-xslt-version', 'an as on an xsl:with-param',
+  ],
+  [
+    'refused/typed-in-xslt-1.xsl', 14,
+    'attribute-newer-than-xslt-version', 'a shadow _as on an xsl:template',
+  ],
 ]
 
 /**
@@ -721,29 +745,17 @@ describe('lint (programmatic API)', function() {
       )
     })
   })
-  REFUSALS.forEach(([line, check, what]) => {
+  REFUSALS.forEach(([sheet, line, check, what]) => {
     it(`names the refusal of ${what} for what it is`, function() {
       assert.deepEqual(
-        lint([source('refused/newer-than-the-declared-version.xsl')], {preset: 'all'})
+        lint([source(sheet)], {preset: 'all'})
           .filter((defect) => defect.line === line)
           .map((defect) => defect.name),
         [check],
         [
-          `cannot report ${what} as anything but ${check}, the version in`,
-          'force being what parts a stylesheet breaking a promise it made',
-          'from one holding a fault no version of the language admits',
+          `cannot report ${what} as anything but ${check} alone, the version`,
+          'in force deciding which one check it draws',
         ].join(' '),
-      )
-    })
-  })
-  TYPED.forEach(([line, what]) => {
-    it(`reports ${what} in a 1.0 stylesheet once`, function() {
-      assert.deepEqual(
-        lint([source('refused/typed-in-xslt-1.xsl')], {preset: 'all'})
-          .filter((defect) => defect.line === line)
-          .map((defect) => defect.name),
-        ['attribute-newer-than-xslt-version'],
-        `cannot report ${what} under any check but the attribute's own`,
       )
     })
   })
