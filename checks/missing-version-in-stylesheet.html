@@ -105,7 +105,7 @@
 <body>
   <a class="back" href="../index.html">← all checks</a>
   <div class="meta">
-    <span class="severity-warning">warning</span> <span class="fix-suggestion">suggested fix</span>
+    <span class="severity-error">error</span> <span class="fix-suggestion">suggested fix</span> <span class="preset-recommended">recommended</span>
     <code class="xpath">/*[if (self::xsl:*) then (not(@version) and not(@_version)) else (not(@xsl:version) and .//xsl:* and not(.//(xsl:stylesheet | xsl:transform | xsl:package)))] | /*[not(self::xsl:*)]//(xsl:stylesheet | xsl:transform | xsl:package)[not(@version) and not(@_version)]</code>
   </div>
   <p class="fix-note"><code>--fix-suggestions</code> rewrites this one, and a plain
@@ -113,7 +113,7 @@
   stylesheet does, or is one of several the check would accept.</p>
   <div class="check-content">
 <h1>Missing version in stylesheet</h1>
-<p>A stylesheet that declares no XSLT version is invalid, and a conformant
+<p>A stylesheet that declares no XSLT version is a static error, and a conformant
 processor rejects it. Declare <code>version</code> on the <code>xsl:stylesheet</code>,
 <code>xsl:transform</code>, or <code>xsl:package</code> root.</p>
 <p>Incorrect:</p>
