@@ -445,11 +445,11 @@ const ENTERED = [
 ]
 
 /**
- * What a run under a configuration naming one public glob a global function
- * answers to and one only a local variable does warns of: what the caller says
- * of its sources beside the settings, the warnings, and the way. A glob no
- * global declaration answers to keeps nothing quiet, and a run handed files
- * one by one says nothing of a glob (#1157, #1158).
+ * What a run warns of under public globs a global function, a named template,
+ * a global variable and only a local variable answer to: what the caller says
+ * of its sources beside the settings, the warnings, and the way. Only the last
+ * glob keeps nothing quiet, and a run handed files one by one says nothing of
+ * a glob (#1157, #1158).
  * @type {Array.<Array>}
  */
 const PUBLICIZED = [
@@ -511,7 +511,10 @@ describe('lint (programmatic API)', function() {
     it(`names the public globs no declaration answers to after ${what}`, function() {
       assert.deepEqual(
         noted(() => lint(
-          [source('presets/a-short-name-beside-dead-code.xsl')],
+          [
+            source('presets/a-short-name-beside-dead-code.xsl'),
+            source('presets/hooks.xsl'),
+          ],
           {...settingsOf(configured('presets/publicized.yml')), ...given},
         )).filter((line) => line.includes('Public name'))
           .map((line) => line.slice(line.indexOf('Public name'))),

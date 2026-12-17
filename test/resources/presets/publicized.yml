@@ -5,3 +5,5 @@ preset: all
 public:
   - "bk:*"
   - "forgotten"
+  - "logoPicture"
+  - "banner"

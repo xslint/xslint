@@ -856,6 +856,9 @@ describe('xslint', function() {
         path.join(dir, 'kept.xsl'),
       )
       fs.copyFileSync(
+        'test/resources/presets/hooks.xsl', path.join(dir, 'hooks.xsl'),
+      )
+      fs.copyFileSync(
         'test/resources/presets/publicized.yml', path.join(dir, '.xslint.yml'),
       )
       assert.equal(
