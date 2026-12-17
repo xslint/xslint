@@ -773,10 +773,10 @@ const lintByCorpus = function(corpus, suppressions = [], globs = []) {
  * @return {Array.<string>} - The globs that match nothing
  */
 const unexposed = function(corpus, globs) {
-  const declarations = CHECKS.flatMap((check) => declared(corpus, check))
   return globs
     .map((glob) => new Minimatch(glob))
-    .filter((glob) => !declarations.some(({node}) => exposed(node, [glob])))
+    .filter((glob) => !CHECKS.some((check) => declared(corpus, check)
+      .some(({node}) => exposed(node, [glob]))))
     .map((glob) => glob.pattern)
 }
 
