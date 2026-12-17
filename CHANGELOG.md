@@ -180,12 +180,12 @@ publication date only; detailed notes begin with the Unreleased section.
   (#208).
 - Add the `missing-template-parameter` check (error): an `xsl:call-template`
   omitting an `xsl:param` of the template it calls that says `required="yes"`
-  and is not a tunnel one. From XSLT 2.0 that is static error `XTSE0690`, and
-  a tunnel `xsl:with-param` does not fill it. The check leaves alone a call
-  processed below 2.0, a call passing a parameter whose name is worked out at
-  run time, a `use-when` that may drop either side, and a call naming no
-  template. It judges each entry stylesheet's whole tree like
-  `undefined-template-parameter` (#208).
+  and is not a tunnel one, which from XSLT 2.0 is static error `XTSE0690`.
+  The check leaves alone a call processed below 2.0, a call passing a
+  parameter whose name is worked out at run time, a `use-when` that may drop
+  either side, and a call naming no template. Like
+  `undefined-template-parameter`, it judges each entry stylesheet's whole
+  tree. It reports nothing over the three corpora (#208).
 - Report the `*:name` wildcard in a stylesheet declaring version 1.0. A name
   test in any namespace is XPath 2.0's, and XPath 1.0 has only `*`, `prefix:*`
   and a QName. xsltproc refuses `match="*:item"` and `select="*:item"` alike,

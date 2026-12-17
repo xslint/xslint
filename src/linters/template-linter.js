@@ -313,8 +313,8 @@ const unpassed = function(passed, known) {
  */
 const requiring = function(template, passed) {
   return childrenOf(template, 'param').some(
-    (param) => !vague(param, 'name') && !vague(param, 'required') &&
-      !vague(param, 'tunnel') && !tunnelled(param) && !conditional(param) &&
+    (param) => !vague(param, 'name') && !vague(param, 'tunnel') &&
+      !tunnelled(param) && !conditional(param) &&
       ON.includes(normalized(attributeOf(param, 'required'))) &&
       !passed.has(nameOf(param, 'name')),
   )
@@ -322,10 +322,10 @@ const requiring = function(template, passed) {
 
 /**
  * Whether a call omits a required parameter of every template it may reach in
- * some tree surely compiling it. A call below 2.0 is passed over, since
- * `required` is XSLT 2.0's, and so is one passing a parameter whose name may
- * be any, or is none to read. A tree holding no template of the name is
- * `undefined-named-template`'s.
+ * some tree surely compiling it, any `xsl:with-param` of the name passing it,
+ * tunnel or not, as Saxon reads it. A call below 2.0 is passed over, as is one
+ * passing a parameter whose name may be any or is none to read, and a tree
+ * holding no template of the name is `undefined-named-template`'s.
  * @param {Element} call - An `xsl:call-template`
  * @param {Array.<{all: Map, won: Map}>} known - The templates of
  *  each tree compiling it
@@ -333,13 +333,11 @@ const requiring = function(template, passed) {
  */
 const omitted = function(call, known) {
   const called = nameOf(call, 'name')
-  const passing = childrenOf(call, 'with-param')
   const passed = new Set(
-    passing.filter((one) => !tunnelled(one))
-      .map((one) => nameOf(one, 'name')),
+    childrenOf(call, 'with-param').map((one) => nameOf(one, 'name')),
   )
   return since(versionOf(call), MODERN) && sought(call, called) &&
-    !passing.some((one) => vague(one, 'name')) && !passed.has('') &&
+    !passed.has('') &&
     known.some((tree) => (tree.won.get(called) ?? []).length > 0 &&
       tree.won.get(called).every((template) => requiring(template, passed)))
 }

@@ -1,10 +1,10 @@
 # Missing template parameter
 
-An `xsl:param` saying `required="yes"` must be passed by every
-`xsl:call-template` of its template. A call omitting it is static error
-`XTSE0690`, and the processor refuses the whole stylesheet. A tunnel
-`xsl:with-param` does not count, since it fills a tunnel parameter only. Pass
-the parameter, or drop `required="yes"` and give it a default.
+From XSLT 2.0, an `xsl:call-template` omitting an `xsl:param` that the called
+template marks `required="yes"` is static error `XTSE0690`, and the processor
+refuses the whole stylesheet. A tunnel `xsl:param` is exempt, since an outer
+call may supply it. Pass the parameter in an `xsl:with-param`, or drop
+`required="yes"` and give it a default.
 
 Incorrect:
 
@@ -36,6 +36,6 @@ Correct:
 </xsl:stylesheet>
 ```
 
-Left alone: XSLT 1.0, which ignores `required`, a tunnel parameter, calls to
-a template no module declares, modules no entry holds, trees reaching past the
-linted files, a `use-when` that may drop either side, and top-level data.
+Left alone: XSLT 1.0, which ignores `required`, calls to a template no module
+declares, modules no entry holds, trees reaching past the linted files, a
+`use-when` that may drop either side, and top-level data.
