@@ -12,7 +12,7 @@ functions — and is covered by `oversized-template`.
 Incorrect:
 
 ```xsl
-<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:my="urn:my" version="3.0">
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:my="urn:my" version="3.0" id="report">
   <xsl:function name="my:report" as="xs:string">
     <!-- more than 50 xsl:* descendant elements computing one value -->
   </xsl:function>
@@ -22,7 +22,11 @@ Incorrect:
 Correct:
 
 ```xsl
-<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:my="urn:my" version="3.0">
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:my="urn:my" version="3.0" id="report">
+  <xsl:template match="report">
+    <xsl:value-of select="my:report()"/>
+  </xsl:template>
+
   <xsl:function name="my:report" as="xs:string">
     <xsl:sequence select="my:header() || my:body() || my:footer()"/>
   </xsl:function>

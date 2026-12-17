@@ -8,7 +8,7 @@ const {GAP, GAPS, WHITESPACE} = require('./tokens')
 
 /**
  * Directive keywords and the scope each one covers: the whole file, the line
- * after the comment, or the comment's own line.
+ * after the comment, or the line the comment opens on.
  * @type {{FILE: string, NEXT_LINE: string, LINE: string}}
  */
 const TYPES = {
@@ -34,18 +34,19 @@ const DIRECTIVE = new RegExp(
 )
 
 /**
- * Inline directives found in a stylesheet's raw text, each with the line it
- * ends on and the rule names it names.
+ * Inline directives found in a stylesheet's raw text, each with the line its
+ * comment opens on, the line it closes on, and the rule names it names.
  * @param {string} content - Raw stylesheet text
- * @return {Array.<{type: string, line: number, names: Array.<string>}>} -
- *  Directives in the order they appear
+ * @return {Array.<{type: string, line: number, end: number,
+ *  names: Array.<string>}>} - Directives in the order they appear
  */
 const directivesFrom = function(content) {
   const directives = []
   for (const match of content.matchAll(DIRECTIVE)) {
     directives.push({
       type: match[1],
-      line: placeAt(content, match.index + match[0].length).line,
+      line: placeAt(content, match.index).line,
+      end: placeAt(content, match.index + match[0].length).line,
       names: match[2].trim().split(GAPS).filter((name) => name.length > 0),
     })
   }
@@ -58,8 +59,8 @@ const directivesFrom = function(content) {
  * that wraps is reported on the line it truly occupies, which no comment can
  * sit above, so the directive reaches from the line the holding element opens
  * on, `from`, down to the defect itself.
- * @param {{type: string, line: number, names: Array.<string>}} directive -
- *  Directive to test
+ * @param {{type: string, line: number, end: number, names: Array.<string>}}
+ *  directive - Directive to test
  * @param {{name: string, line: number, from: number}} defect - Defect to test
  * @return {boolean} - True when the directive covers the defect
  */
@@ -68,7 +69,7 @@ const covers = function(directive, defect) {
     directive.names.includes(defect.name)
   let covered = directive.line
   if (directive.type === TYPES.NEXT_LINE) {
-    covered = directive.line + 1
+    covered = directive.end + 1
   }
   return named && (directive.type === TYPES.FILE ||
     (covered >= (defect.from || defect.line) && covered <= defect.line))
@@ -76,8 +77,8 @@ const covers = function(directive, defect) {
 
 /**
  * Whether any directive suppresses given defect.
- * @param {Array.<{type: string, line: number, names: Array.<string>}>}
- *  directives - Directives from the defect's file
+ * @param {Array.<{type: string, line: number, end: number,
+ *  names: Array.<string>}>} directives - Directives from the defect's file
  * @param {{name: string, line: number}} defect - Defect to test
  * @return {boolean} - True when a directive suppresses the defect
  */
@@ -88,11 +89,11 @@ const suppresses = function(directives, defect) {
 /**
  * Directives that suppressed none of given defects, so they sit over code that
  * no longer triggers what they silence.
- * @param {Array.<{type: string, line: number, names: Array.<string>}>}
- *  directives - Directives from a file
+ * @param {Array.<{type: string, line: number, end: number,
+ *  names: Array.<string>}>} directives - Directives from a file
  * @param {Array.<{name: string, line: number}>} defects - Defects of that file
- * @return {Array.<{type: string, line: number, names: Array.<string>}>} -
- *  The directives that covered nothing
+ * @return {Array.<{type: string, line: number, end: number,
+ *  names: Array.<string>}>} - The directives that covered nothing
  */
 const unused = function(directives, defects) {
   return directives.filter(

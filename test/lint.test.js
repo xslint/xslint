@@ -57,20 +57,58 @@ const UNREADABLE = [
 ]
 
 /**
- * Which of the validator's two refusals each line of one fixture draws. What
- * parts them is whether a version later than the one in force admits the
- * expression, so the fixture nests a `version` on three of its templates and
- * asks the question at 1.0, 2.0 and 3.0 at once — a fault every version
- * refuses being the text's own wherever it stands (#925).
+ * The one check each line of a fixture draws. Whether a version later than
+ * the one in force admits an expression parts the validator's two refusals,
+ * so one fixture nests a `version` on three of its templates (#925); an `as`
+ * XSLT 2.0 added draws the attribute's check in a 1.0 sheet and none on its
+ * element (#1071).
  * @type {Array.<Array>}
  */
 const REFUSALS = [
-  [7, 'syntax-newer-than-xslt-version', 'a parenthesized pattern step at 2.0'],
-  [10, 'syntax-newer-than-xslt-version', 'a self axis pattern at 2.0'],
-  [14, 'syntax-newer-than-xslt-version', 'a cast under a 1.0 template'],
-  [15, 'invalid-xpath-expression', 'a fault no version admits at 1.0'],
-  [18, 'invalid-xpath-expression', 'a fault no version admits at 3.0'],
-  [20, 'invalid-xpath-expression', 'a pattern axis no version admits'],
+  [
+    'refused/newer-than-the-declared-version.xsl', 7,
+    'syntax-newer-than-xslt-version', 'a parenthesized pattern step at 2.0',
+  ],
+  [
+    'refused/newer-than-the-declared-version.xsl', 10,
+    'syntax-newer-than-xslt-version', 'a self axis pattern at 2.0',
+  ],
+  [
+    'refused/newer-than-the-declared-version.xsl', 14,
+    'syntax-newer-than-xslt-version', 'a cast under a 1.0 template',
+  ],
+  [
+    'refused/newer-than-the-declared-version.xsl', 15,
+    'invalid-xpath-expression', 'a fault no version admits at 1.0',
+  ],
+  [
+    'refused/newer-than-the-declared-version.xsl', 18,
+    'invalid-xpath-expression', 'a fault no version admits at 3.0',
+  ],
+  [
+    'refused/newer-than-the-declared-version.xsl', 20,
+    'invalid-xpath-expression', 'a pattern axis no version admits',
+  ],
+  [
+    'refused/typed-in-xslt-1.xsl', 7,
+    'attribute-newer-than-xslt-version', 'an as on a top-level xsl:param',
+  ],
+  [
+    'refused/typed-in-xslt-1.xsl', 8,
+    'attribute-newer-than-xslt-version', 'an as on an xsl:template',
+  ],
+  [
+    'refused/typed-in-xslt-1.xsl', 9,
+    'attribute-newer-than-xslt-version', 'an as on an xsl:variable',
+  ],
+  [
+    'refused/typed-in-xslt-1.xsl', 11,
+    'attribute-newer-than-xslt-version', 'an as on an xsl:with-param',
+  ],
+  [
+    'refused/typed-in-xslt-1.xsl', 14,
+    'attribute-newer-than-xslt-version', 'a shadow _as on an xsl:template',
+  ],
 ]
 
 /**
@@ -379,6 +417,26 @@ const KEPT = [
   ],
   ['options/foreign.yml', {}, 'a check that takes none'],
   ['options/globbed.yml', {}, 'a glob'],
+]
+
+/**
+ * What a run under a configuration naming one entry glob a stylesheet matches
+ * and one none does warns of: the flags, the path read under the project, the
+ * warnings, and the way. A glob matching nothing leaves the run an entry point
+ * short, and a run handed one file says nothing of a glob (#951, #1157).
+ * @type {Array.<Array>}
+ */
+const ENTERED = [
+  [
+    {}, '', [`Entry 'nothere/typo-4q.xsl' matched no stylesheet the run reads`],
+    'the configuration',
+  ],
+  [
+    {entry: ['lost-7v.xsl']}, '',
+    [`Entry 'lost-7v.xsl' matched no stylesheet the run reads`],
+    'a flag over the configuration',
+  ],
+  [{}, 'own/main.xsl', [], 'the configuration over one file named'],
 ]
 
 describe('lint (programmatic API)', function() {
@@ -707,17 +765,16 @@ describe('lint (programmatic API)', function() {
       )
     })
   })
-  REFUSALS.forEach(([line, check, what]) => {
+  REFUSALS.forEach(([sheet, line, check, what]) => {
     it(`names the refusal of ${what} for what it is`, function() {
       assert.deepEqual(
-        lint([source('refused/newer-than-the-declared-version.xsl')], {preset: 'all'})
+        lint([source(sheet)], {preset: 'all'})
           .filter((defect) => defect.line === line)
           .map((defect) => defect.name),
         [check],
         [
-          `cannot report ${what} as anything but ${check}, the version in`,
-          'force being what parts a stylesheet breaking a promise it made',
-          'from one holding a fault no version of the language admits',
+          `cannot report ${what} as anything but ${check} alone, the version`,
+          'in force deciding which one check it draws',
         ].join(' '),
       )
     })
@@ -1006,6 +1063,19 @@ describe('stylesheetsOf and sourceOf (programmatic API)', function() {
       ],
       'did not hand back every warning of the discovery, in the order the command line prints them',
     )
+  })
+  ENTERED.forEach(([flags, read, expected, what]) => {
+    it(`names the entry globs no stylesheet matches under ${what}`, function() {
+      const dir = planted('presets/entered.yml', ['own/main.xsl'])
+      assert.deepEqual(
+        stylesheetsOf([path.join(dir, read)], settingsOf(dir, flags)).problems,
+        expected,
+        [
+          `did not name exactly the entry globs no stylesheet matches under`,
+          `${what}, so a mistyped one turns the entry points off unseen`,
+        ].join(' '),
+      )
+    })
   })
   it('writes nothing while finding stylesheets', function() {
     const dir = planted('presets/regraded.yml', ['own/kept.xsl'])
