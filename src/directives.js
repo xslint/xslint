@@ -8,7 +8,7 @@ const {GAP, GAPS, WHITESPACE} = require('./tokens')
 
 /**
  * Directive keywords and the scope each one covers: the whole file, the line
- * after the comment, or the comment's own line.
+ * after the comment, or the line the comment opens on.
  * @type {{FILE: string, NEXT_LINE: string, LINE: string}}
  */
 const TYPES = {
