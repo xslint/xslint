@@ -97,7 +97,7 @@ declares, which a processor refuses outright, and 16 stylesheet functions
 nothing calls. Another 141 are imports and includes naming a file the checkout
 does not hold. Most of those are modules a build generates first, so they are
 worth a look but usually need no patch. Run with `--preset all`, the same
-stylesheets draw **11,211 findings across 46 different checks in 867
+stylesheets draw **11,209 findings across 46 different checks in 867
 stylesheets**, most of them style.
 
 Every figure above comes from the reports committed under
