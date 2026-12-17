@@ -3,8 +3,8 @@
 From XSLT 2.0, a call to a stylesheet function no module of the calling
 stylesheet declares is static error `XPST0017`, and the processor refuses the
 whole stylesheet. Functions are global: every module of a stylesheet sees each
-one, known by its expanded name and arity. Another linted module declares this
-one, but no stylesheet compiling the caller holds that module, so an
+one, known by expanded name and arity. Another linted module declares it, but
+a stylesheet compiling the caller does not hold that module, so an
 `xsl:import` or `xsl:include` is missing.
 
 Incorrect:
