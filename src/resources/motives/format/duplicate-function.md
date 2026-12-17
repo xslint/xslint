@@ -2,10 +2,10 @@
 
 Two `xsl:function` elements of one expanded name and arity at one import
 precedence are static error `XTSE0770`, and the processor refuses the whole
-stylesheet. Functions of different arities are distinct, names compare by
-namespace, not prefix, and a module included twice declares its functions
-twice. Rename one function, remove it or the repeated `xsl:include`, or move it
-to an importing module, where the higher precedence makes it win.
+stylesheet. Arities tell functions apart, names compare by namespace, not
+prefix, and a module included twice declares its functions twice. Rename one
+function, remove it or the repeated `xsl:include`, or move it to an importing
+module, where it wins.
 
 Incorrect:
 
@@ -44,5 +44,5 @@ Correct:
 ```
 
 Left alone: a function of the name and arity at a higher import precedence, a
-`use-when` that may drop either or one of its parameters, and modules no entry
-holds.
+`use-when` that may drop either or one of its parameters, modules no entry
+holds, and trees reaching past the linted files.

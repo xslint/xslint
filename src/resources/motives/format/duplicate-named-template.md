@@ -39,6 +39,6 @@ Correct:
 </xsl:stylesheet>
 ```
 
-From XSLT 2.0 a template of the name at a higher import precedence excuses the
-pair, and XSLT 1.0 has no such exception. Left alone: a `use-when` that may
-drop either, and modules no entry holds.
+Only from XSLT 2.0 does a template of the name at a higher import precedence
+excuse the pair. Left alone: a `use-when` that may drop either, modules no
+entry holds, and trees reaching past the linted files.

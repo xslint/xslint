@@ -197,8 +197,8 @@ const redundant = function(include, targets) {
  *  declared - A level's, surely compiled, in declaration order
  * @param {Map.<Element, string>} targets - The module each pull names
  * @return {Array.<{element: Element, one: object, before: Array.<object>,
- *  wording: string}>} - Where each repeat is reported, the declaration
- *  repeating, those of its key in front of it, and `included` at an include
+ *  wording: string}>} - Where each is reported, the declaration, the ones it
+ *  repeats (itself where its module comes in again), `included` at an include
  */
 const repeatsOf = function(declared, targets) {
   const earlier = new Map()
