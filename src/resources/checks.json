@@ -82,6 +82,11 @@
         "message": "The xsl:stylesheet declares a namespace prefix used only in stylesheet logic, which a literal result element copies into the output. Add the prefix to exclude-result-prefixes.",
         "fix": "suggestion"
       },
+      "missing-template-parameter": {
+        "severity": "error",
+        "preset": "recommended",
+        "message": "An xsl:call-template omits a parameter the called template requires. Pass an xsl:with-param of that name, or drop required=\"yes\" from the xsl:param."
+      },
       "name-compared-to-string": {
         "severity": "warning",
         "preset": "all",
@@ -195,6 +200,16 @@
           }
         }
       },
+      "undefined-attribute-set": {
+        "severity": "error",
+        "preset": "recommended",
+        "message": "A use-attribute-sets names an attribute set the stylesheet does not declare. Declare an xsl:attribute-set of that name, or correct the name to one declared."
+      },
+      "undefined-key": {
+        "severity": "error",
+        "preset": "recommended",
+        "message": "A key() call names a key the stylesheet does not declare. Declare an xsl:key of that name, or correct the name to one declared."
+      },
       "undefined-named-template": {
         "severity": "error",
         "preset": "recommended",
@@ -209,6 +224,11 @@
         "severity": "error",
         "preset": "recommended",
         "message": "A variable is referenced where no binding in scope declares it. Declare it, or correct the name to one in scope."
+      },
+      "unimported-function-call": {
+        "severity": "error",
+        "preset": "recommended",
+        "message": "A call names a stylesheet function that a module of the linted files declares, but no module of the call's stylesheet does. Import or include the declaring module."
       },
       "unreachable-module": {
         "severity": "warning",

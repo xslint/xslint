@@ -3931,18 +3931,37 @@ odds/odd2xslstripspace.xsl:158:3 empty-variable
 odds/odd2xslstripspace.xsl:158:3 unused-variable
 odds/odd2xslstripspace.xsl:180:21 count-compared-to-zero fix "empty(Element)"
 odds/table2list.xsl:2:1 missing-id-in-stylesheet
+odds/table2list.xsl:54:34 unimported-function-call
 odds/table2list.xsl:54:60 redundant-whitespace fix " "
+odds/table2list.xsl:54:72 unimported-function-call
 odds/table2list.xsl:54:97 redundant-whitespace fix " "
+odds/table2list.xsl:54:108 unimported-function-call
 odds/table2list.xsl:54:134 redundant-whitespace fix " "
+odds/table2list.xsl:54:146 unimported-function-call
+odds/table2list.xsl:59:34 unimported-function-call
 odds/table2list.xsl:59:60 redundant-whitespace fix " "
+odds/table2list.xsl:59:69 unimported-function-call
 odds/table2list.xsl:59:95 redundant-whitespace fix " "
+odds/table2list.xsl:59:104 unimported-function-call
 odds/table2list.xsl:59:129 redundant-whitespace fix " "
+odds/table2list.xsl:59:138 unimported-function-call
+odds/table2list.xsl:64:34 unimported-function-call
 odds/table2list.xsl:64:60 redundant-whitespace fix " "
+odds/table2list.xsl:64:70 unimported-function-call
 odds/table2list.xsl:64:97 redundant-whitespace fix " "
+odds/table2list.xsl:64:107 unimported-function-call
 odds/table2list.xsl:64:133 redundant-whitespace fix " "
+odds/table2list.xsl:64:143 unimported-function-call
+odds/table2list.xsl:66:60 unimported-function-call
+odds/table2list.xsl:70:46 unimported-function-call
+odds/table2list.xsl:75:46 unimported-function-call
+odds/table2list.xsl:86:34 unimported-function-call
 odds/table2list.xsl:86:60 redundant-whitespace fix " "
+odds/table2list.xsl:86:71 unimported-function-call
 odds/table2list.xsl:86:97 redundant-whitespace fix " "
+odds/table2list.xsl:86:108 unimported-function-call
 odds/table2list.xsl:86:135 redundant-whitespace fix " "
+odds/table2list.xsl:86:146 unimported-function-call
 odds/teiodds.xsl:2:1 missing-id-in-stylesheet
 odds/teiodds.xsl:2:1 too-many-templates
 odds/teiodds.xsl:5:5 redundant-namespace-declarations suggestion ""
@@ -4924,12 +4943,14 @@ profiles/iso/iso2changes.xsl:4:3 redundant-namespace-declarations
 profiles/iso/iso2changes.xsl:5:3 redundant-namespace-declarations
 profiles/iso/iso2changes.xsl:10:17 leaking-result-namespace suggestion "tei cals tbx h"
 profiles/iso/iso2changes.xsl:62:7 unused-variable
+profiles/iso/iso2changes.xsl:66:32 unimported-function-call
 profiles/iso/iso2changes.xsl:132:16 use-choose-without-otherwise
 profiles/iso/iso2changes.xsl:162:7 setting-value-of-variable-incorrectly
 profiles/iso/iso2changes.xsl:168:6 setting-value-of-variable-incorrectly
 profiles/iso/iso2changes.xsl:176:6 setting-value-of-variable-incorrectly
 profiles/iso/iso2changes.xsl:207:7 use-choose-without-otherwise
 profiles/iso/iso2changes.xsl:214:10 text-outside-xsl-text suggestion "<xsl:text>\n\t   Annex </xsl:text>"
+profiles/iso/iso2changes.xsl:252:33 unimported-function-call
 profiles/iso/iso2changes.xsl:263:6 unused-function-template-parameter
 profiles/iso/iso2changes.xsl:264:6 unused-function-template-parameter
 profiles/iso/iso2changes.xsl:265:6 unused-function-template-parameter
@@ -4945,6 +4966,7 @@ profiles/iso/iso2meta.xsl:93:6 unused-function-template-parameter
 profiles/iso/iso2meta.xsl:94:6 unused-function-template-parameter
 profiles/iso/iso2rss.xsl:2:1 missing-id-in-stylesheet
 profiles/iso/iso2rss.xsl:2:1 not-using-output
+profiles/iso/iso2rss.xsl:74:32 unimported-function-call
 profiles/iso/iso2terms.xsl:2:1 missing-id-in-stylesheet
 profiles/iso/iso2terms.xsl:2:1 too-many-templates
 profiles/iso/iso2terms.xsl:3:17 redundant-namespace-declarations
@@ -5947,9 +5969,11 @@ slides/slides.xsl:163:62 undefined-variable
 slides/slides.xsl:167:10 use-choose-without-otherwise
 slides/slides.xsl:183:64 undefined-variable
 slides/slides.xsl:193:10 undefined-named-template
+slides/slides.xsl:196:38 unimported-function-call
 slides/slides.xsl:198:13 undefined-named-template
 slides/slides.xsl:199:13 undefined-named-template
 slides/slides.xsl:200:13 undefined-named-template
+slides/slides.xsl:204:38 unimported-function-call
 slides/slides.xsl:212:25 short-names
 slides/slides.xsl:231:27 undefined-variable
 slides/slides.xsl:234:40 undefined-variable
@@ -5983,6 +6007,7 @@ slides/slides.xsl:431:13 undefined-named-template
 slides/slides.xsl:432:13 undefined-named-template
 slides/slides.xsl:434:13 undefined-named-template
 slides/slides.xsl:445:2 undefined-named-template
+slides/slides.xsl:468:29 unimported-function-call
 slides/slides.xsl:473:7 short-names
 slides/slides.xsl:495:7 unused-function-template-parameter
 slides/slides.xsl:500:13 setting-value-of-variable-incorrectly

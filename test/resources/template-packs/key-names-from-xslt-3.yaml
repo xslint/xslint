@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: undefined-key
+found:
+  amount: 7
+  positions: [ [ 14, 26 ], [ 15, 26 ], [ 16, 26 ], [ 17, 26 ], [ 18, 26 ], [ 19, 26 ], [ 20, 26 ] ]
+  fixes: [ null, null, null, null, null, null, null ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:mine" version="3.0">
+    <xsl:key name="my:by-id" match="item" use="@id"/>
+    <xsl:key name="Q{ urn:mine}by-name" match="item" use="@name"/>
+    <xsl:key name="Q{urn:a b}by-gap" match="item" use="@id"/>
+    <xsl:template match="/">
+      <xsl:copy-of select="key('Q{urn:mine}by-id', 1)"/>
+      <xsl:copy-of select="key(' my:by-id&#9;', 1)"/>
+      <xsl:copy-of select="key('&#10;Q{urn:mine}by-id ', 1)"/>
+      <xsl:copy-of select="key('Q{ urn:mine}by-id', 1)"/>
+      <xsl:copy-of select="key('Q{urn:mine }by-id', 1)"/>
+      <xsl:copy-of select="key('Q{&#10;urn:mine}by-id', 1)"/>
+      <xsl:copy-of select="key('my:by-name', 1)"/>
+      <xsl:copy-of select="key('nowhere:by-id', 1)"/>
+      <xsl:copy-of select="key(' ', 1)"/>
+      <xsl:copy-of select="key('Q{urn:mine}', 1)"/>
+      <xsl:copy-of select="key('Q{urn:odd}by-id', 1)"/>
+      <xsl:copy-of select="key('Q{urn:mi  ne}by-id', 1)"/>
+      <xsl:copy-of select="key('Q{urn:mine} by-id', 1)"/>
+      <xsl:copy-of select="key('Q{urn:a  b}by-gap', 1)"/>
+    </xsl:template>
+  </xsl:stylesheet>
