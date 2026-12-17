@@ -7,7 +7,12 @@ the declaration to learn what it is for.
 Incorrect:
 
 ```xsl
-<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:my="urn:my" version="3.0">
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" version="3.0" id="indent">
+  <xsl:template match="item">
+    <xsl:call-template name="indent">
+      <xsl:with-param name="d" select="count(ancestor::*)"/>
+    </xsl:call-template>
+  </xsl:template>
   <xsl:template name="indent">
     <xsl:param name="d" as="xs:integer"/>
     <xsl:value-of select="string-join((for $i in 1 to $d return '  '), '')"/>
@@ -18,7 +23,12 @@ Incorrect:
 Correct:
 
 ```xsl
-<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:my="urn:my" version="3.0">
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" version="3.0" id="indent">
+  <xsl:template match="item">
+    <xsl:call-template name="indent">
+      <xsl:with-param name="depth" select="count(ancestor::*)"/>
+    </xsl:call-template>
+  </xsl:template>
   <xsl:template name="indent">
     <xsl:param name="depth" as="xs:integer"/>
     <xsl:value-of select="string-join((for $i in 1 to $depth return '  '), '')"/>
