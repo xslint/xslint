@@ -18,15 +18,16 @@
 
 const {chosen} = require('../selectors')
 const {
-  attributeOf, enclosed, expandedOf, staticOf,
+  enclosed, expandedOf, staticOf,
 } = require('../expressions')
+const {answering, called, expanded} = require('../calls')
 const {expressionsOf} = require('../attributes')
-const {FUNCTIONS, parseOf} = require('../syntax')
+const {parseOf} = require('../syntax')
 const {holding} = require('../tree')
-const {XSLT} = require('../xsl-version')
 const {TOKENS, TRIVIA, tokenized} = require('../tokens')
 const {kinds} = require('../resources/checks.json')
 const {logger} = require('../logger')
+const {Minimatch} = require('minimatch')
 
 /**
  * Corpus checks: the name suppressions match against, plus the
@@ -117,6 +118,31 @@ const identified = function(usages) {
 }
 
 /**
+ * Whether a downstream project calls the declaration, which the corpus cannot
+ * show: it is global, and a `public:` glob matches its name as the declaring
+ * stylesheet spells it, prefix and all, since the configuration binds no
+ * prefix to a namespace (#1158).
+ * @param {Node} declaration - Declaring node
+ * @param {Array.<Minimatch>} globs - The `public` globs, compiled
+ * @return {boolean} - True when the declaration is a public one
+ */
+const exposed = function(declaration, globs) {
+  return declaration.parentNode === declaration.ownerDocument.documentElement &&
+    globs.some((glob) => glob.match(declaration.getAttribute('name').trim()))
+}
+
+/**
+ * The declarations of a check across the corpus.
+ * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
+ * @param {object} check - The check to apply
+ * @return {Array.<{file: string, node: Node}>} - Declaring nodes, by file
+ */
+const declared = function(corpus, check) {
+  return corpus.flatMap(({file, xsl}) =>
+    chosen(xsl, check.declaration).map((node) => ({file, node})))
+}
+
+/**
  * Defects of a check matching a declaration's name against the usage values by
  * exact identity, followed through the call graph: a template only a loop of
  * its own calls never runs (#1009), while one nothing calls may be what a run
@@ -124,19 +150,20 @@ const identified = function(usages) {
  * static reading places silences the check (#851).
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {object} check - The check to apply
+ * @param {Array.<Minimatch>} globs - The `public` globs, compiled
  * @return {Array.<object>} - Defects found
  */
-const byName = function(corpus, check) {
+const byName = function(corpus, check, globs) {
   const usages = across(corpus, check.usage)
   let defects = []
   if (!identified(usages).has('')) {
-    const declarations = corpus.flatMap(({file, xsl}) =>
-      chosen(xsl, check.declaration).map((node) => ({file, node})))
+    const declarations = declared(corpus, check)
     const used = reachable(check, declarations, usages, new Set(declarations
-      .filter(({node}) => mentioning(usages, check, node).length === 0)
+      .filter(({node}) => exposed(node, globs) ||
+        mentioning(usages, check, node).length === 0)
       .map(({node}) => node)))
     defects = declarations
-      .filter(({node}) => !used.has(node))
+      .filter(({node}) => !used.has(node) && !exposed(node, globs))
       .map(({file, node}) => defect(check, file, node))
   }
   return defects
@@ -250,122 +277,11 @@ const readings = function(usage) {
 }
 
 /**
- * A function's name as XPath compares it, the namespace its prefix is bound
- * to at the node spelling it and the local name, so `g:twice` calls `f:twice`
- * where both prefixes name one URI. An unprefixed name is a standard one, and
- * a prefix bound nowhere stays itself rather than meeting any other (#1008).
- * A braced `Q{uri}local` names its namespace outright (#1073).
- * @param {Node} node - The node the name is spelled at
- * @param {string} spelled - The name as written
- * @return {string} - The expanded name, `{uri}local`
- */
-const expanded = function(node, spelled) {
-  const colon = spelled.indexOf(':')
-  let name = `{${FUNCTIONS}}${spelled.slice(colon + 1)}`
-  if (spelled.startsWith('Q{')) {
-    name = spelled.slice(1)
-  } else if (colon > 0) {
-    const prefix = spelled.slice(0, colon)
-    const uri = holding(node).lookupNamespaceURI(prefix) ?? `${prefix}:`
-    name = `{${uri}}${spelled.slice(colon + 1)}`
-  }
-  return name
-}
-
-/**
  * What stands for an arity nobody could read, where the expression holding a
  * call did not parse: such a call answers every declaration of its name.
  * @type {string}
  */
 const UNREAD = 'unread'
-
-/**
- * The spellings that make a function's parameter optional, which XSLT 4.0
- * allows and which lets one declaration answer calls of more than one arity.
- * @type {Array.<string>}
- */
-const OPTIONAL = ['no', 'false', '0']
-
-/**
- * The kinds of node a parse spells a call of a named function with: a static
- * call, and the named function reference XSLT 3.0 writes `f:x#2`.
- * @type {Array.<string>}
- */
-const CALLS = ['call', 'reference']
-
-/**
- * The significant tokens a node of a parse spans.
- * @param {{tokens: Array}} parse - What a parse answered
- * @param {object} node - A node of its tree
- * @return {Array.<object>} - The tokens, trivia left out
- */
-const spelledOf = function(parse, node) {
-  return parse.tokens.slice(node.from, node.to)
-    .filter(({type}) => !TRIVIA.includes(type))
-}
-
-/**
- * The expanded name a run of tokens opens with, braced or prefixed.
- * @param {object} found - The record the tokens are read from
- * @param {Array.<object>} spelled - The significant tokens
- * @return {string} - The expanded name, `{uri}local`
- */
-const nameOf = function(found, spelled) {
-  let name = expanded(found.node, spelled[0].value)
-  if (spelled[0].type === TOKENS.URI) {
-    name = `{${spelled[0].value.slice(2, -1)}}${spelled[1].value}`
-  }
-  return name
-}
-
-/**
- * Whether an arrow applies a function named in the stylesheet, rather than
- * one a variable holds or an expression in brackets yields: the token behind
- * the arrow is then the name itself and no `$`.
- * @param {{tokens: Array}} parse - What a parse answered
- * @param {object} arrow - An arrow node of its tree
- * @return {boolean} - True when a static name stands on its right
- */
-const statically = function(parse, arrow) {
-  const behind = spelledOf(parse, arrow.children[0]).length + 1
-  return arrow.children[1].kind === 'name' &&
-    spelledOf(parse, arrow)[behind].type !== TOKENS.DOLLAR
-}
-
-/**
- * The calls one parsed record makes, each keyed by its expanded name and its
- * arity: a static call counts the arguments the parse separated, so a binding
- * clause's commas are no separators, a named reference `f:x#2` names its
- * arity outright, and an arrow counts what stands on its left as one (#1008).
- * @param {object} found - The record
- * @param {{tokens: Array, tree: object}} parse - What its parse answered
- * @return {Array.<string>} - Its calls, as `{uri}local#arity`
- */
-const called = function(found, parse) {
-  const calls = []
-  /**
-   * Key this node when it calls a function, then the nodes below it.
-   * @param {object} node - A node of the tree
-   */
-  const visit = function(node) {
-    if (CALLS.includes(node.kind)) {
-      const spelled = spelledOf(parse, node)
-      let arity = node.children.length
-      if (node.kind === 'reference') {
-        arity = Number(spelled[spelled.length - 1].value)
-      }
-      calls.push(`${nameOf(found, spelled)}#${arity}`)
-    } else if (node.kind === 'arrow' && statically(parse, node)) {
-      calls.push([
-        `${nameOf(found, spelledOf(parse, node.children[1]))}`,
-        `#${node.children.length - 1}`,
-      ].join(''))
-    }
-    node.children.forEach(visit)
-  }
-  visit(parse.tree)
-  return calls
-}
 
 /**
  * Whether a record may call a stylesheet function at all. XSLT refuses an
@@ -397,7 +313,9 @@ const referencing = function(usage) {
     for (const found of records.filter(prefixed)) {
       const parse = parseOf(found)
       if (parse.fault === '') {
-        called(found, parse).forEach((call) => names.get('call').add(call))
+        called(found, parse).forEach(
+          ({key}) => names.get('call').add(key),
+        )
       } else {
         unparsed.push(found.expression)
       }
@@ -524,14 +442,7 @@ const keysOf = function(check, declaration) {
   let keys = [declaration.getAttribute('name')]
   if (kinded(check.reference) === 'call') {
     const name = expanded(declaration, declaration.getAttribute('name'))
-    const params = Array.from(declaration.childNodes).filter((node) =>
-      node.namespaceURI === XSLT && node.localName === 'param')
-    const required = params.filter((node) =>
-      !OPTIONAL.includes(attributeOf(node, 'required').trim()))
-    keys = [UNREAD, required.length]
-      .concat(params.slice(required.length)
-        .map((node, at) => required.length + at + 1))
-      .map((arity) => `${name}#${arity}`)
+    keys = [`${name}#${UNREAD}`].concat(answering(declaration))
   }
   return keys
 }
@@ -622,13 +533,15 @@ const reachable = function(check, declarations, usages, entered) {
  * itself is referenced and left to the reachability check instead.
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {object} check - The check to apply, carrying a `reference` template
+ * @param {Array.<Minimatch>} globs - The `public` globs, compiled
  * @return {Array.<object>} - Defects found
  */
-const byCall = function(corpus, check) {
+const byCall = function(corpus, check, globs) {
   const usages = usagesOf(corpus, check)
-  return corpus.flatMap(({file, xsl}) => chosen(xsl, check.declaration)
-    .filter((node) => mentioning(usages, check, node).length === 0)
-    .map((node) => defect(check, file, node)))
+  return declared(corpus, check)
+    .filter(({node}) => !exposed(node, globs))
+    .filter(({node}) => mentioning(usages, check, node).length === 0)
+    .map(({file, node}) => defect(check, file, node))
 }
 
 /**
@@ -637,14 +550,16 @@ const byCall = function(corpus, check) {
  * subtree is excluded, so a self-reference is not use.
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {object} check - The check to apply, carrying a `reference` template
+ * @param {Array.<Minimatch>} globs - The `public` globs, compiled
  * @return {Array.<object>} - Defects found
  */
-const byScope = function(corpus, check) {
+const byScope = function(corpus, check, globs) {
   const usages = usagesOf(corpus, check)
-  return corpus.flatMap(({file, xsl}) => chosen(xsl, check.declaration)
-    .filter((node) => !mentioning(usages, check, node).some((usage) =>
+  return declared(corpus, check)
+    .filter(({node}) => !exposed(node, globs))
+    .filter(({node}) => !mentioning(usages, check, node).some((usage) =>
       !within(node, usage) && inScope(check, node, usage)))
-    .map((node) => defect(check, file, node)))
+    .map(({file, node}) => defect(check, file, node))
 }
 
 /**
@@ -655,15 +570,16 @@ const byScope = function(corpus, check) {
  * not double-reported here.
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {object} check - The check to apply, carrying a `reference` template
+ * @param {Array.<Minimatch>} globs - The `public` globs, compiled
  * @return {Array.<object>} - Defects found
  */
-const byReachability = function(corpus, check) {
+const byReachability = function(corpus, check, globs) {
   const usages = usagesOf(corpus, check)
-  const declarations = corpus.flatMap(({file, xsl}) =>
-    chosen(xsl, check.declaration).map((node) => ({file, node})))
-  const used = reachable(check, declarations, usages, new Set())
+  const declarations = declared(corpus, check)
+  const used = reachable(check, declarations, usages, new Set(declarations
+    .filter(({node}) => exposed(node, globs)).map(({node}) => node)))
   return declarations
-    .filter(({node}) => !used.has(node))
+    .filter(({node}) => !used.has(node) && !exposed(node, globs))
     .filter(({node}) => mentioning(usages, check, node).length > 0)
     .map(({file, node}) => defect(check, file, node))
 }
@@ -675,9 +591,10 @@ const byReachability = function(corpus, check) {
  * and a variable by an in-scope reference.
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {object} check - The check to apply
+ * @param {Array.<Minimatch>} globs - The `public` globs, compiled
  * @return {Array.<object>} - Defects found
  */
-const defectsOf = function(corpus, check) {
+const defectsOf = function(corpus, check, globs) {
   let strategy = byCall
   if (!check.reference) {
     strategy = byName
@@ -686,7 +603,7 @@ const defectsOf = function(corpus, check) {
   } else if (check.scoped) {
     strategy = byScope
   }
-  return strategy(corpus, check)
+  return strategy(corpus, check, globs)
 }
 
 /**
@@ -715,16 +632,36 @@ const defect = function(check, file, node) {
  * variable — so one defined in one file but used from another is not flagged.
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {Array.<string>} suppressions - Array of suppressed checks
+ * @param {Array.<string>} globs - Globs over the names of the templates,
+ *  functions and global variables the configuration declares public (#1158)
  * @return {{name: string, severity: string, message: string, file: string,
  *  line: number, pos: number}[]} - Defects found
  */
-const lintByCorpus = function(corpus, suppressions = []) {
+const lintByCorpus = function(corpus, suppressions = [], globs = []) {
   logger.debug(`Corpus linting started`)
   const defects = CHECKS
     .filter((check) => !suppressions.some((sup) => check.name.includes(sup)))
-    .flatMap((check) => defectsOf(corpus, check))
+    .flatMap((check) => defectsOf(
+      corpus, check, globs.map((glob) => new Minimatch(glob)),
+    ))
   logger.debug(`Found ${defects.length} corpus defects`)
   return defects
+}
+
+/**
+ * The `public:` globs no global declaration of the corpus answers to: a
+ * mistyped or stale one exempts nothing, and the run names it. A check the
+ * run turns off still declares what a glob may name (#1158).
+ * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
+ * @param {Array.<string>} globs - The `public` globs of the configuration
+ * @return {Array.<string>} - The globs that match nothing
+ */
+const unexposed = function(corpus, globs) {
+  return globs
+    .map((glob) => new Minimatch(glob))
+    .filter((glob) => !CHECKS.some((check) => declared(corpus, check)
+      .some(({node}) => exposed(node, [glob]))))
+    .map((glob) => glob.pattern)
 }
 
 module.exports = {
@@ -732,4 +669,5 @@ module.exports = {
   kinded,
   lintByCorpus,
   names,
+  unexposed,
 }

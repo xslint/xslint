@@ -214,6 +214,16 @@
           }
         }
       },
+      "undefined-attribute-set": {
+        "severity": "error",
+        "preset": "recommended",
+        "message": "A use-attribute-sets names an attribute set the stylesheet does not declare. Declare an xsl:attribute-set of that name, or correct the name to one declared."
+      },
+      "undefined-key": {
+        "severity": "error",
+        "preset": "recommended",
+        "message": "A key() call names a key the stylesheet does not declare. Declare an xsl:key of that name, or correct the name to one declared."
+      },
       "undefined-named-template": {
         "severity": "error",
         "preset": "recommended",
@@ -228,6 +238,11 @@
         "severity": "error",
         "preset": "recommended",
         "message": "A variable is referenced where no binding in scope declares it. Declare it, or correct the name to one in scope."
+      },
+      "unimported-function-call": {
+        "severity": "error",
+        "preset": "recommended",
+        "message": "A call names a stylesheet function that a module of the linted files declares, but no module of the call's stylesheet does. Import or include the declaring module."
       },
       "unreachable-module": {
         "severity": "warning",

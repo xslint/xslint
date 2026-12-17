@@ -19,14 +19,13 @@ src/index.mjs             CLI entry (commander.js, ESM)
     src/linters/, document — (corpus, suppressions) => defects:
       xpath-linter.js            declarative checks/xpath/*.yaml (per file)
       corpus-linter.js           declarative checks/corpus/*.yaml (cross file)
-      namespace, result-namespace, import, output, parameter, element,
-      attribute, variable, template, duplicate, root-template — the DOM, not an expression
+      namespace, result-namespace, import, output, parameter, element, attribute,
+      variable, template, duplicate, attribute-set, function, root-template — the DOM, not an expression
     src/linters/, expression — (expressions, suppressions) => defects:
       *-linter.js                code-based checks/format/*.yaml (one construct each)
 ```
 
-An expression linter is handed the `expressionsOf` records the XPath validator
-kept, so a refused expression reaches no check at all.
+An expression linter sees only the `expressionsOf` records the XPath validator kept.
 
 `lint(sources, {suppress, overrides, only, preset, options}) => defects` in
 `src/xslint.js` is the whole staging as a pure function: no file I/O, no
@@ -209,13 +208,13 @@ The nightly `corpora` budgets, read off the wall clock, are the only timing.
 - `--preset` (or `preset:`) is `recommended` unless `all`. `--only` replaces it,
   a re-grade naming a check exactly adds to it, and `off` outranks both.
 - `.xslint.yml`, found by walking up or named by `--config`, turns checks `off`,
-  re-grades severity, excludes globs, and defaults `max-warnings`, `log-level`,
-  `quiet`, `baseline` and `entry`. A rule naming a check exactly may give it the
-  options its YAML declares under `options:`, as `[severity, options]`. Flags
-  override the file, which overrides the defaults. Unknown keys, options a check
-  does not declare, and patterns matching nothing are reported. A `dir/**`
-  exclusion is not walked at all, nor is what the project's `.gitignore` files
-  name, unless git's index holds the path.
+  re-grades severity, excludes globs, keeps dead-code checks off `public` names,
+  and defaults `max-warnings`, `log-level`, `quiet`, `baseline` and `entry`. A
+  rule naming a check exactly may give it the `options:` its YAML declares, as
+  `[severity, options]`. Flags override the file, which overrides the defaults.
+  Unknown keys, options a check does not declare, and patterns matching nothing
+  are reported. A `dir/**` exclusion is not walked at all, nor is what the
+  project's `.gitignore` files name, unless git's index holds the path.
 - Comments `xslint-disable-next-line`, `xslint-disable-line` and
   `xslint-disable-file` take optional rule names; an unused one is reported.
 
@@ -247,6 +246,7 @@ left-most, then the wider, wins, and the other waits for the next run.
 | `src/linters/output-linter.js` | `not-using-output`, asked of the import tree and reported on the entry point |
 | `src/linters/entry-linter.js` | `unreachable-module`, asked only under `entry:`, folding in the name errors of the module |
 | `src/linters/bare-name-linter.js` | `confusing-variable-and-node` |
+| `src/calls.js` | `called`, `answering` and `expanded`: the calls an expression makes and the calls a stylesheet function answers to |
 | `src/linters/variable-linter.js` | `undefined-variable` and `duplicate-global-binding`, judged over an entry point's whole import tree |
 | `src/linters/duplicate-linter.js` | `duplicate-named-template` and `duplicate-function`, judged over an entry point's whole import tree |
 | `src/linters/*-linter.js` | Code-based `checks/format/*.yaml`, one construct each |
@@ -259,7 +259,7 @@ left-most, then the wider, wins, and the other waits for the next run.
 | `src/conditions.js` | `excluded`, `conditional` and `plainly`: whether a `use-when` drops an element surely, may, or may on a processor before 3.0 |
 | `src/tree.js` | One walk per document: `walked`, `named`, `attributed`, `ranked`, `holding` |
 | `src/literals.js` | `spelled`, `extensionsOf`, `documentary`, `literal` and `carried`: how a prefix list is spelled and read, which elements are data no processor instantiates, which copy the namespaces in scope into the output, and whether any does unexcluded |
-| `src/roots.js` | `roots`, `entries` and `wholeOf`: the root templates, the modules a transformation starts at through what they pull in, and the whole tree each one reaches |
+| `src/roots.js` | `roots`, `entries`, `wholeOf`, `surely` and `doubtful`: the root templates, the modules a transformation starts at through what they pull in, the whole tree each one reaches, and what of it a processor surely compiles |
 | `src/comparisons.js` | `comparedToZero`: a call compared with `0` or `1` |
 | `src/booleans.js` | `coerced` and `unwrapped`: where only an effective boolean value is taken |
 | `src/expressions.js` | `enclosed`, `staticOf`, `saidOf`, `attributeOf`, `nameOf`, `resolvable` |

@@ -317,6 +317,11 @@ const SETTLED = [
     ['unused-function warning', 'short-names warning'],
     'a check the file turns off under the preset it names',
   ],
+  [
+    'presets/publicized.yml', {},
+    ['short-names warning', 'unused-variable warning'],
+    'public globs over a global function and a local variable',
+  ],
 ]
 
 /**
@@ -439,6 +444,38 @@ const ENTERED = [
   [{}, 'own/main.xsl', [], 'the configuration over one file named'],
 ]
 
+/**
+ * What a run warns of under public globs a global function, a named template,
+ * a global variable and only a local variable answer to: what the caller says
+ * of its sources beside the settings, the warnings, and the way. Only the last
+ * glob keeps nothing quiet, and a run handed files one by one says nothing of
+ * a glob (#1157, #1158).
+ * @type {Array.<Array>}
+ */
+const PUBLICIZED = [
+  [
+    {walked: true},
+    [
+      [
+        `Public name 'forgotten' in configuration matched no template,`,
+        'function or global variable the run reads',
+      ].join(' '),
+    ],
+    'a walk',
+  ],
+  [{}, [], 'files handed over one by one'],
+]
+
+/**
+ * Whether the paths a run is handed make it walk a directory: the paths under
+ * a planted project, the answer, and the way (#1158).
+ * @type {Array.<Array>}
+ */
+const WALKED = [
+  [[''], true, 'the project directory'],
+  [['own/kept.xsl'], false, 'one stylesheet named'],
+]
+
 describe('lint (programmatic API)', function() {
   PRESETED.forEach(([options, expected, what]) => {
     it(`reports what ${what} runs`, function() {
@@ -466,6 +503,25 @@ describe('lint (programmatic API)', function() {
         [
           `cannot report anything but ${expected.join(', ') || 'nothing'}`,
           `under ${what}, the settings being what the command line hands lint`,
+        ].join(' '),
+      )
+    })
+  })
+  PUBLICIZED.forEach(([given, expected, what]) => {
+    it(`names the public globs no declaration answers to after ${what}`, function() {
+      assert.deepEqual(
+        noted(() => lint(
+          [
+            source('presets/a-short-name-beside-dead-code.xsl'),
+            source('presets/hooks.xsl'),
+          ],
+          {...settingsOf(configured('presets/publicized.yml')), ...given},
+        )).filter((line) => line.includes('Public name'))
+          .map((line) => line.slice(line.indexOf('Public name'))),
+        expected,
+        [
+          `did not name exactly the public globs nothing answers to after`,
+          `${what}, so a mistyped one exempts nothing without a word`,
         ].join(' '),
       )
     })
@@ -1074,6 +1130,18 @@ describe('stylesheetsOf and sourceOf (programmatic API)', function() {
       ],
       'did not hand back every warning of the discovery, in the order the command line prints them',
     )
+  })
+  WALKED.forEach(([read, expected, what]) => {
+    it(`answers whether it walked a directory for ${what}`, function() {
+      const dir = planted('presets/regraded.yml', ['own/kept.xsl'])
+      assert.equal(
+        stylesheetsOf(
+          read.map((pth) => path.join(dir, pth)), settingsOf(dir),
+        ).walked,
+        expected,
+        `did not answer whether a run handed ${what} walked a directory`,
+      )
+    })
   })
   ENTERED.forEach(([flags, read, expected, what]) => {
     it(`names the entry globs no stylesheet matches under ${what}`, function() {

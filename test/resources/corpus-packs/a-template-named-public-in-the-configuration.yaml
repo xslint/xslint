@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: unused-named-template
+options:
+  public: [ "logo*", "single?ileLabel" ]
+found:
+  amount: 1
+  positions: [ [ 0, 13, 3 ] ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="2.0">
+      <xsl:template name=" logoPicture "/>
+      <xsl:template name="singleFileLabel">
+        <xsl:call-template name="helper"/>
+      </xsl:template>
+      <xsl:template name="helper">
+        <xsl:if test="false()">
+          <xsl:call-template name="singleFileLabel"/>
+        </xsl:if>
+      </xsl:template>
+      <xsl:template match="/"/>
+      <xsl:template name="dead"/>
+    </xsl:stylesheet>

@@ -795,6 +795,8 @@ src/main/plugins/org.dita.xhtml/xsl/map2htmtoc/map2htmlImpl.xsl:46:11 undefined-
 src/main/plugins/org.dita.xhtml/xsl/map2htmtoc/map2htmlImpl.xsl:54:94 redundant-whitespace fix ""
 src/main/plugins/org.dita.xhtml/xsl/map2htmtoc/map2htmlImpl.xsl:58:23 undefined-named-template
 src/main/plugins/org.dita.xhtml/xsl/map2htmtoc/map2htmlImpl.xsl:70:23 undefined-named-template
+src/main/plugins/org.dita.xhtml/xsl/map2htmtoc/map2htmlImpl.xsl:137:64 unimported-function-call
+src/main/plugins/org.dita.xhtml/xsl/map2htmtoc/map2htmlImpl.xsl:138:79 unimported-function-call
 src/main/plugins/org.dita.xhtml/xsl/map2htmtoc/map2htmlImpl.xsl:156:5 undefined-named-template
 src/main/plugins/org.dita.xhtml/xsl/map2htmtoc/map2htmlImpl.xsl:165:5 undefined-named-template
 src/main/plugins/org.dita.xhtml/xsl/map2htmtoc/map2htmlcoverImpl.xsl:9:1 missing-id-in-stylesheet

@@ -9,6 +9,13 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Add the `public:` key in `.xslint.yml`, a list of globs over the names of
+  templates, functions and global variables that a downstream project calls.
+  `unused-named-template`, `unused-function`, `unreachable-function` and
+  `unused-variable` count each name a glob matches as used, along with what it
+  calls. A glob reads a name as the declaring stylesheet spells it, prefix
+  included. A run that walked a directory names each glob that matches nothing
+  (#1158).
 - Grade `missing-version-in-stylesheet` an error in the `recommended` preset.
   A stylesheet root with no `version` is a static error: Saxon stops with
   `XTSE0010`, yet the check was a warning reported only under `--preset all`.
@@ -175,6 +182,31 @@ publication date only; detailed notes begin with the Unreleased section.
   entry reaches, a tree reaching past the linted files, a call a `use-when`
   may drop, and a call inside top-level data such as a documentation block. It
   reports 27 calls in TEI and 3 in DocBook-XSL, each one Saxon refuses (#208).
+- Add the `undefined-key` check (error): a `key()` call whose first argument is
+  a string naming no `xsl:key` of the stylesheet, which from XSLT 2.0 raises
+  `XTDE1260` as the call runs. XSLT 1.0 names no error, and xsltproc returns
+  an empty node-set. Names compare by expanded name, so `my:by-id` is not
+  `by-id`, and a string spelling no name is reported too: a prefix bound
+  nowhere, and below 3.0 a `Q{uri}local` or a padded name. Like
+  `undefined-named-template`, it judges each entry stylesheet's whole tree,
+  and leaves a match pattern, a name worked out at run time, a call a
+  `use-when` may drop and a call inside top-level data alone. It draws
+  nothing over DocBook-XSL, TEI and DITA-OT (#208).
+- Add the `unimported-function-call` check (error): a call to a function a
+  module of the linted files declares, made from a stylesheet none of whose
+  modules do. From XSLT 2.0 that is static error `XPST0017`. A function
+  declared nowhere in the linted files is an extension or a host's and stays
+  silent, as does a library no entry reaches, a tree reaching past the linted
+  files, a call at version 1.0, and a call a `use-when` may drop. It reports 25
+  calls in TEI and 2 in DITA-OT (#208).
+- Add the `undefined-attribute-set` check (error): a `use-attribute-sets`
+  naming an `xsl:attribute-set` no module of its stylesheet declares, static
+  error `XTSE0710` from XSLT 2.0. XSLT 1.0 defines no such error, so the
+  check leaves an element processed below 2.0 alone. It reads `xsl:element`,
+  `xsl:copy`, `xsl:attribute-set` and the `xsl:use-attribute-sets` of a
+  literal result element, compares expanded names, and judges each entry
+  stylesheet's whole tree like `undefined-named-template`. It draws nothing
+  over TEI, DocBook-XSL and DITA-OT (#208).
 - Add the `undefined-template-parameter` check (error): an `xsl:with-param`
   of an `xsl:call-template` naming no `xsl:param` of the template it calls.
   From XSLT 2.0 that is static error `XTSE0680`, and in 3.0 a tunnel

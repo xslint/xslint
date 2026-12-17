@@ -179,7 +179,8 @@ const attributeOf = function(element, name) {
 
 /**
  * The gap standing at either end of a value, which a processor strips from
- * an attribute holding a QName before it reads one.
+ * an attribute holding a QName before it reads one, and from 3.0 from the
+ * name a `key()` call holds.
  * @type {RegExp}
  */
 const EDGES = new RegExp(`^${GAP}+|${GAP}+$`, 'g')
@@ -235,6 +236,7 @@ const resolvable = function(element, written) {
 }
 
 module.exports = {
+  EDGES,
   attributeOf,
   enclosed,
   expandedOf,

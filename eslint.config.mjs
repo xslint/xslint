@@ -330,6 +330,7 @@ export default defineConfig([
       'src/conditions.js', 'src/literals.js', 'src/xpath.js',
       'src/linters/variable-linter.js', 'src/linters/template-linter.js',
       'src/linters/duplicate-linter.js',
+      'src/linters/attribute-set-linter.js',
       'src/linters/attribute-linter.js'],
     rules: {
       'no-restricted-syntax': sparing(VERSIONED),

@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: undefined-attribute-set
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:doc="urn:doc" version="3.0">
+      <xsl:include href="file1.xsl" use-when="system-property('xsl:product-name') = 'nobody'"/>
+      <doc:notes>
+        <xsl:element name="x" use-attribute-sets="documented"/>
+      </doc:notes>
+      <xsl:template match="/">
+        <xsl:element name="x" use-attribute-sets="dropped" use-when="system-property('xsl:product-name') = 'nobody'"/>
+        <xsl:if test="true()" use-when="system-property('xsl:product-name') = 'nobody'">
+          <xsl:copy use-attribute-sets="held"/>
+        </xsl:if>
+        <ok/>
+      </xsl:template>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:template match="item">
+        <xsl:element name="x" use-attribute-sets="pulled"/>
+      </xsl:template>
+    </xsl:stylesheet>

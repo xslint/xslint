@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: undefined-key
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="2.0">
+    <xsl:param name="which" select="'any'"/>
+    <xsl:template match="/">
+      <xsl:copy-of select="key($which, 1)"/>
+      <xsl:copy-of select="key(concat('by-', 'id'), 1)"/>
+      <xsl:copy-of select="my:key('absent', 1)"/>
+      <xsl:copy-of select="key()"/>
+    </xsl:template>
+  </xsl:stylesheet>
