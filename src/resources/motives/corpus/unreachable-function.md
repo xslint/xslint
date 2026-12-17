@@ -10,7 +10,7 @@ variable.
 Incorrect:
 
 ```xsl
-<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:my="urn:my" version="3.0">
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:my="urn:my" version="3.0" id="parity">
   <xsl:function name="my:even" as="xs:boolean">
     <xsl:param name="number" as="xs:integer"/>
     <xsl:sequence select="if ($number = 0) then true() else my:odd($number - 1)"/>
@@ -26,7 +26,8 @@ Incorrect:
 Correct:
 
 ```xsl
-<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:my="urn:my" version="3.0">
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:my="urn:my" version="3.0" id="parity">
+  <xsl:output method="text"/>
   <xsl:function name="my:even" as="xs:boolean">
     <xsl:param name="number" as="xs:integer"/>
     <xsl:sequence select="if ($number = 0) then true() else my:odd($number - 1)"/>

@@ -62,4 +62,5 @@ typos do not pass silently. A preset that does not exist, or an
 `only` entry no check name holds, fails the run instead, before a file is read,
 since a run over the wrong checks would read as a clean report. An
 `exclude` glob is named the same way when a run walks a directory and the glob
-excludes nothing anywhere under it.
+excludes nothing anywhere under it, and so is an `entry` glob, or one
+`--entry` gives, that matches none of the stylesheets such a run reads.

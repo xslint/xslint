@@ -1,0 +1,44 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: not-using-output
+found:
+  amount: 5
+  positions: [ [ 0, 2, 1 ], [ 1, 2, 1 ], [ 2, 2, 1 ], [ 3, 2, 1 ], [ 4, 2, 1 ] ]
+  fixes: [ null, null, null, null, null ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="2.0" id="style1">
+      <xsl:template match="document-node(element(cantor))">
+        <cantor/>
+      </xsl:template>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="2.0" id="style2">
+      <xsl:template match="document-node (element(dedekind))">
+        <dedekind/>
+      </xsl:template>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="2.0" id="style3">
+      <xsl:template match="document-node (: kronecker :) (element(kronecker))">
+        <kronecker/>
+      </xsl:template>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="2.0" id="style4">
+      <xsl:template match="document-node(schema-element(riemann))">
+        <riemann/>
+      </xsl:template>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="2.0" id="style5">
+      <xsl:template match="alpha | document-node()">
+        <weierstrass/>
+      </xsl:template>
+    </xsl:stylesheet>

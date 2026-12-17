@@ -419,6 +419,26 @@ const KEPT = [
   ['options/globbed.yml', {}, 'a glob'],
 ]
 
+/**
+ * What a run under a configuration naming one entry glob a stylesheet matches
+ * and one none does warns of: the flags, the path read under the project, the
+ * warnings, and the way. A glob matching nothing leaves the run an entry point
+ * short, and a run handed one file says nothing of a glob (#951, #1157).
+ * @type {Array.<Array>}
+ */
+const ENTERED = [
+  [
+    {}, '', [`Entry 'nothere/typo-4q.xsl' matched no stylesheet the run reads`],
+    'the configuration',
+  ],
+  [
+    {entry: ['lost-7v.xsl']}, '',
+    [`Entry 'lost-7v.xsl' matched no stylesheet the run reads`],
+    'a flag over the configuration',
+  ],
+  [{}, 'own/main.xsl', [], 'the configuration over one file named'],
+]
+
 describe('lint (programmatic API)', function() {
   PRESETED.forEach(([options, expected, what]) => {
     it(`reports what ${what} runs`, function() {
@@ -1043,6 +1063,19 @@ describe('stylesheetsOf and sourceOf (programmatic API)', function() {
       ],
       'did not hand back every warning of the discovery, in the order the command line prints them',
     )
+  })
+  ENTERED.forEach(([flags, read, expected, what]) => {
+    it(`names the entry globs no stylesheet matches under ${what}`, function() {
+      const dir = planted('presets/entered.yml', ['own/main.xsl'])
+      assert.deepEqual(
+        stylesheetsOf([path.join(dir, read)], settingsOf(dir, flags)).problems,
+        expected,
+        [
+          `did not name exactly the entry globs no stylesheet matches under`,
+          `${what}, so a mistyped one turns the entry points off unseen`,
+        ].join(' '),
+      )
+    })
   })
   it('writes nothing while finding stylesheets', function() {
     const dir = planted('presets/regraded.yml', ['own/kept.xsl'])

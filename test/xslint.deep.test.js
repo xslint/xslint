@@ -836,6 +836,22 @@ describe('xslint', function() {
       )
     })
   })
+  it('should warn about an entry flag that matches no stylesheet', function() {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-'))
+    fs.copyFileSync(CLEAN, path.join(dir, 'main.xsl'))
+    const streams = xslintStreams(['--entry', 'nothere/typo-9k.xsl', dir])
+    fs.rmSync(dir, {recursive: true, force: true})
+    assert.ok(
+      streams.stderr.includes(
+        `Entry 'nothere/typo-9k.xsl' matched no stylesheet the run reads`,
+      ),
+      [
+        'an entry the flag names that no stylesheet matches goes unnamed, so',
+        'a typo turns the entry points off and every folded error comes back',
+        'without a word (#1157)',
+      ].join(' '),
+    )
+  })
   it('should never open a directory the project ignores', function() {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-'))
     const shut = path.join(dir, 'shut')
