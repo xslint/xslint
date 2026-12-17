@@ -5,7 +5,7 @@
   ],
   "packageRules": [
     {
-      "description": "Stryker's mocha runner cannot load mocha 12 (#1336)",
+      "description": "Stryker's mocha runner cannot load mocha 12 (stryker-mutator/stryker-js#6239)",
       "matchPackageNames": [
         "mocha"
       ],
