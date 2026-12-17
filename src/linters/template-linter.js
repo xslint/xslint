@@ -29,7 +29,7 @@ const {named} = require('../tree')
 const {defect, metaOf, suppressed} = require('../checks')
 const {conditional} = require('../conditions')
 const {documentary} = require('../literals')
-const {normalized, qualified} = require('../tokens')
+const {GAP, normalized, qualified} = require('../tokens')
 const {MODERN, XSLT, since, versionOf} = require('../xsl-version')
 const {logger} = require('../logger')
 const path = require('path')
@@ -84,6 +84,13 @@ const APART = '3.0'
  * @type {string}
  */
 const BRACED = '3.0'
+
+/**
+ * The braced URI opening an EQName, the gaps at either of its ends kept apart
+ * from the URI they stand around.
+ * @type {RegExp}
+ */
+const URI = new RegExp(`^Q\\{${GAP}*(?<uri>[^{}]*?)${GAP}*\\}`)
 
 /**
  * Every XSLT element of one local name a document holds, off the walk the run
@@ -190,14 +197,29 @@ const winnersOf = function(entry, known, held) {
 }
 
 /**
- * The keys the modules of a tree declare, as the expanded names they take. A
- * key whose name is worked out at run time may be any, which `null` says.
+ * The expanded name a key name spells at an element, with the gaps at either
+ * end of a braced URI cut, as Saxon-HE 12.9 cuts them: `Q{ urn:mine}by-id` is
+ * `Q{urn:mine}by-id`, and a gap inside the URI stays where it is.
+ * @param {Element} element - The element holding the name
+ * @param {string} lexical - The name, its own edges already cut
+ * @return {string} - The expanded name
+ */
+const spelledOf = function(element, lexical) {
+  return expandedOf(element, lexical.replace(URI, 'Q{$<uri>}'))
+}
+
+/**
+ * The keys the modules of a tree declare, as the expanded names `spelledOf`
+ * reads. A key whose name is worked out at run time may be any, which `null`
+ * says.
  * @param {Array.<Document>} modules - The modules of the tree
  * @return {?Set.<string>} - The names declared, or null where any may be
  */
 const keysOf = function(modules) {
   const keys = modules.flatMap((one) => elementsOf(one, 'key'))
-  let declared = new Set(keys.map((one) => nameOf(one, 'name')))
+  let declared = new Set(keys.map(
+    (one) => spelledOf(one, attributeOf(one, 'name').replace(EDGES, '')),
+  ))
   if (keys.some((one) => vague(one, 'name'))) {
     declared = null
   }
@@ -337,7 +359,8 @@ const unpassed = function(passed, known) {
 /**
  * The expanded name the string a `key()` call holds spells at the version in
  * force: a lexical QName whose prefix is bound, and from 3.0 an EQName too,
- * its edges cut. A string spelling neither names no key, which empty says.
+ * read by `spelledOf` with its edges cut. A string spelling neither names no
+ * key, which empty says.
  * @param {{node: Node, version: string}} found - The record holding the call
  * @param {string} written - The string the call holds
  * @return {string} - The expanded name, or empty where it spells none
@@ -352,7 +375,7 @@ const keyedOf = function(found, written) {
   }
   let name = ''
   if (spelt && resolvable(element, lexical)) {
-    name = expandedOf(element, lexical)
+    name = spelledOf(element, lexical)
   }
   return name
 }

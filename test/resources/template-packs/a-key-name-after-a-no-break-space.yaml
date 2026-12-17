@@ -3,9 +3,9 @@
 ---
 pack: undefined-key
 found:
-  amount: 1
-  positions: [ [ 6, 26 ] ]
-  fixes: [ null ]
+  amount: 2
+  positions: [ [ 6, 26 ], [ 7, 26 ] ]
+  fixes: [ null, null ]
 input: |-
   <?xml version="1.0"?>
   <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:mine" version="3.0">
@@ -13,5 +13,6 @@ input: |-
     <xsl:template match="/">
       <xsl:copy-of select="key(' my:by-id ', 1)"/>
       <xsl:copy-of select="key('&#xA0;my:by-id', 1)"/>
+      <xsl:copy-of select="key('Q{&#xA0;urn:mine}by-id', 1)"/>
     </xsl:template>
   </xsl:stylesheet>
