@@ -12,7 +12,7 @@ function called only from functions never reached is reported by
 Incorrect:
 
 ```xsl
-<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:my="urn:my" version="3.0">
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:my" version="3.0" id="format">
   <xsl:function name="my:format">
     <xsl:param name="value"/>
     <xsl:value-of select="$value"/>
@@ -24,7 +24,8 @@ Incorrect:
 Correct:
 
 ```xsl
-<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:my="urn:my" version="3.0">
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:my" version="3.0" id="format" exclude-result-prefixes="my">
+  <xsl:output method="html"/>
   <xsl:function name="my:format">
     <xsl:param name="value"/>
     <xsl:value-of select="$value"/>
