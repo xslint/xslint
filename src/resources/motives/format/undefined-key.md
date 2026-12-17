@@ -1,9 +1,10 @@
 # Undefined key
 
 A `key()` call naming a key no `xsl:key` of the stylesheet declares is dynamic
-error `XTDE1260`, and the processor stops the transformation as the call runs.
-Names compare by namespace, so `my:by-id` is not `by-id`. Correct the name, or
-declare the key in a module the stylesheet imports or includes.
+error `XTDE1260`, and the processor stops as the call runs. Names compare by
+namespace, so `my:by-id` is not `by-id`. A string spelling no name fails alike:
+a prefix bound nowhere, and before XSLT 3.0 a `Q{uri}by-id` or a padded name.
+Correct the name, or declare the key.
 
 Incorrect:
 
@@ -27,5 +28,6 @@ Correct:
 </xsl:stylesheet>
 ```
 
-Left alone: names worked out at run time, modules no entry holds, trees
-reaching past the linted files, and calls a `use-when` may drop.
+Left alone: XSLT 1.0, which defines no such error, match patterns, names
+worked out at run time, modules no entry holds, trees reaching past the linted
+files, and calls a `use-when` may drop.

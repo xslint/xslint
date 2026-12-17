@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: undefined-key
+found:
+  amount: 1
+  positions: [ [ 7, 35 ] ]
+  fixes: [ null ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">
+    <xsl:key name="by-id" match="item" use="@id"/>
+    <xsl:template match="/">
+      <out>
+        <xsl:value-of select="count(key('nokey', 1))"/>
+        <xsl:value-of select="count(key('nokey', 2))" version="2.0"/>
+      </out>
+    </xsl:template>
+  </xsl:stylesheet>

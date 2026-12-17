@@ -17,7 +17,7 @@
 
 const {ON} = require('../attributes')
 const {
-  attributeOf, expandedOf, nameOf, resolvable, saidOf,
+  EDGES, attributeOf, expandedOf, nameOf, resolvable, saidOf,
 } = require('../expressions')
 const {expressionsOf} = require('../attributes')
 const {calls, gathered, isValid, offsetOf, stringOf} = require('../syntax')
@@ -29,7 +29,7 @@ const {named} = require('../tree')
 const {defect, metaOf, suppressed} = require('../checks')
 const {conditional} = require('../conditions')
 const {documentary} = require('../literals')
-const {normalized} = require('../tokens')
+const {normalized, qualified} = require('../tokens')
 const {MODERN, XSLT, since, versionOf} = require('../xsl-version')
 const {logger} = require('../logger')
 const path = require('path')
@@ -76,6 +76,14 @@ const names = [CHECK, PASSED, KEYED]
  * @type {string}
  */
 const APART = '3.0'
+
+/**
+ * The version from which the name a `key()` call holds may be an EQName,
+ * `Q{uri}local`, and stand among gaps, its edges cut, where XSLT 2.0 asks for
+ * a lexical QName as written (§16.3.1 there, §20.2.2 in 3.0).
+ * @type {string}
+ */
+const BRACED = '3.0'
 
 /**
  * Every XSLT element of one local name a document holds, off the walk the run
@@ -197,15 +205,15 @@ const keysOf = function(modules) {
 }
 
 /**
- * The named templates of every whole tree surely compiling each module, each
- * tree as its templates by the expanded name they declare, and those of them
- * a call resolves to. A tree holding a template whose name is worked out at
- * run time may declare any name, so it judges nothing.
+ * Every whole tree surely compiling each module, as its templates by the
+ * expanded name they declare, those of them a call resolves to, and its keys.
+ * A tree holding a template whose name is worked out at run time may declare
+ * any name, which a `null` in place of both maps says.
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {Array.<{file: string, node: Element, to: string}>} imports - What
  *  `importsOf` reads
- * @return {Map.<string, Array.<{all: Map, won: Map}>>} - Each module's trees'
- *  templates
+ * @return {Map.<string, Array.<{all: ?Map, won: ?Map, keys: ?Set}>>} - Each
+ *  module's trees
  */
 const treesOf = function(corpus, imports) {
   const documents = new Map(
@@ -221,6 +229,11 @@ const treesOf = function(corpus, imports) {
     const templates = tree.flatMap(
       (one) => elementsOf(documents.get(one), 'template'),
     )
+    let both = {
+      all: null,
+      won: null,
+      keys: keysOf(tree.map((one) => documents.get(one))),
+    }
     if (!templates.some((one) => vague(one, 'name'))) {
       const known = new Map()
       for (const template of templates) {
@@ -229,14 +242,10 @@ const treesOf = function(corpus, imports) {
           known.set(name, (known.get(name) ?? []).concat([template]))
         }
       }
-      const both = {
-        all: known,
-        won: winnersOf(tree[0], known, held),
-        keys: keysOf(tree.map((one) => documents.get(one))),
-      }
-      for (const one of surely(tree[0], pulls, documents)) {
-        trees.set(one, (trees.get(one) ?? []).concat([both]))
-      }
+      both = {...both, all: known, won: winnersOf(tree[0], known, held)}
+    }
+    for (const one of surely(tree[0], pulls, documents)) {
+      trees.set(one, (trees.get(one) ?? []).concat([both]))
     }
   }
   return trees
@@ -245,7 +254,7 @@ const treesOf = function(corpus, imports) {
 /**
  * Whether a processor may leave the element out: it, or an element holding it
  * up to its module's root, carries a `use-when` a processor may honour.
- * @param {Element} element - An `xsl:call-template` or one of its parameters
+ * @param {Element} element - An element a check reads a name off
  * @return {boolean} - True when whether it is compiled is not ours to say
  */
 const doubtful = function(element) {
@@ -326,28 +335,51 @@ const unpassed = function(passed, known) {
 }
 
 /**
- * The `key()` calls of a document naming a key by a string literal, each with
- * the expanded name it spells and the record it stands in. A name worked out
- * at run time, or spelled with a prefix bound nowhere, is not one.
+ * The expanded name the string a `key()` call holds spells at the version in
+ * force: a lexical QName whose prefix is bound, and from 3.0 an EQName too,
+ * its edges cut. A string spelling neither names no key, which empty says.
+ * @param {{node: Node, version: string}} found - The record holding the call
+ * @param {string} written - The string the call holds
+ * @return {string} - The expanded name, or empty where it spells none
+ */
+const keyedOf = function(found, written) {
+  const element = holding(found.node)
+  let lexical = written
+  let spelt = qualified(written)
+  if (since(found.version, BRACED)) {
+    lexical = written.replace(EDGES, '')
+    spelt = qualified(lexical) || lexical.startsWith('Q{')
+  }
+  let name = ''
+  if (spelt && resolvable(element, lexical)) {
+    name = expandedOf(element, lexical)
+  }
+  return name
+}
+
+/**
+ * The `key()` calls of a document naming a key by a string literal from XSLT
+ * 2.0, each with the record it stands in and the name `keyedOf` reads. XSLT
+ * 1.0 defines no error for a key nothing declares, and a pattern naming one
+ * matches nothing, so neither is one, nor a name worked out at run time.
  * @param {Document} xsl - Parsed stylesheet
  * @return {Array.<{found: object, node: object, name: string}>} - The calls
  */
 const keyCallsOf = function(xsl) {
-  return expressionsOf(xsl).filter((found) => isValid(found)).flatMap(
+  return expressionsOf(xsl).filter(
+    (found) => !found.pattern && since(found.version, MODERN) &&
+      isValid(found) && !documentary(holding(found.node)) &&
+      !doubtful(holding(found.node)),
+  ).flatMap(
     (found) => gathered(found, ['call'])
       .filter((node) => calls(found, node, 'key') && node.children.length > 0)
       .map((node) => ({
         found: found,
         node: node,
-        written: stringOf(found, node.children[0])?.trim() ?? '',
+        written: stringOf(found, node.children[0]),
       }))
-      .filter(({found: where, written}) => written !== '' &&
-        resolvable(holding(where.node), written) &&
-        !documentary(holding(where.node)) && !doubtful(holding(where.node)))
-      .map(({written, ...call}) => ({
-        ...call,
-        name: expandedOf(holding(found.node), written),
-      })),
+      .filter(({written}) => written !== null)
+      .map(({written, ...call}) => ({...call, name: keyedOf(found, written)})),
   )
 }
 
@@ -368,8 +400,8 @@ const JUDGED = {
 
 /**
  * Lint the corpus for an `xsl:call-template` naming a template its
- * stylesheet does not declare, and for an `xsl:with-param` of one naming no
- * parameter of the template it calls.
+ * stylesheet does not declare, for an `xsl:with-param` of one naming no
+ * parameter of the template it calls, and for a `key()` call naming no key.
  * @param {Array.<{file: string, content: string, xsl: Document}>} corpus -
  *  Parsed stylesheets
  * @param {Array.<string>} suppressions - Array of suppressed checks
@@ -384,7 +416,8 @@ const lintByTemplate = function(corpus, suppressions = []) {
     const trees = treesOf(corpus, importsOf(corpus))
     defects = asked.filter((name) => name !== KEYED).flatMap(
       (name) => corpus.flatMap(({file, xsl}) => {
-        const known = trees.get(path.normalize(file)) ?? []
+        const known = (trees.get(path.normalize(file)) ?? [])
+          .filter((tree) => tree.all !== null)
         return JUDGED[name].held(xsl)
           .filter((element) => JUDGED[name].faulty(element, known))
           .map((element) => ({
@@ -401,9 +434,8 @@ const lintByTemplate = function(corpus, suppressions = []) {
       defects = defects.concat(corpus.flatMap((source) => {
         const known = trees.get(path.normalize(source.file)) ?? []
         return keyCallsOf(source.xsl)
-          .filter(({name}) => known.some(
-            (tree) => tree.keys !== null && !tree.keys.has(name),
-          ))
+          .filter(({name}) => known.some((tree) => name === '' ||
+            (tree.keys !== null && !tree.keys.has(name))))
           .map(({found, node}) => defect(
             KEYED, META[KEYED], source, found, offsetOf(found, node),
           ))

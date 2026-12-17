@@ -4,16 +4,20 @@
 pack: undefined-key
 found:
   amount: 1
-  positions: [ [ 9, 26 ] ]
+  positions: [ [ 13, 26 ] ]
   fixes: [ null ]
 input: |-
   <?xml version="1.0"?>
-  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xd="http://www.oxygenxml.com/ns/doc/xsl" version="2.0">
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xd="http://www.oxygenxml.com/ns/doc/xsl" xmlns:my="urn:mine" version="3.0">
     <xd:doc>
       <xd:pre>
         <xsl:copy-of select="key('documented', 1)"/>
       </xd:pre>
     </xd:doc>
+    <my:data>
+      <xsl:copy-of _select="key('documented', 1)"/>
+    </my:data>
+    <xsl:key name="by-id" match="item" use="@id"/>
     <xsl:template match="/">
       <xsl:copy-of select="key('missing', 1)"/>
     </xsl:template>
