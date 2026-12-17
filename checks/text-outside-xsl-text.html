@@ -117,8 +117,9 @@
 indentation around it, since a stylesheet drops a text node only when it is
 whitespace alone: the incorrect example below writes <code>By</code> indented on a line
 of its own, ahead of the name. <code>xsl:text</code> writes exactly what it holds. Text
-inside <code>xsl:variable</code>, <code>xsl:param</code>, <code>xsl:with-param</code>, <code>xsl:attribute</code>,
-<code>xsl:comment</code>, <code>xsl:processing-instruction</code>, <code>xsl:message</code>, or an element
+inside <code>xsl:variable</code>, <code>xsl:param</code>, <code>xsl:with-param</code>, <code>xsl:value-of</code>,
+<code>xsl:sequence</code>, <code>xsl:attribute</code>, <code>xsl:namespace</code>, <code>xsl:comment</code>,
+<code>xsl:processing-instruction</code>, <code>xsl:message</code>, <code>xsl:assert</code>, or an element
 outside the XSLT namespace is left alone.</p>
 <p>Incorrect:</p>
 <pre><code class="language-xsl">&lt;xsl:if test=&quot;@author&quot;&gt;
