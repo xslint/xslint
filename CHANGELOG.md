@@ -181,10 +181,14 @@ publication date only; detailed notes begin with the Unreleased section.
 - Add the `duplicate-named-template` and `duplicate-function` checks (error):
   two named templates of one expanded name, or two functions of one expanded
   name and arity, at one import precedence, are static errors `XTSE0660` and
-  `XTSE0770`. A declaration of the name at a higher precedence excuses the
-  clash, and one a `use-when` may drop is not compared. Like the other name
-  checks, they judge each entry stylesheet's whole tree and leave a library
-  no entry reaches alone (#208).
+  `XTSE0770`. From XSLT 2.0 a declaration of the name at a higher precedence
+  excuses the clash; under 1.0 xsltproc refuses it all the same, so a tree
+  whose entry declares 1.0 has its templates judged without the excuse. A
+  declaration a `use-when` may drop is not compared, nor a function whose
+  parameters one may drop. A module included twice is reported at the include
+  `duplicate-global-binding` names. Like the other name checks, they judge
+  each entry stylesheet's whole tree and leave a library no entry reaches
+  alone. Neither reports anything over the three corpora (#208).
 - Report the `*:name` wildcard in a stylesheet declaring version 1.0. A name
   test in any namespace is XPath 2.0's, and XPath 1.0 has only `*`, `prefix:*`
   and a QName. xsltproc refuses `match="*:item"` and `select="*:item"` alike,

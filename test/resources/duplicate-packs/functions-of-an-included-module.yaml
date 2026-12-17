@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: duplicate-function
+found:
+  amount: 1
+  positions: [ [ 0, 7, 3 ] ]
+  fixes: [ null ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:my" version="3.0">
+      <xsl:include href="file1.xsl"/>
+      <xsl:template match="/">
+        <xsl:value-of select="my:one(1)"/>
+      </xsl:template>
+      <xsl:function name="my:one">
+        <xsl:param name="a"/>
+        <xsl:sequence select="$a"/>
+      </xsl:function>
+      <xsl:function name="my:one">
+        <xsl:param name="a"/>
+        <xsl:param name="b"/>
+        <xsl:sequence select="$a"/>
+      </xsl:function>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:my" version="3.0">
+      <xsl:function name="my:one">
+        <xsl:param name="c"/>
+        <xsl:sequence select="$c"/>
+      </xsl:function>
+      <xsl:function name="my:two">
+        <xsl:param name="d"/>
+        <xsl:sequence select="$d"/>
+      </xsl:function>
+    </xsl:stylesheet>

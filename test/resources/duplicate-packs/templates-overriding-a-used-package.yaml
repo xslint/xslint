@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: duplicate-named-template
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:package xmlns:xsl="http://www.w3.org/1999/XSL/Transform" name="urn:main" version="3.0">
+      <xsl:use-package name="urn:lib">
+        <xsl:override>
+          <xsl:template name="row" visibility="public">
+            <b/>
+          </xsl:template>
+        </xsl:override>
+      </xsl:use-package>
+      <xsl:template name="xsl:initial-template" visibility="public">
+        <xsl:call-template name="row"/>
+      </xsl:template>
+    </xsl:package>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:package xmlns:xsl="http://www.w3.org/1999/XSL/Transform" name="urn:lib" package-version="1.0" version="3.0">
+      <xsl:template name="row" visibility="public">
+        <a/>
+      </xsl:template>
+    </xsl:package>

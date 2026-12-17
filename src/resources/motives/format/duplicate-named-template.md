@@ -2,8 +2,9 @@
 
 Two named templates of one expanded name at one import precedence are static
 error `XTSE0660`, and the processor refuses the whole stylesheet. Names compare
-by namespace, not prefix. Rename one template, remove it, or move it to an
-importing module, where the higher precedence makes it win.
+by namespace, not prefix, and a module included twice declares its templates
+twice. Rename one template, remove it or the repeated `xsl:include`, or move it
+to an importing module, where the higher precedence makes it win.
 
 Incorrect:
 
@@ -38,5 +39,6 @@ Correct:
 </xsl:stylesheet>
 ```
 
-Left alone: a template of the name at a higher import precedence, a `use-when`
-that may drop either, and modules no entry holds.
+From XSLT 2.0 a template of the name at a higher import precedence excuses the
+pair, and XSLT 1.0 has no such exception. Left alone: a `use-when` that may
+drop either, and modules no entry holds.

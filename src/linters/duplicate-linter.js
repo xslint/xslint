@@ -8,17 +8,18 @@
  * whole stylesheet: `duplicate-named-template`, two named templates of one
  * expanded name at one import precedence (XTSE0660), and
  * `duplicate-function`, two functions of one expanded name and arity at one
- * import precedence (XTSE0770). A declaration of the same name standing at a
- * higher precedence excuses the clash, and one a `use-when` may drop is not
+ * import precedence (XTSE0770). From XSLT 2.0 a declaration of the key
+ * standing higher excuses the clash, and one a `use-when` may drop is not
  * compared. A library no entry point reaches is left alone, since its
  * importer may override what it declares.
  */
 
 const {importsOf} = require('../import-graph')
-const {heldOf, rankedOf, xslt} = require('../precedence')
+const {heldOf, rankedOf, repeatsOf, xslt} = require('../precedence')
 const {wholeOf} = require('../roots')
 const {metaOf, suppressed} = require('../checks')
-const {MODERN, since, versionOf} = require('../xsl-version')
+const {conditional} = require('../conditions')
+const {DECIMAL, MODERN, since, versionOf} = require('../xsl-version')
 const {logger} = require('../logger')
 
 /**
@@ -40,74 +41,64 @@ const FUNCTION = 'duplicate-function'
 const names = [TEMPLATE, FUNCTION]
 
 /**
- * Defect metadata of each check, by its name.
- * @type {{[check: string]: {severity: string, message: string}}}
+ * Defect metadata of each check, by its name, worded for a declaration and
+ * for an include pulling its module in again.
+ * @type {{[check: string]: {severity: string, message: string,
+ *  included: string}}}
  */
 const META = {[TEMPLATE]: metaOf(TEMPLATE), [FUNCTION]: metaOf(FUNCTION)}
 
 /**
- * What a check compares: the declarations of a level it reads, and the key
- * two of them clash under, a template's expanded name or a function's name
- * and arity.
+ * What a check compares: the declarations of a level it reads, and the keys
+ * two of them may clash under, a template's expanded name or a function's
+ * name and each arity a `use-when` on its parameters leaves it.
  * @type {{[check: string]: {declared: function(object): Array.<object>,
- *  keyOf: function(object): string}}}
+ *  keysOf: function(object): Array.<string>}}}
  */
 const KINDS = {
   [TEMPLATE]: {
     declared: (level) => level.templates,
-    keyOf: ({name}) => name,
+    keysOf: ({name}) => [name],
   },
   [FUNCTION]: {
     declared: (level) => level.functions,
-    keyOf: ({name, element}) => `${name}#${
-      Array.from(element.childNodes).filter((one) => xslt(one, ['param'])).length
-    }`,
+    keysOf: ({name, element}) => {
+      const params = Array.from(element.childNodes)
+        .filter((one) => xslt(one, ['param']))
+      const fixed = params.filter((one) => !conditional(one)).length
+      return [fixed]
+        .concat(params.filter(conditional).map((one, at) => fixed + at + 1))
+        .map((arity) => `${name}#${arity}`)
+    },
   },
 }
 
 /**
- * The declarations of a level that repeat one in front of them, in
- * declaration order, each at the element it is reported on: where it stands,
- * or the outermost include pulling its module in a second time.
- * @param {Array.<{element: Element, sure: boolean, key: string,
- *  path: Array.<Element>}>} declared - A level's, surely compiled
- * @return {Array.<{element: Element, key: string}>} - Where to report each
- */
-const repeated = function(declared) {
-  const earlier = new Map()
-  return declared.flatMap((one) => {
-    const before = earlier.get(one.key) ?? []
-    const twin = before.some(({element}) => element === one.element)
-    let clashing = []
-    if (twin) {
-      clashing = [{element: one.path[0], key: one.key}]
-    } else if (before.length > 0) {
-      clashing = [{element: one.element, key: one.key}]
-    }
-    earlier.set(one.key, before.concat([one]))
-    return clashing
-  })
-}
-
-/**
- * The clashes one check finds in a whole tree, the levels read from the
- * highest precedence down: a level reports the declarations repeating within
- * it unless a declaration of their key stands higher.
+ * The clashes one check finds in a whole tree, levels read from the highest
+ * precedence down, a declaration compared where one key is certain. From
+ * XSLT 2.0 a declaration of the key standing higher excuses a clash; xsltproc
+ * refuses one all the same, so a tree whose entry declares a version below
+ * 2.0 answers for it, and one declaring none or no decimal does not (#851).
  * @param {string} check - The check asking
  * @param {string} entry - The entry point of the tree
  * @param {object} held - The corpus, and the levels read, as `levelOf` takes
- * @return {Array.<Element>} - The elements to report
+ * @return {Array.<{element: Element, wording: string}>} - The clashes
  */
 const clashesOf = function(check, entry, held) {
   const higher = new Set()
-  const {declared, keyOf} = KINDS[check]
+  const version = versionOf(held.documents.get(entry))
+  const strict = DECIMAL.test(version) && !since(version, MODERN)
+  const {declared, keysOf} = KINDS[check]
   return rankedOf(entry, true, [entry], held).reverse()
     .flatMap(({level, sure}) => {
-      const keyed = declared(level).map((one) => ({...one, key: keyOf(one)}))
-      const clashing = repeated(keyed.filter((one) => sure && one.sure))
-        .filter(({key}) => !higher.has(key))
-        .map(({element}) => element)
-      keyed.forEach(({key}) => higher.add(key))
+      const keyed = declared(level).map((one) => ({...one, keys: keysOf(one)}))
+      const clashing = repeatsOf(
+        keyed
+          .filter((one) => sure && one.sure && one.keys.length === 1)
+          .map((one) => ({...one, key: one.keys[0]})),
+        held.targets,
+      ).filter(({one}) => strict || !higher.has(one.key))
+      keyed.flatMap(({keys}) => keys).forEach((key) => higher.add(key))
       return clashing
     })
 }
@@ -123,11 +114,12 @@ const clashesOf = function(check, entry, held) {
  * @return {Array.<object>} - Defects found
  */
 const defectsOf = function(check, corpus, held, wholes) {
-  const clashing = new Set(
+  const clashing = new Map(
     wholes
       .filter((tree) => check === TEMPLATE ||
         since(versionOf(held.documents.get(tree[0])), MODERN))
-      .flatMap((tree) => clashesOf(check, tree[0], held)),
+      .flatMap((tree) => clashesOf(check, tree[0], held))
+      .map(({element, wording}) => [element, wording]),
   )
   return corpus.flatMap(({file, xsl}) =>
     Array.from(xsl.documentElement.childNodes)
@@ -135,7 +127,7 @@ const defectsOf = function(check, corpus, held, wholes) {
       .map((element) => ({
         name: check,
         severity: META[check].severity,
-        message: META[check].message,
+        message: META[check][clashing.get(element)],
         file: file,
         line: element.lineNumber,
         pos: element.columnNumber,

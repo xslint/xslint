@@ -20,7 +20,7 @@ src/index.mjs             CLI entry (commander.js, ESM)
       xpath-linter.js            declarative checks/xpath/*.yaml (per file)
       corpus-linter.js           declarative checks/corpus/*.yaml (cross file)
       namespace, result-namespace, import, output, parameter, element,
-      attribute, variable, template, root-template — the DOM, not an expression
+      attribute, variable, template, duplicate, root-template — the DOM, not an expression
     src/linters/, expression — (expressions, suppressions) => defects:
       *-linter.js                code-based checks/format/*.yaml (one construct each)
 ```
@@ -117,9 +117,8 @@ tier is spelled. `preset:` names the first preset holding the check;
 dead code whose reports held over the corpora, bar `unused-variable`.
 A check worded two ways carries a `summary:`, which its SARIF rule reads.
 
-`npx grunt checks` renders every YAML into `src/resources/checks.json`, which
-is what a run reads; `test/conformance.test.js` re-renders it and fails on any
-difference.
+`npx grunt checks` renders every YAML into `src/resources/checks.json`, what a
+run reads; `test/conformance.test.js` re-renders it and fails on a difference.
 
 ### Adding a check
 
@@ -248,7 +247,8 @@ left-most, then the wider, wins, and the other waits for the next run.
 | `src/linters/output-linter.js` | `not-using-output`, asked of the import tree and reported on the entry point |
 | `src/linters/entry-linter.js` | `unreachable-module`, asked only under `entry:`, folding in the name errors of the module |
 | `src/linters/bare-name-linter.js` | `confusing-variable-and-node` |
-| `src/linters/variable-linter.js` | `undefined-variable` and `duplicate-global-binding`, judged over an entry point's whole import tree; `src/linters/duplicate-linter.js` holds `duplicate-named-template` and `duplicate-function` |
+| `src/linters/variable-linter.js` | `undefined-variable` and `duplicate-global-binding`, judged over an entry point's whole import tree |
+| `src/linters/duplicate-linter.js` | `duplicate-named-template` and `duplicate-function`, judged over an entry point's whole import tree |
 | `src/linters/*-linter.js` | Code-based `checks/format/*.yaml`, one construct each |
 | `src/checks.js` | `metaOf`, `suppressed`, `defect`, `rawly` for code-based linters |
 | `src/source.js` | Raw-text walking: `parted`, `offsetAt`, `placeAt`, `character`, `skip` |
@@ -267,7 +267,7 @@ left-most, then the wider, wins, and the other waits for the next run.
 | `src/grammar.js` | 1953 lines: `parsed` and `matched`, the XPath 3.1 and pattern grammars as recursive descent, at the version in force |
 | `src/syntax.js` | The door between a record and its parse: `parseOf`, `isValid`, `raised`, `gathered`, `textOf`, `calls`, `filters` |
 | `src/import-graph.js` | Resolves `xsl:import`/`xsl:include` hrefs: `importsOf`, `graphOf`, and `superseded`, the DITA-OT templates a generated module stands beside |
-| `src/precedence.js` | `rankedOf`: the levels of an import tree from the lowest precedence up, each with its bindings, named templates and functions |
+| `src/precedence.js` | `rankedOf`: the levels of an import tree from the lowest precedence up, each with its bindings, named templates and functions; `repeatsOf`: where a level repeats one, at the include `redundant-import` names or the one pulling a module in again |
 | `src/fixers.js` | Maps a declarative check to a `node => fix` builder |
 | `src/fixes.js` | Fix builders over the raw source: `deletion`, `substitution`, `excision`, `standsAt` |
 | `src/fixer.js` | Applies fixes to source: decode-walk, verify, end to start |

@@ -67,7 +67,9 @@
       "duplicate-function": {
         "severity": "error",
         "preset": "recommended",
-        "message": "Two xsl:function elements share a name and arity at the same import precedence. Rename one, remove one, or move one to an importing module."
+        "message": "Two xsl:function elements share a name and arity at the same import precedence. Rename one, remove one, or move one to an importing module.",
+        "included": "This xsl:include pulls in a module holding an xsl:function, which another xsl:include also brings into this import precedence. Remove this xsl:include.",
+        "summary": "An xsl:function is declared twice at one import precedence, by another function of its name and arity or a repeated xsl:include. Remove the duplicate."
       },
       "duplicate-global-binding": {
         "severity": "error",
@@ -79,7 +81,9 @@
       "duplicate-named-template": {
         "severity": "error",
         "preset": "recommended",
-        "message": "Two named xsl:template elements share a name at the same import precedence. Rename one, remove one, or move one to an importing module."
+        "message": "Two named xsl:template elements share a name at the same import precedence. Rename one, remove one, or move one to an importing module.",
+        "included": "This xsl:include pulls in a module holding a named xsl:template, which another xsl:include also brings into this import precedence. Remove this xsl:include.",
+        "summary": "A named xsl:template is declared twice at one import precedence, by another template of its name or a repeated xsl:include. Remove the duplicate."
       },
       "function-newer-than-xslt-version": {
         "severity": "error",

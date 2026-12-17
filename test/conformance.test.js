@@ -519,9 +519,9 @@ const SHAPED = {
 /**
  * The keys a check words a message under: `message` on every check; for a
  * second fault, `namespace` on `malformed-stylesheet` (#1019), `verbose` on
- * `unabbreviated-axis` (#1172) and `included` on `duplicate-global-binding`
- * (#1061); and the `summary` a SARIF rule reads where a check is worded two
- * ways (#1214).
+ * `unabbreviated-axis` (#1172) and `included` on the duplicate checks of an
+ * import tree (#1061, #208); and the `summary` a SARIF rule reads where a
+ * check is worded two ways (#1214).
  * @type {Array.<string>}
  */
 const WORDINGS = ['message', 'namespace', 'verbose', 'included', 'summary']
