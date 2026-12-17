@@ -7,3 +7,7 @@ updates:
     directory: "/"
     schedule:
       interval: "daily"
+    ignore:
+      # Stryker's mocha runner cannot load mocha 12 (#1336)
+      - dependency-name: "mocha"
+        versions: [ ">= 12" ]
