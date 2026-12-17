@@ -145,8 +145,8 @@
   that has shipped for decades.</p>
 
   <h2>Checks</h2>
-  <p>78 checks, each with its rationale. A run reports the
-  41 marked
+  <p>79 checks, each with its rationale. A run reports the
+  42 marked
   <span class="preset-recommended">recommended</span> unless asked for
   <code>--preset all</code>: what a processor refuses, and the dead code whose
   report is almost never wrong.</p>
@@ -483,6 +483,12 @@
     <td>format</td>
     <td><span class="severity-warning">warning</span> <span class="fix-suggestion">suggested fix</span></td>
     <td>The xsl:stylesheet declares a namespace prefix used only in stylesheet logic, which a literal result element copies into the output. Add the prefix to exclude-result-prefixes.</td>
+  </tr>
+  <tr>
+    <td><a href="checks/missing-template-parameter.html">missing-template-parameter</a></td>
+    <td>format</td>
+    <td><span class="severity-error">error</span> <span class="preset-recommended">recommended</span></td>
+    <td>An xsl:call-template omits a parameter the called template requires. Pass an xsl:with-param of that name, or drop required="yes" from the xsl:param.</td>
   </tr>
   <tr>
     <td><a href="checks/name-compared-to-string.html">name-compared-to-string</a></td>
