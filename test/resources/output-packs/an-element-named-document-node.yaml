@@ -20,4 +20,7 @@ input: |-
     <xsl:template match="child::document-node()">
       <noether/>
     </xsl:template>
+    <xsl:template match="alpha | document-node">
+      <klein/>
+    </xsl:template>
   </xsl:stylesheet>

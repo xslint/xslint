@@ -62,8 +62,8 @@ const PULLS = ['import', 'include']
  * Whether the pattern matches the root of the document. A pattern is a union
  * of branches, and the root is a branch holding no step at all, as `match="/"`
  * and one arm of `match="/ | alpha"` do, or one holding the lone kind test
- * `document-node(...)`. A bare `document-node` names an element, and
- * `match="/alpha"` opens with `/`, yet neither is a root template (#1352).
+ * `document-node(...)`, a bare `document-node` being an element name (#1352).
+ * The pattern `match="/alpha"` opens with `/` and still matches no root.
  * @param {{node: Node, expression: string, pattern: boolean}} found - The
  *  pattern, whole, as `expressionsOf` yields it
  * @return {boolean} - True when the root is one of the nodes it matches
