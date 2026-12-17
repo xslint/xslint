@@ -12,7 +12,7 @@ input: |-
     <xsl:template match="/">
       <xsl:call-template name="heading" use-when="system-property('a') = 'b'"/>
       <xsl:call-template name="heading">
-        <xsl:with-param name="level" select="1" use-when="system-property('a') = 'b'"/>
+        <xsl:with-param name="level" select="1" use-when="not(system-property('a') = 'b')"/>
       </xsl:call-template>
       <xsl:call-template name="light"/>
       <xsl:call-template name="caption"/>
