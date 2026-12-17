@@ -1,6 +1,6 @@
 # Missing version in stylesheet
 
-A stylesheet that declares no XSLT version is invalid, and a conformant
+A stylesheet that declares no XSLT version is a static error, and a conformant
 processor rejects it. Declare `version` on the `xsl:stylesheet`,
 `xsl:transform`, or `xsl:package` root.
 
