@@ -368,12 +368,6 @@
         "message": "An xsl:template that has no match attribute must have no mode attribute and no priority attribute. Add match attribute or remove mode or priority.",
         "fix": "suggestion"
       },
-      "modern-construct-in-xslt-1": {
-        "xpath": "//(xsl:param | xsl:template | xsl:variable | xsl:with-param)[(@as or @_as) and xslint:version(.) < 2.0]",
-        "severity": "error",
-        "preset": "recommended",
-        "message": "This as attribute arrived in XSLT 2.0 and stands where the version in force is below 2.0, so a 1.0 processor rejects it. Drop the type, or raise the version."
-      },
       "name-starts-with-numeric": {
         "xpath": "//(xsl:variable | xsl:param | xsl:template | xsl:function)[matches(@name, '^(Q[{][^}]*[}]|[^:{]*:)?[0-9]')]",
         "severity": "error",

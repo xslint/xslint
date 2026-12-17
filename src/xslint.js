@@ -423,15 +423,14 @@ const pruned = function(dir, patterns, base) {
 }
 
 /**
- * What the configuration's own exclusions reached, asked as the two questions
- * a run puts to them and remembered as it answers: whether to leave a
- * directory unopened, and whether to drop a file the walk handed back. A
- * pattern met at either door has excluded something; one met at neither has
- * excluded nothing, which is what `unreached` names (#951).
+ * What a walk reached: the exclusions met at the two doors it asks, whether
+ * to leave a directory unopened and whether to drop a file it handed back,
+ * so `unreached` names the ones met at neither (#951), and `unmatched` the
+ * entry globs none of the stylesheets it kept matches (#1157).
  * @param {Array.<string>} patterns - Exclusion globs from the configuration
  * @param {string} base - Directory the globs resolve against
- * @return {object} - `walking()`, `directory(dir)`, `file(file)` and
- *  `unreached()`
+ * @return {object} - `walking()`, `directory(dir)`, `file(file)`,
+ *  `unreached()` and `unmatched(globs, files)`
  */
 const reaching = function(patterns, base) {
   const met = new Set()
@@ -449,15 +448,16 @@ const reaching = function(patterns, base) {
     return hit.length > 0
   }
   /**
-   * The patterns neither door ever met, which is none where no directory was
-   * walked: a run handed the one file it is to read excludes nothing by
-   * anything, and that says about the run rather than about the glob.
-   * @return {Array.<string>} - The exclusions that excluded nothing
+   * The globs given, which is none where no directory was walked: a run
+   * handed the one file it is to read excludes nothing and enters nothing by
+   * any glob, and that says about the run rather than about the glob.
+   * @param {Array.<string>} globs - The globs that found nothing
+   * @return {Array.<string>} - The ones worth naming
    */
-  const unreached = function() {
+  const said = function(globs) {
     let left = []
     if (walked) {
-      left = patterns.filter((pattern) => !met.has(pattern))
+      left = globs
     }
     return left
   }
@@ -467,7 +467,12 @@ const reaching = function(patterns, base) {
     },
     directory: (dir) => noting(dir, pruned),
     file: (file) => noting(file, excluded),
-    unreached: unreached,
+    unreached: () => said(patterns.filter((pattern) => !met.has(pattern))),
+    unmatched: (globs, files) => said(
+      globs.filter(
+        (glob) => !files.some((file) => excluded(file, [glob], base)),
+      ),
+    ),
   }
 }
 
@@ -723,8 +728,9 @@ const settingsOf = function(from, flags = {}) {
  * above the debug level and an editor linting a workspace reads the corpus the
  * command line does (#1136).
  * @param {Array.<string>} pths - Files or directories holding stylesheets
- * @param {{exclude: Array.<string>, base: string}} settings - What
- *  `settingsOf` answers, whose exclusions prune the walk
+ * @param {{exclude: Array.<string>, entry: Array.<string>, base: string}}
+ *  settings - What `settingsOf` answers, whose exclusions prune the walk and
+ *  whose entry globs are each to match a stylesheet found
  * @return {{stylesheets: Array.<string>, problems: Array.<string>}} - The
  *  absolute paths of the stylesheets found, and one sentence per warning
  */
@@ -753,6 +759,9 @@ const stylesheetsOf = function(pths, settings) {
       ...problems,
       ...reach.unreached().map(
         (pattern) => `Exclusion '${pattern}' in configuration excluded nothing`,
+      ),
+      ...reach.unmatched(settings.entry, stylesheets).map(
+        (glob) => `Entry '${glob}' matched no stylesheet the run reads`,
       ),
     ],
   }

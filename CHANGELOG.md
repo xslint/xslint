@@ -13,6 +13,18 @@ publication date only; detailed notes begin with the Unreleased section.
   A stylesheet root with no `version` is a static error: Saxon stops with
   `XTSE0010`, yet the check was a warning reported only under `--preset all`
   (#1315).
+- Add the `entry:` key in `.xslint.yml` and the `--entry` flag, which
+  overrides it. Each takes globs naming the stylesheets a build runs. Once
+  entry points are given, the new `unreachable-module` check (warning) reports
+  each module no entry point reaches through `xsl:import` or `xsl:include`,
+  and the `undefined-variable` and `broken-href` errors inside that module fold
+  into its one report, since nothing runs it. Without entry points every
+  stylesheet counts as one and the check reports nothing (#1157).
+- Warn about an `entry:` or `--entry` glob that matches no stylesheet. Without
+  an entry point the run reported no `unreachable-module` and brought back
+  every `undefined-variable` and `broken-href` it folds, with no sign the glob
+  was wrong. A run that walked a directory now names each such glob the way it
+  names an exclusion that excluded nothing (#1157).
 - Stop reading `xsl:_use-when` on a literal result element as a shadow
   `use-when`: only an XSLT element has a shadow one, so such an element is no
   longer pruned or treated as conditional (#1117).
@@ -21,9 +33,10 @@ publication date only; detailed notes begin with the Unreleased section.
   `xsl:try` in a 2.0 stylesheet, or `xsl:document` in a 1.0 one. One table
   names the version that introduced each element, so the check covers the 1.0
   to 2.0 and 2.0 to 3.0 boundaries alike. It replaces `function-use-in-xslt-1`
-  and the element list of `modern-construct-in-xslt-1`, which keeps only the
-  `as` attribute on `xsl:param`, `xsl:template`, `xsl:variable` and
-  `xsl:with-param` (#1071).
+  and `modern-construct-in-xslt-1`. The `as` attribute the latter reported on
+  `xsl:param`, `xsl:template`, `xsl:variable` and `xsl:with-param` below 2.0
+  is now `attribute-newer-than-xslt-version`'s, reported on the attribute
+  instead of on its element (#1071).
 
 - Add `function-newer-than-xslt-version`, an error that reports a call of a
   standard function the version in force lacks and a later version defines.
