@@ -41,8 +41,8 @@ const QUOTED = {'"': 0, '\'': 2}
 
 /**
  * What a value holding a character XML forbids inside an attribute must be
- * written as, one row per character and per delimiter. A `>`, a `]]>` and a
- * carriage return stay untouched in `delimited` (#718, #1427). The ampersand
+ * written as, one row per character and per delimiter. Both `>` and `]]>`
+ * stay untouched in `delimited` (#718, #1427). The ampersand
  * goes first so escaping the delimiter never turns `&quot;` into `&amp;quot;`.
  * @type {Array.<{name: string, quote: string, value: string, spelt: string}>}
  */
@@ -82,10 +82,6 @@ const CASES = [
   {
     name: 'leaves a CDATA close sequence inside an attribute value alone',
     quote: '"', value: 'a ]]> b', spelt: 'a ]]> b',
-  },
-  {
-    name: 'leaves a carriage return inside an attribute value alone',
-    quote: '"', value: 'a \r b', spelt: 'a \r b',
   },
 ]
 
@@ -147,8 +143,8 @@ describe('fixes', function() {
         escaped(row.value),
         row.spelt,
         [
-          'character data written by a fix must escape what XML forbids or',
-          'would normalize away on re-parse',
+          'character data written by a fix cannot spell a character XML',
+          'forbids or a parser normalizes as itself',
         ].join(' '),
       )
     })

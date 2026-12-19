@@ -9,6 +9,9 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Fixes now escape `]]>` and preserve carriage returns in character data
+  so the resulting XML parses with the intended text (#1427).
+
 - Add the `entry:` key in `.xslint.yml` and the `--entry` flag, which
   overrides it. Each takes globs naming the stylesheets a build runs. Once
   entry points are given, the new `unreachable-module` check (warning) reports

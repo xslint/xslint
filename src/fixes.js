@@ -127,7 +127,7 @@ const REFERENCES = {'"': '&quot;', '\'': '&apos;'}
 
 /**
  * The two characters an attribute value may be delimited by, which is what a
- * walk over a tag steps across and the same list {@link escaped} spells one
+ * walk over a tag steps across and the same list {@link delimited} spells one
  * with — asked here as keys rather than written down a second time.
  * @type {Array.<string>}
  */
@@ -247,8 +247,7 @@ const escaped = function(text) {
 
 /**
  * The text as a value delimited by the given quote may hold it: `&`, `<` and
- * the delimiter itself written as references, leaving `]]>` and `\r` alone so
- * attribute values stay as XML allows them (#1427).
+ * the delimiter itself written as references, leaving `]]>` alone (#1427).
  * @param {string} text - The decoded text to write
  * @param {string} quote - The delimiter the value stands in
  * @return {string} - The text as that value may spell it
@@ -258,10 +257,11 @@ const delimited = function(text, quote) {
 }
 
 /**
- * The two node kinds whose spelling a fix has to answer to, each beside what
- * it forbids: an attribute value `&`, `<` and its delimiter, a text node `&`,
- * `<`, `]]>` and `\r`. A CDATA section is on neither list, every character
- * inside one standing for itself.
+ * The two node kinds whose spelling a fix has to answer to, each with its
+ * own restrictions. An attribute value forbids `&`, `<` and its delimiter.
+ * Character data forbids `&`, `<` and `]]>`. A parser also turns a literal
+ * carriage return into a line feed, so a fix writes it as a reference.
+ * A CDATA section is on neither list.
  * @type {{attribute: number, text: number}}
  */
 const KINDS = {attribute: 2, text: 3}
