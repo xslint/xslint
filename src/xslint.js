@@ -89,7 +89,7 @@ const {lintByBareName, names: bareNameChecks} =
   require('./linters/bare-name-linter')
 const {lintByFormat, names: formatChecks} =
   require('./linters/xpath-format-linter')
-const {fixed} = require('./fixer')
+const {fixed, settled} = require('./fixer')
 const {logger, levels} = require('./logger')
 const {reporterOf} = require('./reporters')
 const {configFrom, optioned} = require('./config')
@@ -878,15 +878,18 @@ module.exports = function xslint(pths, options) {
   const sources = found.stylesheets.map(
     (stylesheet) => sourceOf(stylesheet, fs.readFileSync(stylesheet, 'utf-8')),
   )
-  const drawn = lint(sources, {...settings, walked: found.walked})
+  const staged = {...settings, walked: found.walked}
+  const drawn = lint(sources, staged)
   let reported = drawn
   if (fixing) {
-    /**
-     * @todo #571:60min Fix over several passes until nothing changes: a fix
-     *  `fixer.js` skips for overlapping another is never applied, so `--fix`
-     *  under-delivers and reports a defect the winner already removed.
-     */
-    const {contents, applied} = fixed(sources, reported, options.fixSuggestions)
+    const {contents, applied, remaining} = settled(
+      sources,
+      drawn,
+      (current) => lint(
+        current.map((source) => sourceOf(source.file, source.content)), staged,
+      ),
+      options.fixSuggestions,
+    )
     for (const [file, content] of contents) {
       if (!options.fixDryRun) {
         fs.writeFileSync(file, content)
@@ -895,7 +898,7 @@ module.exports = function xslint(pths, options) {
     if (applied.length > 0) {
       logger.info(`Fixed ${applied.length} defects in ${contents.size} files`)
     }
-    reported = reported.filter((defect) => !applied.includes(defect))
+    reported = remaining
   } else {
     const auto = reported.filter(
       (defect) => defect.fix && !defect.fix.suggestion,

@@ -5,7 +5,7 @@
 -->
 <xsl:stylesheet version="2.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
   <xsl:template match="/">
-    <xsl:if test="not(not(@enabled))">
+    <xsl:if test="@enabled">
       <xsl:value-of select="@enabled"/>
     </xsl:if>
   </xsl:template>

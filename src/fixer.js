@@ -39,8 +39,8 @@ const decodes = function(content, from, value) {
  * The edits that overlap none already accepted, in source order. Two fixes
  * whose spans intersect cannot both be applied: the second would splice text
  * with offsets the first has shifted. The left-most span wins, and where two
- * start together the wider one does, an outer fix replacing the text its
- * neighbour would have edited. A dropped edit is announced.
+ * start together the wider one does. A dropped edit is logged at debug level,
+ * as `settled` gives it the next pass.
  * @param {Array.<{defect: object, start: number, end: number}>} edits - Edits,
  *  each already verified against the file as it was read
  * @return {Array.<{defect: object, start: number, end: number}>} - The ones
@@ -53,7 +53,7 @@ const disjoint = function(edits) {
     (left, right) => left.start - right.start || right.end - left.end,
   )) {
     if (edit.start < border) {
-      logger.warn(
+      logger.debug(
         [
           `Skipped fixing ${edit.defect.name} at`,
           `${edit.defect.file}:${edit.defect.fix.line}, it overlaps another fix`,
@@ -130,6 +130,82 @@ const fixed = function(sources, defects, suggestions = false) {
   return {contents: contents, applied: applied}
 }
 
+/**
+ * The most passes `settled` makes, a stop for fixes that keep rewriting one
+ * another without ever bringing a file back to the same text.
+ * @type {number}
+ */
+const PASSES = 10
+
+/**
+ * Fix, lint what the fixes rewrote, and fix again, so a fix `disjoint` held
+ * back for overlapping a wider one gets its turn once the wider one lands. It
+ * stops at a pass that applies nothing or after `PASSES` passes, and leaves
+ * alone a file a pass would bring back to text it held, two fixes undoing each
+ * other there. The linting after the first is `muted`, its warnings said once.
+ * @param {Array.<{file: string, content: string}>} sources - The sources read
+ * @param {Array.<object>} defects - What linting those sources found
+ * @param {function(Array.<{file: string, content: string}>): Array.<object>}
+ *  linted - What linting a set of rewritten sources finds
+ * @param {boolean} suggestions - Whether to also apply the suggestions
+ * @return {{contents: Map.<string, string>, applied: Array.<object>,
+ *  remaining: Array.<object>}} - The rewritten content by file, the defects
+ *  every pass applied, and what linting the last content found
+ */
+const settled = function(sources, defects, linted, suggestions) {
+  const held = new Map(
+    sources.map((source) => [source.file, new Set([source.content])]),
+  )
+  const contents = new Map()
+  const stopped = new Set()
+  const current = () => sources.map((source) => ({
+    file: source.file,
+    content: contents.get(source.file) ?? source.content,
+  }))
+  let applied = []
+  let remaining = defects
+  let passes = 0
+  let fresh
+  do {
+    const pass = fixed(
+      current(),
+      remaining.filter((defect) => !stopped.has(defect.file)),
+      suggestions,
+    )
+    const ours = (file) => pass.applied.filter((defect) => defect.file === file)
+    for (const [file, content] of pass.contents) {
+      if (held.get(file).has(content)) {
+        stopped.add(file)
+        logger.warn(
+          [
+            `Stopped fixing ${file}, as`,
+            [...new Set(ours(file).map((defect) => defect.name))].join(', '),
+            'would bring back text it held before',
+          ].join(' '),
+        )
+      }
+    }
+    fresh = [...pass.contents.keys()].filter((file) => !stopped.has(file))
+    if (fresh.length > 0 && passes === PASSES) {
+      logger.warn(
+        `Stopped fixing ${fresh.join(', ')} after ${PASSES} passes with fixes left`,
+      )
+      fresh = []
+    }
+    fresh.forEach((file) => {
+      held.get(file).add(pass.contents.get(file))
+      contents.set(file, pass.contents.get(file))
+    })
+    applied = applied.concat(fresh.flatMap(ours))
+    if (fresh.length > 0) {
+      remaining = logger.muted(() => linted(current()))
+      passes++
+    }
+  } while (fresh.length > 0)
+  return {contents: contents, applied: applied, remaining: remaining}
+}
+
 module.exports = {
   fixed,
+  settled,
 }
