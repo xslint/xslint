@@ -107,11 +107,11 @@ const VOICED = ['text', 'element', 'attribute']
 
 /**
  * The instructions whose content never reaches the result as markup: a message
- * goes to the processor, and a comment or a processing instruction holds text
- * no namespace binds.
+ * goes to the processor, an assertion's to the error it raises, and a comment
+ * or a processing instruction holds text no namespace binds.
  * @type {Array.<string>}
  */
-const MUTED = ['message', 'comment', 'processing-instruction']
+const MUTED = ['message', 'assert', 'comment', 'processing-instruction']
 
 /**
  * Whether an element's own text and values reach the result as written: a
