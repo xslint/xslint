@@ -116,7 +116,8 @@ even though its name appears in a call. The dead caller is often a function
 nothing calls (which <code>unused-function</code> reports), or a recursion cycle nothing
 enters, such as <code>my:even</code> and <code>my:odd</code> calling only each other. Delete the dead
 callers with what they alone call, or call them from a template or a global
-variable.</p>
+variable. A function its package makes public through <code>visibility</code> or
+<code>xsl:expose</code> counts as reached, and so does what it calls.</p>
 <p>Incorrect:</p>
 <pre><code class="language-xsl">&lt;xsl:stylesheet xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot; xmlns:xs=&quot;http://www.w3.org/2001/XMLSchema&quot; xmlns:my=&quot;urn:my&quot; version=&quot;3.0&quot; id=&quot;parity&quot;&gt;
   &lt;xsl:function name=&quot;my:even&quot; as=&quot;xs:boolean&quot;&gt;

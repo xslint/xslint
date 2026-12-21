@@ -163,7 +163,9 @@ variables a downstream project calls or overrides. The checks that report
 dead code count each name a glob matches as used, along with what it calls.
 A glob reads a name as the declaring stylesheet spells it, prefix included,
 since this file binds no prefix to a namespace: <code>tei:*</code> matches
-<code>tei:hook</code>, and misses <code>t:hook</code> even where <code>t</code> is bound to the TEI namespace.</li>
+<code>tei:hook</code>, and misses <code>t:hook</code> even where <code>t</code> is bound to the TEI namespace.
+A component its package makes public, final or abstract through <code>visibility</code>
+or <code>xsl:expose</code> needs no glob, since those checks read both.</li>
 <li><strong><code>baseline</code></strong> names the <a href="baseline.html">baseline</a> file a run compares
 against, relative to this file. Passing <code>--baseline</code> replaces it.</li>
 </ul>
