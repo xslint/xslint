@@ -12,6 +12,7 @@ input: |-
       <xsl:sequence select="(map {'s': [1, 2, 3]})[count(?s?*) = 3] ! count(?s?*)"/>
       <xsl:sequence select="(map {'a': 'b'})[doc-available(?a)]"/>
       <xsl:sequence select="(map {'a': 'b'}) ! concat(1, ?a, ?a)"/>
+      <xsl:sequence select="(map {'a': 'b'}) ! concat(?a, ?a, ?a)"/>
       <xsl:sequence select="concat(?, 'b')('a')"/>
     </xsl:template>
   </xsl:stylesheet>

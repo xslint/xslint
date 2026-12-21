@@ -537,6 +537,7 @@ const ARGUED = [
   {xpath: 'doc-available(?stylesheets?3)', kinds: ['lookup']},
   {xpath: 'concat(1, ?a)', kinds: ['literal', 'lookup']},
   {xpath: 'concat(?a, ?)', kinds: ['lookup', 'placeholder']},
+  {xpath: 'concat(?a, ?, ?*)', kinds: ['lookup', 'placeholder', 'lookup']},
   {xpath: 'concat(?, 1)', kinds: ['placeholder', 'literal']},
   {xpath: 'count(?)', kinds: ['placeholder']},
   {xpath: 'concat( ? , ?(: gap :))', kinds: ['placeholder', 'placeholder']},
