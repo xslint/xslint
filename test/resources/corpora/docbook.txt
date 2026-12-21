@@ -100,9 +100,7 @@ anttools/xspec/generate-tests-utils.xsl:661:5 text-outside-xsl-text suggestion "
 anttools/xspec/generate-tests-utils.xsl:665:1 unused-function
 anttools/xspec/generate-xspec-tests.xsl:11:1 missing-id-in-stylesheet
 anttools/xspec/generate-xspec-tests.xsl:11:1 too-many-templates
-anttools/xspec/generate-xspec-tests.xsl:13:3 leaking-result-namespace
 anttools/xspec/generate-xspec-tests.xsl:18:3 redundant-namespace-declarations
-anttools/xspec/generate-xspec-tests.xsl:19:3 leaking-result-namespace
 anttools/xspec/generate-xspec-tests.xsl:92:4 unused-function-template-parameter
 anttools/xspec/generate-xspec-tests.xsl:94:28 redundant-whitespace fix ""
 anttools/xspec/generate-xspec-tests.xsl:94:34 redundant-whitespace fix ""
@@ -3484,14 +3482,11 @@ xsl/tools/xsl/build/identity.xsl:1:1 missing-id-in-stylesheet
 xsl/tools/xsl/build/jref2refsect1.xsl:2:1 missing-id-in-stylesheet
 xsl/tools/xsl/build/jref2refsect1.xsl:2:1 too-many-templates
 xsl/tools/xsl/build/make-elements.xsl:2:1 missing-id-in-stylesheet
-xsl/tools/xsl/build/make-elements.xsl:3:17 leaking-result-namespace suggestion " exclude-result-prefixes=\"exsl\""
 xsl/tools/xsl/build/make-xsl-params.xsl:2:1 missing-id-in-stylesheet
-xsl/tools/xsl/build/make-xsl-params.xsl:3:17 leaking-result-namespace suggestion " exclude-result-prefixes=\"exsl\""
 xsl/tools/xsl/build/make-xsl-params.xsl:155:5 setting-value-of-variable-incorrectly
 xsl/tools/xsl/build/make-xsl-params.xsl:158:5 setting-value-of-variable-incorrectly
 xsl/tools/xsl/build/make-xsl-pi.xsl:2:1 missing-id-in-stylesheet
-xsl/tools/xsl/build/make-xsl-pi.xsl:3:3 leaking-result-namespace
-xsl/tools/xsl/build/make-xsl-pi.xsl:5:3 leaking-result-namespace
+xsl/tools/xsl/build/make-xsl-pi.xsl:5:3 leaking-result-namespace suggestion " exclude-result-prefixes=\"doc\""
 xsl/tools/xsl/build/make-xsl-pi.xsl:84:5 unused-function-template-parameter
 xsl/tools/xsl/build/make-xsl-pi.xsl:115:5 setting-value-of-variable-incorrectly
 xsl/tools/xsl/build/make-xsl-pi.xsl:118:5 setting-value-of-variable-incorrectly

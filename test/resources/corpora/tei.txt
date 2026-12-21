@@ -5183,8 +5183,6 @@ profiles/iso/schema/test.xsl:4:17 redundant-namespace-declarations
 profiles/iso/schema/test.xsl:5:17 redundant-namespace-declarations
 profiles/iso/schema/test.xsl:6:17 redundant-namespace-declarations
 profiles/iso/schema/test.xsl:7:17 redundant-namespace-declarations
-profiles/iso/schema/test.xsl:8:17 leaking-result-namespace
-profiles/iso/schema/test.xsl:9:17 leaking-result-namespace
 profiles/iso/schema/test.xsl:10:17 redundant-namespace-declarations
 profiles/iso/schema/test.xsl:58:4 setting-value-of-variable-incorrectly
 profiles/iso/schema/test.xsl:101:90 redundant-whitespace fix " "
@@ -5199,8 +5197,6 @@ profiles/iso/schema/test2.xsl:4:17 redundant-namespace-declarations
 profiles/iso/schema/test2.xsl:5:17 redundant-namespace-declarations
 profiles/iso/schema/test2.xsl:6:17 redundant-namespace-declarations
 profiles/iso/schema/test2.xsl:7:17 redundant-namespace-declarations
-profiles/iso/schema/test2.xsl:8:17 leaking-result-namespace
-profiles/iso/schema/test2.xsl:9:17 leaking-result-namespace
 profiles/iso/schema/test2.xsl:10:17 redundant-namespace-declarations
 profiles/iso/schema/test2.xsl:58:4 setting-value-of-variable-incorrectly
 profiles/iso/schema/test2.xsl:104:90 redundant-whitespace fix " "

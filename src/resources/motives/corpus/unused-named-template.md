@@ -7,8 +7,9 @@ Lint the whole project at once so the check sees every caller. A template that
 only calls itself, or a loop of templates calling only each other, is reported
 too. The processor enters `xsl:initial-template` directly, so any template
 whose name ends in `:initial-template` is left alone, one of your own in
-another namespace included. So is one its package makes public through
-`visibility` or `xsl:expose`, which a using package may call.
+another namespace included. So is one its package publishes through
+`visibility` or `xsl:expose`, or an `xsl:override` declares, since outside code
+calls it.
 
 Incorrect:
 

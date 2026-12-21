@@ -3,9 +3,10 @@
  * SPDX-License-Identifier: MIT
  */
 
+const {expressionsOf} = require('../attributes')
 const {metaOf, suppressed} = require('../checks')
 const {standsAt, substitution} = require('../fixes')
-const {extensionsOf, literal} = require('../literals')
+const {extensionsOf, literal, qualifying} = require('../literals')
 const {GAPS} = require('../tokens')
 const {logger} = require('../logger')
 
@@ -87,6 +88,87 @@ const outputs = function(elements) {
     }
   }
   return set
+}
+
+/**
+ * The node kinds holding text the result receives: a text node and a CDATA
+ * section.
+ * @type {Array.<number>}
+ */
+const TEXTS = [3, 4]
+
+/**
+ * The instructions whose own text the result receives as written, beside a
+ * literal result element: an `xsl:text`, and the content of an `xsl:element`
+ * or an `xsl:attribute`.
+ * @type {Array.<string>}
+ */
+const VOICED = ['text', 'element', 'attribute']
+
+/**
+ * The instructions whose content never reaches the result as markup: a message
+ * goes to the processor, an assertion's to the error it raises, and a comment
+ * or a processing instruction holds text no namespace binds.
+ * @type {Array.<string>}
+ */
+const MUTED = ['message', 'assert', 'comment', 'processing-instruction']
+
+/**
+ * Whether an element's own text and values reach the result as written: a
+ * literal result element or an instruction `VOICED` names, inside no
+ * instruction `MUTED` names.
+ * @param {Element} element - Element to test
+ * @return {boolean} - True when what it says reaches the result
+ */
+const voiced = function(element) {
+  let heard = literal(element) ||
+    (element.namespaceURI === XSLT && VOICED.includes(element.localName))
+  for (let node = element; heard && node.nodeType === node.ELEMENT_NODE;
+    node = node.parentNode) {
+    heard = !(node.namespaceURI === XSLT && MUTED.includes(node.localName))
+  }
+  return heard
+}
+
+/**
+ * What finds a prefix qualifying a name in a text the result receives: a use
+ * `qualifying` finds, followed by the first character of a name or the `*` of
+ * an aliased wildcard, so neither `{x: 0}` in a script nor `Form f: fill in`
+ * spells a prefix.
+ * @param {string} prefix - Prefix to look for
+ * @return {RegExp} - The pattern of its use
+ */
+const named = function(prefix) {
+  return new RegExp(`${qualifying(prefix).source}(?=[\\p{L}\\p{Nl}_*])`, 'u')
+}
+
+/**
+ * What the result spells beyond the names `outputs` reads: the values of each
+ * voiced literal result element's own attributes and the text each voiced
+ * element holds, with the expressions they carry blanked out. So
+ * `type="tei:para"` writes its prefix into the output, `{xs:string(.)}` not.
+ * @param {Document} xsl - The document to read
+ * @param {Array.<Element>} elements - Every element of the document
+ * @return {Array.<string>} - The texts the result receives
+ */
+const written = function(xsl, elements) {
+  const records = new Map()
+  for (const found of expressionsOf(xsl)) {
+    records.set(found.node, (records.get(found.node) ?? []).concat([found]))
+  }
+  return elements.filter((element) => voiced(element)).flatMap((element) =>
+    Array.from(element.attributes).filter((attribute) => literal(element) &&
+      attribute.namespaceURI !== XSLT && !attribute.name.startsWith('xmlns'))
+      .concat(Array.from(element.childNodes)
+        .filter((node) => TEXTS.includes(node.nodeType))),
+  ).map((node) => (records.get(node) ?? []).reduce(
+    (value, found) => [
+      value.slice(0, found.start),
+      ' '.repeat(found.expression.length),
+      value.slice(found.start + found.expression.length),
+    ].join(''),
+    node.nodeValue,
+  ))
 }
 
 /**
@@ -218,14 +300,18 @@ const lintByResultNamespace = function(corpus, suppressions = []) {
         !textual(elements) &&
         elements.some((element) => literal(element))
       let output = new Set()
+      let texts = []
       let leaking = []
       if (leaks) {
         output = outputs(elements)
+        texts = written(xsl, elements)
         leaking = Array.from(root.attributes).filter((attribute) => {
           const prefix = declared(attribute.name)
           return prefix && prefix !== 'xml' && attribute.value !== XSLT &&
             !excluded.has(prefix) && !extension.has(prefix) &&
-            !output.has(prefix) && used(elements, prefix)
+            !output.has(prefix) &&
+            !texts.some((text) => named(prefix).test(text)) &&
+            used(elements, prefix)
         })
       }
       for (const attribute of leaking) {

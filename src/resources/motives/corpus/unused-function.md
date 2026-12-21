@@ -7,8 +7,9 @@ drifts out of date unnoticed. Remove it, or call it.
 A call matches a function by namespace URI, local name, and arity, so a
 declaration with two parameters stays dead under a call passing one. A
 function called only from functions never reached is reported by
-`unreachable-function` instead. A function its package makes public through
-`visibility` or `xsl:expose` is left alone, since a using package may call it.
+`unreachable-function` instead. A function its package publishes through
+`visibility` or `xsl:expose`, or an `xsl:override` declares, is left alone:
+outside code calls it.
 
 Incorrect:
 

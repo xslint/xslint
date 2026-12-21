@@ -58,6 +58,7 @@ const SINCE = {
   'map': '3.0',
   'node-comparison': '2.0',
   'parenthesized-item-type': '3.0',
+  'placeholder': '3.0',
   'range': '2.0',
   'reference': '3.0',
   'simple-map': '3.0',
@@ -1084,7 +1085,8 @@ const walked = function(cursor) {
 
 /**
  * The arguments of a call, which may be a placeholder `?` where 3.0 lets one
- * stand for an argument left open.
+ * stand for an argument left open. The mark alone ends its argument, and the
+ * mark against a key opens a unary lookup instead (#1444).
  * @param {object} cursor - The cursor
  * @return {Array.<object>} - The argument nodes
  */
@@ -1093,8 +1095,10 @@ const arguments_ = function(cursor) {
   expect(cursor, TOKENS.LPAREN, '"("')
   if (!sees(cursor, TOKENS.RPAREN)) {
     do {
-      if (sees(cursor, TOKENS.LOOKUP)) {
+      if (sees(cursor, TOKENS.LOOKUP) &&
+        (reaches(cursor, TOKENS.COMMA) || reaches(cursor, TOKENS.RPAREN))) {
         const from = significant(cursor)
+        admits(cursor, 'placeholder')
         take(cursor)
         args.push(shaped('placeholder', from, cursor, []))
       } else {

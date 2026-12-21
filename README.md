@@ -98,7 +98,7 @@ in a module their stylesheet does not pull in, and 16 stylesheet functions
 nothing calls. Another 141 are imports and includes naming a file the checkout
 does not hold. Most of those are modules a build generates first, so they are
 worth a look but usually need no patch. Run with `--preset all`, the same
-stylesheets draw **11,184 findings across 47 different checks in 867
+stylesheets draw **11,175 findings across 47 different checks in 867
 stylesheets**, most of them style.
 
 Every figure above comes from the reports committed under
@@ -217,7 +217,8 @@ Name the stylesheets a build runs under `entry:` (or `--entry`), and a module
 no entry point imports or includes is reported as dead, not as broken.
 `public` lists the names a downstream project calls, which the dead-code checks
 leave alone, along with whatever a package makes public through `visibility`
-or `xsl:expose`. A rule takes options beside its severity, in ESLint's shape. The
+or `xsl:expose` and whatever an `xsl:override` declares. A rule takes options
+beside its severity, in ESLint's shape. The
 [configuration guide][configuration] explains every key.
 
 ## Inline suppression

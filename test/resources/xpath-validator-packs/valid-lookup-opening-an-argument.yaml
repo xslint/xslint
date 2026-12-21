@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: invalid-xpath-expression
+found:
+  amount: 0
+  positions: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+    <xsl:template match="/">
+      <xsl:sequence select="(map {'s': [1, 2, 3]})[count(?s?*) = 3] ! count(?s?*)"/>
+      <xsl:sequence select="(map {'a': 'b'})[doc-available(?a)]"/>
+      <xsl:sequence select="(map {'a': 'b'}) ! concat(1, ?a, ?a)"/>
+      <xsl:sequence select="(map {'a': 'b'}) ! concat(?a, ?a, ?a)"/>
+      <xsl:sequence select="concat(?, 'b')('a')"/>
+    </xsl:template>
+  </xsl:stylesheet>
