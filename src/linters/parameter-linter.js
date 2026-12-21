@@ -8,16 +8,16 @@
  * A named template or a function is a hook another module of its stylesheet
  * may override, and a parameter an override of the same name, and arity on a
  * function, reads is the hook's interface, whose removal breaks its callers
- * (XTSE0680, XPST0017). So a module is read against each tree an entry point
- * makes, through `reachedOf` in `src/roots.js`, one leaking past the corpus
- * among them, since what it lacks could only spare more (#1447).
+ * (XTSE0680, XPST0017). So a module is read against each tree rooted at a
+ * module nothing pulls in, through `toppedOf` in `src/roots.js` (#1447).
  */
 
 const {expressionsOf, ON} = require('../attributes')
-const {nameOf} = require('../expressions')
+const {attributeOf, nameOf} = require('../expressions')
 const {importsOf} = require('../import-graph')
-const {reachedOf} = require('../roots')
+const {toppedOf} = require('../roots')
 const {gathered, isValid, variableOf} = require('../syntax')
+const {normalized} = require('../tokens')
 const {holding, walked} = require('../tree')
 const {metaOf, suppressed} = require('../checks')
 const {XSLT} = require('../xsl-version')
@@ -164,7 +164,8 @@ const required = function(param) {
  * Where a parameter stands in what a call of its declaration binds: the
  * named template and the parameter's name, or the function, its arity, and
  * the parameter's place, a call binding a function's by position. A template
- * no name calls has no such place, which empty says.
+ * no name calls has none, nor has a tunnel parameter, which no call is refused
+ * for passing, so empty says it.
  * @param {Element} param - An `xsl:param` of a function or a template
  * @return {string} - The place, or empty where it has none
  */
@@ -177,7 +178,9 @@ const slotOf = function(param) {
   let slot = ''
   if (name !== '' && owner.localName === 'function') {
     slot = `function ${name}#${params.length} ${params.indexOf(param)}`
-  } else if (name !== '') {
+  } else if (
+    name !== '' && !ON.includes(normalized(attributeOf(param, 'tunnel')))
+  ) {
     slot = `template ${name} ${nameOf(param, 'name')}`
   }
   return slot
@@ -194,7 +197,7 @@ const slotOf = function(param) {
 const treesOf = function(corpus, wanted) {
   const trees = new Map()
   if (wanted) {
-    for (const tree of reachedOf(corpus, importsOf(corpus)).trees) {
+    for (const tree of toppedOf(corpus, importsOf(corpus))) {
       const files = new Set(tree)
       for (const one of tree) {
         trees.set(one, (trees.get(one) ?? []).concat([files]))

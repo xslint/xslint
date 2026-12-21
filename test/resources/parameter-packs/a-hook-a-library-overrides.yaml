@@ -3,9 +3,9 @@
 ---
 pack: unused-function-template-parameter
 found:
-  amount: 1
-  positions: [ [ 1, 4, 5 ] ]
-  fixes: [ null ]
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
 inputs:
   - |-
     <?xml version="1.0" encoding="UTF-8"?>

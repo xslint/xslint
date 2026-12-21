@@ -3,9 +3,9 @@
 ---
 pack: unused-function-template-parameter
 found:
-  amount: 4
-  positions: [ [ 0, 6, 5 ], [ 1, 15, 5 ], [ 1, 18, 5 ], [ 1, 22, 5 ] ]
-  fixes: [ null, null, null, null ]
+  amount: 5
+  positions: [ [ 0, 6, 5 ], [ 1, 15, 5 ], [ 1, 18, 5 ], [ 1, 22, 5 ], [ 1, 26, 5 ] ]
+  fixes: [ null, null, null, null, null ]
 inputs:
   - |-
     <?xml version="1.0" encoding="UTF-8"?>
@@ -27,6 +27,10 @@ inputs:
         <xsl:param name="mark"/>
         <xsl:sequence select="concat($mark, $text, $mark)"/>
       </xsl:function>
+      <xsl:template name="carry">
+        <xsl:param name="note" tunnel="yes"/>
+        <xsl:value-of select="$note"/>
+      </xsl:template>
     </xsl:stylesheet>
   - |-
     <?xml version="1.0" encoding="UTF-8"?>
@@ -53,4 +57,7 @@ inputs:
         <xsl:param name="text"/>
         <xsl:sequence select="''"/>
       </xsl:function>
+      <xsl:template name="carry">
+        <xsl:param name="note" tunnel="yes"/>
+      </xsl:template>
     </xsl:stylesheet>
