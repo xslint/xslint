@@ -11,6 +11,8 @@ input: |-
   <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:my" version="1.0">
     <xsl:attribute-set name="my:set"/>
     <xsl:template match="/">
-      <out xsl:use-attribute-sets="my:set"/>
+      <out xsl:use-attribute-sets="my:set">
+        <xsl:element name="item" use-attribute-sets="my:set"/>
+      </out>
     </xsl:template>
   </xsl:stylesheet>

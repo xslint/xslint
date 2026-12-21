@@ -10,7 +10,7 @@ input: |-
   <?xml version="1.0"?>
   <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" expand-text="yes" version="3.0">
     <xsl:template match="/">
-      <object type="{xs:string(1)}-{{xs}}" size="{1 cast as xs:integer} of {xs:double(2)}">
+      <object type="{xs:string(1)}" size="{xs:integer(1) + xs:integer(2) * xs:integer(3)} of {xs:double(2)}">
         <count>{xs:integer(1) + xs:integer(2)}</count>
       </object>
     </xsl:template>

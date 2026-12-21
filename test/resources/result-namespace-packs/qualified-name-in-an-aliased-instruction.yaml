@@ -12,7 +12,7 @@ input: |-
     <xsl:namespace-alias stylesheet-prefix="axsl" result-prefix="xsl"/>
     <xsl:template match="/">
       <axsl:stylesheet version="1.0">
-        <axsl:variable name="v" select="count(exsl:node-set($t)/x) + count(exsl:node-set($u))"/>
+        <axsl:variable name="v" select="count(exsl:node-set($t)/x) + count(exsl:node-set($u)) - count(exsl:node-set($w))"/>
         <axsl:if test="exsl:object-type($v) = 'number'"/>
       </axsl:stylesheet>
     </xsl:template>
