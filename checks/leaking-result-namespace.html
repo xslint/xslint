@@ -143,7 +143,8 @@ expressions still use it, and the output no longer carries it.</p>
 &lt;/xsl:stylesheet&gt;
 </code></pre>
 <p>A simplified stylesheet, whose root is itself a literal result element, spells
-the attribute <code>xsl:exclude-result-prefixes</code>.</p>
+the attribute <code>xsl:exclude-result-prefixes</code>. A prefix the output itself writes
+in a value or text, as <code>type=&quot;xs:string&quot;</code> in a generated schema, stays declared.</p>
 
   </div>
 </body>
