@@ -2,9 +2,10 @@
 # SPDX-License-Identifier: MIT
 ---
 pack: redundant-namespace-declarations
-# Only an empty literal names the stylesheet itself, and asking another
-# document for its namespaces asks nothing of the stylesheet, so the unused
-# exsl is reported (#1443).
+# Only an empty literal standing alone names the stylesheet itself, a second
+# argument naming the base it resolves against, and asking another document
+# for its namespaces asks nothing of the stylesheet, so the unused exsl is
+# reported (#1443).
 found:
   amount: 1
   positions: [ [ 2, 66 ] ]
@@ -17,6 +18,7 @@ input: |-
       <xsl:element name="out">
         <xsl:copy-of select="document('other.xml')/*/namespace::* | document($name)/*/namespace::* | doc('b.xml')/*/namespace::* | document(' ')/*"/>
         <xsl:value-of select="in-scope-prefixes(/*)"/>
+        <xsl:copy-of select="document('', /)/*/namespace::*"/>
       </xsl:element>
     </xsl:template>
   </xsl:stylesheet>

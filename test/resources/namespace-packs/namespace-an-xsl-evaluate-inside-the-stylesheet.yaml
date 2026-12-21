@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: redundant-namespace-declarations
+# A namespace-context of the context item, where the loop around it walks the
+# stylesheet, resolves against the declarations there too (#1443).
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:math="http://www.w3.org/2005/xpath-functions/math" version="3.0" exclude-result-prefixes="#all">
+    <xsl:output method="text"/>
+    <xsl:param name="formula"/>
+    <xsl:template match="/">
+      <xsl:for-each select="doc('')/*">
+        <xsl:evaluate xpath="$formula" _namespace-context="."/>
+      </xsl:for-each>
+    </xsl:template>
+  </xsl:stylesheet>

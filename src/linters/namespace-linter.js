@@ -3,12 +3,13 @@
  * SPDX-License-Identifier: MIT
  */
 
-const {expressionsOf} = require('../attributes')
+const {expressionsOf, whole} = require('../attributes')
+const {called} = require('../calls')
 const {metaOf, suppressed} = require('../checks')
 const {deletion, standsAt} = require('../fixes')
 const {carried, spelled} = require('../literals')
 const {logger} = require('../logger')
-const {calls, gathered, parseOf, stringOf} = require('../syntax')
+const {calls, gathered, isValid, parseOf, stringOf} = require('../syntax')
 const {NAMED, TOKENS} = require('../tokens')
 const {XSLT} = require('../xsl-version')
 
@@ -196,22 +197,17 @@ const idle = function(elements, read, prefix) {
 
 /**
  * The functions that compile a string as XPath against the namespaces in
- * scope where they are called, under the namespace each stands in: all of
- * EXSLT's dynamic module, and Saxon's two under its own URI and its 6.5 one.
+ * scope where they are named, under the namespace each stands in: all of
+ * EXSLT's dynamic module, Saxon's two under its own URI and its 6.5 one, and
+ * the alias of `dyn:evaluate` Xalan keeps.
  * @type {Array.<[string, Array.<string>]>}
  */
 const EVALUATING = [
   ['http://exslt.org/dynamic', ['closure', 'evaluate', 'map', 'max', 'min', 'sum']],
   ['http://saxon.sf.net/', ['evaluate', 'expression']],
   ['http://icl.com/saxon', ['evaluate', 'expression']],
+  ['http://xml.apache.org/xalan', ['evaluate']],
 ]
-
-/**
- * The standard functions that read the stylesheet itself when handed an empty
- * URI, the base it resolves against being the stylesheet's own.
- * @type {Array.<string>}
- */
-const SELF = ['doc', 'document']
 
 /**
  * The standard functions that ask an element which namespaces it holds, as
@@ -221,71 +217,73 @@ const SELF = ['doc', 'document']
 const INSPECTING = ['in-scope-prefixes', 'namespace-uri-for-prefix']
 
 /**
- * Whether a call compiles a string as XPath against the namespaces in scope.
- * @param {{node: Node, expression: string, pattern: boolean}} found - Record
- * @param {object} node - A call of its tree
- * @return {boolean} - True when the call evaluates a string
+ * The two spellings of the attribute giving `xsl:evaluate` the element whose
+ * namespaces its expression resolves against.
+ * @type {Array.<string>}
  */
-const evaluating = function(found, node) {
-  return EVALUATING.some(([uri, locals]) =>
-    locals.some((local) => calls(found, node, local, [uri])))
+const CONTEXTS = ['namespace-context', '_namespace-context']
+
+/**
+ * Whether a record names a function compiling a string as XPath, by a call,
+ * an arrow or a named reference, which keeps the namespaces in scope too.
+ * @param {{node: Node, expression: string, pattern: boolean}} found - Record
+ * @return {boolean} - True when it names one
+ */
+const evaluating = function(found) {
+  return called(found, parseOf(found)).some(({key}) =>
+    EVALUATING.some(([uri, locals]) =>
+      locals.some((local) => key.startsWith(`{${uri}}${local}#`))))
 }
 
 /**
- * Whether a call reads the stylesheet it stands in, an empty URI first,
- * rather than lend a `document` call the base its second argument is.
+ * Whether a call reads the stylesheet it stands in: `doc`, or `document` with
+ * no second argument to resolve against, of an empty URI or the static base
+ * one, unless it only lends a `document` call the base it resolves against.
  * @param {{node: Node, expression: string, pattern: boolean}} found - Record
  * @param {object} node - A call of its tree
  * @return {boolean} - True when the call reads the stylesheet
  */
 const reflexive = function(found, node) {
-  return SELF.some((local) => calls(found, node, local)) &&
-    node.children.slice(0, 1).some((first) => stringOf(found, first) === '') &&
+  return (calls(found, node, 'doc') ||
+    (calls(found, node, 'document') && node.children.length === 1)) &&
+    node.children.slice(0, 1).some((first) => stringOf(found, first) === '' ||
+      calls(found, first, 'static-base-uri')) &&
     !gathered(found, ['call']).some((call) =>
       calls(found, call, 'document') && call.children[1] === node)
 }
 
 /**
- * Whether a record reads namespace nodes, by the axis or a call asking them.
+ * Whether a record reads namespace nodes: by the axis, by a call asking them,
+ * or as the `namespace-context` an `xsl:evaluate` resolves against.
  * @param {{node: Node, expression: string, pattern: boolean}} found - Record
  * @return {boolean} - True when it reads them
  */
 const inspecting = function(found) {
   return parseOf(found).tokens
     .some((token) => token.type === TOKENS.NAMESPACE) ||
+    CONTEXTS.some((name) => whole(found, name)) ||
     gathered(found, ['call']).some((node) =>
       INSPECTING.some((local) => calls(found, node, local)))
 }
 
 /**
- * Whether a call in any of the records passes a test.
- * @param {Array.<object>} records - The records to read
- * @param {function(object, object): boolean} test - What to ask of a call
- * @return {boolean} - True when some call passes it
- */
-const invoked = function(records, test) {
-  return records.some((found) => gathered(found, ['call'])
-    .some((node) => test(found, node)))
-}
-
-/**
  * Whether the document reads at run time the namespaces it declares, so one
  * nothing spells may still resolve a name: an `xsl:evaluate` with no
- * `namespace-context` in either spelling, which only a 3.0 processor runs
- * whatever the version, a call `evaluating` holds for, or a `reflexive` call
- * beside a record `inspecting` namespace nodes (#1443).
+ * `namespace-context`, which only a 3.0 processor runs whatever the version,
+ * a record `evaluating` holds for, or a `reflexive` call beside a record
+ * `inspecting` namespace nodes. A record that does not parse reads nothing.
  * @param {Document} xsl - The document to read
  * @param {Array.<Element>} elements - Every element of the document
  * @return {boolean} - True when the namespaces in scope are read
  */
 const introspective = function(xsl, elements) {
+  const records = expressionsOf(xsl).filter(isValid)
   return elements.some((element) => element.namespaceURI === XSLT &&
       element.localName === 'evaluate' &&
-      !element.hasAttribute('namespace-context') &&
-      !element.hasAttribute('_namespace-context')) ||
-    invoked(expressionsOf(xsl), evaluating) ||
-    (invoked(expressionsOf(xsl), reflexive) &&
-      expressionsOf(xsl).some(inspecting))
+      !CONTEXTS.some((name) => element.hasAttribute(name))) ||
+    records.some(evaluating) ||
+    (records.some((found) => gathered(found, ['call'])
+      .some((node) => reflexive(found, node))) && records.some(inspecting))
 }
 
 /**

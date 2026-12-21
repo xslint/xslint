@@ -11,14 +11,17 @@ publication date only; detailed notes begin with the Unreleased section.
 
 - Stop `redundant-namespace-declarations` from reporting, and
   `--fix-suggestions` from deleting, a declaration in a stylesheet that reads
-  its namespaces at run time: one running `xsl:evaluate` without
-  `namespace-context`, a function of EXSLT's dynamic module, `saxon:evaluate`
-  or `saxon:expression`, or reading itself through `document('')` or `doc('')`
-  while it asks for namespace nodes by the `namespace::` axis,
-  `in-scope-prefixes` or `namespace-uri-for-prefix`. The evaluated expression
-  may name any prefix in scope, and the self-read sees every declaration, so
-  the deletion broke the run. A `document('')` that only gives `document` its
-  base URI does not count (#1443).
+  its namespaces at run time. That is one naming a function that evaluates a
+  string as XPath: a function of EXSLT's dynamic module, `saxon:evaluate`,
+  `saxon:expression` or `xalan:evaluate`, by a call, an arrow or a named
+  reference. It is also one running `xsl:evaluate` without
+  `namespace-context`, or one reading itself through `doc` or a one-argument
+  `document` of `''` or `static-base-uri()` while it asks for namespace nodes
+  by the `namespace::` axis, `in-scope-prefixes`, `namespace-uri-for-prefix`
+  or a `namespace-context`. The evaluated expression may name any prefix in
+  scope, and the self-read sees every declaration, so the deletion broke the
+  run. A `document('')` that only gives `document` its base URI does not count
+  (#1443).
 - Add the `public:` key in `.xslint.yml`, a list of globs over the names of
   templates, functions and global variables that a downstream project calls.
   `unused-named-template`, `unused-function`, `unreachable-function` and
