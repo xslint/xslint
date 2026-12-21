@@ -606,7 +606,6 @@ releasetools/.identity.xsl:1:1 missing-id-in-stylesheet
 releasetools/.make-docbook-rng.xsl:1:1 missing-id-in-stylesheet
 releasetools/.make-litprog.xsl:1:1 missing-id-in-stylesheet
 releasetools/eval-xpath.xsl:2:1 missing-id-in-stylesheet
-releasetools/eval-xpath.xsl:3:3 redundant-namespace-declarations suggestion ""
 releasetools/eval-xpath.xsl:11:5 use-choose-without-otherwise
 releasetools/gitlog2docbook.xsl:2:1 missing-id-in-stylesheet
 releasetools/gitlog2docbook.xsl:2:1 too-many-templates
@@ -642,7 +641,6 @@ releasetools/xslnsfiles/manpages.table.xsl:588:5 unused-variable
 releasetools/xslnsfiles/titlepage.xsl:2:1 missing-id-in-stylesheet
 releasetools/xslnsfiles/titlepage.xsl:2:1 not-using-output
 releasetools/xslnsfiles/titlepage.xsl:2:1 too-many-templates
-releasetools/xslnsfiles/titlepage.xsl:7:17 redundant-namespace-declarations suggestion ""
 releasetools/xslnsfiles/titlepage.xsl:25:3 use-choose-without-otherwise
 releasetools/xslnsfiles/titlepage.xsl:26:5 text-outside-xsl-text suggestion "<xsl:text>http://www.w3.org/1999/XSL/Format</xsl:text>"
 releasetools/xslnsfiles/titlepage.xsl:27:5 text-outside-xsl-text suggestion "<xsl:text>http://www.w3.org/1999/xhtml</xsl:text>"
@@ -3446,7 +3444,6 @@ xsl/slides/xhtml/slidy.xsl:70:5 not-creating-attribute-correctly
 xsl/template/titlepage.xsl:2:1 missing-id-in-stylesheet
 xsl/template/titlepage.xsl:2:1 not-using-output
 xsl/template/titlepage.xsl:2:1 too-many-templates
-xsl/template/titlepage.xsl:7:17 redundant-namespace-declarations suggestion ""
 xsl/template/titlepage.xsl:95:3 use-choose-without-otherwise
 xsl/template/titlepage.xsl:194:9 text-outside-xsl-text suggestion "<xsl:text>exsl d</xsl:text>"
 xsl/template/titlepage.xsl:195:9 text-outside-xsl-text suggestion "<xsl:text>exsl</xsl:text>"

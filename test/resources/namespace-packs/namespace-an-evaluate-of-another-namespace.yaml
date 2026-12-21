@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: redundant-namespace-declarations
+# The namespace a call stands in decides, never its prefix: neither call here
+# is EXSLT's or Saxon's, so the unused foo is reported (#1443).
+found:
+  amount: 1
+  positions: [ [ 2, 110 ] ]
+  fixes: [ "" ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:dyn="urn:dyn" xmlns:saxon="urn:saxon" xmlns:foo="urn:foo" version="1.0" extension-element-prefixes="dyn saxon">
+    <xsl:output method="text"/>
+    <xsl:param name="expression"/>
+    <xsl:template match="/">
+      <xsl:value-of select="concat(dyn:evaluate($expression), saxon:evaluate($expression), saxon:expression($expression))"/>
+    </xsl:template>
+  </xsl:stylesheet>

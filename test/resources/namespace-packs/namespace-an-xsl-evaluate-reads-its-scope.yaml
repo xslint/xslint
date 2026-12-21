@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: redundant-namespace-declarations
+# With no namespace-context the expression resolves its prefixes against the
+# namespaces in scope of the instruction, so math stays (#1443).
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:math="http://www.w3.org/2005/xpath-functions/math" version="3.0" exclude-result-prefixes="#all">
+    <xsl:output method="text"/>
+    <xsl:variable name="formula">round(math:pi() * 100)</xsl:variable>
+    <xsl:template match="/">
+      <xsl:value-of>
+        <xsl:evaluate xpath="$formula"/>
+      </xsl:value-of>
+    </xsl:template>
+  </xsl:stylesheet>

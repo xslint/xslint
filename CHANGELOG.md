@@ -9,6 +9,16 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Stop `redundant-namespace-declarations` from reporting, and
+  `--fix-suggestions` from deleting, a declaration in a stylesheet that reads
+  its namespaces at run time: one running `xsl:evaluate` without
+  `namespace-context`, a function of EXSLT's dynamic module, `saxon:evaluate`
+  or `saxon:expression`, or reading itself through `document('')` or `doc('')`
+  while it asks for namespace nodes by the `namespace::` axis,
+  `in-scope-prefixes` or `namespace-uri-for-prefix`. The evaluated expression
+  may name any prefix in scope, and the self-read sees every declaration, so
+  the deletion broke the run. A `document('')` that only gives `document` its
+  base URI does not count (#1443).
 - Add the `public:` key in `.xslint.yml`, a list of globs over the names of
   templates, functions and global variables that a downstream project calls.
   `unused-named-template`, `unused-function`, `unreachable-function` and

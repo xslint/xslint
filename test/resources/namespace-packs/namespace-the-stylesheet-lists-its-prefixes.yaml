@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: redundant-namespace-declarations
+# in-scope-prefixes asks the stylesheet's own root which prefixes it binds,
+# and exsl is one of them (#1443).
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:exsl="http://exslt.org/common" version="2.0">
+    <xsl:output method="text"/>
+    <xsl:template match="/">
+      <xsl:value-of select="string-join(in-scope-prefixes(doc('')/*), ' ')"/>
+    </xsl:template>
+  </xsl:stylesheet>
