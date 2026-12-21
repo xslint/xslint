@@ -5,8 +5,8 @@ parent for a local one, or anywhere in the corpus (including a stylesheet that
 imports it) for a top-level one — is dead code and should be removed. A
 reference in a text value template, `<p>{$greeting}</p>` under an on
 `expand-text`, reads the variable as surely as a `select` does. A top-level one
-its package makes public through `visibility` or `xsl:expose` is left alone,
-since a using package may read it.
+its package publishes through `visibility` or `xsl:expose`, or an
+`xsl:override` declares, is left alone, since outside code may read it.
 
 Incorrect:
 

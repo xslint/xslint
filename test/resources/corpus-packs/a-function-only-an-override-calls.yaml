@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: unreachable-function
+found:
+  amount: 2
+  positions: [ [ 0, 15, 3 ], [ 0, 19, 3 ] ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:csv="urn:example:csv" version="3.0">
+      <xsl:use-package name="urn:example:csv" package-version="1.0">
+        <xsl:override>
+          <xsl:function name="csv:cleaned" as="xs:string">
+            <xsl:param name="line" as="xs:string"/>
+            <xsl:sequence select="csv:trimmed($line)"/>
+          </xsl:function>
+        </xsl:override>
+      </xsl:use-package>
+      <xsl:function name="csv:trimmed" as="xs:string">
+        <xsl:param name="line" as="xs:string"/>
+        <xsl:sequence select="normalize-space($line)"/>
+      </xsl:function>
+      <xsl:function name="csv:even" as="xs:boolean">
+        <xsl:param name="number" as="xs:integer"/>
+        <xsl:sequence select="if ($number = 0) then true() else csv:odd($number - 1)"/>
+      </xsl:function>
+      <xsl:function name="csv:odd" as="xs:boolean">
+        <xsl:param name="number" as="xs:integer"/>
+        <xsl:sequence select="if ($number = 0) then false() else csv:even($number - 1)"/>
+      </xsl:function>
+    </xsl:stylesheet>
