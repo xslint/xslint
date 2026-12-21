@@ -112,8 +112,8 @@
 <h1>Unused function or template parameter</h1>
 <p>A parameter the body never references is dead code. Every <code>xsl:with-param</code>
 supplying it is dead too, and on an <code>xsl:function</code> every call still passes a
-value the body ignores. Delete the parameter and the arguments that supply it,
-or, if it was meant to be read, look for a misspelled reference.</p>
+value the body ignores. Delete the parameter and its arguments, or look for a
+misspelled reference.</p>
 <p>Incorrect:</p>
 <pre><code class="language-xsl">&lt;xsl:template name=&quot;greet&quot;&gt;
   &lt;xsl:param name=&quot;name&quot;/&gt;
@@ -128,7 +128,8 @@ or, if it was meant to be read, look for a misspelled reference.</p>
 </code></pre>
 <p>Only a reference in an XPath expression or a value template counts; the name in
 result text, a string literal, or a comment does not. A <code>required=&quot;yes&quot;</code>
-parameter is left alone.</p>
+parameter is left alone, and so is one an override of its template, or of its
+function at the same arity, reads in a stylesheet holding both.</p>
 
   </div>
 </body>
