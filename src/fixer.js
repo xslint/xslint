@@ -39,8 +39,8 @@ const decodes = function(content, from, value) {
  * The edits that overlap none already accepted, in source order. Two fixes
  * whose spans intersect cannot both be applied: the second would splice text
  * with offsets the first has shifted. The left-most span wins, and where two
- * start together the wider one does, an outer fix replacing the text its
- * neighbour would have edited. A dropped edit is announced.
+ * start together the wider one does. A dropped edit is logged at debug level,
+ * as `settled` gives it the next pass.
  * @param {Array.<{defect: object, start: number, end: number}>} edits - Edits,
  *  each already verified against the file as it was read
  * @return {Array.<{defect: object, start: number, end: number}>} - The ones
@@ -53,7 +53,7 @@ const disjoint = function(edits) {
     (left, right) => left.start - right.start || right.end - left.end,
   )) {
     if (edit.start < border) {
-      logger.warn(
+      logger.debug(
         [
           `Skipped fixing ${edit.defect.name} at`,
           `${edit.defect.file}:${edit.defect.fix.line}, it overlaps another fix`,
@@ -130,6 +130,65 @@ const fixed = function(sources, defects, suggestions = false) {
   return {contents: contents, applied: applied}
 }
 
+/**
+ * The most passes `settled` makes, a stop for fixes that keep rewriting one
+ * another without ever bringing a file back to the same text.
+ * @type {number}
+ */
+const PASSES = 10
+
+/**
+ * Fix, lint what the fixes rewrote, and fix again, so a fix `disjoint` held
+ * back for overlapping a wider one gets its turn once the wider one lands. It
+ * stops at a pass that applies nothing, after `PASSES` passes, or before a pass
+ * that would bring a file back to text it held, two fixes undoing each other.
+ * @param {Array.<{file: string, content: string}>} sources - The sources read
+ * @param {Array.<object>} defects - What linting those sources found
+ * @param {function(Array.<{file: string, content: string}>): Array.<object>}
+ *  linted - What linting a set of rewritten sources finds
+ * @param {boolean} suggestions - Whether to also apply the suggestions
+ * @return {{contents: Map.<string, string>, applied: Array.<object>,
+ *  remaining: Array.<object>}} - The rewritten content by file, the defects
+ *  every pass applied, and what linting the last content found
+ */
+const settled = function(sources, defects, linted, suggestions) {
+  const held = new Map(
+    sources.map((source) => [source.file, new Set([source.content])]),
+  )
+  const contents = new Map()
+  let applied = []
+  let remaining = defects
+  let pass = fixed(sources, remaining, suggestions)
+  let passes = 0
+  while (
+    pass.applied.length > 0 && passes < PASSES &&
+    [...pass.contents].every(([file, content]) => !held.get(file).has(content))
+  ) {
+    pass.contents.forEach((content, file) => {
+      held.get(file).add(content)
+      contents.set(file, content)
+    })
+    applied = applied.concat(pass.applied)
+    const current = sources.map((source) => ({
+      file: source.file,
+      content: contents.get(source.file) ?? source.content,
+    }))
+    remaining = linted(current)
+    pass = fixed(current, remaining, suggestions)
+    passes++
+  }
+  if (pass.applied.length > 0) {
+    logger.warn(
+      [
+        `Stopped fixing after ${passes} passes, the ${pass.applied.length}`,
+        'fixes left would undo earlier ones or run past the limit',
+      ].join(' '),
+    )
+  }
+  return {contents: contents, applied: applied, remaining: remaining}
+}
+
 module.exports = {
   fixed,
+  settled,
 }

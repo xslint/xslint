@@ -16,9 +16,12 @@ Only the exact span that was flagged is rewritten — the rest of the file is
 left byte-for-byte intact — and a fix is skipped rather than applied when the
 source no longer matches what it expects. Where two corrections cover the same
 piece of an expression — the redundant whitespace in `d[position()  =  1]` sits
-inside the predicate that becomes `d[1]` — only the wider one is applied, and
-the other is announced as skipped. Run `--fix` again to take care of whatever
-the first run left.
+inside the predicate that becomes `d[1]` — the wider one is applied first. The
+run then lints the rewritten text and fixes what is still there, pass after
+pass, so `not(not(not(not(@a))))` comes out as `@a` in one run. It stops after
+ten passes, or before a pass that would undo an earlier one, and warns when it
+leaves a fix unapplied. The report lists what the last pass left, at its
+position in the rewritten file.
 
 Which corrections a check offers, in which of those two tiers, and why the
 construct is worth correcting at all, is on that check's own page in the

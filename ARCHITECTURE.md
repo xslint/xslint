@@ -218,13 +218,12 @@ The nightly `corpora` budgets, read off the wall clock, are the only timing.
 - Comments `xslint-disable-next-line`, `xslint-disable-line` and
   `xslint-disable-file` take optional rule names; an unused one is reported.
 
-A defect is fixable when it carries `fix: {line, col, value, replacement,
-suggestion}`, `suggestion` stamped from the check's `fix:` tier.
-`--fix` applies the safe tier, `--fix-suggestions` the suggestions too, and
-`--fix-dry-run` writes nothing. No fix is offered on an element holding an
-expression the grammar refuses. `src/fixer.js` locates each fix by decode-walking
-the raw source, so entities shift nothing; of two overlapping fixes the
-left-most, then the wider, wins, and the other waits for the next run.
+A defect is fixable when it carries `fix: {line, col, value, replacement, suggestion}`,
+`suggestion` stamped from the check's `fix:` tier. `--fix` applies the safe tier,
+`--fix-suggestions` the suggestions too, and `--fix-dry-run` writes nothing. No fix is offered on
+an element holding an expression the grammar refuses. `src/fixer.js` locates each fix by
+decode-walking the raw source, so entities shift nothing; of two overlapping fixes the left-most,
+then the wider, wins, and `settled` re-lints and fixes again, ten passes at most, until it settles.
 
 ## Key files
 
@@ -270,7 +269,7 @@ left-most, then the wider, wins, and the other waits for the next run.
 | `src/precedence.js` | `rankedOf`: the levels of an import tree from the lowest precedence up, each with its bindings, named templates and functions; `repeatsOf`: where a level repeats one, at the include `redundant-import` names or the one pulling a module in again |
 | `src/fixers.js` | Maps a declarative check to a `node => fix` builder |
 | `src/fixes.js` | Fix builders over the raw source: `deletion`, `substitution`, `excision`, `standsAt` |
-| `src/fixer.js` | Applies fixes to source: decode-walk, verify, end to start |
+| `src/fixer.js` | Applies fixes to source: decode-walk, verify, end to start, in passes until they settle |
 | `src/xpath.js` | The fontoxpath environment: `PREFIXES`, the evaluator, `satisfies`, `compiles`, the `xslint:` functions |
 | `src/helpers.js` | XML and YAML parsing, `slashed`, `compared`, `absentOf`, file recursion skipping `.git` and `node_modules` |
 | `src/resources/checks.json` | Every check as a run reads it; generated, never edited |

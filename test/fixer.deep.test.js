@@ -319,10 +319,7 @@ const APPLIED = [
     after: 'overlapping-fixes.fixed.xsl',
   },
   {
-    name: [
-      'should unwrap only the outer of two nested double negations with',
-      '--fix',
-    ].join(' '),
+    name: 'should unwrap both of two nested double negations in one --fix run',
     flag: '--fix',
     before: 'nested-double-negation.xsl',
     after: 'nested-double-negation.fixed.xsl',
@@ -1062,6 +1059,24 @@ const DROPPED = [
     sheet: 'a-fix-across-a-line-wrap.xsl',
     check: 'unabbreviated-axis',
   },
+  {
+    name: 'cannot report the whitespace a wider fix removed with --fix',
+    flag: '--fix',
+    sheet: 'overlapping-fixes.xsl',
+    check: 'redundant-whitespace',
+  },
+  {
+    name: 'cannot report the whitespace a wider fix would remove with --fix-dry-run',
+    flag: '--fix-dry-run',
+    sheet: 'overlapping-fixes.xsl',
+    check: 'redundant-whitespace',
+  },
+  {
+    name: 'cannot report a nested double negation one --fix run unwrapped',
+    flag: '--fix',
+    sheet: 'nested-double-negation.xsl',
+    check: 'redundant-double-negation',
+  },
 ]
 
 /**
@@ -1290,18 +1305,11 @@ describe('fixer', function() {
         .includes('fixable with --fix-suggestions'),
     )
   })
-  it('should announce a fix skipped for overlapping another', function() {
+  it('cannot warn of an overlap a later pass fixes', function() {
     const file = scratch(fixture('overlapping-fixes.xsl'))
     assert.ok(
-      xslintStreams(['--fix', '--preset', 'all', file]).stderr
+      !xslintStreams(['--fix', '--preset', 'all', file]).stderr
         .includes('overlaps another fix'),
-    )
-  })
-  it('cannot drop a skipped overlapping defect from the report', function() {
-    const file = scratch(fixture('overlapping-fixes.xsl'))
-    assert.ok(
-      xslintStreams(['--fix', '--preset', 'all', file]).stdout
-        .includes('redundant-whitespace'),
     )
   })
   REWRITTEN.forEach((name) => {
