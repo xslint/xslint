@@ -1072,6 +1072,12 @@ const DROPPED = [
     check: 'redundant-whitespace',
   },
   {
+    name: 'cannot report the whitespace a wider fix removed beside a directive',
+    flag: '--fix',
+    sheet: 'a-directive-beside-a-fix.xsl',
+    check: 'redundant-whitespace',
+  },
+  {
     name: 'cannot report a nested double negation one --fix run unwrapped',
     flag: '--fix',
     sheet: 'nested-double-negation.xsl',
@@ -1179,14 +1185,14 @@ const SEEDED = new Map(ROWS.map((row, index) => {
 }))
 
 /**
- * What each run printed, from the single one that fixed everything it held,
- * keyed by its arguments.
- * @type {Map.<string, string>}
+ * What each run printed on stdout and stderr, from the single one that fixed
+ * everything it held, keyed by its arguments.
+ * @type {Map.<string, {stdout: string, stderr: string}>}
  */
 const REPORTED = new Map(
   [...YARDS].map(
     ([key, yard]) => [
-      key, xslintStreams(JSON.parse(key).concat(['--preset', 'all', yard])).stdout,
+      key, xslintStreams(JSON.parse(key).concat(['--preset', 'all', yard])),
     ],
   ),
 )
@@ -1245,7 +1251,8 @@ describe('fixer', function() {
   DROPPED.forEach((row) => {
     it(row.name, function() {
       assert.ok(
-        !about(REPORTED.get(argued(row)), SEEDED.get(row)).includes(row.check),
+        !about(REPORTED.get(argued(row)).stdout, SEEDED.get(row))
+          .includes(row.check),
       )
     })
   })
@@ -1313,11 +1320,10 @@ describe('fixer', function() {
     )
   })
   it('cannot repeat a warning of the lint on every pass', function() {
-    const file = scratch(fixture('a-directive-beside-a-fix.xsl'))
     assert.equal(
-      xslintStreams(['--fix', '--preset', 'all', file]).stderr
+      REPORTED.get(argued({flag: '--fix'})).stderr
         .split('\n')
-        .filter((line) => line.includes('does not exist'))
+        .filter((line) => line.includes('no-rule-but-in-this-fixture'))
         .length,
       1,
     )
