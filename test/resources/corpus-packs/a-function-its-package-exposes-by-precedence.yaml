@@ -11,7 +11,7 @@ inputs:
     <xsl:package xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:f="urn:f" xmlns:g="urn:g" xmlns:h="urn:h" xmlns:t="urn:f" name="urn:lib" package-version="1.0" version="3.0">
       <xsl:expose component="*" names="*" visibility="private"/>
       <xsl:expose component="function" names="f:*" visibility="public"/>
-      <xsl:expose component="function" names="t:shut f:hidden" visibility="private"/>
+      <xsl:expose component="function" names="t:shut#0 f:hidden#0" visibility="private"/>
       <xsl:expose component="*" names="*:open" visibility="final"/>
       <xsl:expose component="function" names="*:late" visibility="public"/>
       <xsl:expose component="function" names="g:*" visibility="private"/>

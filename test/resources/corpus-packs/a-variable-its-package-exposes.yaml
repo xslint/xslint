@@ -4,7 +4,7 @@
 pack: unused-variable
 found:
   amount: 2
-  positions: [ [ 0, 7, 3 ], [ 0, 11, 5 ] ]
+  positions: [ [ 0, 7, 3 ], [ 0, 12, 5 ] ]
 inputs:
   - |-
     <?xml version="1.0"?>
@@ -16,6 +16,7 @@ inputs:
       <xsl:variable name="shut" select="2"/>
       <xsl:variable name="kept" select="3" visibility="final"/>
       <xsl:template name="tied"/>
+      <xsl:mode/>
       <xsl:template match="/">
         <xsl:variable name="local" select="4"/>
       </xsl:template>

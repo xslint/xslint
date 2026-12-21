@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: unused-function
+found:
+  amount: 1
+  positions: [ [ 0, 10, 3 ] ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:package xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:g="urn:g" xmlns:k="urn:k" name="urn:lib" package-version="1.0" version="3.0">
+      <xsl:expose component="function" names="g:*" visibility="private"/>
+      <xsl:expose component="function" names="*:late" visibility="public"/>
+      <xsl:expose component="function" names="k:*" visibility="public"/>
+      <xsl:expose component="*" names="k:*" visibility="private"/>
+      <xsl:function name="g:late">
+        <xsl:sequence select="1"/>
+      </xsl:function>
+      <xsl:function name="k:tied">
+        <xsl:sequence select="2"/>
+      </xsl:function>
+    </xsl:package>
