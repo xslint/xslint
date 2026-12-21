@@ -117,8 +117,9 @@ drifts out of date unnoticed. Remove it, or call it.</p>
 <p>A call matches a function by namespace URI, local name, and arity, so a
 declaration with two parameters stays dead under a call passing one. A
 function called only from functions never reached is reported by
-<code>unreachable-function</code> instead. A function its package makes public through
-<code>visibility</code> or <code>xsl:expose</code> is left alone, since a using package may call it.</p>
+<code>unreachable-function</code> instead. A function its package publishes through
+<code>visibility</code> or <code>xsl:expose</code>, or an <code>xsl:override</code> declares, is left alone:
+outside code calls it.</p>
 <p>Incorrect:</p>
 <pre><code class="language-xsl">&lt;xsl:stylesheet xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot; xmlns:my=&quot;urn:my&quot; version=&quot;3.0&quot; id=&quot;format&quot;&gt;
   &lt;xsl:function name=&quot;my:format&quot;&gt;

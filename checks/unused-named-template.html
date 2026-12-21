@@ -117,8 +117,9 @@ drifts out of date unnoticed. Remove it, or call it.</p>
 only calls itself, or a loop of templates calling only each other, is reported
 too. The processor enters <code>xsl:initial-template</code> directly, so any template
 whose name ends in <code>:initial-template</code> is left alone, one of your own in
-another namespace included. So is one its package makes public through
-<code>visibility</code> or <code>xsl:expose</code>, which a using package may call.</p>
+another namespace included. So is one its package publishes through
+<code>visibility</code> or <code>xsl:expose</code>, or an <code>xsl:override</code> declares, since outside code
+calls it.</p>
 <p>Incorrect:</p>
 <pre><code class="language-xsl">&lt;xsl:template name=&quot;footer&quot;&gt;
   &lt;footer&gt;Copyright 2026&lt;/footer&gt;

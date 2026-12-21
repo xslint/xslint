@@ -116,8 +116,8 @@ parent for a local one, or anywhere in the corpus (including a stylesheet that
 imports it) for a top-level one — is dead code and should be removed. A
 reference in a text value template, <code>&lt;p&gt;{$greeting}&lt;/p&gt;</code> under an on
 <code>expand-text</code>, reads the variable as surely as a <code>select</code> does. A top-level one
-its package makes public through <code>visibility</code> or <code>xsl:expose</code> is left alone,
-since a using package may read it.</p>
+its package publishes through <code>visibility</code> or <code>xsl:expose</code>, or an
+<code>xsl:override</code> declares, is left alone, since outside code may read it.</p>
 <p>Incorrect:</p>
 <pre><code class="language-xsl">&lt;xsl:variable name=&quot;greeting&quot; select=&quot;&#39;Hello&#39;&quot;/&gt;
 &lt;!-- $greeting is never referenced --&gt;
