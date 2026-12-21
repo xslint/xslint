@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: unused-variable
+found:
+  amount: 2
+  positions: [ [ 0, 13, 9 ], [ 0, 19, 3 ] ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:csv="urn:example:csv" version="3.0">
+      <xsl:use-package name="urn:example:csv" package-version="1.0">
+        <xsl:override>
+          <xsl:variable name="csv:separator" as="xs:string" select="';'"/>
+          <xsl:variable name="csv:quote" as="xs:string" select="'&quot;'"/>
+        </xsl:override>
+      </xsl:use-package>
+      <xsl:use-package name="urn:example:log" package-version="2.0">
+        <xsl:override>
+          <xsl:function name="csv:cleaned" as="xs:string">
+            <xsl:param name="line" as="xs:string"/>
+            <xsl:variable name="unread" select="1"/>
+            <xsl:sequence select="normalize-space($line)"/>
+          </xsl:function>
+          <xsl:variable name="csv:level" select="3"/>
+        </xsl:override>
+      </xsl:use-package>
+      <xsl:variable name="dead" select="4"/>
+    </xsl:stylesheet>

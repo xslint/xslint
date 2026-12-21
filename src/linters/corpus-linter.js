@@ -269,6 +269,17 @@ const published = function(declaration, packages) {
 }
 
 /**
+ * Whether the declaration replaces a used package's own from an
+ * `xsl:override`, so the code of that package calls it, and that package
+ * rarely stands in the corpus being linted (#1448).
+ * @param {Element} declaration - Declaring node
+ * @return {boolean} - True when an `xsl:override` declares it
+ */
+const overriding = function(declaration) {
+  return xslt(declaration.parentNode, ['override'])
+}
+
+/**
  * The declarations of a check across the corpus.
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {object} check - The check to apply
@@ -773,7 +784,7 @@ const defect = function(check, file, node) {
  * a defect only when it is used by no stylesheet in the corpus — matched by
  * name for a named template, by call for a function, by reachability for a
  * function called only from dead callers, or by in-scope reference for a
- * variable — and neither a `public:` glob nor its package publishes it.
+ * variable — and no `public:` glob, package or `xsl:override` opens it.
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {Array.<string>} suppressions - Array of suppressed checks
  * @param {Array.<string>} globs - Globs over the names of the templates,
@@ -789,7 +800,8 @@ const lintByCorpus = function(corpus, suppressions = [], globs = []) {
     .filter((check) => !suppressions.some((sup) => check.name.includes(sup)))
     .flatMap((check) => defectsOf(
       corpus, check,
-      (node) => exposed(node, compiled) || published(node, packages),
+      (node) => overriding(node) || exposed(node, compiled) ||
+        published(node, packages),
     ))
   logger.debug(`Found ${defects.length} corpus defects`)
   return defects

@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: unused-named-template
+found:
+  amount: 1
+  positions: [ [ 0, 16, 3 ] ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:transform xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:rpt="urn:example:report" version="3.0">
+      <xsl:use-package name="urn:example:report" package-version="1.0">
+        <xsl:override>
+          <xsl:template name="rpt:header">
+            <xsl:call-template name="rpt:banner"/>
+          </xsl:template>
+          <xsl:template name="rpt:footer">
+            <xsl:text>custom</xsl:text>
+          </xsl:template>
+        </xsl:override>
+      </xsl:use-package>
+      <xsl:template name="rpt:banner">
+        <xsl:text>banner</xsl:text>
+      </xsl:template>
+      <xsl:template name="rpt:dead"/>
+    </xsl:transform>
