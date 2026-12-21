@@ -3,9 +3,10 @@
  * SPDX-License-Identifier: MIT
  */
 
+const {expressionsOf} = require('../attributes')
 const {metaOf, suppressed} = require('../checks')
 const {standsAt, substitution} = require('../fixes')
-const {extensionsOf, literal} = require('../literals')
+const {extensionsOf, literal, qualifying} = require('../literals')
 const {GAPS} = require('../tokens')
 const {logger} = require('../logger')
 
@@ -87,6 +88,54 @@ const outputs = function(elements) {
     }
   }
   return set
+}
+
+/**
+ * The node kinds holding text the result receives: a text node and a CDATA
+ * section.
+ * @type {Array.<number>}
+ */
+const TEXTS = [3, 4]
+
+/**
+ * Whether an element hands its text to the result as written: a literal result
+ * element, or an `xsl:text`.
+ * @param {Element} element - Element to test
+ * @return {boolean} - True when its text reaches the result
+ */
+const voiced = function(element) {
+  return literal(element) ||
+    (element.namespaceURI === XSLT && element.localName === 'text')
+}
+
+/**
+ * What the result spells beyond the names `outputs` reads: each value of a
+ * literal result element's own attribute and each text it or an `xsl:text`
+ * holds, with the expressions they carry blanked out. So `type="tei:para"`
+ * writes its prefix into the output, while `type="{xs:string(.)}"` does not.
+ * @param {Document} xsl - The document to read
+ * @param {Array.<Element>} elements - Every element of the document
+ * @return {Array.<string>} - The texts the result receives
+ */
+const written = function(xsl, elements) {
+  const records = new Map()
+  for (const found of expressionsOf(xsl)) {
+    records.set(found.node, (records.get(found.node) ?? []).concat([found]))
+  }
+  return elements.filter((element) => literal(element)).flatMap(
+    (element) => Array.from(element.attributes).filter((attribute) =>
+      attribute.namespaceURI !== XSLT && !attribute.name.startsWith('xmlns')),
+  ).concat(elements.filter((element) => voiced(element)).flatMap(
+    (element) => Array.from(element.childNodes)
+      .filter((node) => TEXTS.includes(node.nodeType)),
+  )).map((node) => (records.get(node) ?? []).reduce(
+    (value, found) => [
+      value.slice(0, found.start),
+      ' '.repeat(found.expression.length),
+      value.slice(found.start + found.expression.length),
+    ].join(''),
+    node.nodeValue,
+  ))
 }
 
 /**
@@ -218,14 +267,18 @@ const lintByResultNamespace = function(corpus, suppressions = []) {
         !textual(elements) &&
         elements.some((element) => literal(element))
       let output = new Set()
+      let texts = []
       let leaking = []
       if (leaks) {
         output = outputs(elements)
+        texts = written(xsl, elements)
         leaking = Array.from(root.attributes).filter((attribute) => {
           const prefix = declared(attribute.name)
           return prefix && prefix !== 'xml' && attribute.value !== XSLT &&
             !excluded.has(prefix) && !extension.has(prefix) &&
-            !output.has(prefix) && used(elements, prefix)
+            !output.has(prefix) &&
+            !texts.some((text) => qualifying(prefix).test(text)) &&
+            used(elements, prefix)
         })
       }
       for (const attribute of leaking) {

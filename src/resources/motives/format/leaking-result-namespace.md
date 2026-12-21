@@ -37,4 +37,5 @@ Correct:
 ```
 
 A simplified stylesheet, whose root is itself a literal result element, spells
-the attribute `xsl:exclude-result-prefixes`.
+the attribute `xsl:exclude-result-prefixes`. A prefix the output itself writes
+in a value or text, as `type="xs:string"` in a generated schema, stays declared.
