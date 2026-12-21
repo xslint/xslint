@@ -216,7 +216,8 @@ public:
 Name the stylesheets a build runs under `entry:` (or `--entry`), and a module
 no entry point imports or includes is reported as dead, not as broken.
 `public` lists the names a downstream project calls, which the dead-code checks
-leave alone. A rule takes options beside its severity, in ESLint's shape. The
+leave alone, along with whatever a package makes public through `visibility`
+or `xsl:expose`. A rule takes options beside its severity, in ESLint's shape. The
 [configuration guide][configuration] explains every key.
 
 ## Inline suppression

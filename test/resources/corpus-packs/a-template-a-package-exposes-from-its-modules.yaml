@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: unused-named-template
+found:
+  amount: 2
+  positions: [ [ 1, 4, 3 ], [ 3, 3, 3 ] ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:package xmlns:xsl="http://www.w3.org/1999/XSL/Transform" name="urn:lib" package-version="1.0" version="3.0">
+      <xsl:import href="file2.xsl"/>
+      <xsl:expose component="template" names="hook frame" visibility="public"/>
+      <xsl:include href="file1.xsl"/>
+    </xsl:package>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:template name="hook"/>
+      <xsl:template name="dead"/>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:template name="frame"/>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:template name="hook"/>
+    </xsl:stylesheet>

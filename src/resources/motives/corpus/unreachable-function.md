@@ -5,7 +5,8 @@ even though its name appears in a call. The dead caller is often a function
 nothing calls (which `unused-function` reports), or a recursion cycle nothing
 enters, such as `my:even` and `my:odd` calling only each other. Delete the dead
 callers with what they alone call, or call them from a template or a global
-variable.
+variable. A function its package makes public through `visibility` or
+`xsl:expose` counts as reached, and so does what it calls.
 
 Incorrect:
 

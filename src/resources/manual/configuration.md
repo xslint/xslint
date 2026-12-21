@@ -60,6 +60,8 @@ public:
   A glob reads a name as the declaring stylesheet spells it, prefix included,
   since this file binds no prefix to a namespace: `tei:*` matches
   `tei:hook`, and misses `t:hook` even where `t` is bound to the TEI namespace.
+  A component its package makes public, final or abstract through `visibility`
+  or `xsl:expose` needs no glob, since those checks read both.
 - **`baseline`** names the [baseline](baseline.html) file a run compares
   against, relative to this file. Passing `--baseline` replaces it.
 

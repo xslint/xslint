@@ -3,12 +3,12 @@
 A named template that nothing runs is dead code: it costs the reader time and
 drifts out of date unnoticed. Remove it, or call it.
 
-The check reads every stylesheet linted together, so lint the whole project at
-once to let it see every caller. A template that only calls itself, or a loop
-of templates calling only each other, is reported too. The processor enters
-`xsl:initial-template` directly, so any template whose name ends in
-`:initial-template` is left alone, one of your own in another namespace
-included.
+Lint the whole project at once so the check sees every caller. A template that
+only calls itself, or a loop of templates calling only each other, is reported
+too. The processor enters `xsl:initial-template` directly, so any template
+whose name ends in `:initial-template` is left alone, one of your own in
+another namespace included. So is one its package makes public through
+`visibility` or `xsl:expose`, which a using package may call.
 
 Incorrect:
 

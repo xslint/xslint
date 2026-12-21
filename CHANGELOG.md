@@ -16,6 +16,14 @@ publication date only; detailed notes begin with the Unreleased section.
   calls. A glob reads a name as the declaring stylesheet spells it, prefix
   included. A run that walked a directory names each glob that matches nothing
   (#1158).
+- Stop reporting a template, function or global variable its package makes
+  public, final or abstract as dead code. `unused-named-template`,
+  `unused-function`, `unreachable-function` and `unused-variable` now read
+  `visibility` on the declaration and the `xsl:expose` children of each
+  `xsl:package` whose imports and includes reach its module, in the order of
+  precedence XSLT 3.0 gives them, and count such a component as used along
+  with what it calls. A token like `f:x#2` in `xsl:expose` no longer reads as
+  a call of `f:x` (#1158).
 - Grade `missing-version-in-stylesheet` an error in the `recommended` preset.
   A stylesheet root with no `version` is a static error: Saxon stops with
   `XTSE0010`, yet the check was a warning reported only under `--preset all`.

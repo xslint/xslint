@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: unused-function
+found:
+  amount: 1
+  positions: [ [ 0, 8, 3 ] ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:package xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:f="urn:f" name="urn:lib" package-version="1.0" version="3.0">
+      <xsl:expose component="function" names="f:twice#1" visibility="public"/>
+      <xsl:function name="f:twice">
+        <xsl:param name="one"/>
+        <xsl:sequence select="$one * 2"/>
+      </xsl:function>
+      <xsl:function name="f:twice">
+        <xsl:param name="one"/>
+        <xsl:param name="two"/>
+        <xsl:sequence select="($one + $two) * 2"/>
+      </xsl:function>
+    </xsl:package>

@@ -18,16 +18,19 @@
 
 const {chosen} = require('../selectors')
 const {
-  enclosed, expandedOf, staticOf,
+  attributeOf, enclosed, expandedOf, nameOf, saidOf, staticOf,
 } = require('../expressions')
 const {answering, called, expanded} = require('../calls')
 const {expressionsOf} = require('../attributes')
+const {graphOf, linked, reaching} = require('../import-graph')
+const {xslt} = require('../precedence')
 const {parseOf} = require('../syntax')
 const {holding} = require('../tree')
-const {TOKENS, TRIVIA, tokenized} = require('../tokens')
+const {GAPS, TOKENS, TRIVIA, tokenized} = require('../tokens')
 const {kinds} = require('../resources/checks.json')
 const {logger} = require('../logger')
 const {Minimatch} = require('minimatch')
+const path = require('path')
 
 /**
  * Corpus checks: the name suppressions match against, plus the
@@ -132,6 +135,140 @@ const exposed = function(declaration, globs) {
 }
 
 /**
+ * The visibilities XSLT 3.0 gives a component that a using package may call or
+ * override, so the package declaring it cannot show every caller (#1158).
+ * @type {Array.<string>}
+ */
+const OUTWARD = ['public', 'final', 'abstract']
+
+/**
+ * The key a token of an `xsl:expose` stands under: a wildcard over every name
+ * or over every namespace as written, and any other token expanded at the
+ * element, so `p:*` keys the namespace `p` is bound to and `p:x#2` the
+ * expanded name and arity.
+ * @param {Element} expose - The `xsl:expose`
+ * @param {string} token - A token of its `names`
+ * @return {string} - The key
+ */
+const keyOf = function(expose, token) {
+  let key = expandedOf(expose, token)
+  if (token === '*' || token.startsWith('*:')) {
+    key = token
+  }
+  return key
+}
+
+/**
+ * The rules the `xsl:expose` children of a package manifest give, each token
+ * keyed by the component kind it names and by `keyOf`, beside the visibility
+ * and the place of its element in document order. A later element takes over
+ * a key an earlier one gave, the spec settling each tie on the last.
+ * @param {Element} manifest - An `xsl:package`
+ * @return {Map.<string, {visibility: string, order: number}>} - The rules
+ */
+const ruled = function(manifest) {
+  const rules = new Map()
+  Array.from(manifest.childNodes)
+    .filter((node) => xslt(node, ['expose']))
+    .forEach((expose, order) => attributeOf(expose, 'names').split(GAPS)
+      .filter((token) => token !== '')
+      .forEach((token) => rules.set(
+        `${attributeOf(expose, 'component').trim()} ${keyOf(expose, token)}`,
+        {visibility: attributeOf(expose, 'visibility').trim(), order},
+      )))
+  return rules
+}
+
+/**
+ * The visibility the last rule matching the declaration under one of the keys
+ * gives, its kind named or `*`, or nothing where no rule matches.
+ * @param {Map.<string, {visibility: string, order: number}>} rules - The rules
+ * @param {string} kind - The kind of component the declaration is
+ * @param {Array.<string>} keys - The keys it answers under
+ * @return {Array.<string>} - The visibility, or nothing
+ */
+const latest = function(rules, kind, keys) {
+  return keys
+    .flatMap((key) => [rules.get(`${kind} ${key}`), rules.get(`* ${key}`)])
+    .filter((rule) => rule !== undefined)
+    .sort((one, two) => two.order - one.order)
+    .slice(0, 1)
+    .map((rule) => rule.visibility)
+}
+
+/**
+ * The visibility of a global declaration under a package's rules, the first
+ * of: the last `xsl:expose` naming it outright, or by its arity for a
+ * function; its own `visibility`; the last naming its namespace or its local
+ * name by a wildcard; the last naming every name; and `private` (XSLT 3.0
+ * §3.5.3.1). Each step costs a lookup, whatever the package exposes.
+ * @param {Element} declaration - Declaring node
+ * @param {Map.<string, {visibility: string, order: number}>} rules - The rules
+ * @return {string} - The visibility
+ */
+const visibilityOf = function(declaration, rules) {
+  const kind = declaration.localName
+  const name = nameOf(declaration, 'name')
+  const brace = name.indexOf('}') + 1
+  let named = [name]
+  if (kind === 'function') {
+    named = named.concat(answering(declaration)
+      .map((key) => `${name}${key.slice(key.lastIndexOf('#'))}`))
+  }
+  return [
+    latest(rules, kind, named),
+    saidOf(declaration, 'visibility').map((said) => said.trim()),
+    latest(rules, kind, [`${name.slice(0, brace)}*`, `*:${name.slice(brace)}`]),
+    latest(rules, kind, ['*']),
+    ['private'],
+  ].find((tier) => tier.length > 0)[0]
+}
+
+/**
+ * The rules of every package governing each module of the corpus: a package
+ * governs its own document and each module its `xsl:import` and `xsl:include`
+ * reach. A corpus holding no package walks no import at all.
+ * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
+ * @return {Map.<Document, Array.<Map>>} - The rules governing each module
+ */
+const packagesOf = function(corpus) {
+  const governed = new Map()
+  const manifests = corpus
+    .filter(({xsl}) => xslt(xsl.documentElement, ['package']))
+  if (manifests.length > 0) {
+    const links = linked(graphOf(corpus), 'from', 'to')
+    const modules = new Map(
+      corpus.map(({file, xsl}) => [path.normalize(file), xsl]),
+    )
+    for (const {file, xsl} of manifests) {
+      const rules = ruled(xsl.documentElement)
+      for (const one of reaching(new Set([path.normalize(file)]), links)) {
+        const stylesheet = modules.get(one)
+        governed.set(
+          stylesheet, (governed.get(stylesheet) ?? []).concat([rules]),
+        )
+      }
+    }
+  }
+  return governed
+}
+
+/**
+ * Whether a package lets a using one call the declaration: it is global, and
+ * some package governing its module makes it public, final or abstract. A
+ * module no package of the corpus reaches answers to its own `visibility`, the
+ * package pulling it in standing outside the run (#1158).
+ * @param {Element} declaration - Declaring node
+ * @param {Map.<Document, Array.<Map>>} packages - What `packagesOf` answers
+ * @return {boolean} - True when a using package may call it
+ */
+const published = function(declaration, packages) {
+  return declaration.parentNode === declaration.ownerDocument.documentElement &&
+    (packages.get(declaration.ownerDocument) ?? [new Map()])
+      .some((rules) => OUTWARD.includes(visibilityOf(declaration, rules)))
+}
+
+/**
  * The declarations of a check across the corpus.
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {object} check - The check to apply
@@ -150,20 +287,21 @@ const declared = function(corpus, check) {
  * static reading places silences the check (#851).
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {object} check - The check to apply
- * @param {Array.<Minimatch>} globs - The `public` globs, compiled
+ * @param {function(Node): boolean} open - Whether a caller outside the corpus
+ *  may reach the declaration
  * @return {Array.<object>} - Defects found
  */
-const byName = function(corpus, check, globs) {
+const byName = function(corpus, check, open) {
   const usages = across(corpus, check.usage)
   let defects = []
   if (!identified(usages).has('')) {
     const declarations = declared(corpus, check)
     const used = reachable(check, declarations, usages, new Set(declarations
-      .filter(({node}) => exposed(node, globs) ||
+      .filter(({node}) => open(node) ||
         mentioning(usages, check, node).length === 0)
       .map(({node}) => node)))
     defects = declarations
-      .filter(({node}) => !used.has(node) && !exposed(node, globs))
+      .filter(({node}) => !used.has(node) && !open(node))
       .map(({file, node}) => defect(check, file, node))
   }
   return defects
@@ -345,14 +483,16 @@ const referencing = function(usage) {
  * Every kind's index out of one lexing of the usage set, the memo below being
  * per usage set: a pass for each kind would lex DocBook-XSL's 72,077
  * attributes twice over, and a value holding none of the characters a
- * reference is spelled with is never lexed at all (#498).
+ * reference is spelled with is never lexed at all (#498). An `xsl:expose`
+ * names the components it governs, and its `f:x#2` calls nothing (#1158).
  * @param {Array.<Node>} usages - Usage nodes across the corpus
  * @return {Map.<string, Map.<string, Array.<Node>>>} - Usages by kind and name
  */
 const collected = function(usages) {
   const index = new Map(REFERENCES.map((kind) => [kind, new Map()]))
   for (const usage of usages) {
-    if (MARKS.some((mark) => usage.nodeValue.includes(mark))) {
+    if (MARKS.some((mark) => usage.nodeValue.includes(mark)) &&
+      !xslt(holding(usage), ['expose'])) {
       for (const [kind, mentioned] of referencing(usage)) {
         const held = index.get(kind)
         for (const name of mentioned) {
@@ -533,13 +673,14 @@ const reachable = function(check, declarations, usages, entered) {
  * itself is referenced and left to the reachability check instead.
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {object} check - The check to apply, carrying a `reference` template
- * @param {Array.<Minimatch>} globs - The `public` globs, compiled
+ * @param {function(Node): boolean} open - Whether a caller outside the corpus
+ *  may reach the declaration
  * @return {Array.<object>} - Defects found
  */
-const byCall = function(corpus, check, globs) {
+const byCall = function(corpus, check, open) {
   const usages = usagesOf(corpus, check)
   return declared(corpus, check)
-    .filter(({node}) => !exposed(node, globs))
+    .filter(({node}) => !open(node))
     .filter(({node}) => mentioning(usages, check, node).length === 0)
     .map(({file, node}) => defect(check, file, node))
 }
@@ -550,13 +691,14 @@ const byCall = function(corpus, check, globs) {
  * subtree is excluded, so a self-reference is not use.
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {object} check - The check to apply, carrying a `reference` template
- * @param {Array.<Minimatch>} globs - The `public` globs, compiled
+ * @param {function(Node): boolean} open - Whether a caller outside the corpus
+ *  may reach the declaration
  * @return {Array.<object>} - Defects found
  */
-const byScope = function(corpus, check, globs) {
+const byScope = function(corpus, check, open) {
   const usages = usagesOf(corpus, check)
   return declared(corpus, check)
-    .filter(({node}) => !exposed(node, globs))
+    .filter(({node}) => !open(node))
     .filter(({node}) => !mentioning(usages, check, node).some((usage) =>
       !within(node, usage) && inScope(check, node, usage)))
     .map(({file, node}) => defect(check, file, node))
@@ -570,16 +712,17 @@ const byScope = function(corpus, check, globs) {
  * not double-reported here.
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {object} check - The check to apply, carrying a `reference` template
- * @param {Array.<Minimatch>} globs - The `public` globs, compiled
+ * @param {function(Node): boolean} open - Whether a caller outside the corpus
+ *  may reach the declaration
  * @return {Array.<object>} - Defects found
  */
-const byReachability = function(corpus, check, globs) {
+const byReachability = function(corpus, check, open) {
   const usages = usagesOf(corpus, check)
   const declarations = declared(corpus, check)
   const used = reachable(check, declarations, usages, new Set(declarations
-    .filter(({node}) => exposed(node, globs)).map(({node}) => node)))
+    .filter(({node}) => open(node)).map(({node}) => node)))
   return declarations
-    .filter(({node}) => !used.has(node) && !exposed(node, globs))
+    .filter(({node}) => !used.has(node) && !open(node))
     .filter(({node}) => mentioning(usages, check, node).length > 0)
     .map(({file, node}) => defect(check, file, node))
 }
@@ -591,10 +734,11 @@ const byReachability = function(corpus, check, globs) {
  * and a variable by an in-scope reference.
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {object} check - The check to apply
- * @param {Array.<Minimatch>} globs - The `public` globs, compiled
+ * @param {function(Node): boolean} open - Whether a caller outside the corpus
+ *  may reach the declaration
  * @return {Array.<object>} - Defects found
  */
-const defectsOf = function(corpus, check, globs) {
+const defectsOf = function(corpus, check, open) {
   let strategy = byCall
   if (!check.reference) {
     strategy = byName
@@ -603,7 +747,7 @@ const defectsOf = function(corpus, check, globs) {
   } else if (check.scoped) {
     strategy = byScope
   }
-  return strategy(corpus, check, globs)
+  return strategy(corpus, check, open)
 }
 
 /**
@@ -629,7 +773,7 @@ const defect = function(check, file, node) {
  * a defect only when it is used by no stylesheet in the corpus — matched by
  * name for a named template, by call for a function, by reachability for a
  * function called only from dead callers, or by in-scope reference for a
- * variable — so one defined in one file but used from another is not flagged.
+ * variable — and neither a `public:` glob nor its package publishes it.
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {Array.<string>} suppressions - Array of suppressed checks
  * @param {Array.<string>} globs - Globs over the names of the templates,
@@ -639,10 +783,13 @@ const defect = function(check, file, node) {
  */
 const lintByCorpus = function(corpus, suppressions = [], globs = []) {
   logger.debug(`Corpus linting started`)
+  const compiled = globs.map((glob) => new Minimatch(glob))
+  const packages = packagesOf(corpus)
   const defects = CHECKS
     .filter((check) => !suppressions.some((sup) => check.name.includes(sup)))
     .flatMap((check) => defectsOf(
-      corpus, check, globs.map((glob) => new Minimatch(glob)),
+      corpus, check,
+      (node) => exposed(node, compiled) || published(node, packages),
     ))
   logger.debug(`Found ${defects.length} corpus defects`)
   return defects
