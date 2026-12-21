@@ -37,6 +37,12 @@ publication date only; detailed notes begin with the Unreleased section.
   precedence XSLT 3.0 gives them, and count such a component as used along
   with what it calls. A token like `f:x#2` in `xsl:expose` no longer reads as
   a call of `f:x` (#1158).
+- Stop reporting a template, function or variable declared inside
+  `xsl:override` as dead code. Such a component replaces the used package's
+  own, and that package's code calls it, so `unused-named-template`,
+  `unused-function`, `unreachable-function` and `unused-variable` count it as
+  used along with what it calls, whether or not the used package is linted
+  too (#1448).
 - Grade `missing-version-in-stylesheet` an error in the `recommended` preset.
   A stylesheet root with no `version` is a static error: Saxon stops with
   `XTSE0010`, yet the check was a warning reported only under `--preset all`.
