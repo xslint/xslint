@@ -19,9 +19,9 @@ piece of an expression — the redundant whitespace in `d[position()  =  1]` sit
 inside the predicate that becomes `d[1]` — the wider one is applied first. The
 run then lints the rewritten text and fixes what is still there, pass after
 pass, so `not(not(not(not(@a))))` comes out as `@a` in one run. It stops after
-ten passes, or before a pass that would undo an earlier one, and warns when it
-leaves a fix unapplied. The report lists what the last pass left, at its
-position in the rewritten file.
+ten passes, and leaves alone a file whose next pass would undo an earlier one.
+Either way it warns and names the file. The report lists what the last pass
+left, at its position in the rewritten file.
 
 Which corrections a check offers, in which of those two tiers, and why the
 construct is worth correcting at all, is on that check's own page in the

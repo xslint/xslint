@@ -140,8 +140,9 @@ const PASSES = 10
 /**
  * Fix, lint what the fixes rewrote, and fix again, so a fix `disjoint` held
  * back for overlapping a wider one gets its turn once the wider one lands. It
- * stops at a pass that applies nothing, after `PASSES` passes, or before a pass
- * that would bring a file back to text it held, two fixes undoing each other.
+ * stops at a pass that applies nothing or after `PASSES` passes, and leaves
+ * alone a file a pass would bring back to text it held, two fixes undoing each
+ * other there. The linting after the first is `muted`, its warnings said once.
  * @param {Array.<{file: string, content: string}>} sources - The sources read
  * @param {Array.<object>} defects - What linting those sources found
  * @param {function(Array.<{file: string, content: string}>): Array.<object>}
@@ -156,35 +157,51 @@ const settled = function(sources, defects, linted, suggestions) {
     sources.map((source) => [source.file, new Set([source.content])]),
   )
   const contents = new Map()
+  const stopped = new Set()
+  const current = () => sources.map((source) => ({
+    file: source.file,
+    content: contents.get(source.file) ?? source.content,
+  }))
   let applied = []
   let remaining = defects
-  let pass = fixed(sources, remaining, suggestions)
   let passes = 0
-  while (
-    pass.applied.length > 0 && passes < PASSES &&
-    [...pass.contents].every(([file, content]) => !held.get(file).has(content))
-  ) {
-    pass.contents.forEach((content, file) => {
-      held.get(file).add(content)
-      contents.set(file, content)
-    })
-    applied = applied.concat(pass.applied)
-    const current = sources.map((source) => ({
-      file: source.file,
-      content: contents.get(source.file) ?? source.content,
-    }))
-    remaining = linted(current)
-    pass = fixed(current, remaining, suggestions)
-    passes++
-  }
-  if (pass.applied.length > 0) {
-    logger.warn(
-      [
-        `Stopped fixing after ${passes} passes, the ${pass.applied.length}`,
-        'fixes left would undo earlier ones or run past the limit',
-      ].join(' '),
+  let fresh
+  do {
+    const pass = fixed(
+      current(),
+      remaining.filter((defect) => !stopped.has(defect.file)),
+      suggestions,
     )
-  }
+    const ours = (file) => pass.applied.filter((defect) => defect.file === file)
+    for (const [file, content] of pass.contents) {
+      if (held.get(file).has(content)) {
+        stopped.add(file)
+        logger.warn(
+          [
+            `Stopped fixing ${file}, as`,
+            [...new Set(ours(file).map((defect) => defect.name))].join(', '),
+            'would bring back text it held before',
+          ].join(' '),
+        )
+      }
+    }
+    fresh = [...pass.contents.keys()].filter((file) => !stopped.has(file))
+    if (fresh.length > 0 && passes === PASSES) {
+      logger.warn(
+        `Stopped fixing ${fresh.join(', ')} after ${PASSES} passes with fixes left`,
+      )
+      fresh = []
+    }
+    fresh.forEach((file) => {
+      held.get(file).add(pass.contents.get(file))
+      contents.set(file, pass.contents.get(file))
+    })
+    applied = applied.concat(fresh.flatMap(ours))
+    if (fresh.length > 0) {
+      remaining = logger.muted(() => linted(current()))
+      passes++
+    }
+  } while (fresh.length > 0)
   return {contents: contents, applied: applied, remaining: remaining}
 }
 

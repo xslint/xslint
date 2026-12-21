@@ -1312,6 +1312,16 @@ describe('fixer', function() {
         .includes('overlaps another fix'),
     )
   })
+  it('cannot repeat a warning of the lint on every pass', function() {
+    const file = scratch(fixture('a-directive-beside-a-fix.xsl'))
+    assert.equal(
+      xslintStreams(['--fix', '--preset', 'all', file]).stderr
+        .split('\n')
+        .filter((line) => line.includes('does not exist'))
+        .length,
+      1,
+    )
+  })
   REWRITTEN.forEach((name) => {
     it(`cannot leave ${name} malformed`, function() {
       assert.doesNotThrow(() => xml.parsedFromString(fixture(name)))

@@ -31,9 +31,9 @@ let currentLevel = LEVELS[LOG_LEVELS.INFO]
 
 /**
  * Logger.
- * @type {{debug: function(string, ...*): void, info: function(string, ...*):
- *  void, warn: function(string, ...*): void, error: function(string, ...*):
- *  void, setLevel: function(string): void}}
+ * @type {{debug: function(string, ...*), info: function(string, ...*),
+ *  warn: function(string, ...*), error: function(string, ...*),
+ *  setLevel: function(string), muted: function(function(): *): *}}
  */
 const logger = {
   debug: (msg, ...args) => {
@@ -66,6 +66,15 @@ const logger = {
     } else {
       currentLevel = LEVELS[level]
       logger.debug(`Log level set to '${level}'`)
+    }
+  },
+  muted: (act) => {
+    const level = currentLevel
+    currentLevel = LEVELS[LOG_LEVELS.ERROR]
+    try {
+      return act()
+    } finally {
+      currentLevel = level
     }
   },
 }

@@ -181,6 +181,23 @@ describe('fixer', function() {
       'step 10',
     )
   })
+  it('should settle one file while another undoes its own fixes', function() {
+    const sources = [
+      {file: 'a.xsl', content: 'ab'},
+      {file: 'b.xsl', content: 'XXXXXXXX'},
+    ]
+    const linted = (current) => chaining(['ab', 'cd', 'ab'])(current)
+      .concat(flagging('XX', 'X')(current))
+    assert.equal(
+      settled(sources, linted(sources), linted, false).contents.get('b.xsl'),
+      'X',
+    )
+  })
+  it('cannot count as applied a fix that brings a file back', function() {
+    assert.equal(
+      settling('ab', chaining(['ab', 'cd', 'ab'])).applied.length, 1,
+    )
+  })
   it('cannot rewrite a file no fix reaches', function() {
     assert.ok(!settling('YYY', flagging('XX', 'X')).contents.has('a.xsl'))
   })
