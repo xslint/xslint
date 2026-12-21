@@ -267,16 +267,18 @@ const reaching = function(file, next) {
 }
 
 /**
- * The whole trees of the corpus, each the files an entry point reaches, the
- * entry first, an entry being what `entries` names. A tree leaking past the
- * corpus is none, what it reaches being unknown, so a module no whole tree
- * holds is judged by no check reading them.
+ * The trees of the corpus, each the files an entry point reaches, the entry
+ * first, an entry being what `entries` names, beside the modules drawing on
+ * one past the corpus. A check sparing a module where a tree also holds some
+ * other one may read a leaking tree too, since the modules past the corpus
+ * only add to what that tree holds.
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {Array.<{file: string, to: string, href: string}>} imports - What
  *  `importsOf` reads
- * @return {Array.<Array.<string>>} - The files of each whole tree
+ * @return {{trees: Array.<Array.<string>>, leaky: Set.<string>}} - The files
+ *  of each tree, and the modules leaking
  */
-const wholeOf = function(corpus, imports) {
+const reachedOf = function(corpus, imports) {
   const held = new Set(corpus.map(({file}) => path.normalize(file)))
   const next = new Map()
   const leaky = new Set()
@@ -293,11 +295,27 @@ const wholeOf = function(corpus, imports) {
     }
   }
   const starting = entries(corpus, next, superseded(corpus, imports))
-  return corpus
-    .map(({file}) => path.normalize(file))
-    .filter((file) => starting.has(file))
-    .map((file) => Array.from(reaching(file, next)))
-    .filter((tree) => !tree.some((one) => leaky.has(one)))
+  return {
+    trees: corpus
+      .map(({file}) => path.normalize(file))
+      .filter((file) => starting.has(file))
+      .map((file) => Array.from(reaching(file, next))),
+    leaky: leaky,
+  }
+}
+
+/**
+ * The whole trees of the corpus: those `reachedOf` reads that leak nowhere
+ * past it, what a leaking one reaches being unknown, so a module no whole tree
+ * holds is judged by no check reading them.
+ * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
+ * @param {Array.<{file: string, to: string, href: string}>} imports - What
+ *  `importsOf` reads
+ * @return {Array.<Array.<string>>} - The files of each whole tree
+ */
+const wholeOf = function(corpus, imports) {
+  const {trees, leaky} = reachedOf(corpus, imports)
+  return trees.filter((tree) => !tree.some((one) => leaky.has(one)))
 }
 
 /**
@@ -346,6 +364,7 @@ const doubtful = function(element) {
 module.exports = {
   doubtful,
   entries,
+  reachedOf,
   roots,
   surely,
   wholeOf,

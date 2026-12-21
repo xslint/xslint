@@ -3,12 +3,26 @@
  * SPDX-License-Identifier: MIT
  */
 
+/*
+ * `unused-function-template-parameter`: a parameter its own body never reads.
+ * A named template or a function is a hook another module of its stylesheet
+ * may override, and a parameter an override of the same name, and arity on a
+ * function, reads is the hook's interface, whose removal breaks its callers
+ * (XTSE0680, XPST0017). So a module is read against each tree an entry point
+ * makes, through `reachedOf` in `src/roots.js`, one leaking past the corpus
+ * among them, since what it lacks could only spare more (#1447).
+ */
+
 const {expressionsOf, ON} = require('../attributes')
+const {nameOf} = require('../expressions')
+const {importsOf} = require('../import-graph')
+const {reachedOf} = require('../roots')
 const {gathered, isValid, variableOf} = require('../syntax')
 const {holding, walked} = require('../tree')
 const {metaOf, suppressed} = require('../checks')
 const {XSLT} = require('../xsl-version')
 const {logger} = require('../logger')
+const path = require('path')
 
 /**
  * Name of the check this linter owns.
@@ -132,9 +146,62 @@ const declared = function(xsl) {
     (node) => node.nodeType === ATTRIBUTE && node.nodeName === 'name' &&
       node.ownerElement.namespaceURI === XSLT &&
       node.ownerElement.localName === 'param' &&
-      !ON.includes((node.ownerElement.getAttribute(REQUIRED) ?? '').trim()) &&
       takes(node.ownerElement.parentNode),
   )
+}
+
+/**
+ * Whether a parameter is one a caller must supply, whose declaration does
+ * something no reference in the body shows (#781).
+ * @param {Element} param - An `xsl:param`
+ * @return {boolean} - True when it says `required`
+ */
+const required = function(param) {
+  return ON.includes((param.getAttribute(REQUIRED) ?? '').trim())
+}
+
+/**
+ * Where a parameter stands in what a call of its declaration binds: the
+ * named template and the parameter's name, or the function, its arity, and
+ * the parameter's place, a call binding a function's by position. A template
+ * no name calls has no such place, which empty says.
+ * @param {Element} param - An `xsl:param` of a function or a template
+ * @return {string} - The place, or empty where it has none
+ */
+const slotOf = function(param) {
+  const owner = param.parentNode
+  const name = nameOf(owner, 'name')
+  const params = Array.from(owner.childNodes).filter(
+    (node) => node.namespaceURI === XSLT && node.localName === 'param',
+  )
+  let slot = ''
+  if (name !== '' && owner.localName === 'function') {
+    slot = `function ${name}#${params.length} ${params.indexOf(param)}`
+  } else if (name !== '') {
+    slot = `template ${name} ${nameOf(param, 'name')}`
+  }
+  return slot
+}
+
+/**
+ * The trees holding each module, each as the set of its files, built only
+ * when some parameter needs them, since walking the imports costs a run that
+ * has no override to look for.
+ * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
+ * @param {boolean} wanted - Whether any parameter asks for them
+ * @return {Map.<string, Array.<Set.<string>>>} - Each module's trees
+ */
+const treesOf = function(corpus, wanted) {
+  const trees = new Map()
+  if (wanted) {
+    for (const tree of reachedOf(corpus, importsOf(corpus)).trees) {
+      const files = new Set(tree)
+      for (const one of tree) {
+        trees.set(one, (trees.get(one) ?? []).concat([files]))
+      }
+    }
+  }
+  return trees
 }
 
 /**
@@ -154,8 +221,25 @@ const used = function(held, name) {
 }
 
 /**
+ * Whether another declaration a tree holding the module also holds, of the
+ * parameter's template or function, reads the parameter at its place.
+ * @param {{file: string, slot: string}} unread - The parameter its own body
+ *  never reads, with its module and its place
+ * @param {Map.<string, Set.<string>>} readers - The modules reading each place
+ * @param {Map.<string, Array.<Set.<string>>>} trees - Each module's trees
+ * @return {boolean} - True when an override reads it
+ */
+const overridden = function(unread, readers, trees) {
+  const reading = Array.from(readers.get(unread.slot) ?? [])
+  return (trees.get(unread.file) ?? []).some(
+    (tree) => reading.some((one) => tree.has(one)),
+  )
+}
+
+/**
  * Lint the corpus for parameters a function or template declares and never
- * references, walking each stylesheet once rather than once per parameter.
+ * references, walking each stylesheet once rather than once per parameter,
+ * and passing over one an override in a tree holding it reads.
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {Array.<string>} suppressions - Array of suppressed checks
  * @return {{name: string, severity: string, message: string, file: string,
@@ -163,24 +247,39 @@ const used = function(held, name) {
  */
 const lintByParameter = function(corpus, suppressions = []) {
   logger.debug(`Parameter linting started`)
-  const defects = []
+  let defects = []
   if (!suppressed(CHECK, suppressions)) {
-    for (const {file, xsl} of corpus) {
+    const params = corpus.flatMap(({file, xsl}) => {
       const scopes = referenced(xsl)
-      for (const attribute of declared(xsl)) {
-        const element = attribute.ownerElement
-        if (!used(scopes.get(element.parentNode) ?? NOTHING, attribute.value)) {
-          defects.push({
-            name: CHECK,
-            severity: META.severity,
-            message: META.message,
-            file: file,
-            line: element.lineNumber,
-            pos: element.columnNumber,
-          })
-        }
-      }
+      return declared(xsl).map((attribute) => ({
+        file: path.normalize(file),
+        source: file,
+        element: attribute.ownerElement,
+        slot: slotOf(attribute.ownerElement),
+        read: used(
+          scopes.get(attribute.ownerElement.parentNode) ?? NOTHING,
+          attribute.value,
+        ),
+      }))
+    })
+    const readers = new Map()
+    for (const one of params.filter(({read, slot}) => read && slot !== '')) {
+      readers.set(one.slot, (readers.get(one.slot) ?? new Set()).add(one.file))
     }
+    const unread = params.filter(
+      ({read, element}) => !read && !required(element),
+    )
+    const trees = treesOf(corpus, unread.some(({slot}) => readers.has(slot)))
+    defects = unread
+      .filter((one) => !overridden(one, readers, trees))
+      .map(({source, element}) => ({
+        name: CHECK,
+        severity: META.severity,
+        message: META.message,
+        file: source,
+        line: element.lineNumber,
+        pos: element.columnNumber,
+      }))
   }
   logger.debug(`Found ${defects.length} unused parameter defects`)
   return defects

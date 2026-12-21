@@ -1,0 +1,56 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: unused-function-template-parameter
+found:
+  amount: 4
+  positions: [ [ 0, 6, 5 ], [ 1, 15, 5 ], [ 1, 18, 5 ], [ 1, 22, 5 ] ]
+  fixes: [ null, null, null, null ]
+inputs:
+  - |-
+    <?xml version="1.0" encoding="UTF-8"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:f="urn:f" version="3.0" exclude-result-prefixes="f">
+      <xsl:import href="file1.xsl"/>
+      <xsl:template name="hook">
+        <xsl:param name="label"/>
+        <xsl:param name="level"/>
+        <hooked>
+          <xsl:value-of select="$label"/>
+        </hooked>
+      </xsl:template>
+      <xsl:template match="item">
+        <xsl:param name="depth"/>
+        <xsl:value-of select="$depth"/>
+      </xsl:template>
+      <xsl:function name="f:decorate">
+        <xsl:param name="text"/>
+        <xsl:param name="mark"/>
+        <xsl:sequence select="concat($mark, $text, $mark)"/>
+      </xsl:function>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0" encoding="UTF-8"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:f="urn:f" version="3.0" exclude-result-prefixes="f">
+      <xsl:output method="xml"/>
+      <xsl:template match="/">
+        <out>
+          <xsl:call-template name="hook">
+            <xsl:with-param name="label" select="name(*)"/>
+            <xsl:with-param name="level" select="1"/>
+          </xsl:call-template>
+          <xsl:value-of select="f:decorate(name(*))"/>
+        </out>
+      </xsl:template>
+      <xsl:template name="hook">
+        <xsl:param name="label"/>
+        <xsl:param name="level"/>
+      </xsl:template>
+      <xsl:template match="item">
+        <xsl:param name="depth"/>
+        <xsl:apply-templates/>
+      </xsl:template>
+      <xsl:function name="f:decorate">
+        <xsl:param name="text"/>
+        <xsl:sequence select="''"/>
+      </xsl:function>
+    </xsl:stylesheet>

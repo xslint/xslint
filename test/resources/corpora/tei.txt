@@ -86,9 +86,6 @@ common/common.xsl:166:10 text-outside-xsl-text suggestion "<xsl:text>‟</xsl:te
 common/common.xsl:167:10 text-outside-xsl-text suggestion "<xsl:text>›</xsl:text>"
 common/common.xsl:168:10 text-outside-xsl-text suggestion "<xsl:text>’</xsl:text>"
 common/common.xsl:169:10 text-outside-xsl-text suggestion "<xsl:text>‛</xsl:text>"
-common/common.xsl:213:5 unused-function-template-parameter
-common/common.xsl:214:5 unused-function-template-parameter
-common/common.xsl:215:5 unused-function-template-parameter
 common/common_core.xsl:2:1 missing-id-in-stylesheet
 common/common_core.xsl:2:1 too-many-templates
 common/common_core.xsl:53:3 text-outside-xsl-text suggestion "<xsl:text>99</xsl:text>"
@@ -148,13 +145,11 @@ common/common_linking.xsl:380:8 setting-value-of-variable-incorrectly
 common/common_linking.xsl:413:5 text-outside-xsl-text suggestion "<xsl:text>Title page</xsl:text>"
 common/common_linking.xsl:414:5 text-outside-xsl-text suggestion "<xsl:text>Index</xsl:text>"
 common/common_linking.xsl:415:5 text-outside-xsl-text suggestion "<xsl:text>§</xsl:text>"
-common/common_linking.xsl:468:7 unused-function-template-parameter
 common/common_linking.xsl:482:7 unused-function-template-parameter
 common/common_linking.xsl:565:3 use-single-option-for-choose
 common/common_linking.xsl:574:5 text-outside-xsl-text suggestion "<xsl:text>??</xsl:text>"
 common/common_linking.xsl:613:7 short-names
 common/common_linking.xsl:646:50 redundant-whitespace fix " "
-common/common_linking.xsl:728:5 unused-function-template-parameter
 common/common_makeTEIStructure.xsl:2:1 missing-id-in-stylesheet
 common/common_makeTEIStructure.xsl:2:1 too-many-templates
 common/common_makeTEIStructure.xsl:57:5 unused-variable
@@ -177,7 +172,6 @@ common/common_param.xsl:2:17 redundant-namespace-declarations suggestion ""
 common/common_param.xsl:3:3 redundant-namespace-declarations suggestion ""
 common/common_param.xsl:4:3 redundant-namespace-declarations suggestion ""
 common/common_param.xsl:88:5 unused-function-template-parameter
-common/common_param.xsl:351:5 unused-function-template-parameter
 common/common_tagdocs.xsl:2:1 missing-id-in-stylesheet
 common/common_tagdocs.xsl:2:1 too-many-templates
 common/common_tagdocs.xsl:53:13 setting-value-of-variable-incorrectly
@@ -275,7 +269,6 @@ common/common_textcrit.xsl:2:1 too-many-templates
 common/common_textcrit.xsl:104:6 short-names
 common/common_textcrit.xsl:155:2 text-outside-xsl-text suggestion "<xsl:text>[]</xsl:text>"
 common/common_textcrit.xsl:159:2 text-outside-xsl-text suggestion "<xsl:text>; </xsl:text>"
-common/common_textcrit.xsl:165:6 unused-function-template-parameter
 common/common_textstructure.xsl:2:1 missing-id-in-stylesheet
 common/common_textstructure.xsl:2:1 too-many-templates
 common/common_textstructure.xsl:61:26 name-compared-to-string suggestion "self::*:div"
@@ -514,11 +507,9 @@ common/functions.xsl:513:53 redundant-whitespace fix " "
 common/functions.xsl:525:9 use-choose-without-otherwise
 common/functions.xsl:527:40 string-length-compared-to-zero suggestion ". != ''"
 common/functions.xsl:527:62 redundant-whitespace fix " "
-common/functions.xsl:551:5 unused-function-template-parameter
 common/functions.xsl:601:5 setting-value-of-variable-incorrectly
 common/functions.xsl:606:9 setting-value-of-variable-incorrectly
 common/functions.xsl:612:23 string-length-compared-to-zero suggestion "$local != ''"
-common/functions.xsl:643:5 unused-function-template-parameter
 common/functions.xsl:648:3 unused-named-template
 common/functions.xsl:693:5 short-names
 common/functions.xsl:723:7 use-choose-without-otherwise
@@ -756,7 +747,6 @@ docx/from/docxtotei.xsl:477:16 text-outside-xsl-text suggestion "<xsl:text>heade
 docx/from/docxtotei.xsl:478:16 text-outside-xsl-text suggestion "<xsl:text>footer</xsl:text>"
 docx/from/docxtotei.xsl:483:12 setting-value-of-variable-incorrectly
 docx/from/docxtotei.xsl:502:20 unabbreviated-axis fix ""
-docx/from/docxtotei.xsl:581:6 unused-function-template-parameter
 docx/from/docxtotei.xsl:599:14 use-choose-without-otherwise
 docx/from/dynamic/tests/xspec/test-toc-scenario.xsl:2:1 missing-id-in-stylesheet
 docx/from/dynamic/tests/xspec/test-toc-scenario.xsl:2:17 leaking-result-namespace
@@ -1793,8 +1783,6 @@ docx/to/functions.xsl:19:17 redundant-namespace-declarations suggestion ""
 docx/to/functions.xsl:20:17 redundant-namespace-declarations suggestion ""
 docx/to/functions.xsl:21:3 redundant-namespace-declarations suggestion ""
 docx/to/functions.xsl:95:4 text-outside-xsl-text suggestion "<xsl:text>\n\t    -1\n\t  </xsl:text>"
-docx/to/functions.xsl:132:9 unused-function-template-parameter
-docx/to/functions.xsl:133:9 unused-function-template-parameter
 docx/to/graphics.xsl:2:1 missing-id-in-stylesheet
 docx/to/graphics.xsl:143:3 text-outside-xsl-text suggestion "<xsl:text>Figuretitleannex</xsl:text>"
 docx/to/graphics.xsl:144:3 text-outside-xsl-text suggestion "<xsl:text>Figuretitle</xsl:text>"
@@ -2362,7 +2350,6 @@ docx/to/tagdocs.xsl:46:2 not-creating-attribute-correctly
 docx/to/tei-docx-verbatim.xsl:2:1 missing-id-in-stylesheet
 docx/to/tei-docx-verbatim.xsl:13:3 redundant-namespace-declarations
 docx/to/tei-docx-verbatim.xsl:64:9 unused-function-template-parameter
-docx/to/tei-docx-verbatim.xsl:70:9 unused-function-template-parameter
 docx/to/teitodocx.xsl:2:1 missing-id-in-stylesheet
 docx/to/teitodocx.xsl:2:1 too-many-templates
 docx/to/teitodocx.xsl:2:133 redundant-namespace-declarations suggestion ""
@@ -2486,7 +2473,6 @@ docx/to/teitodocx.xsl:2320:3 not-creating-attribute-correctly
 docx/to/teitodocx.xsl:2365:11 short-names
 docx/to/teitodocx.xsl:2489:5 use-choose-without-otherwise
 docx/to/teitodocx.xsl:2496:7 text-outside-xsl-text suggestion "<xsl:text>\n\t   Annex </xsl:text>"
-docx/to/teitodocx.xsl:2522:5 unused-function-template-parameter
 docx/to/teitodocx.xsl:2530:3 unused-named-template
 docx/to/teitodocx.xsl:2535:7 use-choose-without-otherwise
 docx/to/teitodocx.xsl:2548:9 not-creating-attribute-correctly
@@ -2496,8 +2482,6 @@ docx/to/teitodocx.xsl:2582:13 setting-value-of-variable-incorrectly
 docx/to/teitodocx.xsl:2585:13 setting-value-of-variable-incorrectly
 docx/to/teitodocx.xsl:2602:9 not-creating-attribute-correctly
 docx/to/teitodocx.xsl:2637:5 use-choose-without-otherwise
-docx/to/teitodocx.xsl:2685:5 unused-function-template-parameter
-docx/to/teitodocx.xsl:2687:5 unused-function-template-parameter
 docx/to/teitodocx.xsl:2698:9 setting-value-of-variable-incorrectly
 docx/to/teitodocx.xsl:2725:5 unused-function-template-parameter
 docx/to/teitodocx.xsl:2726:5 unused-function-template-parameter
@@ -2577,7 +2561,6 @@ docx/variables.xsl:72:4 unused-variable
 docx/variables.xsl:73:4 unused-variable
 epub/epub-common.xsl:2:1 missing-id-in-stylesheet
 epub/epub-common.xsl:2:1 too-many-templates
-epub/epub-common.xsl:69:5 unused-function-template-parameter
 epub/epub-common.xsl:140:5 unused-function-template-parameter
 epub/epub-common.xsl:238:2 text-outside-xsl-text suggestion "<xsl:text>, </xsl:text>"
 epub/epub-common.xsl:239:2 text-outside-xsl-text suggestion "<xsl:text>.</xsl:text>"
@@ -2716,9 +2699,7 @@ fo/fo_header.xsl:2:1 missing-id-in-stylesheet
 fo/fo_header.xsl:71:7 short-names
 fo/fo_header.xsl:71:7 unused-function-template-parameter
 fo/fo_linking.xsl:2:1 missing-id-in-stylesheet
-fo/fo_linking.xsl:73:7 unused-function-template-parameter
 fo/fo_linking.xsl:78:19 setting-value-of-variable-incorrectly
-fo/fo_linking.xsl:98:7 unused-function-template-parameter
 fo/fo_linking.xsl:103:7 short-names
 fo/fo_linking.xsl:142:26 string-length-compared-to-zero suggestion "normalize-space($W) ne ''"
 fo/fo_linking.xsl:145:26 string-length-compared-to-zero suggestion "normalize-space($W) ne ''"
@@ -2847,7 +2828,6 @@ html/html.xsl:854:14 name-compared-to-string suggestion "self::*:div3"
 html/html.xsl:855:14 name-compared-to-string suggestion "self::*:div4"
 html/html.xsl:856:14 name-compared-to-string suggestion "self::*:div5"
 html/html.xsl:857:14 name-compared-to-string suggestion "self::*:div6"
-html/html.xsl:875:7 unused-function-template-parameter
 html/html.xsl:892:9 text-outside-xsl-text suggestion "<xsl:text>true</xsl:text>"
 html/html.xsl:894:9 text-outside-xsl-text suggestion "<xsl:text>true</xsl:text>"
 html/html.xsl:898:9 text-outside-xsl-text suggestion "<xsl:text>true</xsl:text>"
@@ -3044,7 +3024,6 @@ html/html_param.xsl:2:1 too-many-templates
 html/html_param.xsl:54:32 redundant-whitespace fix " "
 html/html_param.xsl:312:3 unused-named-template
 html/html_param.xsl:343:6 not-creating-attribute-correctly
-html/html_param.xsl:454:7 unused-function-template-parameter
 html/html_param.xsl:504:3 text-outside-xsl-text suggestion "<xsl:text>For Printing</xsl:text>"
 html/html_param.xsl:504:3 unused-named-template
 html/html_param.xsl:559:3 setting-value-of-variable-incorrectly
@@ -3119,7 +3098,6 @@ html/html_textstructure.xsl:2224:19 unused-variable
 html/html_textstructure.xsl:2242:7 setting-value-of-variable-incorrectly
 html/html_textstructure.xsl:2245:7 use-choose-without-otherwise
 html/html_textstructure.xsl:2374:13 setting-value-of-variable-incorrectly
-html/html_textstructure.xsl:2442:7 unused-function-template-parameter
 html/html_textstructure.xsl:2484:13 text-outside-xsl-text suggestion "<xsl:text>. </xsl:text>"
 html/html_textstructure.xsl:2503:6 text-outside-xsl-text suggestion "<xsl:text>.\n\t\t   </xsl:text>"
 html/html_textstructure.xsl:2506:6 text-outside-xsl-text suggestion "<xsl:text>.\n\t\t   </xsl:text>"
@@ -3189,7 +3167,6 @@ json/teitojson.xsl:31:3 text-outside-xsl-text suggestion "<xsl:text>,</xsl:text>
 latex/latex.xsl:2:1 missing-id-in-stylesheet
 latex/latex.xsl:2:1 too-many-templates
 latex/latex.xsl:80:7 unused-function-template-parameter
-latex/latex.xsl:87:7 unused-function-template-parameter
 latex/latex.xsl:179:5 unused-function-template-parameter
 latex/latex.xsl:243:3 unused-named-template
 latex/latex.xsl:365:7 use-choose-without-otherwise
@@ -3319,8 +3296,6 @@ latex/latex_figures.xsl:426:10 text-outside-xsl-text suggestion "<xsl:text>|</xs
 latex/latex_header.xsl:2:1 missing-id-in-stylesheet
 latex/latex_header.xsl:2:1 stylesheet-has-no-templates
 latex/latex_linking.xsl:2:1 missing-id-in-stylesheet
-latex/latex_linking.xsl:74:7 unused-function-template-parameter
-latex/latex_linking.xsl:98:7 unused-function-template-parameter
 latex/latex_namesdates.xsl:2:1 missing-id-in-stylesheet
 latex/latex_namesdates.xsl:51:3 text-outside-xsl-text
 latex/latex_namesdates.xsl:57:3 text-outside-xsl-text suggestion "<xsl:text>\n    \\item </xsl:text>"
@@ -3625,8 +3600,6 @@ odds/guidelines.xsl:372:69 redundant-whitespace fix " "
 odds/guidelines.xsl:402:25 setting-value-of-variable-incorrectly
 odds/guidelines.xsl:459:52 unabbreviated-axis fix ""
 odds/guidelines.xsl:484:13 use-choose-without-otherwise
-odds/guidelines.xsl:571:5 unused-function-template-parameter
-odds/guidelines.xsl:588:5 unused-function-template-parameter
 odds/guidelines.xsl:602:5 setting-value-of-variable-incorrectly
 odds/guidelines.xsl:602:5 unused-variable
 odds/guidelines.xsl:616:7 setting-value-of-variable-incorrectly
@@ -3639,7 +3612,6 @@ odds/guidelines.xsl:847:5 unused-variable
 odds/guidelines.xsl:848:5 unused-variable
 odds/guidelines.xsl:869:11 text-outside-xsl-text suggestion "<xsl:text> | </xsl:text>"
 odds/guidelines.xsl:874:11 text-outside-xsl-text suggestion "<xsl:text> | </xsl:text>"
-odds/guidelines.xsl:927:5 unused-function-template-parameter
 odds/guidelines.xsl:953:15 use-choose-without-otherwise
 odds/guidelines.xsl:954:17 text-outside-xsl-text suggestion "<xsl:text> — English</xsl:text>"
 odds/guidelines.xsl:955:17 text-outside-xsl-text suggestion "<xsl:text> — Deutsch</xsl:text>"
@@ -3691,7 +3663,6 @@ odds/odd2dtd.xsl:1144:2 use-choose-without-otherwise
 odds/odd2dtd.xsl:1217:21 string-length-compared-to-zero suggestion "$maybeatts != ''"
 odds/odd2dtd.xsl:1324:7 use-choose-without-otherwise
 odds/odd2dtd.xsl:1334:7 use-choose-without-otherwise
-odds/odd2dtd.xsl:1365:7 unused-function-template-parameter
 odds/odd2dtd.xsl:1393:7 unused-variable
 odds/odd2dtd.xsl:1397:16 short-names
 odds/odd2dtd.xsl:1400:25 use-choose-without-otherwise
@@ -4226,8 +4197,6 @@ odt/teitoodt.xsl:1026:5 short-names
 odt/teitoodt.xsl:1030:9 setting-value-of-variable-incorrectly
 odt/teitoodt.xsl:1040:29 using-namespace-axis
 odt/teitoodt.xsl:1096:7 text-outside-xsl-text suggestion "<xsl:text>\n\t-1\n      </xsl:text>"
-odt/teitoodt.xsl:1104:5 unused-function-template-parameter
-odt/teitoodt.xsl:1105:5 unused-function-template-parameter
 odt/teitoodt.xsl:1128:7 use-choose-without-otherwise
 odt/teitoodt.xsl:1136:7 use-choose-without-otherwise
 odt/teitoodt.xsl:1148:7 use-choose-without-otherwise
@@ -4246,7 +4215,6 @@ profiles/acm/latex/to.xsl:84:3 text-outside-xsl-text suggestion "<xsl:text>\n   
 profiles/acm/latex/to.xsl:89:3 text-outside-xsl-text
 profiles/acm/latex/to.xsl:94:9 text-outside-xsl-text
 profiles/acm/latex/to.xsl:113:3 text-outside-xsl-text
-profiles/acm/latex/to.xsl:126:7 unused-function-template-parameter
 profiles/acm/latex/to.xsl:144:7 use-choose-without-otherwise
 profiles/acm/latex/to.xsl:156:2 text-outside-xsl-text suggestion "<xsl:text>\\noindent</xsl:text>"
 profiles/acm/latex/to.xsl:163:7 use-single-option-for-choose
@@ -4614,7 +4582,6 @@ profiles/iso/docx/from.xsl:1423:4 text-outside-xsl-text suggestion "<xsl:text>ot
 profiles/iso/docx/from.xsl:1470:56 redundant-whitespace fix " "
 profiles/iso/docx/from.xsl:1616:13 not-creating-attribute-correctly
 profiles/iso/docx/from.xsl:1633:6 not-creating-attribute-correctly
-profiles/iso/docx/from.xsl:1669:7 unused-function-template-parameter
 profiles/iso/docx/from.xsl:1708:33 string-length-compared-to-zero suggestion "string($result1) = ''"
 profiles/iso/docx/from.xsl:1737:101 redundant-whitespace fix " "
 profiles/iso/docx/from.xsl:1763:4 not-creating-attribute-correctly
@@ -4790,12 +4757,6 @@ profiles/iso/docx/iso-variables.xsl:88:4 unused-variable
 profiles/iso/docx/iso-variables.xsl:89:4 unused-variable
 profiles/iso/docx/makecoverpages.xsl:2:1 missing-id-in-stylesheet
 profiles/iso/docx/makecoverpages.xsl:106:7 not-creating-attribute-correctly
-profiles/iso/docx/makecoverpages.xsl:133:6 unused-function-template-parameter
-profiles/iso/docx/makecoverpages.xsl:134:6 unused-function-template-parameter
-profiles/iso/docx/makecoverpages.xsl:135:6 unused-function-template-parameter
-profiles/iso/docx/makecoverpages.xsl:136:6 unused-function-template-parameter
-profiles/iso/docx/makecoverpages.xsl:137:6 unused-function-template-parameter
-profiles/iso/docx/makecoverpages.xsl:138:6 unused-function-template-parameter
 profiles/iso/docx/makecoverpages2.xsl:2:1 missing-id-in-stylesheet
 profiles/iso/docx/makecoverpages2.xsl:2:1 not-using-output
 profiles/iso/docx/makecoverpages2.xsl:108:9 use-single-option-for-choose
@@ -5070,7 +5031,6 @@ profiles/iso/isoutils.xsl:218:4 text-outside-xsl-text suggestion "<xsl:text>Clau
 profiles/iso/isoutils.xsl:250:4 setting-value-of-variable-incorrectly
 profiles/iso/isoutils.xsl:269:4 setting-value-of-variable-incorrectly
 profiles/iso/isoutils.xsl:279:5 short-names
-profiles/iso/isoutils.xsl:309:5 unused-function-template-parameter
 profiles/iso/isoutils.xsl:322:7 setting-value-of-variable-incorrectly
 profiles/iso/isoutils.xsl:445:7 undefined-named-template
 profiles/iso/isoutils.xsl:447:2 setting-value-of-variable-incorrectly
@@ -5107,7 +5067,6 @@ profiles/iso/latex/to.xsl:231:7 text-outside-xsl-text suggestion "<xsl:text>|</x
 profiles/iso/latex/to.xsl:281:7 text-outside-xsl-text suggestion "<xsl:text>\\hline </xsl:text>"
 profiles/iso/latex/to.xsl:316:10 setting-value-of-variable-incorrectly
 profiles/iso/latex/to.xsl:354:4 text-outside-xsl-text suggestion "<xsl:text>\n\\cleardoublepage\n\\pdfbookmark[0]{Index}{INDEX}\n\\hypertarget{INDEX}{}\n\\printindex\n</xsl:text>"
-profiles/iso/latex/to.xsl:362:7 unused-function-template-parameter
 profiles/iso/latex/to.xsl:365:4 unused-named-template
 profiles/iso/latex/to.xsl:373:4 text-outside-xsl-text
 profiles/iso/latex/to.xsl:407:4 text-outside-xsl-text
@@ -5763,7 +5722,6 @@ profiles/sciencejournal/docx/to.xsl:75:9 unused-function-template-parameter
 profiles/sciencejournal/docx/to.xsl:76:9 unused-function-template-parameter
 profiles/sciencejournal/epub/to.xsl:2:1 missing-id-in-stylesheet
 profiles/sciencejournal/html/to.xsl:2:1 missing-id-in-stylesheet
-profiles/sciencejournal/html/to.xsl:40:6 unused-function-template-parameter
 profiles/sciencejournal/latex/to.xsl:2:1 missing-id-in-stylesheet
 profiles/sciencejournal/latex/to.xsl:52:4 text-outside-xsl-text suggestion "<xsl:text>\n\\defaultfontfeatures{Scale=MatchLowercase}\n\\setromanfont{Minion Pro}\n\\setsansfont{Myriad Pro}\n\\setlength{\\headheight}{14pt}\n</xsl:text>"
 profiles/simple/docx/from.xsl:2:1 missing-id-in-stylesheet
@@ -5796,10 +5754,8 @@ profiles/tei/docx/to.xsl:79:5 text-outside-xsl-text suggestion "<xsl:text>Quote<
 profiles/tei/dtd/to.xsl:2:1 missing-id-in-stylesheet
 profiles/tei/epub/to.xsl:2:1 missing-id-in-stylesheet
 profiles/tei/epub/to.xsl:40:3 text-outside-xsl-text suggestion "<xsl:text>Copyright TEI Consortium 2011</xsl:text>"
-profiles/tei/epub/to.xsl:80:5 unused-function-template-parameter
 profiles/tei/epub3/to.xsl:2:1 missing-id-in-stylesheet
 profiles/tei/epub3/to.xsl:39:3 text-outside-xsl-text suggestion "<xsl:text>Copyright TEI Consortium 2011</xsl:text>"
-profiles/tei/epub3/to.xsl:79:5 unused-function-template-parameter
 profiles/tei/fo/to.xsl:2:1 missing-id-in-stylesheet
 profiles/tei/html/to.xsl:2:1 missing-id-in-stylesheet
 profiles/tei/html/to.xsl:6:5 leaking-result-namespace suggestion "tei html skos"
@@ -5819,7 +5775,6 @@ profiles/tei/slides/to.xsl:66:3 text-outside-xsl-text suggestion "<xsl:text>\n\\
 profiles/tei/slides/to.xsl:70:1 text-outside-xsl-text
 profiles/teikindle/epub/to.xsl:2:1 missing-id-in-stylesheet
 profiles/teikindle/epub/to.xsl:40:3 text-outside-xsl-text suggestion "<xsl:text>Copyright TEI Consortium 2011</xsl:text>"
-profiles/teikindle/epub/to.xsl:80:5 unused-function-template-parameter
 profiles/transcription/docx/from.xsl:2:1 missing-id-in-stylesheet
 profiles/transcription/docx/from.xsl:3:17 redundant-namespace-declarations suggestion ""
 profiles/transcription/docx/from.xsl:5:17 redundant-namespace-declarations suggestion ""
