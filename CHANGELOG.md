@@ -22,6 +22,11 @@ publication date only; detailed notes begin with the Unreleased section.
   scope, and the self-read sees every declaration, so the deletion broke the
   run. A `document('')` that only gives `document` its base URI does not count
   (#1443).
+- Stop reporting `unused-function-template-parameter` on a parameter of a
+  named template or function that another declaration of the same name, and
+  arity on a function, reads in a stylesheet holding both. Such a parameter
+  belongs to a hook an importing module overrides, and removing it breaks
+  the calls, with XTSE0680 for a template and XPST0017 for a function (#1447).
 - Add the `public:` key in `.xslint.yml`, a list of globs over the names of
   templates, functions and global variables that a downstream project calls.
   `unused-named-template`, `unused-function`, `unreachable-function` and

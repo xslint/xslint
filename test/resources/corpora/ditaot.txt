@@ -864,7 +864,6 @@ src/main/plugins/org.dita.xhtml/xsl/xslhtml/dita2htmlImpl.xsl:1585:13 text-outsi
 src/main/plugins/org.dita.xhtml/xsl/xslhtml/dita2htmlImpl.xsl:1601:5 use-choose-without-otherwise
 src/main/plugins/org.dita.xhtml/xsl/xslhtml/dita2htmlImpl.xsl:1754:55 string-length-compared-to-zero suggestion "$callout != ''"
 src/main/plugins/org.dita.xhtml/xsl/xslhtml/dita2htmlImpl.xsl:1791:7 text-outside-xsl-text
-src/main/plugins/org.dita.xhtml/xsl/xslhtml/dita2htmlImpl.xsl:1927:3 unused-function-template-parameter
 src/main/plugins/org.dita.xhtml/xsl/xslhtml/dita2htmlImpl.xsl:1980:5 use-choose-without-otherwise
 src/main/plugins/org.dita.xhtml/xsl/xslhtml/dita2htmlImpl.xsl:1981:23 string-length-compared-to-zero suggestion "normalize-space($output-class) != ''"
 src/main/plugins/org.dita.xhtml/xsl/xslhtml/dita2htmlImpl.xsl:1982:23 string-length-compared-to-zero suggestion "normalize-space($default) != ''"

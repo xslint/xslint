@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: leaking-result-namespace
+found:
+  amount: 1
+  positions: [ [ 2, 66 ] ]
+  fixes: [ " exclude-result-prefixes=\"my\"" ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:my" version="1.0">
+    <xsl:attribute-set name="my:set"/>
+    <xsl:template match="/">
+      <out xsl:use-attribute-sets="my:set">
+        <xsl:element name="item" use-attribute-sets="my:set"/>
+      </out>
+    </xsl:template>
+  </xsl:stylesheet>

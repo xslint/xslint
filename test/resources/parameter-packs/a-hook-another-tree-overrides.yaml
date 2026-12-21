@@ -1,0 +1,43 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: unused-function-template-parameter
+found:
+  amount: 1
+  positions: [ [ 1, 11, 5 ] ]
+  fixes: [ null ]
+inputs:
+  - |-
+    <?xml version="1.0" encoding="UTF-8"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:import href="file1.xsl"/>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0" encoding="UTF-8"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:template match="/">
+        <out>
+          <xsl:call-template name="hook">
+            <xsl:with-param name="label" select="name(*)"/>
+          </xsl:call-template>
+        </out>
+      </xsl:template>
+      <xsl:template name="hook">
+        <xsl:param name="label"/>
+      </xsl:template>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0" encoding="UTF-8"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:template match="/">
+        <xsl:call-template name="hook">
+          <xsl:with-param name="label" select="name(*)"/>
+        </xsl:call-template>
+      </xsl:template>
+      <xsl:template name="hook">
+        <xsl:param name="label"/>
+        <hooked>
+          <xsl:value-of select="$label"/>
+        </hooked>
+      </xsl:template>
+    </xsl:stylesheet>
