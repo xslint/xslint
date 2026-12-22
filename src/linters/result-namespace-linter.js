@@ -6,9 +6,10 @@
 const {expressionsOf} = require('../attributes')
 const {metaOf, suppressed} = require('../checks')
 const {standsAt, substitution} = require('../fixes')
-const {extensionsOf, literal, qualifies, qualifying} = require('../literals')
+const {
+  blanked, extensionsOf, literal, qualifies, qualifying, readOf, recordsOf,
+} = require('../literals')
 const {logger} = require('../logger')
-const {parseOf} = require('../syntax')
 const {GAPS} = require('../tokens')
 
 /**
@@ -144,37 +145,6 @@ const named = function(prefix) {
 }
 
 /**
- * Each node of a document mapped to the expression records it carries.
- * @param {Document} xsl - The document to read
- * @return {Map.<Node, Array.<object>>} - The records of each node
- */
-const recordsOf = function(xsl) {
-  const records = new Map()
-  for (const found of expressionsOf(xsl)) {
-    records.set(found.node, (records.get(found.node) ?? []).concat([found]))
-  }
-  return records
-}
-
-/**
- * The value of a node with the expressions it carries blanked out, leaving
- * the text around them: the `tei:` of `mode="tei:toc"`, none of `{tei:p}`.
- * @param {Node} node - An attribute, a text node or a CDATA section
- * @param {Map.<Node, Array.<object>>} records - The records of each node
- * @return {string} - Its value with no expression left in it
- */
-const blanked = function(node, records) {
-  return (records.get(node) ?? []).reduce(
-    (value, found) => [
-      value.slice(0, found.start),
-      ' '.repeat(found.expression.length),
-      value.slice(found.start + found.expression.length),
-    ].join(''),
-    node.nodeValue,
-  )
-}
-
-/**
  * What the result spells beyond the names `outputs` reads: the values of each
  * voiced literal result element's own attributes and the text each voiced
  * element holds, with the expressions they carry blanked out. So
@@ -190,24 +160,6 @@ const written = function(records, elements) {
       .concat(Array.from(element.childNodes)
         .filter((node) => TEXTS.includes(node.nodeType))),
   ).map((node) => blanked(node, records))
-}
-
-/**
- * What a document says, read once for every prefix it declares: the tokens of
- * each expression, a text value template's among them, and each attribute
- * value with its expressions blanked out, a QName-valued `mode` among them.
- * @param {Document} xsl - The document to read
- * @param {Map.<Node, Array.<object>>} records - The records of each node
- * @param {Array.<Element>} elements - Every element of the document
- * @return {{streams: Array.<Array>, texts: Array.<string>}} - What to scan
- */
-const readOf = function(xsl, records, elements) {
-  return {
-    streams: expressionsOf(xsl).map((found) => parseOf(found).tokens),
-    texts: elements.flatMap((element) => Array.from(element.attributes))
-      .filter((attribute) => !attribute.name.startsWith('xmlns'))
-      .map((attribute) => blanked(attribute, records)),
-  }
 }
 
 /**
@@ -338,9 +290,9 @@ const lintByResultNamespace = function(corpus, suppressions = []) {
       let leaking = []
       if (leaks) {
         const output = outputs(elements)
-        const records = recordsOf(xsl)
-        const texts = written(records, elements)
-        const read = readOf(xsl, records, elements)
+        const founds = expressionsOf(xsl)
+        const texts = written(recordsOf(founds), elements)
+        const read = readOf(founds, elements)
         leaking = Array.from(root.attributes).filter((attribute) => {
           const prefix = declared(attribute.name)
           return prefix && prefix !== 'xml' && attribute.value !== XSLT &&
