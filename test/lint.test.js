@@ -504,6 +504,16 @@ const DATED = [
     ['malformed-version-in-stylesheet'], 'a version on code in top-level data',
   ],
   [
+    ['top-level-data/version-shadows.xsl'],
+    {only: ['malformed-version-in-stylesheet', 'attribute-newer-than-xslt-version']},
+    [], 'a version shadow on code in top-level data',
+  ],
+  [
+    ['top-level-data/version-under-a-shadow.xsl'],
+    {only: ['malformed-version-in-stylesheet']},
+    ['malformed-version-in-stylesheet'], 'a version a shadow stands beside in top-level data',
+  ],
+  [
     ['top-level-data/nowhere.xsl'], {preset: 'recommended'},
     ['undefined-variable'], 'a use-when on code in top-level data',
   ],

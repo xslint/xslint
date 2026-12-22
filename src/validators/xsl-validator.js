@@ -55,11 +55,19 @@ const read = function(attribute) {
 }
 
 /**
+ * The one of `STATIC` whose shadow the static phase reads on an XSLT element
+ * of data, overruling the plain one; it validates a plain `version` alone,
+ * and of a `_version` evaluates only the braces (#1316).
+ * @type {string}
+ */
+const SHADOWED = 'use-when'
+
+/**
  * The namespace and the name an attribute of an XSLT element of data takes on
- * the element standing in for it: a namespace declaration as it is, a shadow
- * with braces as it is, since the static phase reads its braces, and one of
- * `STATIC` or its shadow in the XSLT namespace; none for any other, nor for
- * one a shadow overrules.
+ * the element standing in for it: a namespace declaration or a shadow with
+ * braces as it is, the static phase reading its braces, and one of `STATIC`
+ * or the shadow of `SHADOWED` in the XSLT namespace; none for any other, nor
+ * for a plain `SHADOWED` its shadow overrules.
  * @param {Node} attribute - An attribute of an XSLT element of data
  * @return {Array.<Array.<string>>} - The namespace and name, if it is carried
  */
@@ -71,8 +79,8 @@ const carried = function(attribute) {
   if (attribute.namespaceURI === XMLNS ||
     (name.startsWith('_') && attribute.value.includes('{'))) {
     kept = [[attribute.namespaceURI, name]]
-  } else if (!attribute.namespaceURI && STATIC.includes(plain) &&
-    !(name === plain && element.hasAttribute(`_${plain}`))) {
+  } else if (name === `_${SHADOWED}` || (STATIC.includes(name) &&
+    !(name === SHADOWED && element.hasAttribute(`_${SHADOWED}`)))) {
     kept = [[XSLT, [element.prefix, plain].filter(Boolean).join(':')]]
   }
   return kept
