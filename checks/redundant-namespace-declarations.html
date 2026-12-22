@@ -125,13 +125,13 @@ reader looking for names it qualifies. Remove the declaration.</p>
   &lt;!-- only namespaces that are actually used are declared --&gt;
 &lt;/xsl:stylesheet&gt;
 </code></pre>
-<p>A prefix is used where it qualifies a name in an element, an attribute, an
-expression or a value template, or where a prefix list or <code>xsl:namespace-alias</code>
-names it. A stylesheet running <code>xsl:evaluate</code> without <code>namespace-context</code> or
-an EXSLT, Saxon or Xalan evaluate, or reading its namespace nodes through
-<code>document(&#39;&#39;)</code>, may use any prefix, so none is reported. Where a literal
-result element copies the namespace, unexcluded by <code>#all</code> from XSLT 2.0 on,
-removing it changes the output.</p>
+<p>A prefix is used by a name it qualifies, a prefix list, or
+<code>xsl:namespace-alias</code>. None is reported where a stylesheet may use any prefix
+at run time: through <code>xsl:evaluate</code> without <code>namespace-context</code>, an EXSLT,
+Saxon or Xalan evaluate, <code>document(&#39;&#39;)</code> reading its namespace nodes, or an
+<code>xsl:element</code> or <code>xsl:attribute</code> name computed with no <code>namespace</code> that may
+hold a prefix. Where a literal result element copies the namespace,
+unexcluded by <code>#all</code> from XSLT 2.0 on, removing it changes the output.</p>
 
   </div>
 </body>
