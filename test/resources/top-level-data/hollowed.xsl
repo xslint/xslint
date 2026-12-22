@@ -15,7 +15,7 @@
   </doc:static>
   <doc:held>
     <xsl:value-of version="two" select="$hidden"/>
-    <xsl:value-of _use-when="$trace" _select="{$field}" select="$plain"/>
+    <xsl:value-of use-when="$overruled" _use-when="$trace" _select="{$field}" select="$plain"/>
     <xsl:value-of _select="$shadowed"/>
   </doc:held>
   <doc:link xlink:href="{$link}"/>

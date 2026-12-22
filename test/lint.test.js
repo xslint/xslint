@@ -499,6 +499,15 @@ const DATED = [
     'a module top-level data imports',
   ],
   [
+    ['top-level-data/misversioned.xsl'],
+    {only: ['malformed-version-in-stylesheet']},
+    ['malformed-version-in-stylesheet'], 'a version on code in top-level data',
+  ],
+  [
+    ['top-level-data/nowhere.xsl'], {preset: 'recommended'},
+    ['undefined-variable'], 'a use-when on code in top-level data',
+  ],
+  [
     ['top-level-data/prefixed.xsl'],
     {only: ['redundant-namespace-declarations', 'leaking-result-namespace']},
     [], 'a prefix only top-level data spells',

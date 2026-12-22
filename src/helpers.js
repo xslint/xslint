@@ -510,6 +510,25 @@ const spelledAt = function(node, offset) {
 }
 
 /**
+ * The node put in place of another, standing where it stands in the file, as
+ * brought or written by an entity as the other is (#1316).
+ * @param {Node} node - Node to place
+ * @param {Node} at - Node it stands in for
+ * @return {Node} - The same node, placed
+ */
+const twinned = function(node, at) {
+  node.lineNumber = at.lineNumber
+  node.columnNumber = at.columnNumber
+  if (BROUGHT.has(at)) {
+    BROUGHT.add(node)
+  }
+  if (WRITTEN.has(at)) {
+    WRITTEN.set(node, WRITTEN.get(at))
+  }
+  return node
+}
+
+/**
  * The node, and everything under it, standing where the reference stood. An
  * entity's markup has one place in the file whatever it spells, so the nodes
  * it makes answer for that place rather than for an offset into a replacement
@@ -922,6 +941,7 @@ module.exports = {
   slashed,
   spelledAt,
   subsetsOf,
+  twinned,
   unwritten,
   xml: {
     parsedFromFile: fromFile('XML', xmlFromString),

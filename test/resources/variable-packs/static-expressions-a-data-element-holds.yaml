@@ -2,17 +2,17 @@
 # SPDX-License-Identifier: MIT
 ---
 pack: undefined-variable
-# The static phase reads a use-when on any element of data, but an XSLT
-# element there goes whole, its use-when and shadows with it, since what is
-# left of it would draw every structural check (#1316).
 found:
-  amount: 4
+  amount: 7
   positions:
     - [ 5, 24 ]
     - [ 8, 30 ]
     - [ 8, 41 ]
     - [ 8, 51 ]
-  fixes: [ null, null, null, null ]
+    - [ 9, 29 ]
+    - [ 10, 48 ]
+    - [ 10, 30 ]
+  fixes: [ null, null, null, null, null, null, null ]
 input: |-
   <?xml version="1.0"?>
   <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xd="http://www.oxygenxml.com/ns/doc/xsl" xmlns:doc="urn:doc" version="3.0">

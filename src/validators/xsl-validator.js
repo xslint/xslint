@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: MIT
  */
 
-const {xml} = require('../helpers')
+const {twinned, xml} = require('../helpers')
 const {excluded} = require('../conditions')
-const {documentary} = require('../literals')
+const {PROXY, documentary} = require('../literals')
 const {XSLT} = require('../xsl-version')
 const {kinds} = require('../resources/checks.json')
 const {logger} = require('../logger')
@@ -36,16 +36,16 @@ const names = [CHECK]
 const XMLNS = 'http://www.w3.org/2000/xmlns/'
 
 /**
- * The attributes the static phase reads on an element of top-level data that
- * is no XSLT one, spelled in the XSLT namespace; Saxon reads no shadow there
- * (#1306).
+ * The attributes the static phase reads on an element of top-level data: an
+ * XSLT one spells them plain, any other in the XSLT namespace, where Saxon
+ * reads no shadow (#1306).
  * @type {Array.<string>}
  */
 const STATIC = ['use-when', 'version']
 
 /**
- * Whether an attribute of top-level data stays: a namespace declaration, or
- * one the static phase reads.
+ * Whether an attribute of a non-XSLT element of data stays: a namespace
+ * declaration, or one the static phase reads.
  * @param {Node} attribute - An attribute of a non-XSLT element of data
  * @return {boolean} - True when a processor reads it
  */
@@ -55,21 +55,60 @@ const read = function(attribute) {
 }
 
 /**
- * Whether a node of top-level data goes: text, which nothing instantiates,
- * and an XSLT element, which nothing compiles there and which, stripped of
- * what the static phase does not read, every structural check would judge.
- * @param {Node} node - A child of an element of top-level data
- * @return {boolean} - True when it goes
+ * The namespace and the name an attribute of an XSLT element of data takes on
+ * the element standing in for it: a namespace declaration as it is, a shadow
+ * with braces as it is, since the static phase reads its braces, and one of
+ * `STATIC` or its shadow in the XSLT namespace; none for any other, nor for
+ * one a shadow overrules.
+ * @param {Node} attribute - An attribute of an XSLT element of data
+ * @return {Array.<Array.<string>>} - The namespace and name, if it is carried
  */
-const idle = function(node) {
-  return [node.TEXT_NODE, node.CDATA_SECTION_NODE].includes(node.nodeType) ||
-    (node.nodeType === node.ELEMENT_NODE && node.namespaceURI === XSLT)
+const carried = function(attribute) {
+  const element = attribute.ownerElement
+  const name = attribute.nodeName
+  const plain = name.replace(/^_/u, '')
+  let kept = []
+  if (attribute.namespaceURI === XMLNS ||
+    (name.startsWith('_') && attribute.value.includes('{'))) {
+    kept = [[attribute.namespaceURI, name]]
+  } else if (!attribute.namespaceURI && STATIC.includes(plain) &&
+    !(name === plain && element.hasAttribute(`_${plain}`))) {
+    kept = [[XSLT, [element.prefix, plain].filter(Boolean).join(':')]]
+  }
+  return kept
 }
 
 /**
- * Hollow a top-level data element to its non-XSLT elements, each holding its
- * namespace declarations and the `xsl:use-when` and `xsl:version` the static
- * phase reads, and nothing else (#1316).
+ * Put in place of an XSLT element of data an element no check selecting an
+ * XSLT one judges, holding its children and what it `carried`, each where the
+ * source spells it (#1316).
+ * @param {Element} element - An XSLT element of top-level data
+ * @return {Element} - What stands in for it
+ */
+const proxied = function(element) {
+  const proxy = twinned(
+    element.ownerDocument.createElementNS(PROXY, element.localName), element,
+  )
+  for (const attribute of Array.from(element.attributes)) {
+    for (const [namespace, name] of carried(attribute)) {
+      proxy.setAttributeNS(namespace, name, attribute.value)
+      twinned(
+        proxy.getAttributeNodeNS(namespace, name.replace(/^.*:/u, '')),
+        attribute,
+      )
+    }
+  }
+  while (element.firstChild) {
+    proxy.appendChild(element.firstChild)
+  }
+  element.parentNode.replaceChild(proxy, element)
+  return proxy
+}
+
+/**
+ * Hollow a top-level data element to what the static phase reads on it: its
+ * elements keep their namespace declarations and `STATIC` attributes, each
+ * XSLT one is `proxied`, and a stand-in carrying nothing goes (#1316).
  * @param {Element} top - A top-level data element
  */
 const hollowed = function(top) {
@@ -77,16 +116,26 @@ const hollowed = function(top) {
   while (pending.length) {
     const element = pending.pop()
     for (const attribute of Array.from(element.attributes)) {
-      if (!read(attribute)) {
+      if (element.namespaceURI !== PROXY && !read(attribute)) {
         element.removeAttributeNode(attribute)
       }
     }
     for (const child of Array.from(element.childNodes)) {
-      if (idle(child)) {
+      const kind = child.nodeType
+      if ([child.TEXT_NODE, child.CDATA_SECTION_NODE].includes(kind)) {
         element.removeChild(child)
+      } else if (child.nodeType === child.ELEMENT_NODE &&
+        child.namespaceURI === XSLT) {
+        pending.push(proxied(child))
       } else if (child.nodeType === child.ELEMENT_NODE) {
         pending.push(child)
       }
+    }
+  }
+  for (const proxy of
+    Array.from(top.getElementsByTagNameNS(PROXY, '*')).reverse()) {
+    if (proxy.attributes.length === 0 && !proxy.getElementsByTagName('*')[0]) {
+      proxy.parentNode.removeChild(proxy)
     }
   }
 }

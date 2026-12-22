@@ -26,7 +26,7 @@ const {wholeOf} = require('../roots')
 const {holding, named} = require('../tree')
 const {metaOf, suppressed, defect} = require('../checks')
 const {conditional} = require('../conditions')
-const {documentary} = require('../literals')
+const {PROXY, documentary} = require('../literals')
 const {TOKENS, TRIVIA} = require('../tokens')
 const {DECIMAL, MODERN, XSLT, since, versionOf} = require('../xsl-version')
 const {logger} = require('../logger')
@@ -291,15 +291,15 @@ const ownOf = function(found) {
 /**
  * Whether the static phase reads the expression wherever it stands, top-level
  * data included: a `use-when` in either spelling, a `_use-when`, or a brace
- * of a shadow attribute on an XSLT element. Saxon ignores an `xsl:_use-when`
- * on any other element, so its braces are not read (#1306).
+ * of a shadow attribute on an XSLT element or what stands in for one in data
+ * (#1316). Saxon ignores an `xsl:_use-when` on any other element (#1306).
  * @param {{node: Node, start: number}} found - A record `expressionsOf` yielded
  * @return {boolean} - True when a processor evaluates it before compiling
  */
 const statically = function(found) {
   const name = found.node.nodeName
-  const shadowed = found.node.ownerElement?.namespaceURI === XSLT &&
-    name.startsWith('_')
+  const shadowed = name.startsWith('_') &&
+    [XSLT, PROXY].includes(found.node.ownerElement?.namespaceURI)
   return whole(found, 'use-when') || whole(found, '_use-when') ||
     (shadowed && !whole(found, name))
 }

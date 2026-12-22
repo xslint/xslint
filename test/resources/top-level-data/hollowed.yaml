@@ -13,10 +13,10 @@
   fixture: hollowed.xsl
   index: 2
   kept: <doc:static xsl:use-when="$draft" xsl:version="3.0"><p xsl:use-when="$debug"/></doc:static>
-- name: should drop an XSLT element of data whatever the static phase reads on it
+- name: should put a stand-in carrying what the static phase reads in place of an XSLT element of data
   fixture: hollowed.xsl
   index: 3
-  kept: <doc:held/>
+  kept: <doc:held><value-of xsl:version="two" xmlns="https://github.com/xslint/xslint/proxy"/><value-of xsl:use-when="$trace" _select="{$field}" xmlns="https://github.com/xslint/xslint/proxy"/></doc:held>
 - name: should drop a foreign attribute of data
   fixture: hollowed.xsl
   index: 4

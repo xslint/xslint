@@ -36,4 +36,5 @@ Correct:
 
 Left alone: names no local binding declares where unlinted files may supply
 globals, as in a library no entry holds or one using a package, and references
-in top-level data such as documentation, bar an `xsl:use-when` there.
+in top-level data such as documentation, outside `use-when` and shadow
+attributes.

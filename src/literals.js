@@ -19,6 +19,14 @@ const {GAPS, NAMED} = require('./tokens')
 const {XSLT, since, versionOf} = require('./xsl-version')
 
 /**
+ * The namespace of what the XSL validator puts in place of an XSLT element of
+ * top-level data, carrying only what the static phase reads on it, which no
+ * check selecting an XSLT element judges (#1316).
+ * @type {string}
+ */
+const PROXY = 'https://github.com/xslint/xslint/proxy'
+
+/**
  * Whether the element is data a processor never instantiates: top-level data
  * or inside it, a non-XSLT child of an XSLT root such as an oXygen `doc:doc`
  * block (#1006), or the inline schema of an `xsl:import-schema` (#1174).
@@ -196,6 +204,7 @@ const qualifying = function(prefix) {
 }
 
 module.exports = {
+  PROXY,
   carried,
   documentary,
   extensionsOf,

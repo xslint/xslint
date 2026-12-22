@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: undefined-variable
+# What stands in for an XSLT element of data stands where the source spells
+# it, at the reference of an entity that brought it, and past the references
+# one wrote into a static attribute (#1316).
+found:
+  amount: 3
+  positions:
+    - [ 7, 16 ]
+    - [ 9, 29 ]
+    - [ 9, 40 ]
+  fixes: [ null, null, null ]
+input: |-
+  <?xml version="1.0"?>
+  <!DOCTYPE xsl:stylesheet [
+  <!ENTITY held "<xsl:value-of xmlns:xsl='http://www.w3.org/1999/XSL/Transform' use-when='$brought' select='.'/>">
+  <!ENTITY name "written">
+  ]>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:doc="urn:doc" version="3.0">
+    <doc:example>
+      &held;
+      <xsl:value-of use-when="$&name; or $after" select="."/>
+    </doc:example>
+    <xsl:template match="/">
+      <out/>
+    </xsl:template>
+  </xsl:stylesheet>
