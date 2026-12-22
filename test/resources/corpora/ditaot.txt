@@ -795,6 +795,8 @@ src/main/plugins/org.dita.xhtml/xsl/map2htmtoc/map2htmlImpl.xsl:46:11 undefined-
 src/main/plugins/org.dita.xhtml/xsl/map2htmtoc/map2htmlImpl.xsl:54:94 redundant-whitespace fix ""
 src/main/plugins/org.dita.xhtml/xsl/map2htmtoc/map2htmlImpl.xsl:58:23 undefined-named-template
 src/main/plugins/org.dita.xhtml/xsl/map2htmtoc/map2htmlImpl.xsl:70:23 undefined-named-template
+src/main/plugins/org.dita.xhtml/xsl/map2htmtoc/map2htmlImpl.xsl:137:64 unimported-function-call
+src/main/plugins/org.dita.xhtml/xsl/map2htmtoc/map2htmlImpl.xsl:138:79 unimported-function-call
 src/main/plugins/org.dita.xhtml/xsl/map2htmtoc/map2htmlImpl.xsl:156:5 undefined-named-template
 src/main/plugins/org.dita.xhtml/xsl/map2htmtoc/map2htmlImpl.xsl:165:5 undefined-named-template
 src/main/plugins/org.dita.xhtml/xsl/map2htmtoc/map2htmlcoverImpl.xsl:9:1 missing-id-in-stylesheet
@@ -862,7 +864,6 @@ src/main/plugins/org.dita.xhtml/xsl/xslhtml/dita2htmlImpl.xsl:1585:13 text-outsi
 src/main/plugins/org.dita.xhtml/xsl/xslhtml/dita2htmlImpl.xsl:1601:5 use-choose-without-otherwise
 src/main/plugins/org.dita.xhtml/xsl/xslhtml/dita2htmlImpl.xsl:1754:55 string-length-compared-to-zero suggestion "$callout != ''"
 src/main/plugins/org.dita.xhtml/xsl/xslhtml/dita2htmlImpl.xsl:1791:7 text-outside-xsl-text
-src/main/plugins/org.dita.xhtml/xsl/xslhtml/dita2htmlImpl.xsl:1927:3 unused-function-template-parameter
 src/main/plugins/org.dita.xhtml/xsl/xslhtml/dita2htmlImpl.xsl:1980:5 use-choose-without-otherwise
 src/main/plugins/org.dita.xhtml/xsl/xslhtml/dita2htmlImpl.xsl:1981:23 string-length-compared-to-zero suggestion "normalize-space($output-class) != ''"
 src/main/plugins/org.dita.xhtml/xsl/xslhtml/dita2htmlImpl.xsl:1982:23 string-length-compared-to-zero suggestion "normalize-space($default) != ''"

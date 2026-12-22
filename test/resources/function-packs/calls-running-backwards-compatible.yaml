@@ -1,0 +1,53 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+# A call at version 1.0 runs backwards compatible, where a function nobody
+# declares is an error only once the call is evaluated, so a call guarded by
+# function-available runs: in a 1.0 entry, in a 1.0 module a 2.0 one includes,
+# and under an xsl:version of 1.0 inside a 2.0 module.
+pack: unimported-function-call
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:my" version="1.0">
+      <xsl:template match="/">
+        <out>
+          <xsl:if test="function-available('my:twice')">
+            <xsl:value-of select="my:twice(1)"/>
+          </xsl:if>
+        </out>
+      </xsl:template>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:my" version="2.0">
+      <xsl:include href="file2.xsl"/>
+      <xsl:template match="/">
+        <out xsl:version="1.0">
+          <xsl:if test="function-available('my:twice')">
+            <xsl:value-of select="my:twice(1)"/>
+          </xsl:if>
+        </out>
+      </xsl:template>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:my" version="1.0">
+      <xsl:template match="item">
+        <xsl:if test="function-available('my:twice')">
+          <xsl:value-of select="my:twice(1)"/>
+        </xsl:if>
+      </xsl:template>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:my" version="2.0">
+      <xsl:function name="my:twice">
+        <xsl:param name="n"/>
+        <xsl:sequence select="$n * 2"/>
+      </xsl:function>
+    </xsl:stylesheet>

@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: unused-variable
+found:
+  amount: 2
+  positions: [ [ 0, 7, 3 ], [ 0, 12, 5 ] ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:package xmlns:xsl="http://www.w3.org/1999/XSL/Transform" name="urn:lib" package-version="1.0" version="3.0">
+      <xsl:expose component="variable" names="open" visibility="public"/>
+      <xsl:expose component="template" names="*" visibility="public"/>
+      <xsl:expose component="variable" names="*:local" visibility="public"/>
+      <xsl:variable name="open" select="1"/>
+      <xsl:variable name="shut" select="2"/>
+      <xsl:variable name="kept" select="3" visibility="final"/>
+      <xsl:template name="tied"/>
+      <xsl:mode/>
+      <xsl:template match="/">
+        <xsl:variable name="local" select="4"/>
+      </xsl:template>
+    </xsl:package>

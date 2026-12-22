@@ -19,7 +19,9 @@ const {expressionsOf, whole} = require('../attributes')
 const {expandedOf, nameOf, resolvable} = require('../expressions')
 const {gathered, isValid, parseOf, variableOf, offsetOf} = require('../syntax')
 const {importsOf} = require('../import-graph')
-const {BINDINGS, ROOTS, heldOf, rankedOf, xslt} = require('../precedence')
+const {
+  BINDINGS, ROOTS, heldOf, rankedOf, repeatsOf, xslt,
+} = require('../precedence')
 const {wholeOf} = require('../roots')
 const {holding, named} = require('../tree')
 const {metaOf, suppressed, defect} = require('../checks')
@@ -130,80 +132,10 @@ const paired = function(element) {
 }
 
 /**
- * The include that pulls a module into a level a second time. The two paths
- * one of its bindings came in by share a tail, the includes inside the module
- * pulled in again, and the last include of the second path in front of that
- * tail is the one.
- * @param {Array.<Element>} first - The includes it came through first
- * @param {Array.<Element>} again - The includes it came through again
- * @return {Element} - The include pulling the module in again
- */
-const pulled = function(first, again) {
-  let depth = 1
-  while (first.at(-depth) === again.at(-depth)) {
-    depth++
-  }
-  return again.at(-depth)
-}
-
-/**
- * The clashes among a level's bindings, in declaration order. A binding whose
- * name one in front of it holds is reported where it stands, and a binding
- * met a second time at the include pulling its module in again. Each is a
- * redefinition where it and one in front of it are variables.
- * @param {Array.<{element: Element, sure: boolean, name: string,
- *  path: Array.<Element>}>} bindings - Surely compiled, in declaration order
- * @return {Array.<{element: Element, name: string, wording: string,
- *  redefinition: boolean}>} - Where each clash is reported, and how
- */
-const repeated = function(bindings) {
-  const earlier = new Map()
-  return bindings.flatMap((binding) => {
-    const before = earlier.get(binding.name) ?? []
-    const twin = before.find(({element}) => element === binding.element)
-    const redefinition = xslt(binding.element, ['variable']) &&
-      before.some(({element}) => xslt(element, ['variable']))
-    earlier.set(binding.name, before.concat([binding]))
-    let clashing = []
-    if (twin !== undefined) {
-      clashing = [{
-        element: pulled(twin.path, binding.path), name: binding.name,
-        wording: 'included', redefinition: redefinition,
-      }]
-    } else if (before.length > 0 && !paired(binding.element)) {
-      clashing = [{
-        element: binding.element, name: binding.name,
-        wording: 'message', redefinition: redefinition,
-      }]
-    }
-    return clashing
-  })
-}
-
-/**
- * Whether `redundant-import` reports the include: a later `xsl:include` of
- * its own module, surely compiled, pulls the same module in again. An import
- * stands at another precedence, so it repeats nothing here.
- * @param {Element} include - An include a binding came in by
- * @param {Map.<Element, string>} targets - The module each pull names
- * @return {boolean} - True when a later include repeats it
- */
-const redundant = function(include, targets) {
-  let sibling = include.nextSibling
-  let found = false
-  while (sibling !== null && !found) {
-    found = xslt(sibling, ['include']) && !conditional(sibling) &&
-      targets.get(sibling) === targets.get(include)
-    sibling = sibling.nextSibling
-  }
-  return found
-}
-
-/**
- * The clashes of a level, each binding surely compiled. A binding a redundant
- * include brings in is reported at that include, where `redundant-import`
- * asks the same, and is otherwise judged as gone with it; the rest are judged
- * on their own. A name a shadow works out at run time is none to compare.
+ * The clashes of a level, each binding surely compiled, where `repeatsOf`
+ * places them. A parameter `paired` names is the other check's, and a name a
+ * shadow works out at run time is none to compare. Each is a redefinition
+ * where it and one in front of it are variables.
  * @param {Array.<{element: Element, sure: boolean, name: string,
  *  path: Array.<Element>}>} bindings - The level's, in declaration order
  * @param {Map.<Element, string>} targets - The module each pull names
@@ -211,18 +143,20 @@ const redundant = function(include, targets) {
  *  redefinition: boolean}>} - Where each clash is reported, and how
  */
 const faultsOf = function(bindings, targets) {
-  const kept = bindings
-    .filter(({sure, name}) => sure && name !== '')
-    .map((binding) => ({
-      ...binding,
-      spare: binding.path.filter((include) => redundant(include, targets)),
+  return repeatsOf(
+    bindings
+      .filter(({sure, name}) => sure && name !== '')
+      .map((binding) => ({...binding, key: binding.name})),
+    targets,
+  )
+    .filter(({one, wording}) => wording === 'included' || !paired(one.element))
+    .map(({element, one, before, wording}) => ({
+      element: element,
+      name: one.name,
+      wording: wording,
+      redefinition: xslt(one.element, ['variable']) &&
+        before.some((other) => xslt(other.element, ['variable'])),
     }))
-  return kept
-    .flatMap(({element, name, spare}) => spare.map((include) => ({
-      element: include, name: name, wording: 'included',
-      redefinition: xslt(element, ['variable']),
-    })))
-    .concat(repeated(kept.filter(({spare}) => spare.length === 0)))
 }
 
 /**

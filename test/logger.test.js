@@ -72,6 +72,23 @@ describe('logger', function() {
       )
     })
   })
+  it('cannot warn inside a muted action', function() {
+    assert.ok(
+      !captured(levels.DEBUG, () => logger.muted(() => logger.warn('hush')))
+        .includes('hush'),
+    )
+  })
+  it('should warn again once a muted action ends', function() {
+    assert.ok(
+      captured(levels.INFO, () => {
+        logger.muted(() => logger.info('hush'))
+        logger.warn('loud')
+      }).includes('loud'),
+    )
+  })
+  it('should hand back what a muted action returns', function() {
+    assert.equal(logger.muted(() => 'quiet'), 'quiet')
+  })
   it('warns about an unknown level', function() {
     assert.ok(
       captured(levels.DEBUG, () => logger.setLevel('nonsense'))

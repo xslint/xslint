@@ -64,12 +64,26 @@
         "message": "count(...) is compared with 0 to test existence, which walks the whole sequence. Test existence directly instead (exists()/empty() on XSLT 2.0+, boolean()/not() on 1.0).",
         "fix": "safe"
       },
+      "duplicate-function": {
+        "severity": "error",
+        "preset": "recommended",
+        "message": "Two xsl:function elements share a name and arity at the same import precedence. Rename one, remove one, or move one to an importing module.",
+        "included": "This xsl:include pulls in a module holding an xsl:function, which another xsl:include also brings into this import precedence. Remove this xsl:include.",
+        "summary": "An xsl:function is declared twice at one import precedence, by another function of its name and arity or a repeated xsl:include. Remove the duplicate."
+      },
       "duplicate-global-binding": {
         "severity": "error",
         "preset": "recommended",
         "message": "A global xsl:variable or xsl:param repeats a name another binding holds at the same import precedence. Rename or remove one of them.",
         "included": "This xsl:include pulls in a module holding a global xsl:variable or xsl:param, which another xsl:include also brings into this import precedence. Remove this xsl:include.",
         "summary": "A global xsl:variable or xsl:param is bound twice at one import precedence, by another binding of its name or a repeated xsl:include. Remove the duplicate."
+      },
+      "duplicate-named-template": {
+        "severity": "error",
+        "preset": "recommended",
+        "message": "Two named xsl:template elements share a name at the same import precedence. Rename one, remove one, or move one to an importing module.",
+        "included": "This xsl:include pulls in a module holding a named xsl:template, which another xsl:include also brings into this import precedence. Remove this xsl:include.",
+        "summary": "A named xsl:template is declared twice at one import precedence, by another template of its name or a repeated xsl:include. Remove the duplicate."
       },
       "function-newer-than-xslt-version": {
         "severity": "error",
@@ -81,6 +95,11 @@
         "preset": "all",
         "message": "The xsl:stylesheet declares a namespace prefix used only in stylesheet logic, which a literal result element copies into the output. Add the prefix to exclude-result-prefixes.",
         "fix": "suggestion"
+      },
+      "missing-template-parameter": {
+        "severity": "error",
+        "preset": "recommended",
+        "message": "An xsl:call-template omits a parameter the called template requires. Pass an xsl:with-param of that name, or drop required=\"yes\" from the xsl:param."
       },
       "name-compared-to-string": {
         "severity": "warning",
@@ -195,6 +214,16 @@
           }
         }
       },
+      "undefined-attribute-set": {
+        "severity": "error",
+        "preset": "recommended",
+        "message": "A use-attribute-sets names an attribute set the stylesheet does not declare. Declare an xsl:attribute-set of that name, or correct the name to one declared."
+      },
+      "undefined-key": {
+        "severity": "error",
+        "preset": "recommended",
+        "message": "A key() call names a key the stylesheet does not declare. Declare an xsl:key of that name, or correct the name to one declared."
+      },
       "undefined-named-template": {
         "severity": "error",
         "preset": "recommended",
@@ -209,6 +238,11 @@
         "severity": "error",
         "preset": "recommended",
         "message": "A variable is referenced where no binding in scope declares it. Declare it, or correct the name to one in scope."
+      },
+      "unimported-function-call": {
+        "severity": "error",
+        "preset": "recommended",
+        "message": "A call names a stylesheet function that a module of the linted files declares, but no module of the call's stylesheet does. Import or include the declaring module."
       },
       "unreachable-module": {
         "severity": "warning",
@@ -356,8 +390,8 @@
       },
       "missing-version-in-stylesheet": {
         "xpath": "/*[if (self::xsl:*) then (not(@version) and not(@_version)) else (not(@xsl:version) and .//xsl:* and not(.//(xsl:stylesheet | xsl:transform | xsl:package)))] | /*[not(self::xsl:*)]//(xsl:stylesheet | xsl:transform | xsl:package)[not(@version) and not(@_version)]",
-        "severity": "warning",
-        "preset": "all",
+        "severity": "error",
+        "preset": "recommended",
         "message": "The version attribute is missing on the stylesheet's root element. Declare it to specify the stylesheet version explicitly.",
         "fix": "suggestion"
       },

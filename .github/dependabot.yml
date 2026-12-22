@@ -8,6 +8,6 @@ updates:
     schedule:
       interval: "daily"
     ignore:
-      # Stryker's mocha runner cannot load mocha 12 (#1336)
+      # Stryker's mocha runner cannot load mocha 12 (stryker-mutator/stryker-js#6239)
       - dependency-name: "mocha"
         versions: [ ">= 12" ]

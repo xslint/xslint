@@ -5,9 +5,10 @@
 
 /*
  * The import precedence of a whole stylesheet: its levels from the lowest
- * precedence up, each with the bindings and named templates it declares. Two
- * linters ask which declaration wins, and a linter requires no other, so the
- * walk stands in the core (#1319, #208).
+ * precedence up, each with the bindings, named templates and functions it
+ * declares, and where a level repeats one of them. Three linters ask which
+ * declaration wins, and a linter requires no other, so the walk stands in the
+ * core (#1319, #208).
  */
 
 const {nameOf} = require('./expressions')
@@ -82,7 +83,7 @@ const declaredIn = function(file, sure, chain, held) {
   const root = held.documents.get(file).documentElement
   const own = sure && !conditional(root)
   return Array.from(root.childNodes)
-    .filter((child) => xslt(root, ROOTS) && xslt(child, BINDINGS.concat(PULLS, ['template'])))
+    .filter((child) => xslt(root, ROOTS) && xslt(child, BINDINGS.concat(PULLS, ['template', 'function'])))
     .flatMap((child) => {
       const kept = own && !conditional(child)
       const to = held.targets.get(child)
@@ -99,14 +100,14 @@ const declaredIn = function(file, sure, chain, held) {
 
 /**
  * A stylesheet level by the module rooting it, read once: its bindings in
- * declaration order, each with its expanded name, its named templates, and
- * its imports.
+ * declaration order, each with its expanded name, its named templates, its
+ * functions, and its imports.
  * @param {string} file - The module rooting the level
  * @param {{documents: Map.<string, Document>, targets: Map.<Element, string>,
  *  levels: Map.<string, object>}} held - The corpus, and the levels read
  * @return {{bindings: Array.<{element: Element, sure: boolean, name: string,
  *  path: Array.<Element>}>, templates: Array.<object>,
- *  imports: Array.<object>}} - The level
+ *  functions: Array.<object>, imports: Array.<object>}} - The level
  */
 const levelOf = function(file, held) {
   if (!held.levels.has(file)) {
@@ -117,6 +118,10 @@ const levelOf = function(file, held) {
         .map((one) => ({...one, name: nameOf(one.element, 'name')})),
       templates: declared
         .filter(({element}) => xslt(element, ['template']))
+        .map((one) => ({...one, name: nameOf(one.element, 'name')}))
+        .filter(({name}) => name !== ''),
+      functions: declared
+        .filter(({element}) => xslt(element, ['function']))
         .map((one) => ({...one, name: nameOf(one.element, 'name')}))
         .filter(({name}) => name !== ''),
       imports: declared.filter(({element}) => xslt(element, ['import'])),
@@ -146,10 +151,88 @@ const rankedOf = function(file, sure, chain, held) {
     .concat([{level: level, sure: sure}])
 }
 
+/**
+ * The include that pulls a module into a level a second time. The two paths
+ * one of its declarations came in by share a tail, the includes inside the
+ * module pulled in again, and the last include of the second path in front of
+ * that tail is the one.
+ * @param {Array.<Element>} first - The includes it came through first
+ * @param {Array.<Element>} again - The includes it came through again
+ * @return {Element} - The include pulling the module in again
+ */
+const pulled = function(first, again) {
+  let depth = 1
+  while (first.at(-depth) === again.at(-depth)) {
+    depth++
+  }
+  return again.at(-depth)
+}
+
+/**
+ * Whether `redundant-import` reports the include: a later `xsl:include` of
+ * its own module, surely compiled, pulls the same module in again. An import
+ * stands at another precedence, so it repeats nothing here.
+ * @param {Element} include - An include a declaration came in by
+ * @param {Map.<Element, string>} targets - The module each pull names
+ * @return {boolean} - True when a later include repeats it
+ */
+const redundant = function(include, targets) {
+  let sibling = include.nextSibling
+  let found = false
+  while (sibling !== null && !found) {
+    found = xslt(sibling, ['include']) && !conditional(sibling) &&
+      targets.get(sibling) === targets.get(include)
+    sibling = sibling.nextSibling
+  }
+  return found
+}
+
+/**
+ * The repeats among a level's declarations. One a redundant include brings
+ * in is reported at that include, where `redundant-import` asks the same, and
+ * is otherwise judged as gone with it. Of the rest, one whose key a
+ * declaration in front of it holds is reported where it stands, and one met a
+ * second time at the include pulling its module in again (#1061).
+ * @param {Array.<{element: Element, key: string, path: Array.<Element>}>}
+ *  declared - A level's, surely compiled, in declaration order
+ * @param {Map.<Element, string>} targets - The module each pull names
+ * @return {Array.<{element: Element, one: object, before: Array.<object>,
+ *  wording: string}>} - Where each is reported, the declaration, the ones it
+ *  repeats (itself where its module comes in again), `included` at an include
+ */
+const repeatsOf = function(declared, targets) {
+  const earlier = new Map()
+  const kept = declared.map((one) => ({
+    ...one, spare: one.path.filter((include) => redundant(include, targets)),
+  }))
+  return kept
+    .flatMap((one) => one.spare.map((include) => ({
+      element: include, one: one, before: [one], wording: 'included',
+    })))
+    .concat(kept.filter(({spare}) => spare.length === 0).flatMap((one) => {
+      const before = earlier.get(one.key) ?? []
+      const twin = before.find(({element}) => element === one.element)
+      earlier.set(one.key, before.concat([one]))
+      let repeats = []
+      if (twin !== undefined) {
+        repeats = [{
+          element: pulled(twin.path, one.path), one: one, before: before,
+          wording: 'included',
+        }]
+      } else if (before.length > 0) {
+        repeats = [{
+          element: one.element, one: one, before: before, wording: 'message',
+        }]
+      }
+      return repeats
+    }))
+}
+
 module.exports = {
   BINDINGS,
   ROOTS,
   heldOf,
   rankedOf,
+  repeatsOf,
   xslt,
 }

@@ -19,14 +19,13 @@ src/index.mjs             CLI entry (commander.js, ESM)
     src/linters/, document — (corpus, suppressions) => defects:
       xpath-linter.js            declarative checks/xpath/*.yaml (per file)
       corpus-linter.js           declarative checks/corpus/*.yaml (cross file)
-      namespace, result-namespace, import, output, parameter, element,
-      attribute, variable, template, root-template — the DOM, not an expression
+      namespace, result-namespace, import, output, parameter, element, attribute,
+      variable, template, duplicate, attribute-set, function, root-template — the DOM, not an expression
     src/linters/, expression — (expressions, suppressions) => defects:
       *-linter.js                code-based checks/format/*.yaml (one construct each)
 ```
 
-An expression linter is handed the `expressionsOf` records the XPath validator
-kept, so a refused expression reaches no check at all.
+An expression linter sees only the `expressionsOf` records the XPath validator kept.
 
 `lint(sources, {suppress, overrides, only, preset, options}) => defects` in
 `src/xslint.js` is the whole staging as a pure function: no file I/O, no
@@ -117,9 +116,8 @@ tier is spelled. `preset:` names the first preset holding the check;
 dead code whose reports held over the corpora, bar `unused-variable`.
 A check worded two ways carries a `summary:`, which its SARIF rule reads.
 
-`npx grunt checks` renders every YAML into `src/resources/checks.json`, which
-is what a run reads; `test/conformance.test.js` re-renders it and fails on any
-difference.
+`npx grunt checks` renders every YAML into `src/resources/checks.json`, what a
+run reads; `test/conformance.test.js` re-renders it and fails on a difference.
 
 ### Adding a check
 
@@ -210,23 +208,22 @@ The nightly `corpora` budgets, read off the wall clock, are the only timing.
 - `--preset` (or `preset:`) is `recommended` unless `all`. `--only` replaces it,
   a re-grade naming a check exactly adds to it, and `off` outranks both.
 - `.xslint.yml`, found by walking up or named by `--config`, turns checks `off`,
-  re-grades severity, excludes globs, and defaults `max-warnings`, `log-level`,
-  `quiet`, `baseline` and `entry`. A rule naming a check exactly may give it the
-  options its YAML declares under `options:`, as `[severity, options]`. Flags
-  override the file, which overrides the defaults. Unknown keys, options a check
-  does not declare, and patterns matching nothing are reported. A `dir/**`
-  exclusion is not walked at all, nor is what the project's `.gitignore` files
-  name, unless git's index holds the path.
+  re-grades severity, excludes globs, keeps dead-code checks off `public` names,
+  and defaults `max-warnings`, `log-level`, `quiet`, `baseline` and `entry`. A
+  rule naming a check exactly may give it the `options:` its YAML declares, as
+  `[severity, options]`. Flags override the file, which overrides the defaults.
+  Unknown keys, options a check does not declare, and patterns matching nothing
+  are reported. A `dir/**` exclusion is not walked at all, nor is what the
+  project's `.gitignore` files name, unless git's index holds the path.
 - Comments `xslint-disable-next-line`, `xslint-disable-line` and
   `xslint-disable-file` take optional rule names; an unused one is reported.
 
-A defect is fixable when it carries `fix: {line, col, value, replacement,
-suggestion}`, `suggestion` stamped from the check's `fix:` tier.
-`--fix` applies the safe tier, `--fix-suggestions` the suggestions too, and
-`--fix-dry-run` writes nothing. No fix is offered on an element holding an
-expression the grammar refuses. `src/fixer.js` locates each fix by decode-walking
-the raw source, so entities shift nothing; of two overlapping fixes the
-left-most, then the wider, wins, and the other waits for the next run.
+A defect is fixable when it carries `fix: {line, col, value, replacement, suggestion}`,
+`suggestion` stamped from the check's `fix:` tier. `--fix` applies the safe tier,
+`--fix-suggestions` the suggestions too, and `--fix-dry-run` writes nothing. No fix is offered on
+an element holding an expression the grammar refuses. `src/fixer.js` locates each fix by
+decode-walking the raw source, so entities shift nothing; of two overlapping fixes the left-most,
+then the wider, wins, and `settled` re-lints and fixes again, ten passes at most, until it settles.
 
 ## Key files
 
@@ -243,12 +240,14 @@ left-most, then the wider, wins, and the other waits for the next run.
 | `src/validators/xpath-validator.js` | Splits the expressions into kept and refused, and says whether a later version admits a refused one |
 | `src/linters/xpath-linter.js` | Loads `checks/xpath/*.yaml`, the per-file declarative kind |
 | `src/linters/corpus-linter.js` | Loads `checks/corpus/*.yaml`, the cross-file declarative kind |
-| `src/linters/parameter-linter.js` | `unused-function-template-parameter`; `src/linters/element-linter.js` holds `not-creating-element-correctly` |
+| `src/linters/parameter-linter.js` | `unused-function-template-parameter`, sparing one an override in an import tree holding its module reads; `src/linters/element-linter.js` holds `not-creating-element-correctly` |
 | `src/linters/root-template-linter.js` | `template-writes-nothing` and `output-method-xml` |
 | `src/linters/output-linter.js` | `not-using-output`, asked of the import tree and reported on the entry point |
 | `src/linters/entry-linter.js` | `unreachable-module`, asked only under `entry:`, folding in the name errors of the module |
 | `src/linters/bare-name-linter.js` | `confusing-variable-and-node` |
+| `src/calls.js` | `called`, `answering` and `expanded`: the calls an expression makes and the calls a stylesheet function answers to |
 | `src/linters/variable-linter.js` | `undefined-variable` and `duplicate-global-binding`, judged over an entry point's whole import tree |
+| `src/linters/duplicate-linter.js` | `duplicate-named-template` and `duplicate-function`, judged over an entry point's whole import tree |
 | `src/linters/*-linter.js` | Code-based `checks/format/*.yaml`, one construct each |
 | `src/checks.js` | `metaOf`, `suppressed`, `defect`, `rawly` for code-based linters |
 | `src/source.js` | Raw-text walking: `parted`, `offsetAt`, `placeAt`, `character`, `skip` |
@@ -258,19 +257,19 @@ left-most, then the wider, wins, and the other waits for the next run.
 | `src/xsl-version.js` | `versionOf`, `numbered`, `originOf` and `since`; `ELEMENTS`, `CONTENT`, `LITERALS`, `SHARED` and `FUNCTIONS`, what each version defines, read through `rowsOf`, `accepts`, `required` and `admits` |
 | `src/conditions.js` | `excluded`, `conditional` and `plainly`: whether a `use-when` drops an element surely, may, or may on a processor before 3.0 |
 | `src/tree.js` | One walk per document: `walked`, `named`, `attributed`, `ranked`, `holding` |
-| `src/literals.js` | `spelled`, `extensionsOf`, `documentary`, `literal` and `carried`: how a prefix list is spelled and read, which elements are data no processor instantiates, which copy the namespaces in scope into the output, and whether any does unexcluded |
-| `src/roots.js` | `roots`, `entries` and `wholeOf`: the root templates, the modules a transformation starts at through what they pull in, and the whole tree each one reaches |
+| `src/literals.js` | `spelled`, `extensionsOf`, `documentary`, `literal`, `carried` and `qualifying`: how a prefix list is spelled and read, which elements are data no processor instantiates, which copy the namespaces in scope into the output, whether any does unexcluded, and what finds a prefix qualifying a name in a text |
+| `src/roots.js` | `roots`, `entries`, `wholeOf`, `toppedOf`, `surely` and `doubtful`: the root templates, the modules a transformation starts at through what they pull in, the whole tree each one reaches, the tree each module nothing pulls in reaches, and what of a tree a processor surely compiles |
 | `src/comparisons.js` | `comparedToZero`: a call compared with `0` or `1` |
 | `src/booleans.js` | `coerced` and `unwrapped`: where only an effective boolean value is taken |
 | `src/expressions.js` | `enclosed`, `staticOf`, `saidOf`, `attributeOf`, `nameOf`, `resolvable` |
 | `src/tokens.js` | Positioned XPath lexer (`tokenized`, `TOKENS`); `GAP`, `TRIVIA`, `OPAQUE`, `NAMED`, `unquoted`, `normalized` |
-| `src/grammar.js` | 1953 lines: `parsed` and `matched`, the XPath 3.1 and pattern grammars as recursive descent, at the version in force |
+| `src/grammar.js` | 1964 lines: `parsed` and `matched`, the XPath 3.1 and pattern grammars as recursive descent, at the version in force |
 | `src/syntax.js` | The door between a record and its parse: `parseOf`, `isValid`, `raised`, `gathered`, `textOf`, `calls`, `filters` |
 | `src/import-graph.js` | Resolves `xsl:import`/`xsl:include` hrefs: `importsOf`, `graphOf`, and `superseded`, the DITA-OT templates a generated module stands beside |
-| `src/precedence.js` | `rankedOf`: the levels of an import tree from the lowest precedence up, each with its bindings and named templates |
+| `src/precedence.js` | `rankedOf`: the levels of an import tree from the lowest precedence up, each with its bindings, named templates and functions; `repeatsOf`: where a level repeats one, at the include `redundant-import` names or the one pulling a module in again |
 | `src/fixers.js` | Maps a declarative check to a `node => fix` builder |
 | `src/fixes.js` | Fix builders over the raw source: `deletion`, `substitution`, `excision`, `standsAt` |
-| `src/fixer.js` | Applies fixes to source: decode-walk, verify, end to start |
+| `src/fixer.js` | Applies fixes to source: decode-walk, verify, end to start, in passes until they settle |
 | `src/xpath.js` | The fontoxpath environment: `PREFIXES`, the evaluator, `satisfies`, `compiles`, the `xslint:` functions |
 | `src/helpers.js` | XML and YAML parsing, `slashed`, `compared`, `absentOf`, file recursion skipping `.git` and `node_modules` |
 | `src/resources/checks.json` | Every check as a run reads it; generated, never edited |

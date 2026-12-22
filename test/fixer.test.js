@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-const {fixed} = require('../src/fixer')
+const {fixed, settled} = require('../src/fixer')
 const assert = require('assert')
 
 /**
@@ -33,6 +33,61 @@ const CONTENDING = [
     after: 'W',
   },
 ]
+/**
+ * A stand-in for `lint` that flags every place `value` starts in a source,
+ * overlaps included, offering `replacement` there, so the passes of `settled`
+ * run without a stylesheet to parse.
+ * @param {string} value - Text to flag
+ * @param {string} replacement - What each flagged run becomes
+ * @return {function(Array.<{file: string, content: string}>): Array.<object>}
+ *  - The linter
+ */
+const flagging = function(value, replacement) {
+  return (sources) => sources.flatMap(
+    (source) => [...source.content]
+      .map((char, index) => index)
+      .filter((index) => source.content.startsWith(value, index))
+      .map((index) => ({
+        file: source.file,
+        name: 'run',
+        fix: {line: 1, col: index + 1, value: value, replacement: replacement},
+      })),
+  )
+}
+
+/**
+ * A stand-in for `lint` that walks a source along `chain`, flagging the whole
+ * of a text the chain holds before its last and replacing it with the next.
+ * @param {Array.<string>} chain - The texts in the order the fixes visit them
+ * @return {function(Array.<{file: string, content: string}>): Array.<object>}
+ *  - The linter
+ */
+const chaining = function(chain) {
+  return (sources) => sources
+    .filter((source) => chain.slice(0, -1).includes(source.content))
+    .map((source) => ({
+      file: source.file,
+      name: 'step',
+      fix: {
+        line: 1,
+        col: 1,
+        value: source.content,
+        replacement: chain[chain.indexOf(source.content) + 1],
+      },
+    }))
+}
+
+/**
+ * Lint one source with a stand-in, then settle its fixes.
+ * @param {string} content - The source
+ * @param {function(Array.<object>): Array.<object>} linted - The stand-in
+ * @return {{contents: Map.<string, string>, applied: Array.<object>,
+ *  remaining: Array.<object>}} - What `settled` returns
+ */
+const settling = function(content, linted) {
+  const sources = [{file: 'a.xsl', content: content}]
+  return settled(sources, linted(sources), linted, false)
+}
 describe('fixer', function() {
   it('should collapse a run whose span it can verify', function() {
     assert.equal(
@@ -53,6 +108,15 @@ describe('fixer', function() {
           fix: {line: 1, col: 2, value: 'ZZ', replacement: ' '},
         }],
       ).contents.has('a.xsl'),
+    )
+  })
+  it('should fix an expression a tab crosses in an attribute', function() {
+    assert.equal(
+      fixed(
+        [{file: 'a.xsl', content: 'a="X\tY"'}],
+        [{file: 'a.xsl', fix: {line: 1, col: 4, value: 'X Y', replacement: 'Z'}}],
+      ).contents.get('a.xsl'),
+      'a="Z"',
     )
   })
   it('cannot fix a defect that belongs to another file', function() {
@@ -91,5 +155,50 @@ describe('fixer', function() {
       ).applied.map((defect) => defect.name),
       ['outer'],
     )
+  })
+  it('should apply in a later pass a fix an overlap held back', function() {
+    assert.equal(
+      settling('XXXXXXXX', flagging('XX', 'X')).contents.get('a.xsl'), 'X',
+    )
+  })
+  it('should count the fixes of every pass as applied', function() {
+    assert.equal(settling('XXXX', flagging('XX', 'X')).applied.length, 3)
+  })
+  it('cannot report a defect a later pass fixed', function() {
+    assert.deepEqual(settling('QXXXQ', flagging('XX', 'X')).remaining, [])
+  })
+  it('cannot fix a file back into text it held before', function() {
+    assert.equal(
+      settling('ab', chaining(['ab', 'cd', 'ab'])).contents.get('a.xsl'), 'cd',
+    )
+  })
+  it('cannot fix past ten passes', function() {
+    assert.equal(
+      settling(
+        'step 0',
+        chaining([...Array(13).keys()].map((index) => `step ${index}`)),
+      ).contents.get('a.xsl'),
+      'step 10',
+    )
+  })
+  it('should settle one file while another undoes its own fixes', function() {
+    const sources = [
+      {file: 'a.xsl', content: 'ab'},
+      {file: 'b.xsl', content: 'XXXXXXXX'},
+    ]
+    const linted = (current) => chaining(['ab', 'cd', 'ab'])(current)
+      .concat(flagging('XX', 'X')(current))
+    assert.equal(
+      settled(sources, linted(sources), linted, false).contents.get('b.xsl'),
+      'X',
+    )
+  })
+  it('cannot count as applied a fix that brings a file back', function() {
+    assert.equal(
+      settling('ab', chaining(['ab', 'cd', 'ab'])).applied.length, 1,
+    )
+  })
+  it('cannot rewrite a file no fix reaches', function() {
+    assert.ok(!settling('YYY', flagging('XX', 'X')).contents.has('a.xsl'))
   })
 })

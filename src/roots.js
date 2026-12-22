@@ -16,6 +16,7 @@
  */
 
 const {expressionsOf, whole} = require('./attributes')
+const {conditional} = require('./conditions')
 const {attributeOf} = require('./expressions')
 const {superseded} = require('./import-graph')
 const {gathered, isValid, parseOf, tokensOf} = require('./syntax')
@@ -266,16 +267,15 @@ const reaching = function(file, next) {
 }
 
 /**
- * The whole trees of the corpus, each the files an entry point reaches, the
- * entry first, an entry being what `entries` names. A tree leaking past the
- * corpus is none, what it reaches being unknown, so a module no whole tree
- * holds is judged by no check reading them.
+ * What each module of the corpus pulls in that the corpus holds, and the
+ * modules drawing on one past it.
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {Array.<{file: string, to: string, href: string}>} imports - What
  *  `importsOf` reads
- * @return {Array.<Array.<string>>} - The files of each whole tree
+ * @return {{next: Map.<string, Array.<string>>, leaky: Set.<string>}} - The
+ *  pulls, and the modules leaking
  */
-const wholeOf = function(corpus, imports) {
+const pullsOf = function(corpus, imports) {
   const held = new Set(corpus.map(({file}) => path.normalize(file)))
   const next = new Map()
   const leaky = new Set()
@@ -291,6 +291,21 @@ const wholeOf = function(corpus, imports) {
       leaky.add(path.normalize(file))
     }
   }
+  return {next: next, leaky: leaky}
+}
+
+/**
+ * The whole trees of the corpus, each the files an entry point reaches, the
+ * entry first, an entry being what `entries` names. A tree leaking past the
+ * corpus is none, what it reaches being unknown, so a module no whole tree
+ * holds is judged by no check reading them.
+ * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
+ * @param {Array.<{file: string, to: string, href: string}>} imports - What
+ *  `importsOf` reads
+ * @return {Array.<Array.<string>>} - The files of each whole tree
+ */
+const wholeOf = function(corpus, imports) {
+  const {next, leaky} = pullsOf(corpus, imports)
   const starting = entries(corpus, next, superseded(corpus, imports))
   return corpus
     .map(({file}) => path.normalize(file))
@@ -299,8 +314,74 @@ const wholeOf = function(corpus, imports) {
     .filter((tree) => !tree.some((one) => leaky.has(one)))
 }
 
+/**
+ * The trees of the corpus rooted at every module nothing in it pulls in, an
+ * entry point or not, the root first, leaking past the corpus or not. A
+ * module pulling in another is compiled with it wherever it is compiled at
+ * all, so a check sparing a module where a tree also holds some other one may
+ * read these, the modules past the corpus only adding to what a tree holds.
+ * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
+ * @param {Array.<{file: string, to: string, href: string}>} imports - What
+ *  `importsOf` reads
+ * @return {Array.<Array.<string>>} - The files of each tree
+ */
+const toppedOf = function(corpus, imports) {
+  const {next} = pullsOf(corpus, imports)
+  const pulled = new Set(Array.from(next.values()).flat())
+  return corpus
+    .map(({file}) => path.normalize(file))
+    .filter((file) => !pulled.has(file))
+    .map((file) => Array.from(reaching(file, next)))
+}
+
+/**
+ * The modules of a tree a processor surely compiles: its entry, and each
+ * module it pulls in along a way where no `xsl:import`, `xsl:include` or
+ * module root carries a `use-when` a processor may honour.
+ * @param {string} entry - The entry point of the tree
+ * @param {Map.<string, Array.<{node: Element, to: string}>>} pulls - What each
+ *  module pulls in that the corpus holds
+ * @param {Map.<string, Document>} documents - Each module by path
+ * @return {Set.<string>} - The modules surely compiled
+ */
+const surely = function(entry, pulls, documents) {
+  const sure = new Set([entry])
+  const queue = [entry]
+  while (queue.length > 0) {
+    const one = queue.shift()
+    if (!conditional(documents.get(one).documentElement)) {
+      for (const {node, to} of pulls.get(one) ?? []) {
+        if (!sure.has(to) && !conditional(node)) {
+          sure.add(to)
+          queue.push(to)
+        }
+      }
+    }
+  }
+  return sure
+}
+
+/**
+ * Whether a processor may leave the element out: it, or an element holding it
+ * up to its module's root, carries a `use-when` a processor may honour.
+ * @param {Element} element - Any element of a stylesheet
+ * @return {boolean} - True when whether it is compiled is not ours to say
+ */
+const doubtful = function(element) {
+  let node = element
+  let doubt = false
+  while (node?.nodeType === 1 && !doubt) {
+    doubt = conditional(node)
+    node = node.parentNode
+  }
+  return doubt
+}
+
 module.exports = {
+  doubtful,
   entries,
   roots,
+  surely,
+  toppedOf,
   wholeOf,
 }

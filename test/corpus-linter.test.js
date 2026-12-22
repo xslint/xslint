@@ -34,6 +34,8 @@ describe('corpus-linter', function() {
   harness({
     dir: 'corpus-packs',
     noun: 'cross-file defects',
-    run: (corpus, off) => lintByCorpus(corpus, off),
+    run: (corpus, off, options) => lintByCorpus(
+      corpus, off, Object.values(options)[0].public,
+    ),
   })
 })

@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: unused-function
+found:
+  amount: 1
+  positions: [ [ 2, 15, 3 ] ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:package xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:p="urn:f" name="urn:lib" package-version="1.0" version="3.0">
+      <xsl:expose component="function" names="p:deep#0 Q{urn:f}wide#1 p:wide#2" visibility="public"/>
+      <xsl:include href="file1.xsl"/>
+    </xsl:package>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:import href="file2.xsl"/>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:f="urn:f" version="3.0">
+      <xsl:function name="f:deep">
+        <xsl:sequence select="1"/>
+      </xsl:function>
+      <xsl:function name="f:wide">
+        <xsl:param name="one"/>
+        <xsl:sequence select="$one"/>
+      </xsl:function>
+      <xsl:function name="f:wide">
+        <xsl:param name="one"/>
+        <xsl:param name="two"/>
+        <xsl:sequence select="$one, $two"/>
+      </xsl:function>
+      <xsl:function name="f:dead">
+        <xsl:sequence select="2"/>
+      </xsl:function>
+    </xsl:stylesheet>

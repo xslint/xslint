@@ -12,6 +12,53 @@ publication date only; detailed notes begin with the Unreleased section.
 - Fixes now escape `]]>` and preserve carriage returns in character data
   so the resulting XML parses with the intended text (#1427).
 
+- Stop `redundant-namespace-declarations` from reporting, and
+  `--fix-suggestions` from deleting, a declaration in a stylesheet that reads
+  its namespaces at run time. That is one naming a function that evaluates a
+  string as XPath: a function of EXSLT's dynamic module, `saxon:evaluate`,
+  `saxon:expression` or `xalan:evaluate`, by a call, an arrow or a named
+  reference. It is also one running `xsl:evaluate` without
+  `namespace-context`, or one reading itself through `doc` or a one-argument
+  `document` of `''` or `static-base-uri()` while it asks for namespace nodes
+  by the `namespace::` axis, `in-scope-prefixes`, `namespace-uri-for-prefix`
+  or a `namespace-context`. The evaluated expression may name any prefix in
+  scope, and the self-read sees every declaration, so the deletion broke the
+  run. A `document('')` that only gives `document` its base URI does not count
+  (#1443).
+- Stop reporting `unused-function-template-parameter` on a parameter of a
+  named template or function that another declaration of the same name, and
+  arity on a function, reads in a stylesheet holding both. Such a parameter
+  belongs to a hook an importing module overrides, and removing it breaks
+  the calls, with XTSE0680 for a template and XPST0017 for a function (#1447).
+- Add the `public:` key in `.xslint.yml`, a list of globs over the names of
+  templates, functions and global variables that a downstream project calls.
+  `unused-named-template`, `unused-function`, `unreachable-function` and
+  `unused-variable` count each name a glob matches as used, along with what it
+  calls. A glob reads a name as the declaring stylesheet spells it, prefix
+  included. A run that walked a directory names each glob that matches nothing
+  (#1158).
+- Stop reporting a template, function or global variable its package makes
+  public, final or abstract as dead code. `unused-named-template`,
+  `unused-function`, `unreachable-function` and `unused-variable` now read
+  `visibility` on the declaration and the `xsl:expose` children of each
+  `xsl:package` whose imports and includes reach its module, in the order of
+  precedence XSLT 3.0 gives them, and count such a component as used along
+  with what it calls. A token like `f:x#2` in `xsl:expose` no longer reads as
+  a call of `f:x` (#1158).
+- Stop reporting a template, function or variable declared inside
+  `xsl:override` as dead code. Such a component replaces the used package's
+  own, and that package's code calls it, so `unused-named-template`,
+  `unused-function`, `unreachable-function` and `unused-variable` count it as
+  used along with what it calls, whether or not the used package is linted
+  too (#1448).
+- Grade `missing-version-in-stylesheet` an error in the `recommended` preset.
+  A stylesheet root with no `version` is a static error: Saxon stops with
+  `XTSE0010`, yet the check was a warning reported only under `--preset all`.
+  Under the default preset, `--fix-suggestions` now declares the missing
+  version as 1.0 wherever nothing the root governs needs a later one (#1315).
+- Let `--fix` accept a literal tab in an attribute value as the space the
+  parser leaves there, as it does a line ending, so a tab-separated expression
+  is no longer skipped as edited (#1328).
 - Add the `entry:` key in `.xslint.yml` and the `--entry` flag, which
   overrides it. Each takes globs naming the stylesheets a build runs. Once
   entry points are given, the new `unreachable-module` check (warning) reports
@@ -170,6 +217,31 @@ publication date only; detailed notes begin with the Unreleased section.
   entry reaches, a tree reaching past the linted files, a call a `use-when`
   may drop, and a call inside top-level data such as a documentation block. It
   reports 27 calls in TEI and 3 in DocBook-XSL, each one Saxon refuses (#208).
+- Add the `undefined-key` check (error): a `key()` call whose first argument is
+  a string naming no `xsl:key` of the stylesheet, which from XSLT 2.0 raises
+  `XTDE1260` as the call runs. XSLT 1.0 names no error, and xsltproc returns
+  an empty node-set. Names compare by expanded name, so `my:by-id` is not
+  `by-id`, and a string spelling no name is reported too: a prefix bound
+  nowhere, and below 3.0 a `Q{uri}local` or a padded name. Like
+  `undefined-named-template`, it judges each entry stylesheet's whole tree,
+  and leaves a match pattern, a name worked out at run time, a call a
+  `use-when` may drop and a call inside top-level data alone. It draws
+  nothing over DocBook-XSL, TEI and DITA-OT (#208).
+- Add the `unimported-function-call` check (error): a call to a function a
+  module of the linted files declares, made from a stylesheet none of whose
+  modules do. From XSLT 2.0 that is static error `XPST0017`. A function
+  declared nowhere in the linted files is an extension or a host's and stays
+  silent, as does a library no entry reaches, a tree reaching past the linted
+  files, a call at version 1.0, and a call a `use-when` may drop. It reports 25
+  calls in TEI and 2 in DITA-OT (#208).
+- Add the `undefined-attribute-set` check (error): a `use-attribute-sets`
+  naming an `xsl:attribute-set` no module of its stylesheet declares, static
+  error `XTSE0710` from XSLT 2.0. XSLT 1.0 defines no such error, so the
+  check leaves an element processed below 2.0 alone. It reads `xsl:element`,
+  `xsl:copy`, `xsl:attribute-set` and the `xsl:use-attribute-sets` of a
+  literal result element, compares expanded names, and judges each entry
+  stylesheet's whole tree like `undefined-named-template`. It draws nothing
+  over TEI, DocBook-XSL and DITA-OT (#208).
 - Add the `undefined-template-parameter` check (error): an `xsl:with-param`
   of an `xsl:call-template` naming no `xsl:param` of the template it calls.
   From XSLT 2.0 that is static error `XTSE0680`, and in 3.0 a tunnel
@@ -181,6 +253,25 @@ publication date only; detailed notes begin with the Unreleased section.
   check. Where a tree holds several templates of the name, it reports only a
   parameter none of them declares. It reports nothing over the three corpora
   (#208).
+- Add the `duplicate-named-template` and `duplicate-function` checks (error):
+  two named templates of one expanded name, or two functions of one expanded
+  name and arity, at one import precedence, are static errors `XTSE0660` and
+  `XTSE0770`. From XSLT 2.0 a declaration of the name at a higher precedence
+  excuses the clash; under 1.0 xsltproc refuses it all the same, so a tree
+  whose entry declares 1.0 has its templates judged without the excuse. A
+  declaration a `use-when` may drop is not compared, nor a function whose
+  parameters one may drop. A module included twice is reported at the include
+  `duplicate-global-binding` names. Like the other name checks, they judge
+  each entry stylesheet's whole tree and leave a library no entry reaches
+  alone. Neither reports anything over the three corpora (#208).
+- Add the `missing-template-parameter` check (error): an `xsl:call-template`
+  omitting an `xsl:param` of the template it calls that says `required="yes"`
+  and is not a tunnel one, which from XSLT 2.0 is static error `XTSE0690`.
+  The check leaves alone a call processed below 2.0, a call passing a
+  parameter whose name is worked out at run time, a `use-when` that may drop
+  either side, and a call naming no template. Like
+  `undefined-template-parameter`, it judges each entry stylesheet's whole
+  tree. It reports nothing over the three corpora (#208).
 - Report the `*:name` wildcard in a stylesheet declaring version 1.0. A name
   test in any namespace is XPath 2.0's, and XPath 1.0 has only `*`, `prefix:*`
   and a QName. xsltproc refuses `match="*:item"` and `select="*:item"` alike,

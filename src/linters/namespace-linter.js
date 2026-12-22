@@ -3,12 +3,13 @@
  * SPDX-License-Identifier: MIT
  */
 
-const {expressionsOf} = require('../attributes')
+const {expressionsOf, whole} = require('../attributes')
+const {called} = require('../calls')
 const {metaOf, suppressed} = require('../checks')
 const {deletion, standsAt} = require('../fixes')
 const {carried, spelled} = require('../literals')
 const {logger} = require('../logger')
-const {parseOf} = require('../syntax')
+const {calls, gathered, isValid, parseOf, stringOf} = require('../syntax')
 const {NAMED, TOKENS} = require('../tokens')
 const {XSLT} = require('../xsl-version')
 
@@ -182,11 +183,115 @@ const used = function(elements, read, prefix) {
 }
 
 /**
+ * Whether a declaration binds a prefix nothing in the document uses, `xml`
+ * being bound whether declared or not.
+ * @param {Array.<Element>} elements - Every element of the document
+ * @param {{streams: Array.<Array>, texts: Array.<string>}} read - What the
+ *  document says, as {@link readOf} reads it
+ * @param {?string} prefix - The prefix it binds, or null for no declaration
+ * @return {boolean} - True when the declaration names nothing
+ */
+const idle = function(elements, read, prefix) {
+  return prefix !== null && prefix !== 'xml' && !used(elements, read, prefix)
+}
+
+/**
+ * The functions that compile a string as XPath against the namespaces in
+ * scope where they are named, under the namespace each stands in: all of
+ * EXSLT's dynamic module, Saxon's two under its own URI and its 6.5 one, and
+ * the alias of `dyn:evaluate` Xalan keeps.
+ * @type {Array.<[string, Array.<string>]>}
+ */
+const EVALUATING = [
+  ['http://exslt.org/dynamic', ['closure', 'evaluate', 'map', 'max', 'min', 'sum']],
+  ['http://saxon.sf.net/', ['evaluate', 'expression']],
+  ['http://icl.com/saxon', ['evaluate', 'expression']],
+  ['http://xml.apache.org/xalan', ['evaluate']],
+]
+
+/**
+ * The standard functions that ask an element which namespaces it holds, as
+ * the `namespace::` axis does.
+ * @type {Array.<string>}
+ */
+const INSPECTING = ['in-scope-prefixes', 'namespace-uri-for-prefix']
+
+/**
+ * The two spellings of the attribute giving `xsl:evaluate` the element whose
+ * namespaces its expression resolves against.
+ * @type {Array.<string>}
+ */
+const CONTEXTS = ['namespace-context', '_namespace-context']
+
+/**
+ * Whether a record names a function compiling a string as XPath, by a call,
+ * an arrow or a named reference, which keeps the namespaces in scope too.
+ * @param {{node: Node, expression: string, pattern: boolean}} found - Record
+ * @return {boolean} - True when it names one
+ */
+const evaluating = function(found) {
+  return called(found, parseOf(found)).some(({key}) =>
+    EVALUATING.some(([uri, locals]) =>
+      locals.some((local) => key.startsWith(`{${uri}}${local}#`))))
+}
+
+/**
+ * Whether a call reads the stylesheet it stands in: `doc`, or `document` with
+ * no second argument to resolve against, of an empty URI or the static base
+ * one, unless it only lends a `document` call the base it resolves against.
+ * @param {{node: Node, expression: string, pattern: boolean}} found - Record
+ * @param {object} node - A call of its tree
+ * @return {boolean} - True when the call reads the stylesheet
+ */
+const reflexive = function(found, node) {
+  return (calls(found, node, 'doc') ||
+    (calls(found, node, 'document') && node.children.length === 1)) &&
+    node.children.slice(0, 1).some((first) => stringOf(found, first) === '' ||
+      calls(found, first, 'static-base-uri')) &&
+    !gathered(found, ['call']).some((call) =>
+      calls(found, call, 'document') && call.children[1] === node)
+}
+
+/**
+ * Whether a record reads namespace nodes: by the axis, by a call asking them,
+ * or as the `namespace-context` an `xsl:evaluate` resolves against.
+ * @param {{node: Node, expression: string, pattern: boolean}} found - Record
+ * @return {boolean} - True when it reads them
+ */
+const inspecting = function(found) {
+  return parseOf(found).tokens
+    .some((token) => token.type === TOKENS.NAMESPACE) ||
+    CONTEXTS.some((name) => whole(found, name)) ||
+    gathered(found, ['call']).some((node) =>
+      INSPECTING.some((local) => calls(found, node, local)))
+}
+
+/**
+ * Whether the document reads at run time the namespaces it declares, so one
+ * nothing spells may still resolve a name: an `xsl:evaluate` with no
+ * `namespace-context`, which only a 3.0 processor runs whatever the version,
+ * a record `evaluating` holds for, or a `reflexive` call beside a record
+ * `inspecting` namespace nodes. A record that does not parse reads nothing.
+ * @param {Document} xsl - The document to read
+ * @param {Array.<Element>} elements - Every element of the document
+ * @return {boolean} - True when the namespaces in scope are read
+ */
+const introspective = function(xsl, elements) {
+  const records = expressionsOf(xsl).filter(isValid)
+  return elements.some((element) => element.namespaceURI === XSLT &&
+      element.localName === 'evaluate' &&
+      !CONTEXTS.some((name) => element.hasAttribute(name))) ||
+    records.some(evaluating) ||
+    (records.some((found) => gathered(found, ['call'])
+      .some((node) => reflexive(found, node))) && records.some(inspecting))
+}
+
+/**
  * Lint the corpus for prefixes the stylesheet declares and uses nowhere, each
- * with the fix that deletes it unless the output carries it (#1174). The span
- * to cut is read from the source by `deletion`, so either delimiter and any gap
- * around the `=` is deleted rather than declined (#594); where it stands is
- * read the same way, so report and fix agree (#681).
+ * with the fix that deletes it unless the output carries it (#1174), and none
+ * where the document is `introspective`. The span to cut is read by
+ * `deletion`, so either delimiter and any gap around the `=` is deleted rather
+ * than declined (#594); where it stands is read the same way (#681).
  * @param {Array.<{file: string, content: string, xsl: Document}>} corpus -
  *  Parsed stylesheets
  * @param {Array.<string>} suppressions - Array of suppressed checks
@@ -201,23 +306,25 @@ const lintByNamespace = function(corpus, suppressions = []) {
       const elements = Array.from(xsl.getElementsByTagName('*'))
       const read = readOf(xsl, elements)
       const output = carried(elements)
-      for (const attribute of Array.from(xsl.documentElement.attributes)) {
-        const prefix = declared(attribute.name)
-        if (prefix && prefix !== 'xml' && !used(elements, read, prefix)) {
-          const where = standsAt(attribute, content)
-          const defect = {
-            name: CHECK,
-            severity: META.severity,
-            message: META.message,
-            file: file,
-            line: where.line,
-            pos: where.pos,
-          }
-          if (!output || attribute.value === XSLT) {
-            defect.fix = deletion(attribute, content)
-          }
-          defects.push(defect)
+      let unused = Array.from(xsl.documentElement.attributes)
+        .filter((attribute) => idle(elements, read, declared(attribute.name)))
+      if (unused.length > 0 && introspective(xsl, elements)) {
+        unused = []
+      }
+      for (const attribute of unused) {
+        const where = standsAt(attribute, content)
+        const defect = {
+          name: CHECK,
+          severity: META.severity,
+          message: META.message,
+          file: file,
+          line: where.line,
+          pos: where.pos,
         }
+        if (!output || attribute.value === XSLT) {
+          defect.fix = deletion(attribute, content)
+        }
+        defects.push(defect)
       }
     }
   }

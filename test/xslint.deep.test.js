@@ -169,6 +169,18 @@ const COVERED = [
 const CLEAN = 'test/resources/excluded/sheet.xsl'
 
 /**
+ * What a run under a configuration naming a public glob only a local variable
+ * answers to says of it, by what the run is handed: the project, which it
+ * walks and so names the glob, or one stylesheet in it, which says nothing of
+ * a glob (#1157, #1158).
+ * @type {Array.<Array>}
+ */
+const PUBLISHED = [
+  ['', true, 'the project walked'],
+  ['kept.xsl', false, 'one stylesheet named'],
+]
+
+/**
  * What an `exclude:` glob reached, and so which one a run has cause to name.
  * Either door meets one — the walk, which leaves a directory unopened and so
  * hands the filter nothing from it, or the filter, which drops a file — and
@@ -832,6 +844,36 @@ describe('xslint', function() {
           'an exclusion that met neither the walk nor the filter goes',
           'unnamed, or one that met either is named anyway, so a glob',
           'gone stale reads as a run honouring it (#951)',
+        ].join(' '),
+      )
+    })
+  })
+  PUBLISHED.forEach(([read, warned, what]) => {
+    it(`should judge a public glob nothing answers to over ${what}`, function() {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-'))
+      fs.copyFileSync(
+        'test/resources/presets/a-short-name-beside-dead-code.xsl',
+        path.join(dir, 'kept.xsl'),
+      )
+      fs.copyFileSync(
+        'test/resources/presets/hooks.xsl', path.join(dir, 'hooks.xsl'),
+      )
+      fs.copyFileSync(
+        'test/resources/presets/publicized.yml', path.join(dir, '.xslint.yml'),
+      )
+      assert.equal(
+        xslintStreams(
+          [path.join(dir, read), `--config=${path.join(dir, '.xslint.yml')}`],
+        ).stderr.includes(
+          [
+            `Public name 'forgotten' in configuration matched no template,`,
+            'function or global variable the run reads',
+          ].join(' '),
+        ),
+        warned,
+        [
+          `the run over ${what} named a public glob it had no cause to, or`,
+          'left one unnamed, so a mistyped glob exempts nothing without a word',
         ].join(' '),
       )
     })

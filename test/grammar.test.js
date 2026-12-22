@@ -174,7 +174,10 @@ const ACCEPTS = [
   {xpath: 'map{"aa":1}?*', kind: 'lookup'},
   {xpath: '[1, 2]?1', kind: 'lookup'},
   {xpath: '[[1]]?(1)', kind: 'lookup'},
+  {xpath: 'map{"aa":1}?()', kind: 'lookup'},
+  {xpath: '[[1]]?( (: none :) )', kind: 'lookup'},
   {xpath: '?name', kind: 'lookup'},
+  {xpath: '?()', kind: 'lookup'},
   {xpath: 'abs#1', kind: 'reference'},
   {xpath: 'function ($x) { $x + 1 }', kind: 'inline'},
   {xpath: 'function () { 1 }', kind: 'inline'},
@@ -198,6 +201,7 @@ const ACCEPTS = [
   {xpath: '$a => $f()', kind: 'arrow'},
   {xpath: '$a => (function ($x) { $x })()', kind: 'arrow'},
   {xpath: 'concat("a", ?)', kind: 'call'},
+  {xpath: 'doc-available(?stylesheets?3)', kind: 'call'},
   {xpath: '$a, $b', kind: 'sequence'},
   {xpath: '  @a  ', kind: 'step'},
   {xpath: '(: leading :) @a', kind: 'step'},
@@ -263,6 +267,13 @@ const REFUSES = [
   {name: 'a comparison chained onto one of another class',
     xpath: '$a is $b << $c', at: 9},
   {name: 'a lookup hanging off a step', xpath: 'a?b', at: 1},
+  {name: 'a lookup keyed by a prefixed name', xpath: '$m?a:b', at: 3},
+  {name: 'a unary lookup keyed by a prefixed name', xpath: '?a:b', at: 1},
+  {name: 'a lookup keyed by a braced name', xpath: '$m?Q{}a', at: 3},
+  {name: 'a unary lookup keyed by a braced name', xpath: '?Q{}a', at: 1},
+  {name: 'a lookup keyed by a prefixed call', xpath: '$m?my:f(1)', at: 3},
+  {name: 'a lookup keyed by a decimal', xpath: '$m?1.5', at: 3},
+  {name: 'a unary lookup keyed by a double', xpath: '?1e0', at: 1},
   {name: 'an argument list hanging off a step', xpath: '@a(1)', at: 2},
   {name: 'a cast to something no atomic type names',
     xpath: '1 cast as node()', at: 10},
@@ -512,11 +523,36 @@ const GATED = [
   {xpath: 'abs#1', floor: '3.0', below: '2.0'},
   {xpath: '?a', floor: '3.0', below: '2.0'},
   {xpath: '$m?a', floor: '3.0', below: '2.0'},
+  {xpath: '$m?()', floor: '3.0', below: '2.0'},
+  {xpath: 'count(?a)', floor: '3.0', below: '2.0'},
+  {xpath: 'concat(?, 1)', floor: '3.0', below: '2.0'},
   {xpath: 'function () { 1 }', floor: '3.0', below: '2.0'},
   {xpath: 'a/(b|c)', floor: '2.0', below: '1.0'},
   {xpath: 'a//(b|c)', floor: '2.0', below: '1.0'},
   {xpath: 'a/$v', floor: '2.0', below: '1.0'},
   {xpath: 'a/1', floor: '2.0', below: '1.0'},
+]
+
+/**
+ * Calls opening an argument with `?`, each with the kinds its arguments come
+ * out as. The mark alone is the placeholder 3.0 leaves an argument open with,
+ * and the mark against a key is a unary lookup, so only the token after it
+ * tells the two apart (#1444).
+ * @type {Array.<{xpath: string, kinds: Array.<string>}>}
+ */
+const ARGUED = [
+  {xpath: 'count(?a)', kinds: ['lookup']},
+  {xpath: 'count(?*)', kinds: ['lookup']},
+  {xpath: 'count(?3)', kinds: ['lookup']},
+  {xpath: 'count(?(1))', kinds: ['lookup']},
+  {xpath: 'count(?())', kinds: ['lookup']},
+  {xpath: 'doc-available(?stylesheets?3)', kinds: ['lookup']},
+  {xpath: 'concat(1, ?a)', kinds: ['literal', 'lookup']},
+  {xpath: 'concat(?a, ?)', kinds: ['lookup', 'placeholder']},
+  {xpath: 'concat(?a, ?, ?*)', kinds: ['lookup', 'placeholder', 'lookup']},
+  {xpath: 'concat(?, 1)', kinds: ['placeholder', 'literal']},
+  {xpath: 'count(?)', kinds: ['placeholder']},
+  {xpath: 'concat( ? , ?(: gap :))', kinds: ['placeholder', 'placeholder']},
 ]
 
 /**
@@ -601,6 +637,15 @@ describe('grammar', function() {
         [parsed(xpath, floor).fault === '', parsed(xpath, below).fault === ''],
         [true, false],
         `${xpath} is not gated at ${floor}`,
+      )
+    })
+  })
+  ARGUED.forEach(({xpath, kinds}) => {
+    it(`reads the arguments of ${JSON.stringify(xpath)}`, function() {
+      assert.deepEqual(
+        parsed(xpath, '3.0').tree?.children.map((child) => child.kind),
+        kinds,
+        `${xpath} does not tell a placeholder from a lookup`,
       )
     })
   })

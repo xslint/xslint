@@ -93,9 +93,9 @@ file for good. So set `preset: all` in `.xslint.yml`, then measure again and
 turn off what you reject before anything else.
 
 The preset also brings every fix `--fix` applies on its own, since those leave
-a stylesheet meaning what it meant. Run `--fix` again until a run fixes
-nothing, since one pass skips a fix that overlaps another, and commit the
-stylesheets alone, so a reviewer reads a mechanical diff and nothing more.
+a stylesheet meaning what it meant. Run `--fix` once, since it fixes again
+what its own fixes leave, and commit the stylesheets alone, so a reviewer
+reads a mechanical diff and nothing more.
 Then record what the fixes left and commit it with the preset:
 
 ```bash

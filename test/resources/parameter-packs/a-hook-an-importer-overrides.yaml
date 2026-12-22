@@ -1,0 +1,62 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: unused-function-template-parameter
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+inputs:
+  - |-
+    <?xml version="1.0" encoding="UTF-8"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:f="urn:f" version="3.0" exclude-result-prefixes="f">
+      <xsl:import href="file1.xsl"/>
+      <xsl:template name="hook">
+        <xsl:param name="label"/>
+        <hooked>
+          <xsl:value-of select="$label"/>
+        </hooked>
+      </xsl:template>
+      <xsl:template name="trace">
+        <xsl:param name="note"/>
+      </xsl:template>
+      <xsl:function name="f:decorate">
+        <xsl:param name="text"/>
+        <xsl:sequence select="concat('[', $text, ']')"/>
+      </xsl:function>
+      <xsl:function name="f:frame">
+        <xsl:param name="framed"/>
+        <xsl:sequence select="concat('(', $framed, ')')"/>
+      </xsl:function>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0" encoding="UTF-8"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:f="urn:f" version="3.0" exclude-result-prefixes="f">
+      <xsl:output method="xml"/>
+      <xsl:template match="/">
+        <out>
+          <xsl:call-template name="hook">
+            <xsl:with-param name="label" select="name(*)"/>
+          </xsl:call-template>
+          <xsl:call-template name="trace">
+            <xsl:with-param name="note" select="count(*)"/>
+          </xsl:call-template>
+          <xsl:value-of select="f:decorate(name(*)), f:frame(name(*))"/>
+        </out>
+      </xsl:template>
+      <xsl:template name="hook">
+        <xsl:param name="label"/>
+      </xsl:template>
+      <xsl:template name="trace">
+        <xsl:param name="note"/>
+        <xsl:message select="$note"/>
+      </xsl:template>
+      <xsl:function name="f:decorate">
+        <xsl:param name="text"/>
+        <xsl:sequence select="''"/>
+      </xsl:function>
+      <xsl:function name="f:frame">
+        <xsl:param name="text"/>
+        <xsl:sequence select="''"/>
+      </xsl:function>
+    </xsl:stylesheet>

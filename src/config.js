@@ -27,7 +27,7 @@ const SEVERITIES = ['off', 'warning', 'error']
  */
 const KEYS = [
   'rules', 'exclude', 'only', 'preset', 'max-warnings', 'log-level', 'quiet',
-  'baseline', 'entry',
+  'baseline', 'entry', 'public',
 ]
 
 /**
@@ -92,9 +92,8 @@ const mapping = function(value) {
  * holding the wrong type as a problem rather than dropping them silently, for
  * the caller to print or show where it will (#1128, #1172).
  * @param {object|null} raw - Parsed YAML, or null when there is no file
- * @return {{rules: object, options: object, exclude: Array, only: Array,
- *  entry: Array, preset: ?string, maxWarnings: ?number, logLevel: ?string,
- *  quiet: ?boolean, baseline: ?string, problems: Array}} - Configuration
+ * @return {object} - The rules, options, exclusions, choice, entry globs,
+ *  preset, limits, baseline, public globs as `exposed`, and problems
  */
 const normalized = function(raw) {
   const problems = Object.keys(raw || {})
@@ -167,6 +166,11 @@ const normalized = function(raw) {
     baseline: typed(
       raw, 'baseline', (val) => typeof val === 'string', 'a string', null,
       problems,
+    ),
+    exposed: typed(
+      raw, 'public',
+      (val) => Array.isArray(val) && val.every((it) => typeof it === 'string'),
+      'a list of strings', [], problems,
     ),
     problems: problems,
   }

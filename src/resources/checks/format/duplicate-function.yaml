@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+severity: error
+preset: recommended
+message: Two xsl:function elements share a name and arity at the same import precedence. Rename one, remove one, or move one to an importing module.
+included: This xsl:include pulls in a module holding an xsl:function, which another xsl:include also brings into this import precedence. Remove this xsl:include.
+summary: An xsl:function is declared twice at one import precedence, by another function of its name and arity or a repeated xsl:include. Remove the duplicate.

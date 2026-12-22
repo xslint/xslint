@@ -5,15 +5,16 @@
 
 /*
  * Which elements of a stylesheet are literal result elements, copying the
- * namespaces in scope into the output, and whether any does so unexcluded.
- * Both `leaking-result-namespace` and `redundant-namespace-declarations` ask
- * it, and a linter requires no other (#1174). `undefined-named-template`,
- * `undefined-template-parameter` and `undefined-variable` ask `documentary`
- * too, since no processor compiles a call inside top-level data, nor a
- * reference there that the static phase does not read (#208, #1306).
+ * namespaces in scope into the output, whether any does so unexcluded, and
+ * what finds a prefix qualifying a name in a text. `leaking-result-namespace`
+ * and `redundant-namespace-declarations` ask it, a linter requiring no other
+ * (#1174). `undefined-named-template`, `undefined-template-parameter`,
+ * `missing-template-parameter`, `undefined-key` and `undefined-variable` ask
+ * `documentary` too, since no processor compiles a call inside top-level data,
+ * nor a reference there that the static phase does not read (#208, #1306).
  */
 
-const {GAPS} = require('./tokens')
+const {GAPS, NAMED} = require('./tokens')
 const {XSLT, since, versionOf} = require('./xsl-version')
 
 /**
@@ -163,11 +164,29 @@ const carried = function(elements) {
   return elements.some((element) => literal(element) && !shut(element))
 }
 
+/**
+ * What finds a prefix qualifying a name in a text: the prefix and its colon,
+ * with no name character in front unless an axis ends there, so `tei:y` is no
+ * use of `i` while `child::tei:y` is one of `tei`, and no second colon behind,
+ * so an axis is no use of a prefix spelled like it (#999).
+ * @param {string} prefix - Prefix to look for
+ * @return {RegExp} - The pattern of its use
+ * @todo #1455:15min Let `namespace-linter.js` require this `qualifying` and
+ *  delete the copy it still holds, so both namespace checks read a prefix in a
+ *  text alike, once #1443, which reworks that linter, has merged.
+ */
+const qualifying = function(prefix) {
+  return new RegExp(
+    `(?:(?<!${NAMED.source})|(?<=::))${prefix.replaceAll('.', '\\.')}:(?!:)`, 'u',
+  )
+}
+
 module.exports = {
   carried,
   documentary,
   extensionsOf,
   instructed,
   literal,
+  qualifying,
   spelled,
 }

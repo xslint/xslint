@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: redundant-namespace-declarations
+# Every function of the EXSLT dynamic module compiles its string as XPath (#1443).
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:dyn="http://exslt.org/dynamic" xmlns:foo="urn:foo" version="1.0" extension-element-prefixes="dyn">
+    <xsl:output method="text"/>
+    <xsl:param name="expression"/>
+    <xsl:template match="/">
+      <xsl:value-of select="dyn:max(//item, $expression) * 2"/>
+    </xsl:template>
+  </xsl:stylesheet>

@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: redundant-namespace-declarations
+# Saxon 6.5 spells its namespace with another URI, and saxon:expression
+# compiles its string as saxon:evaluate does (#1443).
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:saxon="http://icl.com/saxon" xmlns:foo="urn:foo" version="1.0" extension-element-prefixes="saxon">
+    <xsl:output method="text"/>
+    <xsl:param name="expression"/>
+    <xsl:template match="/">
+      <xsl:value-of select="saxon:eval(saxon:expression($expression))"/>
+    </xsl:template>
+  </xsl:stylesheet>

@@ -319,10 +319,7 @@ const APPLIED = [
     after: 'overlapping-fixes.fixed.xsl',
   },
   {
-    name: [
-      'should unwrap only the outer of two nested double negations with',
-      '--fix',
-    ].join(' '),
+    name: 'should unwrap both of two nested double negations in one --fix run',
     flag: '--fix',
     before: 'nested-double-negation.xsl',
     after: 'nested-double-negation.fixed.xsl',
@@ -1062,49 +1059,82 @@ const DROPPED = [
     sheet: 'a-fix-across-a-line-wrap.xsl',
     check: 'unabbreviated-axis',
   },
+  {
+    name: 'cannot report the whitespace a wider fix removed with --fix',
+    flag: '--fix',
+    sheet: 'overlapping-fixes.xsl',
+    check: 'redundant-whitespace',
+  },
+  {
+    name: 'cannot report the whitespace a wider fix would remove with --fix-dry-run',
+    flag: '--fix-dry-run',
+    sheet: 'overlapping-fixes.xsl',
+    check: 'redundant-whitespace',
+  },
+  {
+    name: 'cannot report the whitespace a wider fix removed beside a directive',
+    flag: '--fix',
+    sheet: 'a-directive-beside-a-fix.xsl',
+    check: 'redundant-whitespace',
+  },
+  {
+    name: 'cannot report a nested double negation one --fix run unwrapped',
+    flag: '--fix',
+    sheet: 'nested-double-negation.xsl',
+    check: 'redundant-double-negation',
+  },
 ]
 
 /**
- * Cases where the stylesheet a fixing run leaves draws no error on the run
- * after it, since a version the fix declares holds every construct the
- * stylesheet uses (#1175).
- * @type {Array.<{name: string, flag: string, sheet: string}>}
+ * Cases where the stylesheet a fixing run leaves draws exactly the errors a
+ * row names on the run after it. A version the fix declares holds every
+ * construct the stylesheet uses, and where 1.0 cannot, the fix declines and
+ * the missing version stays the one error (#1175, #1315).
+ * @type {Array.<{name: string, flag: string, sheet: string,
+ *  errors: Array.<string>}>}
  */
 const SETTLED = [
   {
     name: 'cannot leave a declared version refusing a plain stylesheet',
     flag: '--fix-suggestions',
     sheet: 'missing-version-in-stylesheet.xsl',
+    errors: [],
   },
   {
     name: 'cannot leave a declared version refusing an xsl:function',
     flag: '--fix-suggestions',
     sheet: 'missing-version-over-a-function.xsl',
+    errors: ['missing-version-in-stylesheet'],
   },
   {
     name: 'cannot leave a declared version refusing an xsl:sequence',
     flag: '--fix-suggestions',
     sheet: 'missing-version-over-a-sequence.xsl',
+    errors: ['missing-version-in-stylesheet'],
   },
   {
     name: 'cannot leave a declared version refusing an expression',
     flag: '--fix-suggestions',
     sheet: 'missing-version-over-a-conditional.xsl',
+    errors: ['missing-version-in-stylesheet'],
   },
   {
     name: 'cannot leave a declared version refusing what an inner 2.0 holds',
     flag: '--fix-suggestions',
     sheet: 'missing-version-over-a-nested-version.xsl',
+    errors: [],
   },
   {
     name: 'cannot leave a declared version refusing an extension',
     flag: '--fix-suggestions',
     sheet: 'missing-version-over-an-extension.xsl',
+    errors: [],
   },
   {
     name: 'cannot leave a declared version refusing a parameter it imports',
     flag: '--fix-suggestions',
     sheet: 'missing-version-over-an-imports-param.xsl',
+    errors: ['missing-version-in-stylesheet'],
   },
 ]
 
@@ -1155,14 +1185,14 @@ const SEEDED = new Map(ROWS.map((row, index) => {
 }))
 
 /**
- * What each run printed, from the single one that fixed everything it held,
- * keyed by its arguments.
- * @type {Map.<string, string>}
+ * What each run printed on stdout and stderr, from the single one that fixed
+ * everything it held, keyed by its arguments.
+ * @type {Map.<string, {stdout: string, stderr: string}>}
  */
 const REPORTED = new Map(
   [...YARDS].map(
     ([key, yard]) => [
-      key, xslintStreams(JSON.parse(key).concat(['--preset', 'all', yard])).stdout,
+      key, xslintStreams(JSON.parse(key).concat(['--preset', 'all', yard])),
     ],
   ),
 )
@@ -1221,7 +1251,8 @@ describe('fixer', function() {
   DROPPED.forEach((row) => {
     it(row.name, function() {
       assert.ok(
-        !about(REPORTED.get(argued(row)), SEEDED.get(row)).includes(row.check),
+        !about(REPORTED.get(argued(row)).stdout, SEEDED.get(row))
+          .includes(row.check),
       )
     })
   })
@@ -1234,7 +1265,7 @@ describe('fixer', function() {
         }], {preset: 'all'})
           .filter((defect) => defect.severity === 'error')
           .map((defect) => defect.name),
-        [],
+        row.errors,
       )
     })
   })
@@ -1281,18 +1312,20 @@ describe('fixer', function() {
         .includes('fixable with --fix-suggestions'),
     )
   })
-  it('should announce a fix skipped for overlapping another', function() {
+  it('cannot warn of an overlap a later pass fixes', function() {
     const file = scratch(fixture('overlapping-fixes.xsl'))
     assert.ok(
-      xslintStreams(['--fix', '--preset', 'all', file]).stderr
+      !xslintStreams(['--fix', '--preset', 'all', file]).stderr
         .includes('overlaps another fix'),
     )
   })
-  it('cannot drop a skipped overlapping defect from the report', function() {
-    const file = scratch(fixture('overlapping-fixes.xsl'))
-    assert.ok(
-      xslintStreams(['--fix', '--preset', 'all', file]).stdout
-        .includes('redundant-whitespace'),
+  it('cannot repeat a warning of the lint on every pass', function() {
+    assert.equal(
+      REPORTED.get(argued({flag: '--fix'})).stderr
+        .split('\n')
+        .filter((line) => line.includes('no-rule-but-in-this-fixture'))
+        .length,
+      1,
     )
   })
   it(

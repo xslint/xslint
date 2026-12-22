@@ -1,0 +1,42 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: unused-function
+found:
+  amount: 4
+  positions: [ [ 0, 12, 3 ], [ 0, 15, 3 ], [ 0, 24, 3 ], [ 0, 30, 3 ] ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:package xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:f="urn:f" xmlns:g="urn:g" xmlns:h="urn:h" xmlns:t="urn:f" name="urn:lib" package-version="1.0" version="3.0">
+      <xsl:expose component="*" names="*" visibility="private"/>
+      <xsl:expose component="function" names="f:*" visibility="public"/>
+      <xsl:expose component="function" names="t:shut#0 f:hidden#0" visibility="private"/>
+      <xsl:expose component="*" names="*:open" visibility="final"/>
+      <xsl:expose component="function" names="*:late" visibility="public"/>
+      <xsl:expose component="function" names="g:*" visibility="private"/>
+      <xsl:function name="f:wide">
+        <xsl:sequence select="1"/>
+      </xsl:function>
+      <xsl:function name="f:shut">
+        <xsl:sequence select="2"/>
+      </xsl:function>
+      <xsl:function name="f:hidden" visibility="public">
+        <xsl:sequence select="3"/>
+      </xsl:function>
+      <xsl:function name="h:open">
+        <xsl:sequence select="4"/>
+      </xsl:function>
+      <xsl:function name="g:kept" visibility="public">
+        <xsl:sequence select="5"/>
+      </xsl:function>
+      <xsl:function name="g:late">
+        <xsl:sequence select="6"/>
+      </xsl:function>
+      <xsl:function name="Q{urn:g}bare" visibility="final">
+        <xsl:sequence select="7"/>
+      </xsl:function>
+      <xsl:function name="g:other">
+        <xsl:sequence select="8"/>
+      </xsl:function>
+    </xsl:package>
