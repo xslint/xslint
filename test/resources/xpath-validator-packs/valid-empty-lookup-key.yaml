@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: invalid-xpath-expression
+# XPath 3.1 keys a lookup with a parenthesized expression whose expression is
+# optional, so "?()" parses and selects nothing. It stands after a map, as a
+# unary lookup, buried in a call, three times in one expression, and with a gap
+# or a comment inside. The last line puts it beside the other keys.
+found:
+  amount: 0
+  positions: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+    <xsl:template match="/">
+      <xsl:sequence select="count(map {'a': 1}?())"/>
+      <xsl:sequence select="(map {'a': 1}) ! count(?())"/>
+      <xsl:sequence select="count(([1]?(), [2]?( ), [3]?((: none :))))"/>
+      <xsl:sequence select="map {'a': 1}?(), [1]?(1), [1]?1, [1]?*, map {'a': 1}?a"/>
+    </xsl:template>
+  </xsl:stylesheet>
