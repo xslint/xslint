@@ -127,6 +127,21 @@ const qualifies = function(tokens, prefix, pattern) {
 }
 
 /**
+ * A value with the expression of one record of it blanked to spaces, so what
+ * stays is the text the author spelled around its braces.
+ * @param {string} value - The value, or what earlier blanking left of it
+ * @param {{start: number, expression: string}} found - A record of the value
+ * @return {string} - The value with that expression blanked
+ */
+const blanked = function(value, found) {
+  return [
+    value.slice(0, found.start),
+    ' '.repeat(found.expression.length),
+    value.slice(found.start + found.expression.length),
+  ].join('')
+}
+
+/**
  * What a document says outside its elements' names and prefix lists, read
  * once for every prefix it declares: the tokens of each expression it carries,
  * and each attribute value with those expressions blanked out of it — a
@@ -146,14 +161,8 @@ const readOf = function(xsl, elements) {
     texts: elements.flatMap((element) => Array.from(element.attributes))
       .filter((attribute) =>
         !declared(attribute.name) && attribute.name !== 'xmlns')
-      .map((attribute) => (records.get(attribute) ?? []).reduce(
-        (value, found) => [
-          value.slice(0, found.start),
-          ' '.repeat(found.expression.length),
-          value.slice(found.start + found.expression.length),
-        ].join(''),
-        attribute.value,
-      )),
+      .map((attribute) =>
+        (records.get(attribute) ?? []).reduce(blanked, attribute.value)),
   }
 }
 
@@ -267,11 +276,80 @@ const inspecting = function(found) {
 }
 
 /**
+ * The standard functions whose value names no prefix whatever they are
+ * given: a local name, an identifier, or an integer.
+ * @type {Array.<string>}
+ */
+const PLAIN = [
+  'local-name', 'generate-id', 'count', 'position', 'last', 'string-length',
+]
+
+/**
+ * The kinds of node making a number, a date, a time or a duration, none of
+ * which opens with a prefix.
+ * @type {Array.<string>}
+ */
+const ARITHMETIC = ['sum', 'product', 'unary']
+
+/**
+ * Whether a node's value names no prefix: a number, a string with no colon,
+ * what `ARITHMETIC` makes, a call of `PLAIN`, or a conditional each branch of
+ * which, or a bracket or path the last part of which, is one too.
+ * @param {{node: Node, expression: string, pattern: boolean}} found - Record
+ * @param {object} node - A node of its tree
+ * @return {boolean} - True when the value names no prefix
+ */
+const plain = function(found, node) {
+  const outcomes = {
+    conditional: node.children.slice(1),
+    parenthesized: node.children.slice(-1),
+    path: node.children.slice(-1),
+  }[node.kind] ?? []
+  return (node.kind === 'literal' &&
+      !(stringOf(found, node) ?? '').includes(':')) ||
+    ARITHMETIC.includes(node.kind) ||
+    PLAIN.some((local) => calls(found, node, local)) ||
+    (outcomes.length > 0 &&
+      outcomes.every((outcome) => plain(found, outcome)))
+}
+
+/**
+ * The two spellings of the attribute giving `xsl:element` or `xsl:attribute`
+ * the namespace of the name it computes.
+ * @type {Array.<string>}
+ */
+const NAMESPACES = ['namespace', '_namespace']
+
+/**
+ * Whether a record builds the prefix of a name that an `xsl:element` or
+ * `xsl:attribute` with no `namespace` resolves against the namespaces in
+ * scope: it stands before the first colon the name spells, or, the name
+ * spelling none, its value may name a prefix. A colon spelled before every
+ * expression fixes the prefix, which the text scan already reads.
+ * @param {{node: Node, start: number, expression: string}} found - Record
+ * @param {Array.<object>} records - Every record of the document
+ * @return {boolean} - True when the record decides a prefix at run time
+ */
+const naming = function(found, records) {
+  const owner = found.node.ownerElement
+  let named = false
+  if (found.node.nodeName === 'name' && owner.namespaceURI === XSLT &&
+    ['element', 'attribute'].includes(owner.localName) &&
+    !NAMESPACES.some((name) => owner.hasAttribute(name))) {
+    const colon = records.filter((other) => other.node === found.node)
+      .reduce(blanked, found.node.value).indexOf(':')
+    named = found.start < colon ||
+      (colon < 0 && !plain(found, parseOf(found).tree))
+  }
+  return named
+}
+
+/**
  * Whether the document reads at run time the namespaces it declares, so one
  * nothing spells may still resolve a name: an `xsl:evaluate` with no
  * `namespace-context`, which only a 3.0 processor runs whatever the version,
- * a record `evaluating` holds for, or a `reflexive` call beside a record
- * `inspecting` namespace nodes. A record that does not parse reads nothing.
+ * a record `evaluating` or `naming` holds for, or a `reflexive` call beside
+ * one `inspecting` namespace nodes. A record that does not parse reads nothing.
  * @param {Document} xsl - The document to read
  * @param {Array.<Element>} elements - Every element of the document
  * @return {boolean} - True when the namespaces in scope are read
@@ -282,6 +360,7 @@ const introspective = function(xsl, elements) {
       element.localName === 'evaluate' &&
       !CONTEXTS.some((name) => element.hasAttribute(name))) ||
     records.some(evaluating) ||
+    records.some((found) => naming(found, expressionsOf(xsl))) ||
     (records.some((found) => gathered(found, ['call'])
       .some((node) => reflexive(found, node))) && records.some(inspecting))
 }

@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: redundant-namespace-declarations
+# None of these names can hold a colon, a string without one, a number, a local
+# name or an identifier, so the unused foo is reported (#1463).
+found:
+  amount: 1
+  positions: [ [ 2, 66 ] ]
+  fixes: [ "" ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:foo="urn:foo" version="3.0">
+    <xsl:param name="level" select="1"/>
+    <xsl:template match="/">
+      <xsl:element name="{if (*) then 'div' else ('span')}">
+        <xsl:attribute name="{*/local-name()}">1</xsl:attribute>
+      </xsl:element>
+      <xsl:element name="h{$level + 2}-{-$level * 3}"/>
+      <xsl:element name="item{count(*)}-{generate-id()}-{1}"/>
+    </xsl:template>
+  </xsl:stylesheet>

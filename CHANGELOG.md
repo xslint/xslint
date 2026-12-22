@@ -10,6 +10,15 @@ publication date only; detailed notes begin with the Unreleased section.
 ## Unreleased
 
 - Stop `redundant-namespace-declarations` from reporting, and
+  `--fix-suggestions` from deleting, a declaration in a stylesheet whose
+  `xsl:element` or `xsl:attribute` computes its name with no `namespace`
+  attribute. The processor resolves the prefix of that name against the
+  namespaces in scope, so the run failed with XTDE0830 or XTDE0860 once the
+  declaration was gone. A name that cannot hold a prefix keeps the check on:
+  one whose expressions yield a string without a colon, a number,
+  `local-name()`, `generate-id()` or a count, or one spelling its prefix
+  before every expression (#1463).
+- Stop `redundant-namespace-declarations` from reporting, and
   `--fix-suggestions` from deleting, a declaration in a stylesheet that reads
   its namespaces at run time. That is one naming a function that evaluates a
   string as XPath: a function of EXSLT's dynamic module, `saxon:evaluate`,

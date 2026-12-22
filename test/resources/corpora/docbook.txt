@@ -2135,7 +2135,6 @@ xsl/fo/synop.xsl:962:3 unused-variable
 xsl/fo/synop.xsl:963:3 unused-variable
 xsl/fo/table.xsl:2:1 missing-id-in-stylesheet
 xsl/fo/table.xsl:2:1 too-many-templates
-xsl/fo/table.xsl:6:17 redundant-namespace-declarations
 xsl/fo/table.xsl:133:7 text-outside-xsl-text suggestion "<xsl:text>before</xsl:text>"
 xsl/fo/table.xsl:251:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 xsl/fo/table.xsl:288:1 oversized-template
@@ -3504,7 +3503,6 @@ xsl/tools/xsl/build/xsl-pi-link.xsl:5:3 broken-href
 xsl/tools/xsl/build/xsl-pi-link.xsl:18:5 setting-value-of-variable-incorrectly
 xsl/tools/xsl/build/xsl2jref.xsl:2:1 missing-id-in-stylesheet
 xsl/tools/xsl/build/xsl2jref.xsl:2:1 too-many-templates
-xsl/tools/xsl/build/xsl2jref.xsl:6:17 redundant-namespace-declarations
 xsl/tools/xsl/build/xsl2jref.xsl:10:1 broken-href
 xsl/tools/xsl/build/xsl2jref.xsl:20:5 text-outside-xsl-text suggestion "<xsl:text>left</xsl:text>"
 xsl/tools/xsl/build/xsl2jref.xsl:21:5 text-outside-xsl-text suggestion "<xsl:text>right</xsl:text>"
