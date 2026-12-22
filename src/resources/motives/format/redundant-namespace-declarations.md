@@ -19,10 +19,10 @@ Correct:
 </xsl:stylesheet>
 ```
 
-A prefix is used where it qualifies a name in an element, an attribute, an
-expression or a value template, or where a prefix list or `xsl:namespace-alias`
-names it. A stylesheet running `xsl:evaluate` without `namespace-context` or
-an EXSLT, Saxon or Xalan evaluate, or reading its namespace nodes through
-`document('')`, may use any prefix, so none is reported. Where a literal
-result element copies the namespace, unexcluded by `#all` from XSLT 2.0 on,
-removing it changes the output.
+A prefix is used by a name it qualifies, a prefix list, or
+`xsl:namespace-alias`. None is reported where a stylesheet may use any prefix
+at run time: through `xsl:evaluate` without `namespace-context`, an EXSLT,
+Saxon or Xalan evaluate, `document('')` reading its namespace nodes, or an
+`xsl:element` or `xsl:attribute` name computed with no `namespace` that may
+hold a prefix. Where a literal result element copies the namespace,
+unexcluded by `#all` from XSLT 2.0 on, removing it changes the output.

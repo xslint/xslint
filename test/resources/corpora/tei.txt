@@ -1166,31 +1166,6 @@ docx/from/paragraphs.xsl:322:4 setting-value-of-variable-incorrectly
 docx/from/pass0.xsl:2:1 missing-id-in-stylesheet
 docx/from/pass2.xsl:2:1 missing-id-in-stylesheet
 docx/from/pass2.xsl:2:1 too-many-templates
-docx/from/pass2.xsl:2:17 redundant-namespace-declarations suggestion ""
-docx/from/pass2.xsl:2:69 redundant-namespace-declarations suggestion ""
-docx/from/pass2.xsl:2:162 redundant-namespace-declarations suggestion ""
-docx/from/pass2.xsl:2:247 redundant-namespace-declarations suggestion ""
-docx/from/pass2.xsl:2:311 redundant-namespace-declarations suggestion ""
-docx/from/pass2.xsl:2:394 redundant-namespace-declarations suggestion ""
-docx/from/pass2.xsl:2:438 redundant-namespace-declarations suggestion ""
-docx/from/pass2.xsl:2:480 redundant-namespace-declarations suggestion ""
-docx/from/pass2.xsl:2:526 redundant-namespace-declarations suggestion ""
-docx/from/pass2.xsl:2:568 redundant-namespace-declarations suggestion ""
-docx/from/pass2.xsl:2:606 redundant-namespace-declarations suggestion ""
-docx/from/pass2.xsl:2:675 redundant-namespace-declarations suggestion ""
-docx/from/pass2.xsl:2:722 redundant-namespace-declarations suggestion ""
-docx/from/pass2.xsl:2:790 redundant-namespace-declarations suggestion ""
-docx/from/pass2.xsl:2:835 redundant-namespace-declarations suggestion ""
-docx/from/pass2.xsl:2:885 redundant-namespace-declarations suggestion ""
-docx/from/pass2.xsl:2:954 redundant-namespace-declarations suggestion ""
-docx/from/pass2.xsl:2:1032 redundant-namespace-declarations suggestion ""
-docx/from/pass2.xsl:2:1105 redundant-namespace-declarations suggestion ""
-docx/from/pass2.xsl:2:1205 redundant-namespace-declarations suggestion ""
-docx/from/pass2.xsl:2:1257 redundant-namespace-declarations suggestion ""
-docx/from/pass2.xsl:2:1297 redundant-namespace-declarations suggestion ""
-docx/from/pass2.xsl:2:1368 redundant-namespace-declarations suggestion ""
-docx/from/pass2.xsl:2:1489 redundant-namespace-declarations suggestion ""
-docx/from/pass2.xsl:2:1554 redundant-namespace-declarations suggestion ""
 docx/from/pass2.xsl:62:2 use-choose-without-otherwise
 docx/from/pass2.xsl:65:35 redundant-whitespace fix " "
 docx/from/pass2.xsl:128:34 string-length-compared-to-zero suggestion "string(.) = ''"
@@ -1279,30 +1254,6 @@ docx/from/tables.xsl:615:86 redundant-whitespace fix " "
 docx/from/tables.xsl:625:86 redundant-whitespace fix " "
 docx/from/textruns.xsl:2:1 missing-id-in-stylesheet
 docx/from/textruns.xsl:2:1 too-many-templates
-docx/from/textruns.xsl:2:17 redundant-namespace-declarations suggestion ""
-docx/from/textruns.xsl:3:3 redundant-namespace-declarations suggestion ""
-docx/from/textruns.xsl:5:17 redundant-namespace-declarations suggestion ""
-docx/from/textruns.xsl:6:17 redundant-namespace-declarations suggestion ""
-docx/from/textruns.xsl:7:17 redundant-namespace-declarations suggestion ""
-docx/from/textruns.xsl:8:17 redundant-namespace-declarations suggestion ""
-docx/from/textruns.xsl:9:17 redundant-namespace-declarations suggestion ""
-docx/from/textruns.xsl:10:17 redundant-namespace-declarations suggestion ""
-docx/from/textruns.xsl:11:17 redundant-namespace-declarations suggestion ""
-docx/from/textruns.xsl:12:17 redundant-namespace-declarations suggestion ""
-docx/from/textruns.xsl:13:17 redundant-namespace-declarations suggestion ""
-docx/from/textruns.xsl:14:17 redundant-namespace-declarations suggestion ""
-docx/from/textruns.xsl:15:17 redundant-namespace-declarations suggestion ""
-docx/from/textruns.xsl:16:17 redundant-namespace-declarations suggestion ""
-docx/from/textruns.xsl:17:17 redundant-namespace-declarations suggestion ""
-docx/from/textruns.xsl:18:17 redundant-namespace-declarations suggestion ""
-docx/from/textruns.xsl:19:17 redundant-namespace-declarations suggestion ""
-docx/from/textruns.xsl:20:17 redundant-namespace-declarations suggestion ""
-docx/from/textruns.xsl:22:17 redundant-namespace-declarations suggestion ""
-docx/from/textruns.xsl:23:17 redundant-namespace-declarations suggestion ""
-docx/from/textruns.xsl:24:17 redundant-namespace-declarations suggestion ""
-docx/from/textruns.xsl:25:17 redundant-namespace-declarations suggestion ""
-docx/from/textruns.xsl:27:17 redundant-namespace-declarations suggestion ""
-docx/from/textruns.xsl:28:17 redundant-namespace-declarations suggestion ""
 docx/from/textruns.xsl:104:6 setting-value-of-variable-incorrectly
 docx/from/textruns.xsl:196:39 redundant-whitespace fix " "
 docx/from/textruns.xsl:197:48 redundant-whitespace fix " "
@@ -2841,13 +2792,6 @@ html/html2tei.xsl:73:11 not-creating-attribute-correctly
 html/html2tei.xsl:363:5 text-outside-xsl-text suggestion "<xsl:text>=\"</xsl:text>"
 html/html_core.xsl:2:1 missing-id-in-stylesheet
 html/html_core.xsl:2:1 too-many-templates
-html/html_core.xsl:2:33 redundant-namespace-declarations suggestion ""
-html/html_core.xsl:4:5 redundant-namespace-declarations suggestion ""
-html/html_core.xsl:5:5 redundant-namespace-declarations suggestion ""
-html/html_core.xsl:6:5 redundant-namespace-declarations suggestion ""
-html/html_core.xsl:8:5 redundant-namespace-declarations suggestion ""
-html/html_core.xsl:9:5 redundant-namespace-declarations suggestion ""
-html/html_core.xsl:13:5 redundant-namespace-declarations suggestion ""
 html/html_core.xsl:358:5 use-choose-without-otherwise
 html/html_core.xsl:380:23 redundant-whitespace fix " "
 html/html_core.xsl:398:72 redundant-whitespace fix " "
@@ -3425,9 +3369,6 @@ nlm/nlm_3_to_nlm_2.3.xsl:99:5 not-creating-element-correctly
 nlm/nlm_3_to_nlm_2.3.xsl:112:7 blank-nested-if
 nlm/tei_to_nlm.xsl:2:1 missing-id-in-stylesheet
 nlm/tei_to_nlm.xsl:2:1 too-many-templates
-nlm/tei_to_nlm.xsl:3:50 redundant-namespace-declarations suggestion ""
-nlm/tei_to_nlm.xsl:3:205 redundant-namespace-declarations suggestion ""
-nlm/tei_to_nlm.xsl:3:295 redundant-namespace-declarations suggestion ""
 nlm/tei_to_nlm.xsl:99:7 not-creating-element-correctly
 nlm/tei_to_nlm.xsl:103:9 not-creating-element-correctly
 nlm/tei_to_nlm.xsl:138:9 not-creating-element-correctly
@@ -4898,9 +4839,6 @@ profiles/iso/html/web.xsl:325:3 unused-named-template
 profiles/iso/html/web.xsl:327:5 unused-function-template-parameter
 profiles/iso/iso2changes.xsl:2:1 missing-id-in-stylesheet
 profiles/iso/iso2changes.xsl:2:1 too-many-templates
-profiles/iso/iso2changes.xsl:3:3 redundant-namespace-declarations
-profiles/iso/iso2changes.xsl:4:3 redundant-namespace-declarations
-profiles/iso/iso2changes.xsl:5:3 redundant-namespace-declarations
 profiles/iso/iso2changes.xsl:10:17 leaking-result-namespace suggestion "tei cals tbx h"
 profiles/iso/iso2changes.xsl:62:7 unused-variable
 profiles/iso/iso2changes.xsl:66:32 unimported-function-call
@@ -5250,22 +5188,6 @@ profiles/iso/validate.xsl:158:6 unused-function-template-parameter
 profiles/iso/validate.xsl:159:6 unused-function-template-parameter
 profiles/jsi/docx/from.xsl:2:1 missing-id-in-stylesheet
 profiles/jsi/docx/from.xsl:2:1 too-many-templates
-profiles/jsi/docx/from.xsl:6:17 redundant-namespace-declarations suggestion ""
-profiles/jsi/docx/from.xsl:7:17 redundant-namespace-declarations suggestion ""
-profiles/jsi/docx/from.xsl:8:17 redundant-namespace-declarations suggestion ""
-profiles/jsi/docx/from.xsl:9:17 redundant-namespace-declarations suggestion ""
-profiles/jsi/docx/from.xsl:10:17 redundant-namespace-declarations suggestion ""
-profiles/jsi/docx/from.xsl:11:17 redundant-namespace-declarations suggestion ""
-profiles/jsi/docx/from.xsl:12:17 redundant-namespace-declarations suggestion ""
-profiles/jsi/docx/from.xsl:13:17 redundant-namespace-declarations suggestion ""
-profiles/jsi/docx/from.xsl:15:17 redundant-namespace-declarations suggestion ""
-profiles/jsi/docx/from.xsl:16:17 redundant-namespace-declarations suggestion ""
-profiles/jsi/docx/from.xsl:17:17 redundant-namespace-declarations suggestion ""
-profiles/jsi/docx/from.xsl:19:17 redundant-namespace-declarations suggestion ""
-profiles/jsi/docx/from.xsl:20:17 redundant-namespace-declarations suggestion ""
-profiles/jsi/docx/from.xsl:21:17 redundant-namespace-declarations suggestion ""
-profiles/jsi/docx/from.xsl:22:17 redundant-namespace-declarations suggestion ""
-profiles/jsi/docx/from.xsl:23:17 redundant-namespace-declarations suggestion ""
 profiles/jsi/docx/from.xsl:307:8 use-choose-without-otherwise
 profiles/jsi/docx/from.xsl:308:3 text-outside-xsl-text suggestion "<xsl:text>_left</xsl:text>"
 profiles/jsi/docx/from.xsl:308:27 redundant-whitespace fix " "
@@ -5372,7 +5294,6 @@ profiles/jtei/odt/to.xsl:4:3 redundant-namespace-declarations suggestion ""
 profiles/jtei/openedition/to.xsl:2:1 missing-id-in-stylesheet
 profiles/jtei/openedition/to.xsl:2:1 not-using-output
 profiles/jtei/openedition/to.xsl:2:1 too-many-templates
-profiles/jtei/openedition/to.xsl:8:3 redundant-namespace-declarations suggestion ""
 profiles/jtei/openedition/to.xsl:73:37 redundant-whitespace fix " "
 profiles/jtei/openedition/to.xsl:83:31 use-double-slash
 profiles/jtei/openedition/to.xsl:283:9 text-outside-xsl-text suggestion "<xsl:text>author</xsl:text>"
@@ -5408,8 +5329,6 @@ profiles/jtei/openedition/to.xsl:1140:7 text-outside-xsl-text suggestion "<xsl:t
 profiles/jtei/openedition/to.xsl:1141:7 text-outside-xsl-text suggestion "<xsl:text>italic</xsl:text>"
 profiles/jtei/pdf/to.xsl:3:1 missing-id-in-stylesheet
 profiles/jtei/pdf/to.xsl:3:1 too-many-templates
-profiles/jtei/pdf/to.xsl:3:31 redundant-namespace-declarations suggestion ""
-profiles/jtei/pdf/to.xsl:5:3 redundant-namespace-declarations suggestion ""
 profiles/jtei/pdf/to.xsl:171:3 unused-function
 profiles/jtei/pdf/to.xsl:365:9 text-outside-xsl-text suggestion "<xsl:text>15</xsl:text>"
 profiles/jtei/pdf/to.xsl:366:9 text-outside-xsl-text suggestion "<xsl:text>12</xsl:text>"

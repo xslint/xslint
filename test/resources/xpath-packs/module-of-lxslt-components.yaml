@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: stylesheet-has-no-templates
+found:
+  amount: 0
+  positions: [  ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:lxslt="http://xml.apache.org/xslt" xmlns:chem="urn:chemists" version="1.0" id="style1" extension-element-prefixes="chem">
+    <lxslt:component prefix="chem" functions="mass">
+      <lxslt:script lang="javascript">function mass(atom) { return 2; }</lxslt:script>
+    </lxslt:component>
+  </xsl:stylesheet>
