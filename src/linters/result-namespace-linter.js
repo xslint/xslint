@@ -193,9 +193,9 @@ const written = function(records, elements) {
 }
 
 /**
- * What a document says in its attributes, read once for every prefix it
- * declares: the tokens of each expression, and each value with its
- * expressions blanked out, a QName-valued `mode` or `as` among them.
+ * What a document says, read once for every prefix it declares: the tokens of
+ * each expression, a text value template's among them, and each attribute
+ * value with its expressions blanked out, a QName-valued `mode` among them.
  * @param {Document} xsl - The document to read
  * @param {Map.<Node, Array.<object>>} records - The records of each node
  * @param {Array.<Element>} elements - Every element of the document
