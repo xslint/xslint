@@ -6,15 +6,16 @@
 /*
  * Which elements of a stylesheet are literal result elements, copying the
  * namespaces in scope into the output, whether any does so unexcluded, and
- * what finds a prefix qualifying a name in a text. `leaking-result-namespace`
- * and `redundant-namespace-declarations` ask it, a linter requiring no other
- * (#1174). `undefined-named-template`, `undefined-template-parameter`,
+ * where a prefix qualifies a name in what a document says. Both namespace
+ * checks ask it, a linter requiring no other (#1174, #1455).
+ * `undefined-named-template`, `undefined-template-parameter`,
  * `missing-template-parameter`, `undefined-key` and `undefined-variable` ask
  * `documentary` too, since no processor compiles a call inside top-level data,
  * nor a reference there that the static phase does not read (#208, #1306).
  */
 
-const {GAPS, NAMED} = require('./tokens')
+const {GAPS, NAMED, TOKENS} = require('./tokens')
+const {parseOf} = require('./syntax')
 const {XSLT, since, versionOf} = require('./xsl-version')
 
 /**
@@ -171,9 +172,6 @@ const carried = function(elements) {
  * so an axis is no use of a prefix spelled like it (#999).
  * @param {string} prefix - Prefix to look for
  * @return {RegExp} - The pattern of its use
- * @todo #1455:15min Let `namespace-linter.js` require this `qualifying` and
- *  delete the copy it still holds, so both namespace checks read a prefix in a
- *  text alike, once #1443, which reworks that linter, has merged.
  */
 const qualifying = function(prefix) {
   return new RegExp(
@@ -181,12 +179,101 @@ const qualifying = function(prefix) {
   )
 }
 
+/**
+ * The kinds a qualified name is lexed as, a prefixed function standing
+ * before its bracket being one of its own.
+ * @type {Array.<string>}
+ */
+const NAMES = [TOKENS.NAME, TOKENS.USER_FUNCTION]
+
+/**
+ * The kinds holding a literal, whose text names a prefix as surely as a step
+ * does in `function-available('ext:name')`, and is read as text for it.
+ * @type {Array.<string>}
+ */
+const LITERALS = [TOKENS.STRING, TOKENS.UNCLOSED]
+
+/**
+ * Whether a token stream qualifies a name with a prefix: a name spelled with
+ * it, a wildcard it opens (`tei:*`, lexed as three tokens), or a literal
+ * holding it. The lexer decides where a name begins, so `tei:p` is no use of
+ * `i` and `last()-tei:x` is one of `tei` (#1041, #1462).
+ * @param {Array.<{type: string, value: string}>} tokens - Lexed expression
+ * @param {string} prefix - Prefix to look for
+ * @param {RegExp} pattern - The pattern of its use in a text
+ * @return {boolean} - True when the prefix is used
+ */
+const qualifies = function(tokens, prefix, pattern) {
+  return tokens.some((token, index) =>
+    (NAMES.includes(token.type) && token.value.startsWith(`${prefix}:`)) ||
+    (token.type === TOKENS.NAME && token.value === prefix &&
+      tokens[index + 1]?.type === TOKENS.COLON &&
+      tokens[index + 2]?.type === TOKENS.MULTI) ||
+    (LITERALS.includes(token.type) && pattern.test(token.value)),
+  )
+}
+
+/**
+ * Each node of a document mapped to the expression records it carries.
+ * @param {Array.<object>} founds - The records `expressionsOf` yields
+ * @return {Map.<Node, Array.<object>>} - The records of each node
+ */
+const recordsOf = function(founds) {
+  const records = new Map()
+  for (const found of founds) {
+    records.set(found.node, (records.get(found.node) ?? []).concat([found]))
+  }
+  return records
+}
+
+/**
+ * The value of a node with the expressions it carries blanked out, leaving
+ * the text around them: the `tei:` of `mode="tei:toc"`, none of `{tei:p}`.
+ * @param {Node} node - An attribute, a text node or a CDATA section
+ * @param {Map.<Node, Array.<object>>} records - The records of each node
+ * @return {string} - Its value with no expression left in it
+ */
+const blanked = function(node, records) {
+  return (records.get(node) ?? []).reduce(
+    (value, found) => [
+      value.slice(0, found.start),
+      ' '.repeat(found.expression.length),
+      value.slice(found.start + found.expression.length),
+    ].join(''),
+    node.nodeValue,
+  )
+}
+
+/**
+ * What a document says outside its elements' names, read once for every
+ * prefix it declares: the tokens of each expression, a text value template's
+ * among them, and each attribute value but a namespace declaration with its
+ * expressions blanked out, a QName-valued `mode` among them (#1041).
+ * @param {Array.<object>} founds - The records `expressionsOf` yields
+ * @param {Array.<Element>} elements - Every element of the document
+ * @return {{streams: Array.<Array>, texts: Array.<string>}} - What to scan
+ */
+const readOf = function(founds, elements) {
+  const records = recordsOf(founds)
+  return {
+    streams: founds.map((found) => parseOf(found).tokens),
+    texts: elements.flatMap((element) => Array.from(element.attributes))
+      .filter((attribute) => attribute.name !== 'xmlns' &&
+        !attribute.name.startsWith('xmlns:'))
+      .map((attribute) => blanked(attribute, records)),
+  }
+}
+
 module.exports = {
+  blanked,
   carried,
   documentary,
   extensionsOf,
   instructed,
   literal,
+  qualifies,
   qualifying,
+  readOf,
+  recordsOf,
   spelled,
 }

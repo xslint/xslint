@@ -7,10 +7,12 @@ const {expressionsOf, whole} = require('../attributes')
 const {called} = require('../calls')
 const {metaOf, suppressed} = require('../checks')
 const {deletion, standsAt} = require('../fixes')
-const {carried, spelled} = require('../literals')
+const {
+  blanked, carried, qualifies, qualifying, readOf, recordsOf, spelled,
+} = require('../literals')
 const {logger} = require('../logger')
 const {calls, gathered, isValid, parseOf, stringOf} = require('../syntax')
-const {NAMED, TOKENS} = require('../tokens')
+const {TOKENS} = require('../tokens')
 const {XSLT} = require('../xsl-version')
 
 /**
@@ -76,95 +78,6 @@ const listed = function(element) {
     names = ALIASES
   }
   return names.flatMap((name) => spelled(element, name))
-}
-
-/**
- * What finds a prefix qualifying a name in a text: the prefix and its colon,
- * with no name character in front unless an axis ends there, so `tei:y` is no
- * use of `i` while `child::tei:y` is one of `tei`, and no second colon behind,
- * so an axis is no use of a prefix spelled like it (#999).
- * @param {string} prefix - Prefix to look for
- * @return {RegExp} - The pattern of its use
- */
-const qualifying = function(prefix) {
-  return new RegExp(
-    `(?:(?<!${NAMED.source})|(?<=::))${prefix.replaceAll('.', '\\.')}:(?!:)`, 'u',
-  )
-}
-
-/**
- * The kinds a qualified name is lexed as, a prefixed function standing
- * before its bracket being one of its own.
- * @type {Array.<string>}
- */
-const NAMES = [TOKENS.NAME, TOKENS.USER_FUNCTION]
-
-/**
- * The kinds holding a literal, whose text names a prefix as surely as a step
- * does in `function-available('ext:name')`, and is read as text for it.
- * @type {Array.<string>}
- */
-const LITERALS = [TOKENS.STRING, TOKENS.UNCLOSED]
-
-/**
- * Whether a token stream qualifies a name with a prefix: a name spelled with
- * it, a wildcard it opens (`tei:*`, lexed as three tokens), or a literal
- * holding it. The lexer decides where a name begins, so `last()-tei:x` uses
- * `tei` where a scan of the text reads the `-` as part of a name (#1041).
- * @param {Array.<{type: string, value: string}>} tokens - Lexed expression
- * @param {string} prefix - Prefix to look for
- * @param {RegExp} pattern - The pattern of its use in a text
- * @return {boolean} - True when the prefix is used
- */
-const qualifies = function(tokens, prefix, pattern) {
-  return tokens.some((token, index) =>
-    (NAMES.includes(token.type) && token.value.startsWith(`${prefix}:`)) ||
-    (token.type === TOKENS.NAME && token.value === prefix &&
-      tokens[index + 1]?.type === TOKENS.COLON &&
-      tokens[index + 2]?.type === TOKENS.MULTI) ||
-    (LITERALS.includes(token.type) && pattern.test(token.value)),
-  )
-}
-
-/**
- * A value with the expression of one record of it blanked to spaces, so what
- * stays is the text the author spelled around its braces.
- * @param {string} value - The value, or what earlier blanking left of it
- * @param {{start: number, expression: string}} found - A record of the value
- * @return {string} - The value with that expression blanked
- */
-const blanked = function(value, found) {
-  return [
-    value.slice(0, found.start),
-    ' '.repeat(found.expression.length),
-    value.slice(found.start + found.expression.length),
-  ].join('')
-}
-
-/**
- * What a document says outside its elements' names and prefix lists, read
- * once for every prefix it declares: the tokens of each expression it carries,
- * and each attribute value with those expressions blanked out of it — a
- * QName-valued `mode` or `as`, the text around a template's braces — which is
- * scanned as text, as every value was until #1041.
- * @param {Document} xsl - The document to read
- * @param {Array.<Element>} elements - Every element of the document
- * @return {{streams: Array.<Array>, texts: Array.<string>}} - What to scan
- */
-const readOf = function(xsl, elements) {
-  const records = new Map()
-  for (const found of expressionsOf(xsl)) {
-    records.set(found.node, (records.get(found.node) ?? []).concat([found]))
-  }
-  return {
-    streams: expressionsOf(xsl).map((found) => parseOf(found).tokens),
-    texts: elements.flatMap((element) => Array.from(element.attributes))
-      .filter((attribute) =>
-        !declared(attribute.name) && attribute.name !== 'xmlns')
-      .map((attribute) => (records.get(attribute) ?? []).reduce(
-        (value, found) => blanked(value, found), attribute.value,
-      )),
-  }
 }
 
 /**
@@ -335,7 +248,7 @@ const LABELS = ['name', '_name']
  * spelling none, its value may name a prefix. A colon spelled before every
  * expression fixes the prefix, which the text scan already reads.
  * @param {{node: Node, start: number, expression: string}} found - Record
- * @param {Array.<object>} records - Every record of the document
+ * @param {Map.<Node, Array.<object>>} records - The records of each node
  * @return {boolean} - True when the record decides a prefix at run time
  */
 const naming = function(found, records) {
@@ -344,9 +257,7 @@ const naming = function(found, records) {
   if (LABELS.includes(found.node.nodeName) && owner.namespaceURI === XSLT &&
     ['element', 'attribute'].includes(owner.localName) &&
     !NAMESPACES.some((name) => owner.hasAttribute(name))) {
-    const colon = records.filter((other) => other.node === found.node)
-      .reduce((value, other) => blanked(value, other), found.node.value)
-      .indexOf(':')
+    const colon = blanked(found.node, records).indexOf(':')
     named = found.start < colon ||
       (colon < 0 && !plain(found, parseOf(found).tree))
   }
@@ -365,11 +276,12 @@ const naming = function(found, records) {
  */
 const introspective = function(xsl, elements) {
   const records = expressionsOf(xsl).filter(isValid)
+  const index = recordsOf(expressionsOf(xsl))
   return elements.some((element) => element.namespaceURI === XSLT &&
       element.localName === 'evaluate' &&
       !CONTEXTS.some((name) => element.hasAttribute(name))) ||
     records.some(evaluating) ||
-    records.some((found) => naming(found, expressionsOf(xsl))) ||
+    records.some((found) => naming(found, index)) ||
     (records.some((found) => gathered(found, ['call'])
       .some((node) => reflexive(found, node))) && records.some(inspecting))
 }
@@ -392,7 +304,7 @@ const lintByNamespace = function(corpus, suppressions = []) {
   if (!suppressed(CHECK, suppressions)) {
     for (const {file, content, xsl} of corpus) {
       const elements = Array.from(xsl.getElementsByTagName('*'))
-      const read = readOf(xsl, elements)
+      const read = readOf(expressionsOf(xsl), elements)
       const output = carried(elements)
       let unused = Array.from(xsl.documentElement.attributes)
         .filter((attribute) => idle(elements, read, declared(attribute.name)))
