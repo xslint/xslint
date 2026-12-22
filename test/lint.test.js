@@ -476,7 +476,35 @@ const WALKED = [
   [['own/kept.xsl'], false, 'one stylesheet named'],
 ]
 
+/**
+ * What a run reports over stylesheets holding XSLT inside top-level data, which
+ * no processor compiles: the fixtures, the options, the checks reported, and
+ * what the data holds. Code there draws nothing, and a declaration or an import
+ * there answers no reference (#1316).
+ * @type {Array.<Array>}
+ */
+const DATED = [
+  [['top-level-data/example.xsl'], {preset: 'all'}, [], 'code'],
+  [
+    ['top-level-data/declared.xsl'], {only: ['undefined-variable']},
+    ['undefined-variable'], 'a parameter',
+  ],
+  [
+    ['top-level-data/imported.xsl', 'top-level-data/library.xsl'],
+    {only: ['undefined-variable']}, ['undefined-variable'], 'an import',
+  ],
+]
+
 describe('lint (programmatic API)', function() {
+  DATED.forEach(([fixtures, options, expected, what]) => {
+    it(`reports as no processor would ${what} inside top-level data`, function() {
+      assert.deepEqual(
+        lint(fixtures.map(source), options).map((defect) => defect.name),
+        expected,
+        `cannot read ${what} inside top-level data as code a processor compiles`,
+      )
+    })
+  })
   PRESETED.forEach(([options, expected, what]) => {
     it(`reports what ${what} runs`, function() {
       assert.deepEqual(

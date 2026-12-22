@@ -8,10 +8,8 @@
  * namespaces in scope into the output, whether any does so unexcluded, and
  * what finds a prefix qualifying a name in a text. `leaking-result-namespace`
  * and `redundant-namespace-declarations` ask it, a linter requiring no other
- * (#1174). `undefined-named-template`, `undefined-template-parameter`,
- * `missing-template-parameter`, `undefined-key` and `undefined-variable` ask
- * `documentary` too, since no processor compiles a call inside top-level data,
- * nor a reference there that the static phase does not read (#208, #1306).
+ * (#1174). The XSL validator asks `documentary` too, to hollow top-level
+ * data to what a processor reads of it before any check runs (#1316).
  */
 
 const {GAPS, NAMED} = require('./tokens')

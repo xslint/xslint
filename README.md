@@ -288,7 +288,9 @@ gives the commands for each step, and for moving to the `all` preset.
 
 Validators first make sure every stylesheet is well-formed and every XPath
 expression parses, then linters run over what passed, one file at a time or
-across every stylesheet you lint together. The [check catalog][checks] lists
+across every stylesheet you lint together. They read a stylesheet as a
+processor compiles it, so XSLT inside top-level data, such as an `xd:doc`
+example, draws no report. The [check catalog][checks] lists
 every check with its motive and examples, and the
 [guide to how xslint checks][stages] describes the stages.
 

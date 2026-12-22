@@ -17,7 +17,6 @@
 const {expressionsOf} = require('../attributes')
 const {answering, called} = require('../calls')
 const {importsOf} = require('../import-graph')
-const {documentary} = require('../literals')
 const {doubtful, surely, wholeOf} = require('../roots')
 const {isValid, offsetOf, parseOf} = require('../syntax')
 const {holding, named} = require('../tree')
@@ -104,9 +103,9 @@ const treesOf = function(corpus, imports, declared) {
 
 /**
  * The calls of one expression to a function the corpus declares and some tree
- * compiling the module lacks. An expression in top-level data, under a
- * `use-when` a processor may honour, or below 2.0, where an unknown function
- * fails only once a call to it is evaluated, is left alone.
+ * compiling the module lacks. An expression under a `use-when` a processor
+ * may honour, or below 2.0, where an unknown function fails only once a call
+ * to it is evaluated, is left alone.
  * @param {{node: Node, expression: string, pattern: boolean, version: string}}
  *  found - Record
  * @param {Set.<string>} every - What the corpus declares
@@ -117,7 +116,7 @@ const unreached = function(found, every, known) {
   const element = holding(found.node)
   let missed = []
   if (found.expression.includes(':') && since(found.version, MODERN) &&
-    isValid(found) && !documentary(element) && !doubtful(element)) {
+    isValid(found) && !doubtful(element)) {
     missed = called(found, parseOf(found))
       .filter(({key}) => every.has(key) && known.some((tree) => !tree.has(key)))
       .map(({node}) => ({found, at: offsetOf(found, node)}))

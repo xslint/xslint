@@ -22,6 +22,11 @@ Validators:
   simplified stylesheet has — on a literal result element; the ones the processor
   cannot parse are reported.
 
+Linters read each stylesheet as a processor compiles it. An element a literal
+`use-when` excludes is gone, and so is what a top-level data element holds,
+such as the XSLT an `xd:doc` example shows, but for the `use-when`, `version`
+and shadow attributes a processor reads there before it compiles anything.
+
 Linters:
 
 - **Per-file** checks evaluate one stylesheet at a time (most checks).

@@ -4,9 +4,12 @@
  */
 
 const {validate} = require('../src/validators/xsl-validator')
+const {GAP} = require('../src/tokens')
 const {kinds} = require('../src/resources/checks.json')
 const {XMLSerializer} = require('@xmldom/xmldom')
 const assert = require('assert')
+const fs = require('fs')
+const path = require('path')
 
 /**
  * Sources whose content is well-formed enough to stay in the corpus.
@@ -425,7 +428,91 @@ const GRAFTED = [
   },
 ]
 
+/**
+ * Top-level elements as the corpus holds them, each a fixture, the place of
+ * the element among the root's, and what it keeps: of data, what the static
+ * phase reads and the names binding a prefix, and of an extension declaration
+ * a 1.0 processor compiles, everything (#1316).
+ * @type {Array.<{name: string, fixture: string, index: number, kept: string}>}
+ */
+const HOLLOWED = [
+  {
+    name: 'should drop the XSLT code a top-level data element holds',
+    fixture: 'hollowed.xsl',
+    index: 0,
+    kept: '<doc:code/>',
+  },
+  {
+    name: 'should drop the text and the attributes no processor reads on data',
+    fixture: 'hollowed.xsl',
+    index: 1,
+    kept: '<doc:text/>',
+  },
+  {
+    name: 'should keep what the static phase reads on a data element',
+    fixture: 'hollowed.xsl',
+    index: 2,
+    kept: [
+      '<doc:static xsl:use-when="$draft" xsl:version="3.0">',
+      '<p xsl:use-when="$debug"/></doc:static>',
+    ].join(''),
+  },
+  {
+    name: 'should keep an XSLT element of data for its static reads alone',
+    fixture: 'hollowed.xsl',
+    index: 3,
+    kept: [
+      '<doc:held><xsl:value-of version="two"/>',
+      '<xsl:value-of _use-when="$trace" _select="{$field}"/></doc:held>',
+    ].join(''),
+  },
+  {
+    name: 'should keep the name of a foreign attribute, which binds its prefix',
+    fixture: 'hollowed.xsl',
+    index: 4,
+    kept: '<doc:link xlink:href=""/>',
+  },
+  {
+    name: 'should keep an extension declaration a 1.0 processor compiles',
+    fixture: 'extension.xsl',
+    index: 0,
+    kept: [
+      '<func:function name="my:double"><xsl:param name="number"/>',
+      '<func:result select="$number * 2"/></func:function>',
+    ].join(''),
+  },
+]
+
+/**
+ * A top-level element of a fixture under `test/resources/top-level-data` as
+ * the corpus holds it, written without the namespace declarations a serializer
+ * adds and the whitespace between its tags.
+ * @param {string} fixture - The fixture file
+ * @param {number} index - The place of the element among the root's
+ * @return {string} - What of it the corpus keeps
+ */
+const keptOf = function(fixture, index) {
+  const [{xsl}] = validate([{
+    file: fixture,
+    content: fs.readFileSync(
+      path.resolve(__dirname, 'resources', 'top-level-data', fixture), 'utf-8',
+    ),
+  }]).corpus
+  return new XMLSerializer().serializeToString(
+    Array.from(xsl.documentElement.childNodes)
+      .filter((child) => child.nodeType === child.ELEMENT_NODE)[index],
+  ).replaceAll(/ xmlns:[\w-]+="[^"]*"/gu, '').replaceAll(new RegExp(`>${GAP}+<`, 'gu'), '><')
+}
+
 describe('xsl-validator', function() {
+  HOLLOWED.forEach(({name, fixture, index, kept}) => {
+    it(name, function() {
+      assert.equal(
+        keptOf(fixture, index), kept,
+        'a top-level element does not keep what a processor reads of it',
+      )
+    })
+  })
   KEPT.forEach(({name, file, content}) => {
     it(name, function() {
       assert.equal(validate([{file, content}]).corpus[0].file, file)
