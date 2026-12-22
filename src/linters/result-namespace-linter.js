@@ -6,9 +6,10 @@
 const {expressionsOf} = require('../attributes')
 const {metaOf, suppressed} = require('../checks')
 const {standsAt, substitution} = require('../fixes')
-const {extensionsOf, literal, qualifying} = require('../literals')
-const {GAPS} = require('../tokens')
+const {extensionsOf, literal, qualifies, qualifying} = require('../literals')
 const {logger} = require('../logger')
+const {parseOf} = require('../syntax')
+const {GAPS} = require('../tokens')
 
 /**
  * Name of the check this linter owns.
@@ -143,56 +144,91 @@ const named = function(prefix) {
 }
 
 /**
- * What the result spells beyond the names `outputs` reads: the values of each
- * voiced literal result element's own attributes and the text each voiced
- * element holds, with the expressions they carry blanked out. So
- * `type="tei:para"` writes its prefix into the output, `{xs:string(.)}` not.
+ * Each node of a document mapped to the expression records it carries.
  * @param {Document} xsl - The document to read
- * @param {Array.<Element>} elements - Every element of the document
- * @return {Array.<string>} - The texts the result receives
+ * @return {Map.<Node, Array.<object>>} - The records of each node
  */
-const written = function(xsl, elements) {
+const recordsOf = function(xsl) {
   const records = new Map()
   for (const found of expressionsOf(xsl)) {
     records.set(found.node, (records.get(found.node) ?? []).concat([found]))
   }
-  return elements.filter((element) => voiced(element)).flatMap((element) =>
-    Array.from(element.attributes).filter((attribute) => literal(element) &&
-      attribute.namespaceURI !== XSLT && !attribute.name.startsWith('xmlns'))
-      .concat(Array.from(element.childNodes)
-        .filter((node) => TEXTS.includes(node.nodeType))),
-  ).map((node) => (records.get(node) ?? []).reduce(
+  return records
+}
+
+/**
+ * The value of a node with the expressions it carries blanked out, leaving
+ * the text around them: the `tei:` of `mode="tei:toc"`, none of `{tei:p}`.
+ * @param {Node} node - An attribute, a text node or a CDATA section
+ * @param {Map.<Node, Array.<object>>} records - The records of each node
+ * @return {string} - Its value with no expression left in it
+ */
+const blanked = function(node, records) {
+  return (records.get(node) ?? []).reduce(
     (value, found) => [
       value.slice(0, found.start),
       ' '.repeat(found.expression.length),
       value.slice(found.start + found.expression.length),
     ].join(''),
     node.nodeValue,
-  ))
+  )
+}
+
+/**
+ * What the result spells beyond the names `outputs` reads: the values of each
+ * voiced literal result element's own attributes and the text each voiced
+ * element holds, with the expressions they carry blanked out. So
+ * `type="tei:para"` writes its prefix into the output, `{xs:string(.)}` not.
+ * @param {Map.<Node, Array.<object>>} records - The records of each node
+ * @param {Array.<Element>} elements - Every element of the document
+ * @return {Array.<string>} - The texts the result receives
+ */
+const written = function(records, elements) {
+  return elements.filter((element) => voiced(element)).flatMap((element) =>
+    Array.from(element.attributes).filter((attribute) => literal(element) &&
+      attribute.namespaceURI !== XSLT && !attribute.name.startsWith('xmlns'))
+      .concat(Array.from(element.childNodes)
+        .filter((node) => TEXTS.includes(node.nodeType))),
+  ).map((node) => blanked(node, records))
+}
+
+/**
+ * What a document says in its attributes, read once for every prefix it
+ * declares: the tokens of each expression, and each value with its
+ * expressions blanked out, a QName-valued `mode` or `as` among them.
+ * @param {Document} xsl - The document to read
+ * @param {Map.<Node, Array.<object>>} records - The records of each node
+ * @param {Array.<Element>} elements - Every element of the document
+ * @return {{streams: Array.<Array>, texts: Array.<string>}} - What to scan
+ */
+const readOf = function(xsl, records, elements) {
+  return {
+    streams: expressionsOf(xsl).map((found) => parseOf(found).tokens),
+    texts: elements.flatMap((element) => Array.from(element.attributes))
+      .filter((attribute) => !attribute.name.startsWith('xmlns'))
+      .map((attribute) => blanked(attribute, records)),
+  }
 }
 
 /**
  * Whether a prefix is used anywhere in the document — by an element name, an
- * attribute name, or a qualified name inside an attribute value — so that a
- * prefix used nowhere is left to the redundant-declaration check, not flagged
- * here.
+ * attribute name, a qualified name inside an expression or a literal it
+ * holds, or the text of a value no expression covers — so that a prefix used
+ * nowhere, `i` beside `tei:p` among them, is left to the redundant-declaration
+ * check, not flagged here (#1462).
  * @param {Array.<Element>} elements - Every element of the document
+ * @param {{streams: Array.<Array>, texts: Array.<string>}} read - What the
+ *  document says, as {@link readOf} reads it
  * @param {string} prefix - Prefix to look for
  * @return {boolean} - True when the prefix is used
  */
-const used = function(elements, prefix) {
-  const qualifier = `${prefix}:`
-  return elements.some(
-    (element) =>
-      element.nodeName.startsWith(qualifier) ||
-      Array.from(element.attributes).some(
-        (attribute) =>
-          !attribute.name.startsWith('xmlns') &&
-          attribute.name !== 'xmlns' &&
-          (attribute.name.startsWith(qualifier) ||
-            attribute.value.includes(qualifier)),
-      ),
-  )
+const used = function(elements, read, prefix) {
+  const pattern = qualifying(prefix)
+  return elements.some((element) => element.prefix === prefix ||
+    Array.from(element.attributes).some((attribute) =>
+      attribute.prefix === prefix)) ||
+    read.texts.some((text) => pattern.test(text)) ||
+    read.streams.some((tokens) => qualifies(tokens, prefix, pattern))
 }
 
 /**
@@ -299,19 +335,19 @@ const lintByResultNamespace = function(corpus, suppressions = []) {
       const leaks = !excluded.has('#all') &&
         !textual(elements) &&
         elements.some((element) => literal(element))
-      let output = new Set()
-      let texts = []
       let leaking = []
       if (leaks) {
-        output = outputs(elements)
-        texts = written(xsl, elements)
+        const output = outputs(elements)
+        const records = recordsOf(xsl)
+        const texts = written(records, elements)
+        const read = readOf(xsl, records, elements)
         leaking = Array.from(root.attributes).filter((attribute) => {
           const prefix = declared(attribute.name)
           return prefix && prefix !== 'xml' && attribute.value !== XSLT &&
             !excluded.has(prefix) && !extension.has(prefix) &&
             !output.has(prefix) &&
             !texts.some((text) => named(prefix).test(text)) &&
-            used(elements, prefix)
+            used(elements, read, prefix)
         })
       }
       for (const attribute of leaking) {

@@ -6,15 +6,16 @@
 /*
  * Which elements of a stylesheet are literal result elements, copying the
  * namespaces in scope into the output, whether any does so unexcluded, and
- * what finds a prefix qualifying a name in a text. `leaking-result-namespace`
- * and `redundant-namespace-declarations` ask it, a linter requiring no other
- * (#1174). `undefined-named-template`, `undefined-template-parameter`,
- * `missing-template-parameter`, `undefined-key` and `undefined-variable` ask
- * `documentary` too, since no processor compiles a call inside top-level data,
- * nor a reference there that the static phase does not read (#208, #1306).
+ * what finds a prefix qualifying a name in a text or an expression's tokens.
+ * `leaking-result-namespace` and `redundant-namespace-declarations` ask it, a
+ * linter requiring no other (#1174). `undefined-named-template`,
+ * `undefined-template-parameter`, `missing-template-parameter`,
+ * `undefined-key` and `undefined-variable` ask `documentary` too, since no
+ * processor compiles a call inside top-level data, nor a reference there that
+ * the static phase does not read (#208, #1306).
  */
 
-const {GAPS, NAMED} = require('./tokens')
+const {GAPS, NAMED, TOKENS} = require('./tokens')
 const {XSLT, since, versionOf} = require('./xsl-version')
 
 /**
@@ -172,12 +173,46 @@ const carried = function(elements) {
  * @param {string} prefix - Prefix to look for
  * @return {RegExp} - The pattern of its use
  * @todo #1455:15min Let `namespace-linter.js` require this `qualifying` and
- *  delete the copy it still holds, so both namespace checks read a prefix in a
- *  text alike, once #1443, which reworks that linter, has merged.
+ *  `qualifies`, and delete the copies it still holds, so both namespace checks
+ *  read a prefix in a text and in an expression alike.
  */
 const qualifying = function(prefix) {
   return new RegExp(
     `(?:(?<!${NAMED.source})|(?<=::))${prefix.replaceAll('.', '\\.')}:(?!:)`, 'u',
+  )
+}
+
+/**
+ * The kinds a qualified name is lexed as, a prefixed function standing
+ * before its bracket being one of its own.
+ * @type {Array.<string>}
+ */
+const NAMES = [TOKENS.NAME, TOKENS.USER_FUNCTION]
+
+/**
+ * The kinds holding a literal, whose text names a prefix as surely as a step
+ * does in `function-available('ext:name')`, and is read as text for it.
+ * @type {Array.<string>}
+ */
+const LITERALS = [TOKENS.STRING, TOKENS.UNCLOSED]
+
+/**
+ * Whether a token stream qualifies a name with a prefix: a name spelled with
+ * it, a wildcard it opens (`tei:*`, lexed as three tokens), or a literal
+ * holding it. The lexer decides where a name begins, so `tei:p` is no use of
+ * `i` and `last()-tei:x` is one of `tei` (#1041, #1462).
+ * @param {Array.<{type: string, value: string}>} tokens - Lexed expression
+ * @param {string} prefix - Prefix to look for
+ * @param {RegExp} pattern - The pattern of its use in a text
+ * @return {boolean} - True when the prefix is used
+ */
+const qualifies = function(tokens, prefix, pattern) {
+  return tokens.some((token, index) =>
+    (NAMES.includes(token.type) && token.value.startsWith(`${prefix}:`)) ||
+    (token.type === TOKENS.NAME && token.value === prefix &&
+      tokens[index + 1]?.type === TOKENS.COLON &&
+      tokens[index + 2]?.type === TOKENS.MULTI) ||
+    (LITERALS.includes(token.type) && pattern.test(token.value)),
   )
 }
 
@@ -187,6 +222,7 @@ module.exports = {
   extensionsOf,
   instructed,
   literal,
+  qualifies,
   qualifying,
   spelled,
 }
