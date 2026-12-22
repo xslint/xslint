@@ -8,7 +8,7 @@ found:
 input: |-
   <?xml version="1.0"?>
   <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:saxon="http://icl.com/saxon" version="1.0" id="style1">
-    <saxon:handler match="atom">
+    <saxon:handler match="atom" handler="com.example.AtomHandler">
       <xsl:value-of select="@name"/>
     </saxon:handler>
   </xsl:stylesheet>

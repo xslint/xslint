@@ -8,8 +8,8 @@ customisation hook another stylesheet imports, say so in a comment.
 Any top-level XSLT element counts as a declaration, so a module holding only
 an `xsl:output`, an `xsl:import`, or a key is left alone. So does a vendor's
 extension declaration: EXSLT `func:function` or `func:script`, `msxsl:script`,
-Xalan's `component`, or Saxon's `function`, `handler`, `preview`, `import-query`,
-`item-type`, or `type-alias`.
+Xalan's `component`, or Saxon's `function`, `script`, `handler`, `preview`,
+`import-query`, `item-type`, or `type-alias`.
 
 Incorrect:
 
