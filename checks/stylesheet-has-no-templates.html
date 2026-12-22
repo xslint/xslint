@@ -106,7 +106,7 @@
   <a class="back" href="../index.html">← all checks</a>
   <div class="meta">
     <span class="severity-warning">warning</span>
-    <code class="xpath">(/xsl:stylesheet | /xsl:transform | /xsl:package)[not(xsl:*)]</code>
+    <code class="xpath">(/xsl:stylesheet | /xsl:transform | /xsl:package)[not(xsl:* or Q{http://exslt.org/functions}function or Q{http://exslt.org/functions}script or Q{urn:schemas-microsoft-com:xslt}script or Q{http://xml.apache.org/xalan}component or Q{http://xml.apache.org/xslt}component or Q{http://saxon.sf.net/}collation or Q{http://saxon.sf.net/}import-query or Q{http://saxon.sf.net/}script or Q{http://saxon.sf.net/}item-type or Q{http://saxon.sf.net/}type-alias or Q{http://icl.com/saxon}function or Q{http://icl.com/saxon}script or Q{http://icl.com/saxon}handler or Q{http://icl.com/saxon}preview)]</code>
   </div>
   <div class="check-content">
 <h1>Stylesheet has no templates</h1>
@@ -115,16 +115,21 @@ transformation: it produces no output and exports nothing to an importer.
 Usually it is a file somebody started and never wrote. Fill it, or, if it is a
 customisation hook another stylesheet imports, say so in a comment.</p>
 <p>Any top-level XSLT element counts as a declaration, so a module holding only
-an <code>xsl:output</code>, an <code>xsl:import</code>, or a key is left alone.</p>
+an <code>xsl:output</code>, an <code>xsl:import</code>, or a key is left alone. So does a vendor&#39;s
+extension declaration: EXSLT <code>func:function</code> or <code>func:script</code>, <code>msxsl:script</code>,
+Xalan&#39;s <code>component</code>, or Saxon&#39;s <code>function</code>, <code>script</code>, <code>collation</code>, <code>handler</code>,
+<code>preview</code>, <code>import-query</code>, <code>item-type</code>, or <code>type-alias</code>.</p>
 <p>Incorrect:</p>
 <pre><code class="language-xsl">&lt;xsl:stylesheet version=&quot;1.0&quot; xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot;/&gt;
 </code></pre>
 <p>Correct:</p>
-<pre><code class="language-xsl">&lt;xsl:stylesheet version=&quot;1.0&quot; xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot;&gt;
-  &lt;xsl:output method=&quot;html&quot;/&gt;
-  &lt;xsl:template match=&quot;/&quot;&gt;
-    &lt;p&gt;&lt;xsl:value-of select=&quot;.&quot;/&gt;&lt;/p&gt;
-  &lt;/xsl:template&gt;
+<pre><code class="language-xsl">&lt;xsl:stylesheet version=&quot;1.0&quot; xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot;
+  xmlns:func=&quot;http://exslt.org/functions&quot; xmlns:my=&quot;urn:example:my&quot;
+  extension-element-prefixes=&quot;func&quot;&gt;
+  &lt;func:function name=&quot;my:double&quot;&gt;
+    &lt;xsl:param name=&quot;number&quot;/&gt;
+    &lt;func:result select=&quot;$number * 2&quot;/&gt;
+  &lt;/func:function&gt;
 &lt;/xsl:stylesheet&gt;
 </code></pre>
 
