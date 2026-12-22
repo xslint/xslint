@@ -5,6 +5,7 @@
 
 const {validate} = require('../src/validators/xsl-validator')
 const {GAP} = require('../src/tokens')
+const {yaml} = require('../src/helpers')
 const {kinds} = require('../src/resources/checks.json')
 const {XMLSerializer} = require('@xmldom/xmldom')
 const assert = require('assert')
@@ -435,53 +436,9 @@ const GRAFTED = [
  * a 1.0 processor compiles, everything (#1316).
  * @type {Array.<{name: string, fixture: string, index: number, kept: string}>}
  */
-const HOLLOWED = [
-  {
-    name: 'should drop the XSLT code a top-level data element holds',
-    fixture: 'hollowed.xsl',
-    index: 0,
-    kept: '<doc:code/>',
-  },
-  {
-    name: 'should drop the text and the attributes no processor reads on data',
-    fixture: 'hollowed.xsl',
-    index: 1,
-    kept: '<doc:text/>',
-  },
-  {
-    name: 'should keep what the static phase reads on a data element',
-    fixture: 'hollowed.xsl',
-    index: 2,
-    kept: [
-      '<doc:static xsl:use-when="$draft" xsl:version="3.0">',
-      '<p xsl:use-when="$debug"/></doc:static>',
-    ].join(''),
-  },
-  {
-    name: 'should keep an XSLT element of data for its static reads alone',
-    fixture: 'hollowed.xsl',
-    index: 3,
-    kept: [
-      '<doc:held><xsl:value-of version="two"/>',
-      '<xsl:value-of _use-when="$trace" _select="{$field}"/></doc:held>',
-    ].join(''),
-  },
-  {
-    name: 'should keep the name of a foreign attribute, which binds its prefix',
-    fixture: 'hollowed.xsl',
-    index: 4,
-    kept: '<doc:link xlink:href=""/>',
-  },
-  {
-    name: 'should keep an extension declaration a 1.0 processor compiles',
-    fixture: 'extension.xsl',
-    index: 0,
-    kept: [
-      '<func:function name="my:double"><xsl:param name="number"/>',
-      '<func:result select="$number * 2"/></func:function>',
-    ].join(''),
-  },
-]
+const HOLLOWED = yaml.parsedFromFile(
+  path.resolve(__dirname, 'resources', 'top-level-data', 'hollowed.yaml'),
+)
 
 /**
  * A top-level element of a fixture under `test/resources/top-level-data` as
