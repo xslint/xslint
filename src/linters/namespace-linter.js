@@ -161,8 +161,9 @@ const readOf = function(xsl, elements) {
     texts: elements.flatMap((element) => Array.from(element.attributes))
       .filter((attribute) =>
         !declared(attribute.name) && attribute.name !== 'xmlns')
-      .map((attribute) =>
-        (records.get(attribute) ?? []).reduce(blanked, attribute.value)),
+      .map((attribute) => (records.get(attribute) ?? []).reduce(
+        (value, found) => blanked(value, found), attribute.value,
+      )),
   }
 }
 
@@ -344,7 +345,8 @@ const naming = function(found, records) {
     ['element', 'attribute'].includes(owner.localName) &&
     !NAMESPACES.some((name) => owner.hasAttribute(name))) {
     const colon = records.filter((other) => other.node === found.node)
-      .reduce(blanked, found.node.value).indexOf(':')
+      .reduce((value, other) => blanked(value, other), found.node.value)
+      .indexOf(':')
     named = found.start < colon ||
       (colon < 0 && !plain(found, parseOf(found).tree))
   }
