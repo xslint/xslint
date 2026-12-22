@@ -8,8 +8,11 @@
  * namespaces in scope into the output, whether any does so unexcluded, and
  * what finds a prefix qualifying a name in a text. `leaking-result-namespace`
  * and `redundant-namespace-declarations` ask it, a linter requiring no other
- * (#1174). The XSL validator asks `documentary` too, to hollow top-level
- * data to what a processor reads of it before any check runs (#1316).
+ * (#1174). `undefined-named-template`, `undefined-template-parameter`,
+ * `missing-template-parameter`, `undefined-key` and `undefined-variable` ask
+ * `documentary` too, since no processor compiles a call inside top-level data,
+ * nor a reference there that the static phase does not read (#208, #1306),
+ * and the XSL validator hollows top-level data by it (#1316).
  */
 
 const {GAPS, NAMED} = require('./tokens')
@@ -36,6 +39,19 @@ const documentary = function(element) {
   return xsl.documentElement.namespaceURI === XSLT &&
     (schema || (top.namespaceURI !== XSLT &&
       (since(versionOf(top), '2.0') || !instructed(top))))
+}
+
+/**
+ * Every element of top-level data as written, before the XSL validator
+ * hollowed it, where the two namespace checks read the prefixes it spells:
+ * a processor reads none of its values, but `document('')` may (#1316).
+ * @param {Array.<Element>} data - A copy of each top-level data element
+ * @return {Array.<Element>} - Each one and every element under it
+ */
+const unfolded = function(data) {
+  return data.flatMap(
+    (top) => [top].concat(Array.from(top.getElementsByTagName('*'))),
+  )
 }
 
 /**
@@ -186,5 +202,6 @@ module.exports = {
   instructed,
   literal,
   qualifying,
+  unfolded,
   spelled,
 }

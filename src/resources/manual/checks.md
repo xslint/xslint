@@ -24,8 +24,9 @@ Validators:
 
 Linters read each stylesheet as a processor compiles it. An element a literal
 `use-when` excludes is gone, and so is what a top-level data element holds,
-such as the XSLT an `xd:doc` example shows, but for the `use-when`, `version`
-and shadow attributes a processor reads there before it compiles anything.
+such as the XSLT an `xd:doc` example shows, but for the `xsl:use-when` and
+`xsl:version` a processor reads on its elements before it compiles anything.
+The namespace checks still read the prefixes the data spells.
 
 Linters:
 

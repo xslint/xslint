@@ -17,6 +17,7 @@ const {importsOf} = require('../import-graph')
 const {doubtful, surely, wholeOf} = require('../roots')
 const {attributed, named} = require('../tree')
 const {metaOf, suppressed} = require('../checks')
+const {documentary} = require('../literals')
 const {GAP} = require('../tokens')
 const {MODERN, XSLT, since, versionOf} = require('../xsl-version')
 const {logger} = require('../logger')
@@ -136,7 +137,7 @@ const treesOf = function(corpus, imports) {
 const unmatched = function(element, known) {
   const used = usedBy(element)
   return used.length > 0 && since(versionOf(element), MODERN) &&
-    !doubtful(element) &&
+    !documentary(element) && !doubtful(element) &&
     used.every((word) => resolvable(element, word)) &&
     known.some(
       (tree) => used.some((word) => !tree.has(expandedOf(element, word))),

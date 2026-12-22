@@ -477,31 +477,45 @@ const WALKED = [
 ]
 
 /**
- * What a run reports over stylesheets holding XSLT inside top-level data, which
- * no processor compiles: the fixtures, the options, the checks reported, and
- * what the data holds. Code there draws nothing, and a declaration or an import
- * there answers no reference (#1316).
+ * What a run reports over stylesheets holding XSLT inside data no processor
+ * compiles: the fixtures, the options, the checks reported, and what the data
+ * holds. Code there draws nothing, a declaration or an import there answers no
+ * reference, and a prefix only data spells stays in use (#1316).
  * @type {Array.<Array>}
  */
 const DATED = [
-  [['top-level-data/example.xsl'], {preset: 'all'}, [], 'code'],
+  [['top-level-data/example.xsl'], {preset: 'all'}, [], 'code in top-level data'],
+  [
+    ['top-level-data/static.xsl'], {preset: 'all'}, [],
+    'code carrying a use-when or a version in top-level data',
+  ],
   [
     ['top-level-data/declared.xsl'], {only: ['undefined-variable']},
-    ['undefined-variable'], 'a parameter',
+    ['undefined-variable'], 'a parameter top-level data declares',
   ],
   [
     ['top-level-data/imported.xsl', 'top-level-data/library.xsl'],
-    {only: ['undefined-variable']}, ['undefined-variable'], 'an import',
+    {only: ['undefined-variable']}, ['undefined-variable'],
+    'a module top-level data imports',
+  ],
+  [
+    ['top-level-data/prefixed.xsl'],
+    {only: ['redundant-namespace-declarations', 'leaking-result-namespace']},
+    [], 'a prefix only top-level data spells',
+  ],
+  [
+    ['inline-schema/appinfo.xsl'], {only: ['undefined']}, [],
+    'code in the appinfo of an inline schema',
   ],
 ]
 
 describe('lint (programmatic API)', function() {
   DATED.forEach(([fixtures, options, expected, what]) => {
-    it(`reports as no processor would ${what} inside top-level data`, function() {
+    it(`reads ${what} as a processor does`, function() {
       assert.deepEqual(
         lint(fixtures.map(source), options).map((defect) => defect.name),
         expected,
-        `cannot read ${what} inside top-level data as code a processor compiles`,
+        `cannot read ${what} otherwise than a processor does`,
       )
     })
   })

@@ -36,85 +36,53 @@ const names = [CHECK]
 const XMLNS = 'http://www.w3.org/2000/xmlns/'
 
 /**
- * The attributes the static phase reads on an element of top-level data,
- * spelled in the XSLT namespace on any element but an XSLT one.
+ * The attributes the static phase reads on an element of top-level data that
+ * is no XSLT one, spelled in the XSLT namespace; Saxon reads no shadow there
+ * (#1306).
  * @type {Array.<string>}
  */
 const STATIC = ['use-when', 'version']
 
 /**
- * Whether the static phase reads an attribute on top-level data: a `use-when`
- * or a `version`, on an XSLT element in its shadow too, and the braces of any
- * shadow there. Saxon reads no `xsl:_use-when` on another element (#1306).
- * @param {Node} attribute - An attribute of top-level data
- * @return {boolean} - True when a processor evaluates it before compiling
+ * Whether an attribute of top-level data stays: a namespace declaration, or
+ * one the static phase reads.
+ * @param {Node} attribute - An attribute of a non-XSLT element of data
+ * @return {boolean} - True when a processor reads it
  */
-const statical = function(attribute) {
-  let read = attribute.namespaceURI === XSLT &&
-    STATIC.includes(attribute.localName)
-  if (attribute.ownerElement.namespaceURI === XSLT) {
-    read = !attribute.namespaceURI &&
-      (STATIC.includes(attribute.name.replace(/^_/u, '')) ||
-        (attribute.name.startsWith('_') && attribute.value.includes('{')))
-  }
-  return read
-}
-
-/**
- * Strip an element of top-level data to what a processor reads of it: its
- * namespace declarations and what the static phase reads, with a foreign
- * attribute left the name that binds its prefix and no value.
- * @param {Element} element - An element of top-level data
- * @return {Element} - The same element, stripped
- */
-const bared = function(element) {
-  for (const attribute of Array.from(element.attributes)) {
-    if (attribute.namespaceURI === null || attribute.namespaceURI === XSLT) {
-      if (!statical(attribute)) {
-        element.removeAttributeNode(attribute)
-      }
-    } else if (attribute.namespaceURI !== XMLNS) {
-      attribute.value = ''
-      attribute.nodeValue = ''
-    }
-  }
-  return element
+const read = function(attribute) {
+  return attribute.namespaceURI === XMLNS ||
+    (attribute.namespaceURI === XSLT && STATIC.includes(attribute.localName))
 }
 
 /**
  * Whether a node of top-level data goes: text, which nothing instantiates,
- * and an XSLT element holding nothing the static phase reads.
+ * and an XSLT element, which nothing compiles there and which, stripped of
+ * what the static phase does not read, every structural check would judge.
  * @param {Node} node - A child of an element of top-level data
- * @param {Set.<Element>} held - The elements holding what it reads
- * @return {boolean} - True when no processor reads the node
+ * @return {boolean} - True when it goes
  */
-const idle = function(node, held) {
+const idle = function(node) {
   return [node.TEXT_NODE, node.CDATA_SECTION_NODE].includes(node.nodeType) ||
-    (node.nodeType === node.ELEMENT_NODE && node.namespaceURI === XSLT &&
-      !held.has(node))
+    (node.nodeType === node.ELEMENT_NODE && node.namespaceURI === XSLT)
 }
 
 /**
- * Hollow a top-level data element to what a processor reads of it (#1316).
- * Nothing compiles it, but the static phase reads its `use-when`, `version`
- * and shadow attributes, and a namespace check its names, so an element
- * holding one stays, bared, and the rest goes.
+ * Hollow a top-level data element to its non-XSLT elements, each holding its
+ * namespace declarations and the `xsl:use-when` and `xsl:version` the static
+ * phase reads, and nothing else (#1316).
  * @param {Element} top - A top-level data element
  */
 const hollowed = function(top) {
-  const held = new Set([top])
-  for (const element of Array.from(top.getElementsByTagName('*'))) {
-    if (Array.from(element.attributes).some(statical)) {
-      for (let node = element; !held.has(node); node = node.parentNode) {
-        held.add(node)
-      }
-    }
-  }
   const pending = [top]
   while (pending.length) {
-    const element = bared(pending.pop())
+    const element = pending.pop()
+    for (const attribute of Array.from(element.attributes)) {
+      if (!read(attribute)) {
+        element.removeAttributeNode(attribute)
+      }
+    }
     for (const child of Array.from(element.childNodes)) {
-      if (idle(child, held)) {
+      if (idle(child)) {
         element.removeChild(child)
       } else if (child.nodeType === child.ELEMENT_NODE) {
         pending.push(child)
@@ -125,12 +93,12 @@ const hollowed = function(top) {
 
 /**
  * The document as a processor compiles it: every element `excluded` answers
- * for is removed with all it holds, so no check judges what is never there,
- * nor a parent as if it still held it, and top-level data is `hollowed`. The
- * root is kept whatever it says; the walk keeps a list of its own rather than
- * recursing, and removes nothing until it ends.
+ * for goes with all it holds, so no check judges what is never there, and
+ * top-level data is `hollowed`, handed on as written for the checks reading
+ * the prefixes a document spells. The walk removes nothing until it ends.
  * @param {Document} xsl - The parsed stylesheet
- * @return {Document} - The same document, pruned
+ * @return {{xsl: Document, data: Array.<Element>}} - The same document,
+ *  pruned, and a copy of each top-level data element as written
  */
 const compiled = function(xsl) {
   const pending = [xsl.documentElement]
@@ -150,10 +118,11 @@ const compiled = function(xsl) {
   for (const element of doomed) {
     element.parentNode.removeChild(element)
   }
-  Array.from(xsl.documentElement.childNodes)
+  const tops = Array.from(xsl.documentElement.childNodes)
     .filter((child) => child.nodeType === 1 && documentary(child))
-    .forEach(hollowed)
-  return xsl
+  const data = tops.map((top) => top.cloneNode(true))
+  tops.forEach(hollowed)
+  return {xsl: xsl, data: data}
 }
 
 /**
@@ -161,14 +130,14 @@ const compiled = function(xsl) {
  * well-formed XML. A source that does not parse is reported as a defect where
  * the parser met its fault, and left out of the corpus, so the validators and
  * linters that follow run only over the stylesheets that parse, each as a
- * processor compiles it.
+ * processor compiles it, each with its top-level data as written.
  * @param {Array.<{file: string, content: string, subsets: Map,
  *  absent: Set}>} sources - Raw stylesheets, each with the external subsets
  *  its entities name and the hrefs no file stands behind
  * @param {Array.<string>} suppressions - Array of suppressed checks
  * @return {{corpus: Array.<{file: string, content: string, xsl: Document,
- *  absent: Set}>, defects: Array.<object>}} - Parsed corpus and defects for
- *  the unparsable sources
+ *  data: Array.<Element>, absent: Set}>, defects: Array.<object>}} - Parsed
+ *  corpus and defects for the unparsable sources
  */
 const validate = function(sources, suppressions = []) {
   logger.debug(`Xml validation started`)
@@ -179,7 +148,7 @@ const validate = function(sources, suppressions = []) {
     try {
       corpus.push({
         file: file, content: content,
-        xsl: compiled(xml.parsedFromString(content, subsets)),
+        ...compiled(xml.parsedFromString(content, subsets)),
         absent: absent,
       })
     } catch (err) {

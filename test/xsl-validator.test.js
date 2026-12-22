@@ -470,6 +470,21 @@ describe('xsl-validator', function() {
       )
     })
   })
+  it('should hand on a top-level data element as written', function() {
+    const [{data}] = validate([{
+      file: 'hollowed.xsl',
+      content: fs.readFileSync(
+        path.resolve(__dirname, 'resources', 'top-level-data', 'hollowed.xsl'),
+        'utf-8',
+      ),
+    }]).corpus
+    assert.equal(
+      new XMLSerializer().serializeToString(data[4])
+        .replaceAll(/ xmlns:[\w-]+="[^"]*"/gu, ''),
+      '<doc:link xlink:href="{$link}"/>',
+      'a top-level data element does not reach the corpus as written',
+    )
+  })
   KEPT.forEach(({name, file, content}) => {
     it(name, function() {
       assert.equal(validate([{file, content}]).corpus[0].file, file)

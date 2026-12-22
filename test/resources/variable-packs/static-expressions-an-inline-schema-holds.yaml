@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: undefined-variable
+# The static phase reads a use-when and the braces of a shadow inside the
+# schema an xsl:import-schema holds, while nothing compiles the rest (#1306).
+found:
+  amount: 3
+  positions:
+    - [ 7, 35 ]
+    - [ 8, 54 ]
+    - [ 8, 36 ]
+  fixes: [ null, null, null ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" version="3.0">
+    <xsl:import-schema>
+      <xs:schema targetNamespace="urn:my">
+        <xs:annotation>
+          <xs:appinfo>
+            <xsl:value-of use-when="$verbose" select="$hidden"/>
+            <xsl:value-of _use-when="$trace" _select="{$field}" select="$plain"/>
+          </xs:appinfo>
+        </xs:annotation>
+      </xs:schema>
+    </xsl:import-schema>
+    <xsl:template match="/">
+      <out/>
+    </xsl:template>
+  </xsl:stylesheet>

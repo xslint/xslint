@@ -29,6 +29,7 @@ const {doubtful, surely, wholeOf} = require('../roots')
 const {named} = require('../tree')
 const {defect, metaOf, suppressed} = require('../checks')
 const {conditional} = require('../conditions')
+const {documentary} = require('../literals')
 const {GAP, normalized, qualified} = require('../tokens')
 const {MODERN, XSLT, since, versionOf} = require('../xsl-version')
 const {logger} = require('../logger')
@@ -255,15 +256,16 @@ const treesOf = function(corpus, imports) {
 
 /**
  * Whether a name an element carries is one to look for: it is compiled,
- * outside every `use-when` a processor may honour, and its name is read off
- * it statically, with no prefix bound nowhere, which is XTSE0280.
+ * outside top-level data and every `use-when` a processor may honour, and its
+ * name is read off it statically, with no prefix bound nowhere, which is
+ * XTSE0280.
  * @param {Element} element - An `xsl:call-template` or `xsl:with-param`
  * @param {string} name - Its expanded name
  * @return {boolean} - True when a check may judge it
  */
 const sought = function(element, name) {
   return name !== '' && resolvable(element, attributeOf(element, 'name')) &&
-    !doubtful(element)
+    !documentary(element) && !doubtful(element)
 }
 
 /**
@@ -354,7 +356,8 @@ const keyedOf = function(found, written) {
 const keyCallsOf = function(xsl) {
   return expressionsOf(xsl).filter(
     (found) => !found.pattern && since(found.version, MODERN) &&
-      isValid(found) && !doubtful(holding(found.node)),
+      isValid(found) && !documentary(holding(found.node)) &&
+      !doubtful(holding(found.node)),
   ).flatMap(
     (found) => gathered(found, ['call'])
       .filter((node) => calls(found, node, 'key') && node.children.length > 0)

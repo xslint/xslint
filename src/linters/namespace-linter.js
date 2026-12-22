@@ -7,7 +7,7 @@ const {expressionsOf, whole} = require('../attributes')
 const {called} = require('../calls')
 const {metaOf, suppressed} = require('../checks')
 const {deletion, standsAt} = require('../fixes')
-const {carried, spelled} = require('../literals')
+const {carried, spelled, unfolded} = require('../literals')
 const {logger} = require('../logger')
 const {calls, gathered, isValid, parseOf, stringOf} = require('../syntax')
 const {NAMED, TOKENS} = require('../tokens')
@@ -292,8 +292,8 @@ const introspective = function(xsl, elements) {
  * where the document is `introspective`. The span to cut is read by
  * `deletion`, so either delimiter and any gap around the `=` is deleted rather
  * than declined (#594); where it stands is read the same way (#681).
- * @param {Array.<{file: string, content: string, xsl: Document}>} corpus -
- *  Parsed stylesheets
+ * @param {Array.<{file: string, content: string, xsl: Document,
+ *  data: Array.<Element>}>} corpus - Parsed stylesheets
  * @param {Array.<string>} suppressions - Array of suppressed checks
  * @return {{name: string, severity: string, message: string, file: string,
  *  line: number, pos: number, fix: object}[]} - Defects found
@@ -302,12 +302,13 @@ const lintByNamespace = function(corpus, suppressions = []) {
   logger.debug(`Namespace linting started`)
   const defects = []
   if (!suppressed(CHECK, suppressions)) {
-    for (const {file, content, xsl} of corpus) {
+    for (const {file, content, xsl, data} of corpus) {
       const elements = Array.from(xsl.getElementsByTagName('*'))
-      const read = readOf(xsl, elements)
+      const written = elements.concat(unfolded(data))
+      const read = readOf(xsl, written)
       const output = carried(elements)
       let unused = Array.from(xsl.documentElement.attributes)
-        .filter((attribute) => idle(elements, read, declared(attribute.name)))
+        .filter((attribute) => idle(written, read, declared(attribute.name)))
       if (unused.length > 0 && introspective(xsl, elements)) {
         unused = []
       }

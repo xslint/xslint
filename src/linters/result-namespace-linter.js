@@ -6,7 +6,7 @@
 const {expressionsOf} = require('../attributes')
 const {metaOf, suppressed} = require('../checks')
 const {standsAt, substitution} = require('../fixes')
-const {extensionsOf, literal, qualifying} = require('../literals')
+const {extensionsOf, literal, qualifying, unfolded} = require('../literals')
 const {GAPS} = require('../tokens')
 const {logger} = require('../logger')
 
@@ -279,8 +279,8 @@ const exclusion = function(root, prefix, content) {
  * leaks when it binds no XSLT URI (#1075), is not excluded (nor `#all`), is no
  * extension prefix, is absent from the result, yet is used somewhere.
  * Where it stands is asked of the source, by `standsAt` (#681).
- * @param {Array.<{file: string, content: string, xsl: Document}>} corpus -
- *  Parsed stylesheets
+ * @param {Array.<{file: string, content: string, xsl: Document,
+ *  data: Array.<Element>}>} corpus - Parsed stylesheets
  * @param {Array.<string>} suppressions - Array of suppressed checks
  * @return {{name: string, severity: string, message: string, file: string,
  *  line: number, pos: number}[]} - Defects found
@@ -289,7 +289,7 @@ const lintByResultNamespace = function(corpus, suppressions = []) {
   logger.debug(`Result-namespace linting started`)
   const defects = []
   if (!suppressed(CHECK, suppressions)) {
-    for (const {file, content, xsl} of corpus) {
+    for (const {file, content, xsl, data} of corpus) {
       const root = xsl.documentElement
       const elements = Array.from(xsl.getElementsByTagName('*'))
       const extension = extensionsOf(elements)
@@ -311,7 +311,7 @@ const lintByResultNamespace = function(corpus, suppressions = []) {
             !excluded.has(prefix) && !extension.has(prefix) &&
             !output.has(prefix) &&
             !texts.some((text) => named(prefix).test(text)) &&
-            used(elements, prefix)
+            used(elements.concat(unfolded(data)), prefix)
         })
       }
       for (const attribute of leaking) {

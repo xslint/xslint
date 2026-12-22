@@ -14,9 +14,9 @@ publication date only; detailed notes begin with the Unreleased section.
   processor compiles. `sort-not-first`, `when-or-otherwise-outside-choose`,
   `invalid-xpath-expression` and the other checks no longer report there, and a
   parameter declared or a module imported there no longer answers a reference.
-  The `use-when`, `version` and shadow attributes a processor reads on data are
-  still checked, and an extension declaration a 1.0 processor compiles, such as
-  an EXSLT `func:function`, is still code (#1316).
+  An `xsl:use-when` or `xsl:version` on a data element is still checked, a
+  prefix data spells still counts as used, and an extension declaration a 1.0
+  processor compiles, such as an EXSLT `func:function`, is still code (#1316).
 - Stop `redundant-namespace-declarations` from reporting, and
   `--fix-suggestions` from deleting, a declaration in a stylesheet that reads
   its namespaces at run time. That is one naming a function that evaluates a
