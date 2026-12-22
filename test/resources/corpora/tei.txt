@@ -2530,7 +2530,6 @@ docx/tools/fixstyle.xsl:40:58 use-double-slash
 docx/tools/fixstyle.xsl:44:57 use-double-slash
 docx/tools/listgraphics.xsl:2:1 missing-id-in-stylesheet
 docx/tools/listgraphics.xsl:2:17 leaking-result-namespace
-docx/tools/listgraphics.xsl:3:17 leaking-result-namespace
 docx/tools/listgraphics.xsl:3:17 redundant-namespace-declarations
 docx/tools/listgraphics.xsl:4:17 redundant-namespace-declarations
 docx/tools/listgraphics.xsl:5:17 redundant-namespace-declarations
