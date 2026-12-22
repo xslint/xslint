@@ -321,6 +321,13 @@ const plain = function(found, node) {
 const NAMESPACES = ['namespace', '_namespace']
 
 /**
+ * The two spellings of the attribute giving `xsl:element` or `xsl:attribute`
+ * the name it computes, a shadow overruling the plain one beside it.
+ * @type {Array.<string>}
+ */
+const LABELS = ['name', '_name']
+
+/**
  * Whether a record builds the prefix of a name that an `xsl:element` or
  * `xsl:attribute` with no `namespace` resolves against the namespaces in
  * scope: it stands before the first colon the name spells, or, the name
@@ -333,7 +340,7 @@ const NAMESPACES = ['namespace', '_namespace']
 const naming = function(found, records) {
   const owner = found.node.ownerElement
   let named = false
-  if (found.node.nodeName === 'name' && owner.namespaceURI === XSLT &&
+  if (LABELS.includes(found.node.nodeName) && owner.namespaceURI === XSLT &&
     ['element', 'attribute'].includes(owner.localName) &&
     !NAMESPACES.some((name) => owner.hasAttribute(name))) {
     const colon = records.filter((other) => other.node === found.node)

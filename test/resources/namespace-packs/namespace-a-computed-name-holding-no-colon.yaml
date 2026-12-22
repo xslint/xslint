@@ -3,7 +3,7 @@
 ---
 pack: redundant-namespace-declarations
 # None of these names can hold a colon, a string without one, a number, a local
-# name or an identifier, so the unused foo is reported (#1463).
+# name, an identifier or a length, so the unused foo is reported (#1463).
 found:
   amount: 1
   positions: [ [ 2, 66 ] ]
@@ -18,5 +18,6 @@ input: |-
       </xsl:element>
       <xsl:element name="h{$level + 2}-{-$level * 3}"/>
       <xsl:element name="item{count(*)}-{generate-id()}-{1}"/>
+      <xsl:element name="n{-$level}-{position()}-{last()}-{string-length(.)}"/>
     </xsl:template>
   </xsl:stylesheet>

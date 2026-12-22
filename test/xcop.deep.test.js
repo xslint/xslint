@@ -55,6 +55,7 @@ const UNFORMATTED = [
   'namespace-packs/namespace-a-computed-name-holding-no-colon.yaml',
   'namespace-packs/namespace-a-computed-name-joining-a-colon.yaml',
   'namespace-packs/namespace-a-computed-prefix-before-a-colon.yaml',
+  'namespace-packs/namespace-a-computed-shadow-name.yaml',
   'namespace-packs/namespace-a-computed-value-other-than-a-name.yaml',
   'namespace-packs/namespace-a-dynamic-closure-reads-its-scope.yaml',
   'namespace-packs/namespace-a-dynamic-evaluate-behind-an-arrow.yaml',
