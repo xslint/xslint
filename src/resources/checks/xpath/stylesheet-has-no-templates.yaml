@@ -6,7 +6,8 @@ xpath: >-
   or Q{http://exslt.org/functions}function or Q{http://exslt.org/functions}script
   or Q{urn:schemas-microsoft-com:xslt}script
   or Q{http://xml.apache.org/xalan}component or Q{http://xml.apache.org/xslt}component
-  or Q{http://saxon.sf.net/}import-query or Q{http://saxon.sf.net/}item-type or Q{http://saxon.sf.net/}type-alias
+  or Q{http://saxon.sf.net/}collation or Q{http://saxon.sf.net/}import-query or Q{http://saxon.sf.net/}script
+  or Q{http://saxon.sf.net/}item-type or Q{http://saxon.sf.net/}type-alias
   or Q{http://icl.com/saxon}function or Q{http://icl.com/saxon}script
   or Q{http://icl.com/saxon}handler or Q{http://icl.com/saxon}preview)]
 severity: warning

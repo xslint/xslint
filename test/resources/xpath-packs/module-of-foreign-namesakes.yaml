@@ -15,6 +15,7 @@ input: |-
     <icl:import-query href="chemists.xq"/>
     <icl:item-type name="atom"/>
     <icl:type-alias name="atom"/>
+    <icl:collation name="http://example.com/chemists"/>
     <saxon:handler match="atom"/>
     <saxon:preview mode="lab"/>
   </xsl:stylesheet>
