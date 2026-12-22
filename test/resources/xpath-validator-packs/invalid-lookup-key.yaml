@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: invalid-xpath-expression
+# XPath 3.1 keys a lookup with an NCName, an integer, a wildcard or an
+# expression in brackets. A prefixed name, a braced URI name, a decimal and a
+# double are none of these, after a map and as a unary lookup alike. Three in
+# one expression are reported once, at the first. The neighbours are the four
+# keys the grammar has.
+found:
+  amount: 6
+  positions: [ [ 4, 40 ], [ 5, 45 ], [ 6, 50 ], [ 7, 40 ], [ 8, 31 ], [ 9, 45 ] ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:a="urn:a" version="3.0">
+    <xsl:template match="/">
+      <xsl:sequence select="map {'b': 1}?a:b"/>
+      <xsl:sequence select="(map {'a': 1}) ! ?Q{}a"/>
+      <xsl:sequence select="count((1, map {'b': 1}?Q{urn:a}b))"/>
+      <xsl:sequence select="map {'b': 1}?a:b, [1]?a:b, [2]?a:b"/>
+      <xsl:sequence select="[1]?1.5"/>
+      <xsl:sequence select="(map {'a': 1}) ! ?1e0"/>
+      <xsl:sequence select="map {'a': 1}?a, [1]?1, [1]?*, [1]?(1), [1]?()"/>
+    </xsl:template>
+  </xsl:stylesheet>

@@ -1296,8 +1296,10 @@ const opens = function(cursor) {
 }
 
 /**
- * What a lookup selects: a name, a number, a wildcard, or an expression in
- * brackets.
+ * What a lookup selects: a name with no prefix, an integer, a wildcard, or
+ * brackets that may hold nothing. `KeySpecifier` takes an NCName, so a prefix
+ * or a braced URI is refused, and an `IntegerLiteral`, so a decimal or a
+ * double is too (#1461).
  * @param {object} cursor - The cursor
  * @return {object} - The `key` node
  */
@@ -1305,12 +1307,17 @@ const keyed = function(cursor) {
   const from = significant(cursor)
   if (sees(cursor, TOKENS.LPAREN)) {
     take(cursor)
-    sequence(cursor)
+    if (!sees(cursor, TOKENS.RPAREN)) {
+      sequence(cursor)
+    }
     expect(cursor, TOKENS.RPAREN, '")"')
-  } else if (sees(cursor, TOKENS.MULTI) || sees(cursor, TOKENS.NUMBER)) {
+  } else if (sees(cursor, TOKENS.MULTI) ||
+    (sees(cursor, TOKENS.NUMBER) && /^[0-9]+$/.test(ahead(cursor).value))) {
     take(cursor)
-  } else {
+  } else if (unprefixed(cursor)) {
     named(cursor)
+  } else {
+    refuse(cursor, 'a key: a name with no prefix, an integer, "*" or "("')
   }
   return shaped('key', from, cursor, [])
 }

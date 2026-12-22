@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: leaking-result-namespace
+# A prefix only the elements of top-level data carry is used, and every
+# literal result element copies it into the output (#1006, #1462).
+found:
+  amount: 1
+  positions: [ [ 2, 66 ] ]
+  fixes: [ " exclude-result-prefixes=\"doc\"" ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:doc="urn:doc" version="1.0">
+    <doc:doc>
+      <doc:p>Counts the objects</doc:p>
+    </doc:doc>
+    <xsl:template match="/">
+      <p>out</p>
+    </xsl:template>
+  </xsl:stylesheet>
