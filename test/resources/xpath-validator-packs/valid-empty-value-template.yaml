@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: invalid-xpath-expression
+# XSLT 3.0 lets the braces of a value template hold nothing, or nothing but
+# gaps and comments, and yields a zero-length string for them (#1451). They
+# stand in an attribute value template, three in one value, in the templated
+# attributes of an XSLT element, and in a text value template and its CDATA.
+found:
+  amount: 0
+  positions: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+    <xsl:template match="/">
+      <out empty="a{}b" spaced="{ }" commented="{(: c :)}"/>
+      <out thrice="{}-{&#9;&#10;&#13;}-{ (: one :) (: two (: three :) :) }" kept="{@alpha}{{}}"/>
+      <xsl:element name="out{}" namespace="{ }"/>
+      <out xsl:expand-text="yes">a{}b{ }c{(: c :)}<![CDATA[d{}e]]></out>
+    </xsl:template>
+  </xsl:stylesheet>

@@ -655,6 +655,11 @@ const UNCHANGED = [
     sheet: 'missing-version-over-a-conditional.xsl',
   },
   {
+    name: 'cannot declare 1.0 over an empty value template',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-an-empty-value-template.xsl',
+  },
+  {
     name: 'cannot declare 1.0 over a name test in any namespace',
     flag: '--fix-suggestions',
     sheet: 'missing-version-over-a-namespace-wildcard.xsl',

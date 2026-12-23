@@ -19,7 +19,7 @@
 const {parsed, matched} = require('./grammar')
 const {holding} = require('./tree')
 const {TOKENS, TRIVIA, unquoted} = require('./tokens')
-const {KNOWN} = require('./xsl-version')
+const {KNOWN, since} = require('./xsl-version')
 
 /**
  * The namespace an unprefixed function name belongs to, which XPath calls the
@@ -109,6 +109,20 @@ const STEPPED = [
 ]
 
 /**
+ * The version an expression is read at: the one in force where `KNOWN` holds
+ * it, and `ASSUMED` where it does not.
+ * @param {string} version - The version in force, as `versionOf` reads it
+ * @return {string} - The version the grammar is asked at
+ */
+const known = function(version) {
+  let read = version
+  if (!KNOWN.includes(read)) {
+    read = ASSUMED
+  }
+  return read
+}
+
+/**
  * What the grammar makes of the expression a record carries, asked at the
  * version in force where it stands and in the language the record says it is:
  * `matched` for a pattern, a different language rather than a second reading
@@ -120,10 +134,7 @@ const STEPPED = [
  *  tokens, the tree when it parsed, and the complaint when it did not
  */
 const parseOf = function(found) {
-  let version = found.version
-  if (!KNOWN.includes(version)) {
-    version = ASSUMED
-  }
+  const version = known(found.version)
   const key = `${version} ${found.pattern} ${found.expression}`
   if (!PARSES.has(key)) {
     let answer = parsed(found.expression, version)
@@ -150,6 +161,20 @@ const isValid = function(found) {
 }
 
 /**
+ * Whether the record is the braces of a value template holding nothing but gaps
+ * and comments at a version that lets them: XSLT 3.0 reads them as an empty
+ * string, where the grammar, asked for an expression, refuses them (#1451). A
+ * whole value starts at 0 and braces never do.
+ * @param {{start: number, expression: string, pattern: boolean,
+ *  version: string}} found - The expression, as `expressionsOf` yields it
+ * @return {boolean} - True when its version lets it stand empty
+ */
+const hollow = function(found) {
+  return found.start > 0 && since(known(found.version), '3.0') &&
+    parseOf(found).tokens.every((token) => TRIVIA.includes(token.type))
+}
+
+/**
  * Whether a later version of the language admits the expression than the one in
  * force where it stands, which makes the version and not the text the cause of
  * the refusal. Asked only of a version this tool knows: where none is declared
@@ -165,7 +190,8 @@ const raised = function(found) {
   if (at >= 0) {
     later = KNOWN.slice(at + 1)
   }
-  return later.some((version) => isValid({...found, version: version}))
+  return later.map((version) => ({...found, version: version}))
+    .some((read) => isValid(read) || hollow(read))
 }
 
 /**
@@ -435,6 +461,7 @@ module.exports = {
   calls,
   filters,
   gathered,
+  hollow,
   isValid,
   offsetOf,
   operatorOf,
