@@ -63,6 +63,17 @@ const CASES = [
   },
 ]
 
+/**
+ * Whether each kind of line a muted action logs at the debug level reaches
+ * output. Only the debug trace gets through.
+ * @type {Array.<{name: string, method: string, shown: boolean}>}
+ */
+const MUTED = [
+  {name: 'should debug inside a muted action', method: 'debug', shown: true},
+  {name: 'cannot inform inside a muted action', method: 'info', shown: false},
+  {name: 'cannot warn inside a muted action', method: 'warn', shown: false},
+]
+
 describe('logger', function() {
   CASES.forEach(({name, level, method, message, shown}) => {
     it(name, function() {
@@ -72,11 +83,14 @@ describe('logger', function() {
       )
     })
   })
-  it('cannot warn inside a muted action', function() {
-    assert.ok(
-      !captured(levels.DEBUG, () => logger.muted(() => logger.warn('hush')))
-        .includes('hush'),
-    )
+  MUTED.forEach(({name, method, shown}) => {
+    it(name, function() {
+      assert.equal(
+        captured(levels.DEBUG, () => logger.muted(() => logger[method]('hush')))
+          .includes('hush'),
+        shown,
+      )
+    })
   })
   it('should warn again once a muted action ends', function() {
     assert.ok(

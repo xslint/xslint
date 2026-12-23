@@ -30,6 +30,13 @@ const LEVELS = {
 let currentLevel = LEVELS[LOG_LEVELS.INFO]
 
 /**
+ * Whether a `muted` action is running, which holds back its notes and
+ * warnings and lets its debug trace through.
+ * @type {boolean}
+ */
+let hushed = false
+
+/**
  * Logger.
  * @type {{debug: function(string, ...*), info: function(string, ...*),
  *  warn: function(string, ...*), error: function(string, ...*),
@@ -42,12 +49,12 @@ const logger = {
     }
   },
   info: (msg, ...args) => {
-    if (currentLevel <= LEVELS[LOG_LEVELS.INFO]) {
+    if (!hushed && currentLevel <= LEVELS[LOG_LEVELS.INFO]) {
       err.info(msg, ...args)
     }
   },
   warn: (msg, ...args) => {
-    if (currentLevel <= LEVELS[LOG_LEVELS.WARNING]) {
+    if (!hushed && currentLevel <= LEVELS[LOG_LEVELS.WARNING]) {
       err.warning(msg, ...args)
     }
   },
@@ -69,12 +76,12 @@ const logger = {
     }
   },
   muted: (act) => {
-    const level = currentLevel
-    currentLevel = LEVELS[LOG_LEVELS.ERROR]
+    const before = hushed
+    hushed = true
     try {
       return act()
     } finally {
-      currentLevel = level
+      hushed = before
     }
   },
 }
