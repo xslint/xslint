@@ -25,6 +25,6 @@ Correct:
 </xsl:stylesheet>
 ```
 
-Every `version` on an XSLT element and `xsl:version` on a literal result
-element is checked, except `version` on `xsl:output`, which names the output
-method's version.
+The check reads every `version` on an XSLT element, its `_version` shadow when
+that holds no braces, and `xsl:version` on a literal result element. It skips
+`xsl:output`, whose `version` names the output method's version.
