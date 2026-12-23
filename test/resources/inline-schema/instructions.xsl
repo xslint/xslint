@@ -11,14 +11,22 @@
         <xs:appinfo>
           <xsl:call-template name="nowhere"/>
           <xsl:value-of select="$missing, key('absent', 'x'), my:gone()"/>
-          <xsl:for-each select="a"><xsl:text/><xsl:sort/></xsl:for-each><xsl:when test="1"/>
+          <xsl:for-each select="a">
+            <xsl:text/>
+            <xsl:sort/>
+          </xsl:for-each>
+          <xsl:when test="1"/>
         </xs:appinfo>
       </xs:annotation>
       <xs:element name="root"/>
     </xs:schema>
   </xsl:import-schema>
-  <xsl:function name="my:here"><xsl:sequence select="1"/></xsl:function>
+  <xsl:function name="my:here">
+    <xsl:sequence select="1"/>
+  </xsl:function>
   <xsl:template match="/">
-    <done><xsl:value-of select="my:here()"/></done>
+    <done>
+      <xsl:value-of select="my:here()"/>
+    </done>
   </xsl:template>
 </xsl:stylesheet>
