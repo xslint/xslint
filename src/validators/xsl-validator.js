@@ -114,10 +114,10 @@ const proxied = function(element) {
 }
 
 /**
- * Hollow a top-level data element to what the static phase reads on it: its
+ * Hollow an element of `topsOf` to what the static phase reads on it: its
  * elements keep their namespace declarations and `STATIC` attributes, each
  * XSLT one is `proxied`, and a stand-in carrying nothing goes (#1316).
- * @param {Element} top - A top-level data element
+ * @param {Element} top - A top element of data
  */
 const hollowed = function(top) {
   const pending = [top]
@@ -149,13 +149,30 @@ const hollowed = function(top) {
 }
 
 /**
+ * The elements a processor reads as data from the top: each non-XSLT child of
+ * the root, and the inline schema of an `xsl:import-schema`, which goes to a
+ * schema processor (#1477).
+ * @param {Element} root - The root of a stylesheet
+ * @return {Array.<Element>} - Each top element of data
+ */
+const topsOf = function(root) {
+  const children = Array.from(root.childNodes)
+  return children
+    .concat(children.filter((child) => child.namespaceURI === XSLT &&
+      child.localName === 'import-schema')
+      .flatMap((schema) => Array.from(schema.childNodes)))
+    .filter((child) => child.nodeType === 1 && documentary(child))
+}
+
+/**
  * The document as a processor compiles it: every element `excluded` answers
  * for goes with all it holds, so no check judges what is never there, and
- * top-level data is `hollowed`, handed on as written for the checks reading
- * the prefixes a document spells. The walk removes nothing until it ends.
+ * each element of `topsOf` is `hollowed`, handed on as written for the checks
+ * reading the prefixes a document spells. The walk removes nothing until it
+ * ends.
  * @param {Document} xsl - The parsed stylesheet
  * @return {{xsl: Document, data: Array.<Element>}} - The same document,
- *  pruned, and a copy of each top-level data element as written
+ *  pruned, and a copy of each element of `topsOf` as written
  */
 const compiled = function(xsl) {
   const pending = [xsl.documentElement]
@@ -175,8 +192,7 @@ const compiled = function(xsl) {
   for (const element of doomed) {
     element.parentNode.removeChild(element)
   }
-  const tops = Array.from(xsl.documentElement.childNodes)
-    .filter((child) => child.nodeType === 1 && documentary(child))
+  const tops = topsOf(xsl.documentElement)
   const data = tops.map((top) => top.cloneNode(true))
   tops.forEach(hollowed)
   return {xsl: xsl, data: data}

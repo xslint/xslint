@@ -18,6 +18,11 @@ publication date only; detailed notes begin with the Unreleased section.
   or not, is still checked, a prefix data spells still counts as used, and an
   extension declaration a 1.0 processor compiles, such as an EXSLT
   `func:function`, is still code (#1316).
+- Stop judging the inline schema of an `xsl:import-schema` as code. A schema
+  processor reads it, so `invalid-xpath-expression` no longer reads the braces
+  of a regex quantifier in an `xs:pattern` as an attribute value template, and
+  `sort-not-first` and the other checks no longer report XSLT inside its
+  `xs:appinfo` (#1477).
 - Stop `redundant-namespace-declarations` from reporting, and
   `--fix-suggestions` from deleting, a declaration in a stylesheet whose
   `xsl:element` or `xsl:attribute` computes its name, in `name` or its shadow

@@ -480,7 +480,8 @@ const WALKED = [
  * What a run reports over stylesheets holding XSLT inside data no processor
  * compiles: the fixtures, the options, the checks reported, and what the data
  * holds. Code there draws nothing, a declaration or an import there answers no
- * reference, and a prefix only data spells stays in use (#1316).
+ * reference, and a prefix only data spells stays in use (#1316). An inline
+ * schema is data as a whole (#1477).
  * @type {Array.<Array>}
  */
 const DATED = [
@@ -525,6 +526,19 @@ const DATED = [
   [
     ['inline-schema/appinfo.xsl'], {only: ['undefined']}, [],
     'code in the appinfo of an inline schema',
+  ],
+  [
+    ['inline-schema/pattern.xsl'], {only: ['invalid-xpath-expression']}, [],
+    'braces in an attribute of an inline schema',
+  ],
+  [
+    ['inline-schema/instructions.xsl'], {preset: 'all'}, [],
+    'instructions in the appinfo of an inline schema',
+  ],
+  [
+    ['inline-schema/typed.xsl'],
+    {only: ['redundant-namespace-declarations', 'leaking-result-namespace']},
+    [], 'a prefix only an inline schema spells',
   ],
 ]
 
