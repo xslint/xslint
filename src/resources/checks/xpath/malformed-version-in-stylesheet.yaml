@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
 # SPDX-License-Identifier: MIT
 ---
-xpath: "(//@version[parent::xsl:*][not(parent::xsl:output)] | //@_version[parent::xsl:*][not(parent::xsl:output)][not(contains(., '{'))] | //@xsl:version[not(parent::xsl:*)])[not(matches(xslint:normalize-space(.), '^[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)$'))]"
+xpath: "//@version[parent::xsl:*][not(parent::xsl:output)][not(matches(xslint:normalize-space(.), '^[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)$'))] | //@_version[parent::xsl:*][not(parent::xsl:output)][some $said in xslint:attribute(.., 'version') satisfies not(matches(xslint:normalize-space($said), '^[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)$'))] | //@xsl:version[not(parent::xsl:*)][not(matches(xslint:normalize-space(.), '^[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)$'))]"
 severity: error
 preset: recommended
 message: "A declared version is not a decimal number, so it names no XSLT version and every check gated on one stays quiet. Declare it as a decimal, such as 2.0."

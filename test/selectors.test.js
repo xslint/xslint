@@ -360,7 +360,7 @@ const MERGING = xml.parsedFromString(
 )
 
 /**
- * Unions the door is judged on against the engine: the three checks written
+ * Unions the door is judged on against the engine: the five checks written
  * as one, plus two buckets that interleave, one entered twice under
  * different tails, a branch written twice, one that finds nothing, and a
  * fourth whose version floor answers nothing at 3.0. The last three set a
@@ -372,6 +372,7 @@ const MERGED = [
   kinds.xpath['element-newer-than-xslt-version'].xpath,
   kinds.xpath['name-starts-with-numeric'].xpath,
   kinds.xpath['when-or-otherwise-outside-choose'].xpath,
+  kinds.xpath['malformed-version-in-stylesheet'].xpath,
   '//xsl:variable | //xsl:template',
   '//xsl:template[@name] | //xsl:template[@match]',
   '//xsl:template[@name] | //xsl:template[@name]',
@@ -383,11 +384,10 @@ const MERGED = [
 ].concat(AXES.merged)
 
 /**
- * A stylesheet declaring versions the arms of one union reach: a root, a
- * shadow and two literal result elements no XSLT version names, beside an
- * `xsl:output`, a braced shadow and a third element the check leaves alone. So
- * a distributed union is judged where every arm answers something and each
- * excludes what the others report.
+ * A stylesheet declaring versions two arms of one union reach: a root and two
+ * literal result elements no XSLT version names, beside an `xsl:output` and a
+ * third element the check leaves alone. So a distributed union is judged where
+ * both its arms answer something and each excludes what the other reports.
  * @type {Document}
  */
 const DISTRIBUTING = xml.parsedFromString(
@@ -398,17 +398,15 @@ const DISTRIBUTING = xml.parsedFromString(
 )
 
 /**
- * Unions wearing one predicate outside their brackets, `(A | B)[P]`, which
- * answers what `A[P] | B[P]` does, each beside the arms it splits into. The
- * first is the check the shape was found in, with three attribute arms; the
- * rest carry two attribute arms, two element arms, an arm answering nothing,
+ * Unions wearing one predicate outside their brackets, which is `(A | B)[P]`
+ * and answers what `A[P] | B[P]` answers, a predicate distributing over a set.
+ * They carry two attribute arms, two element arms, an arm answering nothing,
  * and an outer predicate standing behind an inner one.
- * @type {Array.<Array>}
+ * @type {Array.<string>}
  */
 const DISTRIBUTED = [
-  [kinds.xpath['malformed-version-in-stylesheet'].xpath, 3],
-  ['(//xsl:template | //xsl:variable)[@name]', 2],
-].concat(AXES.distributed.map((one) => [one, 2]))
+  '(//xsl:template | //xsl:variable)[@name]',
+].concat(AXES.distributed)
 
 /**
  * A stylesheet whose elements stand at depths an anchor tells apart: a
@@ -819,20 +817,20 @@ describe('selectors', function() {
       )
     })
   })
-  DISTRIBUTED.forEach(([one, arms]) => {
+  DISTRIBUTED.forEach((one) => {
     it(`distributes the outer predicate of ${one} over its arms`, function() {
       assert.equal(
         splitOf(one).length,
-        arms,
+        2,
         [
           `the union ${one} wears one predicate outside its brackets and is`,
-          `not parted into the ${arms} arms that predicate distributes over,`,
-          'so all go to the engine as one sweep over every node there is',
+          'not parted into the two arms that predicate distributes over, so',
+          'both halves go to the engine as one sweep over every node there is',
         ].join(' '),
       )
     })
   })
-  DISTRIBUTED.forEach(([one]) => {
+  DISTRIBUTED.forEach((one) => {
     it(`serves ${one} as the engine answers it`, function() {
       assert.deepStrictEqual(
         placed(chosen(DISTRIBUTING, one)),

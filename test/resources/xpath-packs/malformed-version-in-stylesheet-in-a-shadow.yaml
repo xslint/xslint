@@ -3,8 +3,8 @@
 ---
 pack: malformed-version-in-stylesheet
 found:
-  amount: 3
-  positions: [ [ 5, 36 ], [ 6, 43 ], [ 9, 58 ] ]
+  amount: 4
+  positions: [ [ 5, 36 ], [ 6, 43 ], [ 9, 58 ], [ 10, 44 ] ]
 input: |-
   <?xml version="1.0"?>
   <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0" id="s">
@@ -15,5 +15,6 @@ input: |-
       <xsl:value-of select="@five" _version="{$level}"/>
       <xsl:value-of select="@six" _version=" 2.0 "/>
       <xsl:value-of select="@seven" version="2.0" _version="2,0"/>
+      <xsl:value-of select="@eight" _version="{'two'}"/>
     </xsl:template>
   </xsl:stylesheet>
