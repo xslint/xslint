@@ -151,7 +151,7 @@ const hollowed = function(top) {
 /**
  * The elements a processor reads as data from the top: each non-XSLT child of
  * the root, and the inline schema of an `xsl:import-schema`, which goes to a
- * schema processor (#1477).
+ * schema processor; an XSLT element misplaced beside it stays code (#1477).
  * @param {Element} root - The root of a stylesheet
  * @return {Array.<Element>} - Each top element of data
  */
@@ -160,7 +160,8 @@ const topsOf = function(root) {
   return children
     .concat(children.filter((child) => child.namespaceURI === XSLT &&
       child.localName === 'import-schema')
-      .flatMap((schema) => Array.from(schema.childNodes)))
+      .flatMap((schema) => Array.from(schema.childNodes))
+      .filter((child) => child.namespaceURI !== XSLT))
     .filter((child) => child.nodeType === 1 && documentary(child))
 }
 

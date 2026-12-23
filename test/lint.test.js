@@ -481,7 +481,7 @@ const WALKED = [
  * compiles: the fixtures, the options, the checks reported, and what the data
  * holds. Code there draws nothing, a declaration or an import there answers no
  * reference, and a prefix only data spells stays in use (#1316). An inline
- * schema is data as a whole (#1477).
+ * schema is data as a whole, while XSLT misplaced beside it is code (#1477).
  * @type {Array.<Array>}
  */
 const DATED = [
@@ -539,6 +539,19 @@ const DATED = [
     ['inline-schema/typed.xsl'],
     {only: ['redundant-namespace-declarations', 'leaking-result-namespace']},
     [], 'a prefix only an inline schema spells',
+  ],
+  [
+    ['inline-schema/misplaced-function.xsl'], {preset: 'recommended'},
+    ['function-template-is-not-child-of-stylesheet', 'unused-function'],
+    'a function misplaced in an import of a schema',
+  ],
+  [
+    ['inline-schema/misplaced-key.xsl'], {preset: 'recommended'}, [],
+    'a key misplaced in an import of a schema',
+  ],
+  [
+    ['inline-schema/misplaced-condition.xsl'], {preset: 'recommended'},
+    ['undefined-variable'], 'a use-when misplaced in an import of a schema',
   ],
 ]
 
