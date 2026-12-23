@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: unused-function-template-parameter
+found:
+  amount: 1
+  positions: [ [ 9, 5 ] ]
+  fixes: [ null ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:f="urn:f" version="3.0" expand-text="yes">
+    <xsl:output encoding="UTF-8" method="xml"/>
+    <xsl:template name="padded">
+      <xsl:param name=" spaced "/>
+      <xsl:param name="&#9;tabbed&#10;"/>
+      <xsl:param name=" thrice"/>
+      <xsl:param name="texted "/>
+      <xsl:param name=" dropped "/>
+      <xsl:value-of select="$spaced"/>
+      <xsl:value-of select="concat('x', substring($tabbed, 2, 3))"/>
+      <xsl:value-of select="$thrice + $thrice + $thrice"/>
+      <para>{$texted}</para>
+    </xsl:template>
+    <xsl:function name="f:padded">
+      <xsl:param name=" number "/>
+      <xsl:sequence select="$number * 2"/>
+    </xsl:function>
+  </xsl:stylesheet>

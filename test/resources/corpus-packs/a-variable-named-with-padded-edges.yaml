@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: unused-variable
+found:
+  amount: 1
+  positions: [ [ 0, 8, 3 ] ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0" expand-text="yes">
+      <xsl:variable name=" padded " select="1"/>
+      <xsl:variable name="&#9;tabbed&#10;" select="2"/>
+      <xsl:variable name=" thrice" select="3"/>
+      <xsl:variable name="texted " select="4"/>
+      <xsl:variable name="tight" select="5"/>
+      <xsl:variable name=" dead " select="6"/>
+      <xsl:template match="/">
+        <xsl:value-of select="$padded"/>
+        <xsl:value-of select="concat('a', $tabbed)"/>
+        <xsl:value-of select="$thrice + $thrice + $thrice"/>
+        <result>{$texted}</result>
+        <xsl:value-of select="$tight"/>
+      </xsl:template>
+    </xsl:stylesheet>
