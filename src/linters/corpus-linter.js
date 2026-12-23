@@ -605,10 +605,12 @@ const usagesOf = function(corpus, check) {
  * @return {Array.<string>} - The keys to look it up under
  */
 const keysOf = function(check, declaration) {
-  let keys = [declaration.getAttribute('name').replace(EDGES, '')]
+  let keys
   if (kinded(check.reference) === 'call') {
     const name = expanded(declaration, attributeOf(declaration, 'name'))
     keys = [`${name}#${UNREAD}`].concat(answering(declaration))
+  } else {
+    keys = [declaration.getAttribute('name').replace(EDGES, '')]
   }
   return keys
 }
