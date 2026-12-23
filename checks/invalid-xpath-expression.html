@@ -113,10 +113,10 @@
 <p>A malformed expression stops the transformation when the processor reaches it.
 Every place one stands is read: an attribute holding XPath (<code>select</code>, <code>test</code>,
 <code>use-when</code> and the like), a pattern (<code>match</code>, <code>count</code>, <code>from</code>), and each <code>{...}</code>
-of a value template. A pattern is held to the narrower pattern language, which
-names no <code>parent</code>, <code>ancestor</code>, <code>following</code> or <code>preceding</code> step outside a
-predicate. Syntax that a later XSLT version admits is reported by
-<code>syntax-newer-than-xslt-version</code> instead.</p>
+of a value template, though 3.0 lets one hold nothing but comments. A pattern
+is held to the narrower pattern language, which names no <code>parent</code>, <code>ancestor</code>,
+<code>following</code> or <code>preceding</code> step outside a predicate. Syntax that a later XSLT
+version admits is reported by <code>syntax-newer-than-xslt-version</code> instead.</p>
 <p>Incorrect (<code>==</code> is not an XPath operator):</p>
 <pre><code class="language-xsl">&lt;xsl:if test=&quot;foo(a) == &#39;hello&#39;&quot;&gt;
   &lt;xsl:value-of select=&quot;.&quot;/&gt;
