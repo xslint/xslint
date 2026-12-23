@@ -131,7 +131,7 @@ const identified = function(usages) {
  */
 const exposed = function(declaration, globs) {
   return declaration.parentNode === declaration.ownerDocument.documentElement &&
-    globs.some((glob) => glob.match(declaration.getAttribute('name').trim()))
+    globs.some((glob) => glob.match(attributeOf(declaration, 'name').trim()))
 }
 
 /**
@@ -592,7 +592,7 @@ const usagesOf = function(corpus, check) {
 const keysOf = function(check, declaration) {
   let keys = [declaration.getAttribute('name')]
   if (kinded(check.reference) === 'call') {
-    const name = expanded(declaration, declaration.getAttribute('name'))
+    const name = expanded(declaration, attributeOf(declaration, 'name'))
     keys = [`${name}#${UNREAD}`].concat(answering(declaration))
   }
   return keys
