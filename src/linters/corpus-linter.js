@@ -491,9 +491,10 @@ const referencing = function(usage) {
 }
 
 /**
- * The XSLT elements whose `names` select components and call none, so their
- * `f:x#2` is no reference: an `xsl:expose` governs its own package's (#1158),
- * an `xsl:accept` the used package's (XSLT 3.0 §3.5.3.2, #1453).
+ * The XSLT elements no attribute of which calls a stylesheet function: `names`
+ * selects components, of the package itself on `xsl:expose` (#1158) and of
+ * the used one on `xsl:accept` (§3.5.3.2, #1453), and the rest are static
+ * expressions, which may still read a static variable.
  * @type {Array.<string>}
  */
 const SELECTING = ['expose', 'accept']
@@ -509,15 +510,16 @@ const SELECTING = ['expose', 'accept']
 const collected = function(usages) {
   const index = new Map(REFERENCES.map((kind) => [kind, new Map()]))
   for (const usage of usages) {
-    if (MARKS.some((mark) => usage.nodeValue.includes(mark)) &&
-      !xslt(holding(usage), SELECTING)) {
+    if (MARKS.some((mark) => usage.nodeValue.includes(mark))) {
       for (const [kind, mentioned] of referencing(usage)) {
-        const held = index.get(kind)
-        for (const name of mentioned) {
-          if (!held.has(name)) {
-            held.set(name, [])
+        if (kind !== 'call' || !xslt(holding(usage), SELECTING)) {
+          const held = index.get(kind)
+          for (const name of mentioned) {
+            if (!held.has(name)) {
+              held.set(name, [])
+            }
+            held.get(name).push(usage)
           }
-          held.get(name).push(usage)
         }
       }
     }
