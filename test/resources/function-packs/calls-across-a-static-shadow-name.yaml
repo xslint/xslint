@@ -1,0 +1,37 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+# A static _name names its function as a plain name would, so a tree holding
+# one is judged: neither module imports the other, and each call fails.
+pack: unimported-function-call
+found:
+  amount: 2
+  positions:
+    - [ 0, 4, 27 ]
+    - [ 1, 8, 29 ]
+  fixes: [ null, null ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:f="urn:f" version="3.0">
+      <xsl:function _name="f:x">
+        <xsl:sequence select="f:y()"/>
+      </xsl:function>
+      <xsl:template match="/">
+        <out>
+          <xsl:sequence select="f:x()"/>
+        </out>
+      </xsl:template>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:f="urn:f" version="3.0">
+      <xsl:function name="f:y">
+        <xsl:sequence select="2"/>
+      </xsl:function>
+      <xsl:template match="/">
+        <out>
+          <xsl:sequence select="f:x()"/>
+        </out>
+      </xsl:template>
+    </xsl:stylesheet>

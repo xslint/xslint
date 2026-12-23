@@ -18,7 +18,7 @@
 
 const {chosen} = require('../selectors')
 const {
-  attributeOf, enclosed, expandedOf, nameOf, saidOf, staticOf,
+  EDGES, attributeOf, enclosed, expandedOf, nameOf, saidOf, staticOf,
 } = require('../expressions')
 const {answering, called, expanded} = require('../calls')
 const {expressionsOf} = require('../attributes')
@@ -124,14 +124,19 @@ const identified = function(usages) {
  * Whether a downstream project calls the declaration, which the corpus cannot
  * show: it is global, and a `public:` glob matches its name as the declaring
  * stylesheet spells it, prefix and all, since the configuration binds no
- * prefix to a namespace (#1158).
+ * prefix to a namespace (#1158). The name is the one its index keys: a
+ * function's in either spelling, any other's plain `name` (#1478).
  * @param {Node} declaration - Declaring node
  * @param {Array.<Minimatch>} globs - The `public` globs, compiled
  * @return {boolean} - True when the declaration is a public one
  */
 const exposed = function(declaration, globs) {
+  let name = declaration.getAttribute('name')
+  if (declaration.localName === 'function') {
+    name = attributeOf(declaration, 'name')
+  }
   return declaration.parentNode === declaration.ownerDocument.documentElement &&
-    globs.some((glob) => glob.match(declaration.getAttribute('name').trim()))
+    globs.some((glob) => glob.match(name.trim()))
 }
 
 /**
@@ -491,26 +496,35 @@ const referencing = function(usage) {
 }
 
 /**
+ * The XSLT elements no attribute of which calls a stylesheet function: `names`
+ * selects components, of the package itself on `xsl:expose` (#1158) and of
+ * the used one on `xsl:accept` (§3.5.3.2, #1453), and the rest are static
+ * expressions, which may still read a static variable.
+ * @type {Array.<string>}
+ */
+const SELECTING = ['expose', 'accept']
+
+/**
  * Every kind's index out of one lexing of the usage set, the memo below being
  * per usage set: a pass for each kind would lex DocBook-XSL's 72,077
  * attributes twice over, and a value holding none of the characters a
- * reference is spelled with is never lexed at all (#498). An `xsl:expose`
- * names the components it governs, and its `f:x#2` calls nothing (#1158).
+ * reference is spelled with is never lexed at all (#498).
  * @param {Array.<Node>} usages - Usage nodes across the corpus
  * @return {Map.<string, Map.<string, Array.<Node>>>} - Usages by kind and name
  */
 const collected = function(usages) {
   const index = new Map(REFERENCES.map((kind) => [kind, new Map()]))
   for (const usage of usages) {
-    if (MARKS.some((mark) => usage.nodeValue.includes(mark)) &&
-      !xslt(holding(usage), ['expose'])) {
+    if (MARKS.some((mark) => usage.nodeValue.includes(mark))) {
       for (const [kind, mentioned] of referencing(usage)) {
-        const held = index.get(kind)
-        for (const name of mentioned) {
-          if (!held.has(name)) {
-            held.set(name, [])
+        if (kind !== 'call' || !xslt(holding(usage), SELECTING)) {
+          const held = index.get(kind)
+          for (const name of mentioned) {
+            if (!held.has(name)) {
+              held.set(name, [])
+            }
+            held.get(name).push(usage)
           }
-          held.get(name).push(usage)
         }
       }
     }
@@ -582,18 +596,21 @@ const usagesOf = function(corpus, check) {
 
 /**
  * The names a declaration answers to in the index. A variable answers to its
- * name. A function answers to its expanded name at every arity its parameters
- * allow, one XSLT 4.0 marks optional lowering the floor, and to a call whose
- * arity went unread (#1008).
+ * name, the gaps at its edges stripped as a processor strips them (#1450). A
+ * function answers to its expanded name at every arity its parameters allow,
+ * one XSLT 4.0 marks optional lowering the floor, and to a call whose arity
+ * went unread (#1008).
  * @param {object} check - The check to apply, carrying a `reference` kind
  * @param {Node} declaration - Declaring node
  * @return {Array.<string>} - The keys to look it up under
  */
 const keysOf = function(check, declaration) {
-  let keys = [declaration.getAttribute('name')]
+  let keys
   if (kinded(check.reference) === 'call') {
-    const name = expanded(declaration, declaration.getAttribute('name'))
+    const name = expanded(declaration, attributeOf(declaration, 'name'))
     keys = [`${name}#${UNREAD}`].concat(answering(declaration))
+  } else {
+    keys = [declaration.getAttribute('name').replace(EDGES, '')]
   }
   return keys
 }

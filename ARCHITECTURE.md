@@ -236,7 +236,7 @@ then the wider, wins, and `settled` re-lints and fixes again, ten passes at most
 | `src/gitignore.js` | `ignoring(start)`: what the project's `.gitignore` files refuse |
 | `src/directives.js` | Parses inline `xslint-disable-*` comments |
 | `src/reporters.js` | `reporterOf(format)`: `text`, `json`, `sarif`, `github`, `gitlab`, or `checkstyle` |
-| `src/validators/xsl-validator.js` | Builds the corpus, each stylesheet as a processor compiles it: no element a literal `use-when` excludes, and top-level data hollowed to what the static phase reads, an XSLT element there put in a `PROXY` stand-in, handed on as written too for the namespace checks; reports each non-well-formed stylesheet |
+| `src/validators/xsl-validator.js` | Builds the corpus, each stylesheet as a processor compiles it: no element a literal `use-when` excludes, and top-level data and an inline schema hollowed to what the static phase reads, an XSLT element there put in a `PROXY` stand-in, handed on as written too for the namespace checks; reports each non-well-formed stylesheet |
 | `src/validators/xpath-validator.js` | Splits the expressions into kept and refused, and says whether a later version admits a refused one |
 | `src/linters/xpath-linter.js` | Loads `checks/xpath/*.yaml`, the per-file declarative kind |
 | `src/linters/corpus-linter.js` | Loads `checks/corpus/*.yaml`, the cross-file declarative kind |
@@ -264,7 +264,7 @@ then the wider, wins, and `settled` re-lints and fixes again, ten passes at most
 | `src/expressions.js` | `enclosed`, `staticOf`, `saidOf`, `attributeOf`, `nameOf`, `resolvable` |
 | `src/tokens.js` | Positioned XPath lexer (`tokenized`, `TOKENS`); `GAP`, `TRIVIA`, `OPAQUE`, `NAMED`, `unquoted`, `normalized` |
 | `src/grammar.js` | 1964 lines: `parsed` and `matched`, the XPath 3.1 and pattern grammars as recursive descent, at the version in force |
-| `src/syntax.js` | The door between a record and its parse: `parseOf`, `isValid`, `raised`, `gathered`, `textOf`, `calls`, `filters` |
+| `src/syntax.js` | The door between a record and its parse: `parseOf`, `isValid`, `raised`, `hollow`, `gathered`, `textOf`, `calls`, `filters` |
 | `src/import-graph.js` | Resolves `xsl:import`/`xsl:include` hrefs: `importsOf`, `graphOf`, and `superseded`, the DITA-OT templates a generated module stands beside |
 | `src/precedence.js` | `rankedOf`: the levels of an import tree from the lowest precedence up, each with its bindings, named templates and functions; `repeatsOf`: where a level repeats one, at the include `redundant-import` names or the one pulling a module in again |
 | `src/fixers.js` | Maps a declarative check to a `node => fix` builder |

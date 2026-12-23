@@ -140,7 +140,7 @@ const called = function(found, parse) {
  * @return {Array.<string>} - Its keys, as `{uri}local#arity`
  */
 const answering = function(declaration) {
-  const name = expanded(declaration, declaration.getAttribute('name'))
+  const name = expanded(declaration, attributeOf(declaration, 'name'))
   const params = Array.from(declaration.childNodes).filter((node) =>
     node.namespaceURI === XSLT && node.localName === 'param')
   const required = params.filter((node) =>

@@ -8,7 +8,7 @@
  * spelling the vocabulary answers off the walk, `REFUSED` every one it does
  * not beside what puts it out of reach, and an entry crossing over fails
  * (#811). A third gate holds what the note atop `src/predicates.js` states of
- * the vocabulary's reach, 43 of 60, to `checks.json`; the `xpath` kind alone
+ * the vocabulary's reach, 44 of 61, to `checks.json`; the `xpath` kind alone
  * answers 41 of 57, which no run sees. Whether an answer is correct is
  * `CANDIDATES` in `test/selectors.test.js` with `HEADED` beside it, the
  * oracle, 167 rows here, a row with a head of its own being how a predicate

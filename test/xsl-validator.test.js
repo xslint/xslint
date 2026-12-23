@@ -431,9 +431,10 @@ const GRAFTED = [
 
 /**
  * Top-level elements as the corpus holds them, each a fixture, the place of
- * the element among the root's, and what it keeps: of data, what the static
- * phase reads and the names binding a prefix, and of an extension declaration
- * a 1.0 processor compiles, everything (#1316).
+ * the element among the root's, and what it keeps: of data, an inline schema
+ * among it, what the static phase reads and the names binding a prefix, and
+ * of an extension declaration a 1.0 processor compiles, everything (#1316,
+ * #1477).
  * @type {Array.<{name: string, fixture: string, index: number, kept: string}>}
  */
 const HOLLOWED = yaml.parsedFromFile(
@@ -441,9 +442,9 @@ const HOLLOWED = yaml.parsedFromFile(
 )
 
 /**
- * A top-level element of a fixture under `test/resources/top-level-data` as
- * the corpus holds it, written without the namespace declarations a serializer
- * adds and the whitespace between its tags.
+ * A top-level element of a fixture under `test/resources` as the corpus holds
+ * it, written without the namespace declarations a serializer adds and the
+ * whitespace between its tags.
  * @param {string} fixture - The fixture file
  * @param {number} index - The place of the element among the root's
  * @return {string} - What of it the corpus keeps
@@ -452,7 +453,7 @@ const keptOf = function(fixture, index) {
   const [{xsl}] = validate([{
     file: fixture,
     content: fs.readFileSync(
-      path.resolve(__dirname, 'resources', 'top-level-data', fixture), 'utf-8',
+      path.resolve(__dirname, 'resources', fixture), 'utf-8',
     ),
   }]).corpus
   return new XMLSerializer().serializeToString(

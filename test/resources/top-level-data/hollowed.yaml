@@ -2,26 +2,30 @@
 # SPDX-License-Identifier: MIT
 ---
 - name: should drop the XSLT code a top-level data element holds
-  fixture: hollowed.xsl
+  fixture: top-level-data/hollowed.xsl
   index: 0
   kept: <doc:code/>
 - name: should drop the text and the attributes no processor reads on data
-  fixture: hollowed.xsl
+  fixture: top-level-data/hollowed.xsl
   index: 1
   kept: <doc:text/>
 - name: should keep what the static phase reads on a data element
-  fixture: hollowed.xsl
+  fixture: top-level-data/hollowed.xsl
   index: 2
   kept: <doc:static xsl:use-when="$draft" xsl:version="3.0"><p xsl:use-when="$debug"/></doc:static>
 - name: should put a stand-in carrying what the static phase reads in place of an XSLT element of data
-  fixture: hollowed.xsl
+  fixture: top-level-data/hollowed.xsl
   index: 3
   kept: <doc:held><value-of xsl:version="two" xmlns="https://github.com/xslint/xslint/proxy"/><value-of xsl:use-when="$trace" _select="{$field}" xmlns="https://github.com/xslint/xslint/proxy"/></doc:held>
 - name: should drop a foreign attribute of data
-  fixture: hollowed.xsl
+  fixture: top-level-data/hollowed.xsl
   index: 4
   kept: <doc:link/>
 - name: should keep an extension declaration a 1.0 processor compiles
-  fixture: extension.xsl
+  fixture: top-level-data/extension.xsl
   index: 0
   kept: <func:function name="my:double"><xsl:param name="number"/><func:result select="$number * 2"/></func:function>
+- name: should hollow the inline schema of an import and keep the import whole
+  fixture: inline-schema/hollowed.xsl
+  index: 0
+  kept: <xsl:import-schema namespace="urn:t"><xs:schema><xs:annotation><xs:documentation/><xs:appinfo/></xs:annotation><xs:simpleType xsl:use-when="$strict"><xs:restriction><xs:pattern/></xs:restriction></xs:simpleType></xs:schema></xsl:import-schema>

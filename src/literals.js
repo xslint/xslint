@@ -12,7 +12,7 @@
  * `missing-template-parameter`, `undefined-key` and `undefined-variable` ask
  * `documentary` too, since no processor compiles a call inside top-level data,
  * nor a reference there that the static phase does not read (#208, #1306),
- * and the XSL validator hollows top-level data by it (#1316).
+ * and the XSL validator hollows data by it (#1316, #1477).
  */
 
 const {GAPS, NAMED, TOKENS} = require('./tokens')

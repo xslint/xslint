@@ -286,6 +286,24 @@ const planted = function(config, names) {
 }
 
 /**
+ * A planted project holding one stylesheet and, beside it, a link a walk meets
+ * under a stylesheet's name and cannot read, made at runtime since a committed
+ * fixture cannot hold one (#1446).
+ * @param {string} config - Configuration fixture path under test/resources
+ * @param {string} link - Path of the link under the directory
+ * @param {string} target - Path under the directory the link points at
+ * @param {string} type - Kind of link, `file` or `junction`
+ * @return {string} - Absolute path of the directory
+ */
+const linked = function(config, link, target, type) {
+  const dir = planted(config, ['own/kept.xsl'])
+  fs.mkdirSync(path.join(dir, 'hollow-2c'))
+  fs.mkdirSync(path.dirname(path.join(dir, link)), {recursive: true})
+  fs.symlinkSync(path.join(dir, target), path.join(dir, link), type)
+  return dir
+}
+
+/**
  * What a run over one stylesheet reports under the settings a configuration
  * and the flags beside it make: the configuration, the flags, each defect as
  * its check and severity, and the way. An exact name in `rules` adds its
@@ -477,10 +495,22 @@ const WALKED = [
 ]
 
 /**
+ * Links a walk meets under a stylesheet's name that hold no stylesheet to
+ * read: the link, what it points at, its kind, and the way (#1446).
+ * @type {Array.<Array>}
+ */
+const LINKED = [
+  ['own/broken.xsl', 'own/missing-5r.xsl', 'file', 'a link pointing at nothing'],
+  ['own/linked.xslt', 'hollow-2c', 'junction', 'a link to a directory'],
+  ['own/looped.xsl', 'own/looped.xsl', 'file', 'a link pointing at itself'],
+]
+
+/**
  * What a run reports over stylesheets holding XSLT inside data no processor
  * compiles: the fixtures, the options, the checks reported, and what the data
  * holds. Code there draws nothing, a declaration or an import there answers no
- * reference, and a prefix only data spells stays in use (#1316).
+ * reference, and a prefix only data spells stays in use (#1316). An inline
+ * schema is data as a whole, while XSLT misplaced beside it is code (#1477).
  * @type {Array.<Array>}
  */
 const DATED = [
@@ -525,6 +555,32 @@ const DATED = [
   [
     ['inline-schema/appinfo.xsl'], {only: ['undefined']}, [],
     'code in the appinfo of an inline schema',
+  ],
+  [
+    ['inline-schema/pattern.xsl'], {only: ['invalid-xpath-expression']}, [],
+    'braces in an attribute of an inline schema',
+  ],
+  [
+    ['inline-schema/instructions.xsl'], {preset: 'all'}, [],
+    'instructions in the appinfo of an inline schema',
+  ],
+  [
+    ['inline-schema/typed.xsl'],
+    {only: ['redundant-namespace-declarations', 'leaking-result-namespace']},
+    [], 'a prefix only an inline schema spells',
+  ],
+  [
+    ['inline-schema/misplaced-function.xsl'], {preset: 'recommended'},
+    ['function-template-is-not-child-of-stylesheet', 'unused-function'],
+    'a function misplaced in an import of a schema',
+  ],
+  [
+    ['inline-schema/misplaced-key.xsl'], {preset: 'recommended'}, [],
+    'a key misplaced in an import of a schema',
+  ],
+  [
+    ['inline-schema/misplaced-condition.xsl'], {preset: 'recommended'},
+    ['undefined-variable'], 'a use-when misplaced in an import of a schema',
   ],
 ]
 
@@ -1190,6 +1246,35 @@ describe('stylesheetsOf and sourceOf (programmatic API)', function() {
         `Exclusion 'vendor/**' in configuration excluded nothing`,
       ],
       'did not hand back every warning of the discovery, in the order the command line prints them',
+    )
+  })
+  LINKED.forEach(([link, target, type, what]) => {
+    it(`reads the stylesheets beside ${what}`, function() {
+      const dir = linked('presets/regraded.yml', link, target, type)
+      assert.deepEqual(
+        stylesheetsOf([dir], settingsOf(dir)).stylesheets,
+        [path.join(dir, 'own', 'kept.xsl')],
+        `did not read exactly the stylesheets of a directory holding ${what}`,
+      )
+    })
+    it(`warns of ${what}`, function() {
+      const dir = linked('presets/regraded.yml', link, target, type)
+      assert.deepEqual(
+        stylesheetsOf([dir], settingsOf(dir)).problems,
+        [
+          `File ${path.join(dir, link)} was not read, a stylesheet being a regular file`,
+          `Exclusion 'vendor/**' in configuration excluded nothing`,
+        ],
+        `did not warn of ${what} met on the walk, so it vanished from the run unseen`,
+      )
+    })
+  })
+  it('says nothing of a link the configuration excludes', function() {
+    const dir = linked('presets/unlinked.yml', 'own/broken.xsl', 'own/missing-9d.xsl', 'file')
+    assert.deepEqual(
+      stylesheetsOf([dir], settingsOf(dir)).problems,
+      [],
+      'warned of a link under a directory the exclusions of the configuration name',
     )
   })
   WALKED.forEach(([read, expected, what]) => {

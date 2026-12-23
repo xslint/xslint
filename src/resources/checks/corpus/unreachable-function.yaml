@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
 # SPDX-License-Identifier: MIT
 ---
-declaration: //xsl:function
+declaration: //xsl:function[string-length(xslint:attribute(., 'name')) > 0]
 usage: //@*
 reference: call
 reachable: true
