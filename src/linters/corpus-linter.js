@@ -491,11 +491,18 @@ const referencing = function(usage) {
 }
 
 /**
+ * The XSLT elements whose `names` select components and call none, so their
+ * `f:x#2` is no reference: an `xsl:expose` governs its own package's (#1158),
+ * an `xsl:accept` the used package's (XSLT 3.0 §3.5.3.2, #1453).
+ * @type {Array.<string>}
+ */
+const SELECTING = ['expose', 'accept']
+
+/**
  * Every kind's index out of one lexing of the usage set, the memo below being
  * per usage set: a pass for each kind would lex DocBook-XSL's 72,077
  * attributes twice over, and a value holding none of the characters a
- * reference is spelled with is never lexed at all (#498). An `xsl:expose`
- * names the components it governs, and its `f:x#2` calls nothing (#1158).
+ * reference is spelled with is never lexed at all (#498).
  * @param {Array.<Node>} usages - Usage nodes across the corpus
  * @return {Map.<string, Map.<string, Array.<Node>>>} - Usages by kind and name
  */
@@ -503,7 +510,7 @@ const collected = function(usages) {
   const index = new Map(REFERENCES.map((kind) => [kind, new Map()]))
   for (const usage of usages) {
     if (MARKS.some((mark) => usage.nodeValue.includes(mark)) &&
-      !xslt(holding(usage), ['expose'])) {
+      !xslt(holding(usage), SELECTING)) {
       for (const [kind, mentioned] of referencing(usage)) {
         const held = index.get(kind)
         for (const name of mentioned) {
