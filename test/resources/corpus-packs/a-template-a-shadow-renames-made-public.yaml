@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: unused-named-template
+options:
+  public: [ "t:*" ]
+found:
+  amount: 0
+  positions: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:t="urn:t" version="3.0">
+    <xsl:param name="n" static="yes" select="'t:a'"/>
+    <xsl:template name="t:a" _name="{$n}">
+      <done/>
+    </xsl:template>
+    <xsl:template match="/"/>
+  </xsl:stylesheet>

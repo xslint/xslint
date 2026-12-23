@@ -16,6 +16,7 @@
 
 const {expressionsOf} = require('../attributes')
 const {answering, called} = require('../calls')
+const {attributeOf} = require('../expressions')
 const {importsOf} = require('../import-graph')
 const {documentary} = require('../literals')
 const {doubtful, surely, wholeOf} = require('../roots')
@@ -56,16 +57,15 @@ const functionsOf = function(xsl) {
 
 /**
  * The calls the functions of a document answer to, each as its expanded name
- * and arity. A function carrying no plain `name` is named through its shadow
- * `_name`, which this linter does not read, so it may answer to any call and
- * is told by `null`.
+ * and arity. A function whose name is missing, empty, or a shadow `_name` the
+ * run works out may answer to any call, so the document is told by `null`.
  * @param {Document} xsl - Parsed stylesheet
  * @return {?Array.<string>} - The keys, or null where any call may be met
  */
 const declaredIn = function(xsl) {
   const functions = functionsOf(xsl)
   let keys = null
-  if (!functions.some((one) => !one.hasAttribute('name'))) {
+  if (!functions.some((one) => attributeOf(one, 'name') === '')) {
     keys = functions.flatMap((one) => answering(one))
   }
   return keys
