@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-const {parseOf, raised} = require('../syntax')
+const {hollow, parseOf, raised} = require('../syntax')
 const {expressionsOf} = require('../attributes')
 const {defect, suppressed} = require('../checks')
 const {kinds} = require('../resources/checks.json')
@@ -70,7 +70,9 @@ const validate = function(corpus, suppressions = []) {
   const defects = []
   for (const source of corpus) {
     let skipped = 0
-    for (const found of expressionsOf(source.xsl)) {
+    for (const found of expressionsOf(source.xsl).filter(
+      (one) => !hollow(one),
+    )) {
       const reading = parseOf(found)
       if (reading.fault === '') {
         expressions.push({source: source, found: found})

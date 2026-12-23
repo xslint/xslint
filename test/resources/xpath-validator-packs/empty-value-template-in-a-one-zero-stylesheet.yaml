@@ -1,19 +1,17 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
 # SPDX-License-Identifier: MIT
 ---
-pack: invalid-xpath-expression
-# Below 3.0 the braces of a value template must hold an expression, and Saxon
-# 9.1 refuses an empty one with XPST0003 (#1451). An element declaring 3.0
-# inside the sheet is held to 3.0 and draws nothing.
+pack: syntax-newer-than-xslt-version
+# XSLT 1.0 asks an expression of every pair of braces in a value template,
+# and only 3.0 lets one stand empty, so the version is what refuses it (#1451).
 found:
   amount: 6
   positions: [ [ 4, 55 ], [ 4, 19 ], [ 4, 33 ], [ 5, 34 ], [ 5, 38 ], [ 5, 48 ] ]
 input: |-
   <?xml version="1.0"?>
-  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="2.0">
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">
     <xsl:template match="/">
       <out empty="a{}b" spaced="{ }" commented="{(: c :)}"/>
       <out xsl:expand-text="yes">a{}b{ }c{(: c :)}</out>
-      <out xsl:version="3.0" kept="{}{ }"/>
     </xsl:template>
   </xsl:stylesheet>

@@ -4,15 +4,20 @@
 pack: invalid-xpath-expression
 # An empty value template passes in 3.0, but braces holding a gap or a comment
 # beside a broken expression are still refused, in an attribute and in a text
-# value template alike (#1451).
+# value template alike, and so is an XPath attribute holding only a comment or
+# a gap, which no version reads as empty (#1451).
 found:
-  amount: 5
-  positions: [ [ 4, 23 ], [ 4, 43 ], [ 4, 64 ], [ 5, 38 ], [ 5, 52 ] ]
+  amount: 7
+  positions: [ [ 4, 23 ], [ 4, 43 ], [ 4, 64 ], [ 5, 38 ], [ 5, 52 ], [ 6, 34 ], [ 7, 20 ] ]
 input: |-
   <?xml version="1.0"?>
   <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
     <xsl:template match="/">
       <out first="{}{1 +}" second="{(: c :) ,}" third="{ (: c :) ) }"/>
       <out xsl:expand-text="yes">{}{2 *}{ }{(: c :) +}</out>
+      <xsl:sequence select="(: c :)"/>
+      <xsl:if test=" ">
+        <out/>
+      </xsl:if>
     </xsl:template>
   </xsl:stylesheet>
