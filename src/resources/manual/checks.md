@@ -23,10 +23,11 @@ Validators:
   cannot parse are reported.
 
 Linters read each stylesheet as a processor compiles it. An element a literal
-`use-when` excludes is gone. So is what a top-level data element holds, such
-as the XSLT an `xd:doc` example shows, all but the `use-when`, `version` and
-shadow attributes a processor reads on its elements before it compiles
-anything. The namespace checks still read the prefixes the data spells.
+`use-when` excludes is gone. So is what a top-level data element or the
+inline schema of an `xsl:import-schema` holds, such as the XSLT an `xd:doc`
+example shows, all but the `use-when`, `version` and shadow attributes a
+processor reads on its elements before it compiles anything. The namespace
+checks still read the prefixes the data spells.
 
 Linters:
 

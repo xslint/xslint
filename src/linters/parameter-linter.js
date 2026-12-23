@@ -13,7 +13,7 @@
  */
 
 const {expressionsOf, ON} = require('../attributes')
-const {attributeOf, nameOf} = require('../expressions')
+const {EDGES, attributeOf, nameOf} = require('../expressions')
 const {importsOf} = require('../import-graph')
 const {toppedOf} = require('../roots')
 const {gathered, isValid, variableOf} = require('../syntax')
@@ -261,7 +261,7 @@ const lintByParameter = function(corpus, suppressions = []) {
         slot: slotOf(attribute.ownerElement),
         read: used(
           scopes.get(attribute.ownerElement.parentNode) ?? NOTHING,
-          attribute.value,
+          attribute.value.replace(EDGES, ''),
         ),
       }))
     })

@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: unused-function
+found:
+  amount: 1
+  positions: [ [ 0, 6, 3 ] ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:my" version="3.0">
+      <xsl:use-package name="urn:lib" package-version="1.0">
+        <xsl:accept component="function" names="my:shout#1 my:whisper#1 my:echo#2" visibility="hidden"/>
+      </xsl:use-package>
+      <xsl:function name="my:shout">
+        <xsl:param name="text"/>
+        <xsl:sequence select="concat($text, '!')"/>
+      </xsl:function>
+      <xsl:function name="my:whisper">
+        <xsl:param name="text"/>
+        <xsl:sequence select="lower-case($text)"/>
+      </xsl:function>
+      <xsl:template match="/">
+        <xsl:value-of select="my:whisper(string(.))"/>
+      </xsl:template>
+    </xsl:stylesheet>
