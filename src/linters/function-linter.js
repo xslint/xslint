@@ -73,8 +73,8 @@ const declaredIn = function(xsl) {
 
 /**
  * What the functions of every whole tree surely compiling each module
- * declare, one set to a tree. A tree holding a function named through its
- * shadow `_name` may declare any, so it judges nothing.
+ * declare, one set to a tree. A tree holding a function whose `_name` the
+ * run works out may declare any, so it judges nothing.
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {Array.<{file: string, node: Element, to: string}>} imports - What
  *  `importsOf` reads
