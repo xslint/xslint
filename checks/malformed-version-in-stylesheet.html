@@ -106,7 +106,7 @@
   <a class="back" href="../index.html">← all checks</a>
   <div class="meta">
     <span class="severity-error">error</span> <span class="preset-recommended">recommended</span>
-    <code class="xpath">(//@version[parent::xsl:*][not(parent::xsl:output)] | //@xsl:version[not(parent::xsl:*)])[not(matches(xslint:normalize-space(.), '^[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)$'))]</code>
+    <code class="xpath">//@version[parent::xsl:*][not(parent::xsl:output)][not(matches(xslint:normalize-space(.), '^[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)$'))] | //@_version[parent::xsl:*][not(parent::xsl:output)][some $said in xslint:attribute(.., 'version') satisfies not(matches(xslint:normalize-space($said), '^[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)$'))] | //@xsl:version[not(parent::xsl:*)][not(matches(xslint:normalize-space(.), '^[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)$'))]</code>
   </div>
   <div class="check-content">
 <h1>Malformed version in stylesheet</h1>
@@ -128,8 +128,9 @@ rules the author never chose. Write a decimal such as <code>2.0</code>.</p>
   &lt;/xsl:template&gt;
 &lt;/xsl:stylesheet&gt;
 </code></pre>
-<p>Every <code>version</code> on an XSLT element and <code>xsl:version</code> on a literal result
-element is checked, except <code>version</code> on <code>xsl:output</code>, which names the output
+<p>The check reads every <code>version</code> on an XSLT element, <code>xsl:version</code> on a literal
+result element, and a <code>_version</code> shadow whose value the text fixes, such as
+<code>two</code> or <code>{&#39;two&#39;}</code>. It skips <code>xsl:output</code>, whose <code>version</code> names the output
 method&#39;s version.</p>
 
   </div>
