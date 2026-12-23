@@ -93,9 +93,9 @@ const introduced = function(attribute) {
 /**
  * Whether an attribute is one an XSLT version may define on its element: an
  * unprefixed one of an XSLT element the version in force defines, or one in
- * the XSLT namespace on a literal result element. What another namespace holds
- * is an extension or result content, and an element the version lacks is
- * another check's to report.
+ * the XSLT namespace on a literal result element under a version XSLT knows.
+ * What another namespace holds is an extension or result content, and an
+ * element the version lacks is another check's to report.
  * @param {Node} attribute - An attribute of an element
  * @param {string} version - The version in force at its element
  * @return {boolean} - True when the version decides on it
@@ -103,7 +103,7 @@ const introduced = function(attribute) {
 const governed = function(attribute, version) {
   const element = attribute.ownerElement
   let space = XSLT
-  let known = true
+  let known = rowsOf(LITERALS, version).length > 0
   if (element.namespaceURI === XSLT) {
     space = ''
     known = rowsOf(ELEMENTS, version).some(
