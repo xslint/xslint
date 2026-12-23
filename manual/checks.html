@@ -127,10 +127,11 @@ simplified stylesheet has — on a literal result element; the ones the processo
 cannot parse are reported.</li>
 </ul>
 <p>Linters read each stylesheet as a processor compiles it. An element a literal
-<code>use-when</code> excludes is gone. So is what a top-level data element holds, such
-as the XSLT an <code>xd:doc</code> example shows, all but the <code>use-when</code>, <code>version</code> and
-shadow attributes a processor reads on its elements before it compiles
-anything. The namespace checks still read the prefixes the data spells.</p>
+<code>use-when</code> excludes is gone. So is what a top-level data element or the
+inline schema of an <code>xsl:import-schema</code> holds, such as the XSLT an <code>xd:doc</code>
+example shows, all but the <code>use-when</code>, <code>version</code> and shadow attributes a
+processor reads on its elements before it compiles anything. The namespace
+checks still read the prefixes the data spells.</p>
 <p>Linters:</p>
 <ul>
 <li><strong>Per-file</strong> checks evaluate one stylesheet at a time (most checks).</li>
