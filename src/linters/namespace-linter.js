@@ -13,7 +13,7 @@ const {
 } = require('../literals')
 const {logger} = require('../logger')
 const {calls, gathered, isValid, parseOf, stringOf} = require('../syntax')
-const {TOKENS} = require('../tokens')
+const {GAPS, TOKENS} = require('../tokens')
 const {XSLT} = require('../xsl-version')
 
 /**
@@ -65,11 +65,25 @@ const LISTS = ['exclude-result-prefixes', 'extension-element-prefixes']
 const ALIASES = ['stylesheet-prefix', 'result-prefix']
 
 /**
+ * The vendor elements binding a script's functions to the namespace one bare
+ * prefix resolves to, each as its namespace, its local name, and the attribute
+ * naming the prefix: MSXML's and EXSLT's script, and Xalan's component under
+ * its namespace and the older one it still reads (#1471).
+ * @type {Array.<[string, string, string]>}
+ */
+const SCRIPTS = [
+  ['urn:schemas-microsoft-com:xslt', 'script', 'implements-prefix'],
+  ['http://exslt.org/functions', 'script', 'implements-prefix'],
+  ['http://xml.apache.org/xalan', 'component', 'prefix'],
+  ['http://xml.apache.org/xslt', 'component', 'prefix'],
+]
+
+/**
  * The prefixes an element names bare. The spelling depends on what the element
  * is: on an XSLT element a prefix list stands unprefixed, while on a literal
  * result element it is `xsl:exclude-result-prefixes`, an unprefixed one there
- * being text bound for the result tree. `#default` and `#all` bind no prefix,
- * so they match nothing here.
+ * being text bound for the result tree. A script of `SCRIPTS` spells its prefix
+ * in a plain attribute. `#default` and `#all` bind no prefix, matching nothing.
  * @param {Element} element - The element to read
  * @return {Array.<string>} - The tokens its prefix lists hold
  */
@@ -78,7 +92,12 @@ const listed = function(element) {
   if (element.namespaceURI === XSLT && element.localName === 'namespace-alias') {
     names = ALIASES
   }
-  return names.flatMap((name) => spelled(element, name))
+  return names.flatMap((name) => spelled(element, name)).concat(
+    SCRIPTS.filter(([uri, local]) => element.namespaceURI === uri &&
+      element.localName === local)
+      .flatMap(([, , name]) =>
+        (element.getAttribute(name) || '').split(GAPS).filter(Boolean)),
+  )
 }
 
 /**

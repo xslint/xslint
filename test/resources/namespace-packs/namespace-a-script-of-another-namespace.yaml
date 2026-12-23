@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: redundant-namespace-declarations
+# The namespace a script stands in decides, never its prefix, and each names
+# its prefix by one attribute: msxsl here is no MSXML, and neither Xalan nor
+# EXSLT reads the attribute the other does, so all three are reported (#1471).
+found:
+  amount: 3
+  positions: [ [ 2, 172 ], [ 2, 198 ], [ 2, 225 ] ]
+  fixes: [ "", "", "" ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:msxsl="urn:msxsl" xmlns:func="http://exslt.org/functions" xmlns:xalan="http://xml.apache.org/xalan" xmlns:chem="urn:chemists" xmlns:bio="urn:biologists" xmlns:geo="urn:geologists" version="1.0" extension-element-prefixes="func">
+    <msxsl:script language="JScript" implements-prefix="chem">function mass(atom) { return 2; }</msxsl:script>
+    <func:script language="ecmascript" prefix="bio" src="bio.js"/>
+    <xalan:component implements-prefix="geo" functions="age">
+      <xalan:script lang="javascript">function age(rock) { return 2; }</xalan:script>
+    </xalan:component>
+    <xsl:template match="/">
+      <xsl:text>done</xsl:text>
+    </xsl:template>
+  </xsl:stylesheet>

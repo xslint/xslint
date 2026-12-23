@@ -9,6 +9,13 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Stop `redundant-namespace-declarations` from reporting, and
+  `--fix-suggestions` from deleting, a declaration whose prefix an extension
+  script names bare: `implements-prefix` on MSXML's `msxsl:script` or EXSLT's
+  `func:script`, or `prefix` on Xalan's `xalan:component` or `lxslt:component`.
+  Each binds the script's functions to that namespace, so the processor
+  refused the script once the declaration was gone. The element is matched by
+  its namespace, whatever prefix it takes (#1471).
 - Stop judging XSLT inside top-level data as code. That is anything a non-XSLT
   child of the stylesheet root holds, such as an `xd:doc` example, which no
   processor compiles. `sort-not-first`, `when-or-otherwise-outside-choose`,
