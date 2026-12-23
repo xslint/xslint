@@ -775,11 +775,20 @@ const stylesheetsOf = function(pths, settings) {
       stylesheets = [...stylesheets, ...sheets(pth, reach)]
     }
   }
-  stylesheets = [...new Set(stylesheets)].filter((file) => !reach.file(file))
+  const kept = [...new Set(stylesheets)].filter((file) => !reach.file(file))
+  const unread = new Set(
+    kept.filter(
+      (file) => !fs.existsSync(file) || !fs.statSync(file).isFile(),
+    ),
+  )
+  stylesheets = kept.filter((file) => !unread.has(file))
   return {
     stylesheets: stylesheets,
     problems: [
       ...problems,
+      ...[...unread].map(
+        (file) => `File ${file} was not read, a stylesheet being a regular file`,
+      ),
       ...reach.unreached().map(
         (pattern) => `Exclusion '${pattern}' in configuration excluded nothing`,
       ),
