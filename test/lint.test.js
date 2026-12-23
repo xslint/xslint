@@ -289,13 +289,14 @@ const planted = function(config, names) {
  * A planted project holding one stylesheet and, beside it, a link a walk meets
  * under a stylesheet's name and cannot read, made at runtime since a committed
  * fixture cannot hold one (#1446).
+ * @param {string} config - Configuration fixture path under test/resources
  * @param {string} link - Path of the link under the directory
  * @param {string} target - Path under the directory the link points at
  * @param {string} type - Kind of link, `file` or `junction`
  * @return {string} - Absolute path of the directory
  */
-const linked = function(link, target, type) {
-  const dir = planted('presets/regraded.yml', ['own/kept.xsl'])
+const linked = function(config, link, target, type) {
+  const dir = planted(config, ['own/kept.xsl'])
   fs.mkdirSync(path.join(dir, 'hollow-2c'))
   fs.mkdirSync(path.dirname(path.join(dir, link)), {recursive: true})
   fs.symlinkSync(path.join(dir, target), path.join(dir, link), type)
@@ -1222,7 +1223,7 @@ describe('stylesheetsOf and sourceOf (programmatic API)', function() {
   })
   LINKED.forEach(([link, target, type, what]) => {
     it(`reads the stylesheets beside ${what}`, function() {
-      const dir = linked(link, target, type)
+      const dir = linked('presets/regraded.yml', link, target, type)
       assert.deepEqual(
         stylesheetsOf([dir], settingsOf(dir)).stylesheets,
         [path.join(dir, 'own', 'kept.xsl')],
@@ -1230,7 +1231,7 @@ describe('stylesheetsOf and sourceOf (programmatic API)', function() {
       )
     })
     it(`warns of ${what}`, function() {
-      const dir = linked(link, target, type)
+      const dir = linked('presets/regraded.yml', link, target, type)
       assert.deepEqual(
         stylesheetsOf([dir], settingsOf(dir)).problems,
         [
@@ -1242,7 +1243,7 @@ describe('stylesheetsOf and sourceOf (programmatic API)', function() {
     })
   })
   it('says nothing of a link the configuration excludes', function() {
-    const dir = linked('vendor/broken.xsl', 'vendor/missing-9d.xsl', 'file')
+    const dir = linked('presets/unlinked.yml', 'own/broken.xsl', 'own/missing-9d.xsl', 'file')
     assert.deepEqual(
       stylesheetsOf([dir], settingsOf(dir)).problems,
       [],
