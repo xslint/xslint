@@ -11,9 +11,10 @@ publication date only; detailed notes begin with the Unreleased section.
 
 - Stop `redundant-namespace-declarations` from reporting, and
   `--fix-suggestions` from deleting, a declaration whose prefix an extension
-  script names bare: `implements-prefix` on MSXML's `msxsl:script` or EXSLT's
-  `func:script`, or `prefix` on Xalan's `xalan:component` or `lxslt:component`.
-  Each binds the script's functions to that namespace, so the processor
+  script names bare: `implements-prefix` on the XSLT 1.1 draft's `xsl:script`,
+  MSXML's `msxsl:script`, EXSLT's `func:script` or Saxon's `saxon:script` under
+  either of its namespaces, or `prefix` on Xalan's `xalan:component` or
+  `lxslt:component`. Each binds the script's functions to that namespace, so the processor
   refused the script once the declaration was gone. The element is matched by
   its namespace, whatever prefix it takes (#1471).
 - Stop judging XSLT inside top-level data as code. That is anything a non-XSLT

@@ -65,14 +65,18 @@ const LISTS = ['exclude-result-prefixes', 'extension-element-prefixes']
 const ALIASES = ['stylesheet-prefix', 'result-prefix']
 
 /**
- * The vendor elements binding a script's functions to the namespace one bare
- * prefix resolves to, each as its namespace, its local name, and the attribute
- * naming the prefix: MSXML's and EXSLT's script, and Xalan's component under
- * its namespace and the older one it still reads (#1471).
+ * The elements binding a script's functions to the namespace one bare prefix
+ * resolves to, each as its namespace, its local name, and the attribute naming
+ * the prefix: the XSLT 1.1 draft's script, the one MSXML, EXSLT and Saxon under
+ * both its namespaces each spell, and Xalan's component under its namespace
+ * and the older one it still reads (#1471).
  * @type {Array.<[string, string, string]>}
  */
 const SCRIPTS = [
+  [XSLT, 'script', 'implements-prefix'],
   ['urn:schemas-microsoft-com:xslt', 'script', 'implements-prefix'],
+  ['http://saxon.sf.net/', 'script', 'implements-prefix'],
+  ['http://icl.com/saxon', 'script', 'implements-prefix'],
   ['http://exslt.org/functions', 'script', 'implements-prefix'],
   ['http://xml.apache.org/xalan', 'component', 'prefix'],
   ['http://xml.apache.org/xslt', 'component', 'prefix'],
