@@ -48,9 +48,9 @@ carries, one `found` record `{node, start, expression, pattern, version}`:
 
 - an XPath or pattern attribute of an XSLT element, whole, and one of the same
   names in the XSLT namespace on any other element (`xsl:use-when`);
-- each expression an attribute value template encloses in braces, offset to
-  where it starts, and each a text value template encloses where the nearest
-  `expand-text` is on;
+- each expression an attribute value template, or a text value template under
+  an on `expand-text`, encloses in braces, offset to where it starts, save one
+  holding only gaps and comments, from 3.0 on;
 - a shadow attribute (`_select` for `select`), which overrules the plain one.
 
 The namespace decides, never the name, so the `select` of a literal result

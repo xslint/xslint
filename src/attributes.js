@@ -4,7 +4,8 @@
  */
 
 const {enclosed} = require('./expressions')
-const {XSLT, versionOf} = require('./xsl-version')
+const {XSLT, KNOWN, since, versionOf} = require('./xsl-version')
+const {tokenized, TRIVIA} = require('./tokens')
 const {walked} = require('./tree')
 const {instructed} = require('./literals')
 
@@ -227,11 +228,24 @@ const wholeOf = function(attribute, version) {
 }
 
 /**
+ * Whether braces of a value template hold nothing but gaps and comments, which
+ * XSLT 3.0 reads as a zero-length string and the grammar, asked for an
+ * expression, refuses. Below 3.0 that refusal is right (#1451); a version
+ * `KNOWN` does not hold is read as 3.0, the way `parseOf` reads it.
+ * @param {{expression: string, version: string}} found - What braces enclose
+ * @return {boolean} - True when 3.0 lets them stand empty
+ */
+const hollow = function(found) {
+  return (since(found.version, '3.0') || !KNOWN.includes(found.version)) &&
+    tokenized(found.expression).every((token) => TRIVIA.includes(token.type))
+}
+
+/**
  * The expressions a node contributes: a whole value when it is a bare-XPath or
  * shadow attribute, otherwise each expression its braces enclose — an
  * attribute value template, or a text value template in a text node (a CDATA
- * section is one too) whose `expand-text` is on. Only an attribute takes the
- * attribute branch, and none a shadow overrules.
+ * section is one too) whose `expand-text` is on — save `hollow` ones. Only an
+ * attribute takes the attribute branch, and none a shadow overrules.
  * @param {Node} node - An attribute, text, or CDATA node
  * @param {Set.<Node>} bare - Attributes holding a bare XPath
  * @param {string} version - The version in force at the node
@@ -249,7 +263,7 @@ const carried = function(node, bare, version) {
     taken = enclosed(node.nodeValue).map((brace) => Object.freeze({
       node: node, start: brace.offset, expression: brace.value, pattern: false,
       version: version,
-    }))
+    })).filter((found) => !hollow(found))
   }
   return taken
 }
