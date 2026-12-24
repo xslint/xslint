@@ -139,6 +139,26 @@ describe('helpers', function() {
         ].join(' '),
       )
     })
+  it('leaves out a parameter entity file the run cannot open', function() {
+    const file = path.resolve(
+      __dirname, 'resources', 'entities', 'behind-a-parameter-entity.xsl')
+    const read = fs.readFileSync
+    fs.readFileSync = (name, ...rest) => {
+      if (String(name).endsWith('shared.ent')) {
+        throw Object.assign(new Error('EACCES'), {code: 'EACCES'})
+      }
+      return read(name, ...rest)
+    }
+    try {
+      assert.deepEqual(
+        subsetsOf(file, read(file, 'utf-8')),
+        new Map(),
+        'crashed on an entity file that exists but cannot be opened (#1503)',
+      )
+    } finally {
+      fs.readFileSync = read
+    }
+  })
   it('binds the first of two declarations of one entity', function() {
     const file = path.resolve(
       __dirname, 'resources', 'entities', 'declared-twice.xsl')
