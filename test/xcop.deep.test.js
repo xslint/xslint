@@ -119,6 +119,7 @@ const UNFORMATTED = [
   'string-length-packs/no-break-space-before-the-bracket.yaml',
   'template-packs/a-key-name-after-a-no-break-space.yaml',
   'translate-packs/no-break-space-before-the-bracket.yaml',
+  'xpath-packs/a-blank-name-on-every-element.yaml',
   'xpath-packs/blank-nested-if-cancelled-preserve.yaml',
   'xpath-packs/blank-nested-if-in-a-wider-gap.yaml',
   'xpath-packs/empty-content-in-instructions-in-a-wider-gap.yaml',
