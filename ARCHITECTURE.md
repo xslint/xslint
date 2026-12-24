@@ -50,16 +50,16 @@ carries, one `found` record `{node, start, expression, pattern, version}`:
   names in the XSLT namespace on any other element (`xsl:use-when`);
 - each expression an attribute value template encloses in braces, offset to
   where it starts, and each a text value template encloses where the nearest
-  `expand-text` is on;
+  `expand-text` is on, an unmatched brace carried as an expression no grammar
+  parses;
 - a shadow attribute (`_select` for `select`), which overrules the plain one.
 
 The namespace decides, never the name, so the `select` of a literal result
-element is text bound for the result tree and is left alone. `pattern` says
-which language the text is in: a rewrite legal in an expression can be a syntax
-error in a pattern. `version` is the version in force at the node, read from
-the element itself or its innermost ancestor declaring one: `version` (or
-`_version`) on an XSLT element other than `xsl:output`, `xsl:version` on any
-other element.
+element is text bound for the result tree, left alone. `pattern` says which
+language the text is in: a rewrite legal in an expression can be a syntax error
+in a pattern. `version` is the version in force at the node, read from the
+element or its innermost ancestor declaring one: `version` (or `_version`) on an
+XSLT element other than `xsl:output`, `xsl:version` on any other element.
 
 `src/xpath.js` registers seven selector functions: `xslint:normalize-space` (XML's whitespace),
 `xslint:version`, `xslint:origin` (the version an element arrived in), `xslint:attribute` (either

@@ -164,7 +164,8 @@ const isValid = function(found) {
  * Whether the record is the braces of a value template holding nothing but gaps
  * and comments at a version that lets them: XSLT 3.0 reads them as an empty
  * string, where the grammar, asked for an expression, refuses them (#1451). A
- * whole value starts at 0 and braces never do.
+ * whole value starts at 0, and a brace record does only when it holds an
+ * unmatched brace, which is never hollow.
  * @param {{start: number, expression: string, pattern: boolean,
  *  version: string}} found - The expression, as `expressionsOf` yields it
  * @return {boolean} - True when its version lets it stand empty

@@ -157,8 +157,11 @@ const decoding = function(file, label) {
   try {
     decoder = new TextDecoder(label, {ignoreBOM: true})
   } catch {
-    throw new Error(
-      `File ${file} declares the encoding ${label}, which xslint cannot decode`,
+    throw Object.assign(
+      new Error(
+        `File ${file} declares the encoding ${label}, which xslint cannot decode`,
+      ),
+      {reason: `its encoding ${label} being one xslint cannot decode`},
     )
   }
   let encoding
