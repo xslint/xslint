@@ -5,8 +5,8 @@
 # " i " is one character long and " " none at all (#1500).
 pack: short-names
 found:
-  amount: 6
-  positions: [ [ 4, 3 ], [ 5, 3 ], [ 8, 3 ], [ 9, 5 ], [ 10, 5 ], [ 11, 5 ] ]
+  amount: 7
+  positions: [ [ 14, 5, missing-or-empty-name ], [ 4, 3 ], [ 5, 3 ], [ 8, 3 ], [ 9, 5 ], [ 10, 5 ], [ 11, 5 ] ]
 input: |-
   <?xml version="1.0"?>
   <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:my" version="2.0" id="style1">
