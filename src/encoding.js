@@ -68,53 +68,80 @@ const SPELLINGS = {
 }
 
 /**
- * The spelling of any other encoding, one byte a character, read off what
- * each byte decodes to alone. A character the encoding spells in two bytes,
- * or cannot spell, comes out wrong, and `holds` catches it.
+ * The character each byte of a one-byte encoding decodes to alone.
  * @param {TextDecoder} decoder - The decoder of the encoding
+ * @return {Array.<string>} - The characters, by byte
+ */
+const charactersOf = function(decoder) {
+  return [...Array(256).keys()].map(
+    (byte) => decoder.decode(Uint8Array.of(byte)),
+  )
+}
+
+/**
+ * The spelling of any other encoding, one byte a character. A character the
+ * encoding spells in two bytes, or cannot spell, comes out wrong, and `holds`
+ * catches it.
+ * @param {Array.<string>} characters - The character of each byte
  * @return {function(string): Buffer} - The spelling
  */
-const bytewise = function(decoder) {
-  const table = new Map([...Array(256).keys()].map(
-    (byte) => [decoder.decode(Uint8Array.of(byte)), byte],
-  ))
+const bytewise = function(characters) {
+  const table = new Map(characters.map((character, byte) => [character, byte]))
   return (text) => Buffer.from(
     [...text].map((character) => table.get(character)),
   )
 }
 
 /**
- * ISO-8859-1, which reads byte N as U+00N. `TextDecoder` reads its labels as
- * windows-1252, which puts other characters on 0x80 to 0x9F.
- * @type {{text: function(Buffer): string, bytes: function(string): Buffer}}
+ * The C1 controls, which an ISO 8859 set puts on bytes 0x80 to 0x9F.
+ * @type {Array.<string>}
  */
-const LATIN = {
-  text: (bytes) => bytes.toString('latin1'),
-  bytes: (text) => Buffer.from(text, 'latin1'),
+const CONTROLS = [...Array(32).keys()].map(
+  (index) => String.fromCharCode(0x80 + index),
+)
+
+/**
+ * A label naming an ISO 8859 set. `TextDecoder` reads ISO-8859-1, -9 and -11
+ * as the windows page holding each, which puts other characters where the
+ * set keeps its controls. TIS-620 stays windows-874, as xsltproc reads it.
+ * @type {RegExp}
+ */
+const ISO = /^(?:iso|l[0-9]|latin|csisolatin|cp819|ibm819)/
+
+/**
+ * An ISO 8859 set read off the windows page holding it: the page from 0xA0
+ * up, and the C1 controls below.
+ * @param {TextDecoder} decoder - The decoder of the windows page
+ * @return {{text: function(Buffer): string, bytes: function(string): Buffer}}
+ *  - How the set reads bytes and spells a text
+ */
+const restored = function(decoder) {
+  const page = charactersOf(decoder)
+  const characters = page.slice(0, 0x80).concat(CONTROLS, page.slice(0xA0))
+  return {
+    text: (bytes) => Array.from(bytes, (byte) => characters[byte]).join(''),
+    bytes: bytewise(characters),
+  }
 }
 
 /**
  * US-ASCII, which has no character past 0x7F, so such a byte reads as the
  * replacement character the parser refuses. `TextDecoder` reads its labels
- * as windows-1252 too.
+ * as windows-1252.
  * @type {{text: function(Buffer): string, bytes: function(string): Buffer}}
  */
 const ASCII = {
-  text: (bytes) => LATIN.text(bytes).replace(/[\u0080-\u00FF]/g, '\ufffd'),
-  bytes: LATIN.bytes,
+  text: (bytes) => bytes.toString('latin1')
+    .replace(/[\u0080-\u00FF]/g, '\ufffd'),
+  bytes: (text) => Buffer.from(text, 'latin1'),
 }
 
 /**
- * The labels of the encodings `TextDecoder` reads otherwise than XML does.
+ * The labels naming US-ASCII, each to its encoding.
  * @type {Map.<string, object>}
  */
 const NAMED = new Map(
-  [
-    'iso-8859-1', 'iso8859-1', 'iso88591', 'iso_8859-1', 'iso_8859-1:1987',
-    'iso-ir-100', 'latin1', 'l1', 'cp819', 'ibm819', 'csisolatin1',
-  ].map((label) => [label, LATIN]).concat(
-    ['us-ascii', 'ascii', 'ansi_x3.4-1968'].map((label) => [label, ASCII]),
-  ),
+  ['us-ascii', 'ascii', 'ansi_x3.4-1968'].map((label) => [label, ASCII]),
 )
 
 /**
@@ -134,10 +161,19 @@ const decoding = function(file, label) {
       `File ${file} declares the encoding ${label}, which xslint cannot decode`,
     )
   }
-  return {
-    text: (bytes) => decoder.decode(bytes),
-    bytes: SPELLINGS[decoder.encoding] ?? bytewise(decoder),
+  let encoding
+  if (
+    decoder.encoding.startsWith('windows-') &&
+    ISO.test(label.trim().toLowerCase())
+  ) {
+    encoding = restored(decoder)
+  } else {
+    encoding = {
+      text: (bytes) => decoder.decode(bytes),
+      bytes: SPELLINGS[decoder.encoding] ?? bytewise(charactersOf(decoder)),
+    }
   }
+  return encoding
 }
 
 /**

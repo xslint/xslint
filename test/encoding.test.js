@@ -88,6 +88,14 @@ const SAVED = [
   },
 ]
 
+/**
+ * Labels naming an ISO 8859 set `TextDecoder` reads as the windows page
+ * holding it, which puts characters on 0x80 to 0x9F where the ISO set keeps
+ * the C1 controls, as xsltproc reads them. TIS-620 stays windows-874.
+ * @type {Array.<string>}
+ */
+const ISO = ['ISO-8859-1', 'cp819', 'ISO-8859-9', 'latin5', 'ISO-8859-11']
+
 describe('encoding', function() {
   SAVED.forEach((row) => {
     it(`should read a stylesheet saved in ${row.name}`, function() {
@@ -114,26 +122,40 @@ describe('encoding', function() {
       'holds a two-byte EUC-JP character it cannot write back',
     )
   })
-  it('should read byte 0x80 of an ISO-8859-1 stylesheet as U+0080', function() {
+  ISO.forEach((label) => {
+    it(`should read byte 0x80 of a ${label} stylesheet as U+0080`, function() {
+      const {file, text} = saved({
+        declared: `"${label}"`,
+        mark: '',
+        spelled: (sheet) => Buffer.from(sheet, 'latin1'),
+        sheet: CAFE.replace('é', '\u0080'),
+      })
+      assert.equal(decoded(file), text, `reads byte 0x80 of ${label} as more`)
+    })
+    it(`cannot hold a euro sign in a ${label} stylesheet`, function() {
+      assert.ok(
+        !holds(
+          saved({
+            declared: `"${label}"`,
+            mark: '',
+            spelled: (sheet) => Buffer.from(sheet, 'latin1'),
+            sheet: CAFE.replace('é', 'e'),
+          }).file,
+          CAFE.replace('"UTF-8"', `"${label}"`).replace('é', '€'),
+        ),
+        `holds a euro sign ${label} has no byte for`,
+      )
+    })
+  })
+  it('should read byte 0x80 of a TIS-620 stylesheet as a euro sign', function() {
     const {file, text} = saved({
-      declared: '"ISO-8859-1"',
+      declared: '"TIS-620"',
       mark: '',
       spelled: (sheet) => Buffer.from(sheet, 'latin1'),
       sheet: CAFE.replace('é', '\u0080'),
     })
-    assert.equal(decoded(file), text, 'reads byte 0x80 as windows-1252')
-  })
-  it('cannot hold a euro sign in an ISO-8859-1 stylesheet', function() {
-    assert.ok(
-      !holds(
-        saved({
-          declared: '"ISO-8859-1"',
-          mark: '',
-          spelled: (sheet) => Buffer.from(sheet, 'latin1'),
-        }).file,
-        CAFE.replace('"UTF-8"', '"ISO-8859-1"').replace('é', '€'),
-      ),
-      'holds a euro sign ISO-8859-1 has no byte for',
+    assert.equal(
+      decoded(file), text.replace('\u0080', '€'), 'reads byte 0x80 as U+0080',
     )
   })
   it('should read a byte past 0x7F of a US-ASCII stylesheet as none', function() {
