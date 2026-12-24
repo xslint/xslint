@@ -247,7 +247,7 @@
       "unknown-xslt-attribute": {
         "severity": "error",
         "preset": "recommended",
-        "message": "No XSLT version defines this XSLT attribute on a literal result element, so a processor refuses the stylesheet. Correct its name, or drop the attribute."
+        "message": "No XSLT version defines this XSLT attribute on a literal result element, so a processor rejects or ignores it. Correct its name, or drop the attribute."
       },
       "unreachable-module": {
         "severity": "warning",

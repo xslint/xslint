@@ -7,7 +7,8 @@
  * Which elements of a stylesheet are literal result elements, copying the
  * namespaces in scope into the output, whether any does so unexcluded, and
  * where a prefix qualifies a name in what a document says. Both namespace
- * checks ask it, a linter requiring no other (#1174, #1455).
+ * checks ask it, a linter requiring no other (#1174, #1455), and
+ * `unknown-xslt-attribute` asks `literal` which elements are copied (#1498).
  * `undefined-named-template`, `undefined-template-parameter`,
  * `missing-template-parameter`, `undefined-key` and `undefined-variable` ask
  * `documentary` too, since no processor compiles a call inside top-level data,

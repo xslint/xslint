@@ -13,9 +13,9 @@ input: |-
       <my:row xsl:bogus="yes"/>
     </my:data>
     <xsl:template match="/">
-      <old xsl:version="1.0">
+      <late xsl:version="3.1">
         <out xsl:bogus="yes" xsl:_version="1.0"/>
-      </old>
+      </late>
     </xsl:template>
     <xsl:template name="later" version="4.0">
       <out xsl:bogus="yes"/>

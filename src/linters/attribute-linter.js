@@ -7,7 +7,7 @@ const {metaOf, suppressed} = require('../checks')
 const {walked} = require('../tree')
 const {literal} = require('../literals')
 const {
-  ELEMENTS, KNOWN, LITERALS, SHARED, XSLT, rowsOf, since, versionOf,
+  DECIMAL, ELEMENTS, KNOWN, LITERALS, SHARED, XSLT, rowsOf, since, versionOf,
 } = require('../xsl-version')
 const {logger} = require('../logger')
 
@@ -56,12 +56,11 @@ const SHADOW = /^_/
 const SHADOWED = '3.0'
 
 /**
- * The version from which a processor refuses an attribute in the XSLT
- * namespace that a literal result element may not carry (XTSE0805), which
- * xsltproc runs past in an XSLT 1.0 stylesheet.
+ * The latest version XSLT defines, above which a processor runs
+ * forwards-compatibly and ignores an attribute it does not know.
  * @type {string}
  */
-const STRICT = '2.0'
+const LATEST = KNOWN[KNOWN.length - 1]
 
 /**
  * The attributes each version defines on an element, by version: those of its
@@ -151,16 +150,16 @@ const newer = function(attribute, version) {
 
 /**
  * Whether an attribute is one in the XSLT namespace that no version defines
- * on the literal result element carrying it, under a version XSLT knows from
- * `STRICT` up: above the latest, a processor runs forwards-compatibly and
- * ignores it.
+ * on the literal result element carrying it, under a version up to `LATEST`:
+ * a processor from 2.0 on refuses it (XTSE0805), and xsltproc runs past it.
  * @param {Node} attribute - An attribute of an element
  * @param {string} version - The version in force at its element
- * @return {boolean} - True when a processor of that version refuses it
+ * @return {boolean} - True when a processor of that version refuses or
+ *  ignores it
  */
 const unknown = function(attribute, version) {
   return attribute.namespaceURI === XSLT && introduced(attribute) === '' &&
-    KNOWN.includes(version) && since(version, STRICT) &&
+    DECIMAL.test(version) && Number(version) <= Number(LATEST) &&
     literal(attribute.ownerElement)
 }
 
@@ -175,7 +174,7 @@ const JUDGES = {[NEWER]: newer, [UNKNOWN]: unknown}
  * a later version's, which a processor refuses or, worse, runs past, as XSLT
  * 1.0 does a `tunnel="yes"`, leaving the parameter empty (#1071), or one in
  * the XSLT namespace no version puts on a literal result element, which it
- * refuses (#1498). Where no version is declared, nothing is.
+ * refuses or ignores (#1498). Where no version is declared, nothing is.
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {Array.<string>} suppressions - Array of suppressed checks
  * @return {{name: string, severity: string, message: string, file: string,

@@ -3,9 +3,9 @@
 ---
 pack: unknown-xslt-attribute
 found:
-  amount: 6
-  positions: [ [ 4, 59 ], [ 4, 39 ], [ 4, 20 ], [ 8, 36 ], [ 13, 28, attribute-newer-than-xslt-version ], [ 13, 65 ] ]
-  fixes: [ null, null, null, null, null, null ]
+  amount: 9
+  positions: [ [ 4, 59 ], [ 4, 39 ], [ 4, 20 ], [ 8, 36 ], [ 13, 28, attribute-newer-than-xslt-version ], [ 13, 65 ], [ 18, 26 ], [ 18, 62 ], [ 21, 22 ] ]
+  fixes: [ null, null, null, null, null, null, null, null, null ]
 input: |-
   <?xml version="1.0"?>
   <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:my" version="3.0" id="s">
@@ -21,5 +21,13 @@ input: |-
       <xsl:if test="true()">
         <row xsl:expand-text="yes" xsl:use-when="true()" xsl:mode="compact"/>
       </xsl:if>
+    </xsl:template>
+    <xsl:template name="oldest">
+      <old xsl:version="1.0">
+        <out xsl:_use-when="false()" xsl:exclude-result-prefix="my"/>
+      </old>
+      <mid xsl:version="2.5">
+        <out xsl:bogus="yes"/>
+      </mid>
     </xsl:template>
   </xsl:stylesheet>
