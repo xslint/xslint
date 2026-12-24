@@ -2,10 +2,10 @@
 
 A malformed expression stops the transformation when the processor reaches it.
 Every place one stands is read: an attribute holding XPath (`select`, `test`,
-`use-when` and the like), a pattern (`match`, `count`, `from`), and each `{...}`
-of a value template, though 3.0 lets one hold nothing but comments. A pattern
-is held to the narrower pattern language, which names no `parent`, `ancestor`,
-`following` or `preceding` step outside a predicate. Syntax that a later XSLT
+`use-when`), a pattern (`match`, `count`, `from`), and each `{...}` of a value
+template, though 3.0 lets one hold nothing but comments. An unmatched brace is
+malformed too; double a literal one. A pattern names no `parent`, `ancestor`,
+`following` or `preceding` step outside a predicate. Syntax a later XSLT
 version admits is reported by `syntax-newer-than-xslt-version` instead.
 
 Incorrect (`==` is not an XPath operator):
@@ -38,4 +38,16 @@ Correct (a predicate may look anywhere):
 <xsl:template match="para[preceding-sibling::*]">
   <xsl:value-of select="."/>
 </xsl:template>
+```
+
+Incorrect:
+
+```xsl
+<td class="col-{position()"/>
+```
+
+Correct:
+
+```xsl
+<td class="col-{position()}"/>
 ```
