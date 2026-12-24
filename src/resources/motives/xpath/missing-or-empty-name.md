@@ -1,15 +1,15 @@
 # A name that is missing or empty
 
-An empty `name=""` holds no QName, so the stylesheet is a static error and no
-processor compiles it. It usually marks a name deleted mid-edit, and nothing
-says which name was meant, so write it back. A missing `@name` fails the same
-way on an element that requires one.
+An empty `name=""`, or one holding only whitespace, holds no QName, so the
+stylesheet is a static error and no processor compiles it. It usually marks a
+name deleted mid-edit, and nothing says which was meant, so write it back. A
+missing `@name` fails the same way on an element that requires one.
 
 Incorrect:
 
 ```xsl
 <xsl:variable name="" select="count(item)"/>
-<xsl:key name="" match="section" use="@id"/>
+<xsl:key name=" " match="section" use="@id"/>
 <xsl:call-template name=""/>
 <xsl:variable select="count(item)"/>
 ```
