@@ -106,17 +106,17 @@
   <a class="back" href="../index.html">← all checks</a>
   <div class="meta">
     <span class="severity-error">error</span> <span class="preset-recommended">recommended</span>
-    <code class="xpath">//(xsl:variable | xsl:param | xsl:call-template | xsl:function | xsl:key | xsl:attribute-set | xsl:character-map | xsl:accumulator | xsl:element | xsl:attribute | xsl:processing-instruction | xsl:namespace)[not(@name) and not(@_name)] | //(xsl:variable | xsl:param | xsl:with-param | xsl:call-template | xsl:template | xsl:function | xsl:key | xsl:attribute-set | xsl:decimal-format | xsl:character-map | xsl:mode | xsl:accumulator | xsl:element | xsl:attribute)[xslint:attribute(., 'name') = '']</code>
+    <code class="xpath">//(xsl:variable | xsl:param | xsl:call-template | xsl:function | xsl:key | xsl:attribute-set | xsl:character-map | xsl:accumulator | xsl:element | xsl:attribute | xsl:processing-instruction | xsl:namespace)[not(@name) and not(@_name)] | //(xsl:variable | xsl:param | xsl:with-param | xsl:call-template | xsl:template | xsl:function | xsl:key | xsl:attribute-set | xsl:decimal-format | xsl:character-map | xsl:mode | xsl:accumulator | xsl:element | xsl:attribute)[xslint:attribute(., 'name') ! xslint:normalize-space(.) = '']</code>
   </div>
   <div class="check-content">
 <h1>A name that is missing or empty</h1>
-<p>An empty <code>name=&quot;&quot;</code> holds no QName, so the stylesheet is a static error and no
-processor compiles it. It usually marks a name deleted mid-edit, and nothing
-says which name was meant, so write it back. A missing <code>@name</code> fails the same
-way on an element that requires one.</p>
+<p>An empty <code>name=&quot;&quot;</code>, or one holding only whitespace, holds no QName, so the
+stylesheet is a static error and no processor compiles it. It usually marks a
+name deleted mid-edit, and nothing says which was meant, so write it back. A
+missing <code>@name</code> fails the same way on an element that requires one.</p>
 <p>Incorrect:</p>
 <pre><code class="language-xsl">&lt;xsl:variable name=&quot;&quot; select=&quot;count(item)&quot;/&gt;
-&lt;xsl:key name=&quot;&quot; match=&quot;section&quot; use=&quot;@id&quot;/&gt;
+&lt;xsl:key name=&quot; &quot; match=&quot;section&quot; use=&quot;@id&quot;/&gt;
 &lt;xsl:call-template name=&quot;&quot;/&gt;
 &lt;xsl:variable select=&quot;count(item)&quot;/&gt;
 </code></pre>
