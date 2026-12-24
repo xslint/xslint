@@ -281,6 +281,7 @@ module.exports = {
   ATTRIBUTES,
   ON,
   PATTERNS,
+  overruled,
   whole,
   expressionsOf,
 }

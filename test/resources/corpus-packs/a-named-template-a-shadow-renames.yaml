@@ -4,7 +4,7 @@
 pack: unused-named-template
 found:
   amount: 2
-  positions: [ [ 7, 3 ], [ 13, 3 ] ]
+  positions: [ [ 7, 3 ], [ 16, 3 ] ]
 input: |-
   <?xml version="1.0"?>
   <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:t="urn:t" version="3.0">
@@ -14,6 +14,9 @@ input: |-
     </xsl:template>
     <xsl:template name="t:shown" _name="t:hidden">
       <dead/>
+    </xsl:template>
+    <xsl:template name="t:shown">
+      <live/>
     </xsl:template>
     <xsl:template _name="t:shadowed">
       <done/>
@@ -31,6 +34,7 @@ input: |-
       <out>
         <xsl:call-template name="t:renamed"/>
         <xsl:call-template _name="t:shadowed"/>
+        <xsl:call-template name="t:shown"/>
       </out>
     </xsl:template>
   </xsl:stylesheet>

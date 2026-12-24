@@ -21,7 +21,7 @@ const {
   EDGES, attributeOf, enclosed, expandedOf, nameOf, saidOf, staticOf,
 } = require('../expressions')
 const {answering, called, expanded} = require('../calls')
-const {expressionsOf} = require('../attributes')
+const {expressionsOf, overruled} = require('../attributes')
 const {graphOf, linked, reaching} = require('../import-graph')
 const {xslt} = require('../precedence')
 const {parseOf} = require('../syntax')
@@ -95,7 +95,8 @@ const within = function(declaration, attribute) {
 /**
  * Usages against the name each one calls by exact identity, per usage set, for
  * a check reading names rather than a kind of reference: the attribute value
- * of an `xsl:call-template`, read statically where it is a shadow (#1009).
+ * of an `xsl:call-template`, read statically where it is a shadow (#1009), and
+ * never a plain one a shadow beside it overrules (#1496).
  * @type {WeakMap.<Array, Map.<string, Array.<Node>>>}
  */
 const IDENTIFIED = new WeakMap()
@@ -108,7 +109,7 @@ const IDENTIFIED = new WeakMap()
 const identified = function(usages) {
   if (!IDENTIFIED.has(usages)) {
     const index = new Map()
-    for (const usage of usages) {
+    for (const usage of usages.filter((one) => !overruled(one))) {
       const name = expandedOf(usage.ownerElement, staticOf(usage.value).trim())
       if (!index.has(name)) {
         index.set(name, [])
