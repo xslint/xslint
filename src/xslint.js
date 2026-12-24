@@ -20,6 +20,7 @@ const fs = require('fs')
 const {
   absentOf, allFilesFrom, compared, slashed, subsetsOf,
 } = require('./helpers')
+const {decoded, encoded, holds} = require('./encoding')
 const {ignoring} = require('./gitignore')
 const {parted} = require('./source')
 const {SUGGESTION, suppressed} = require('./checks')
@@ -885,12 +886,18 @@ module.exports = function xslint(pths, options) {
   found.problems.forEach((problem) => logger.warn(problem))
   logger.debug(`Found ${found.stylesheets.length} stylesheets to process`)
   const sources = found.stylesheets.map(
-    (stylesheet) => sourceOf(stylesheet, fs.readFileSync(stylesheet, 'utf-8')),
+    (stylesheet) => sourceOf(stylesheet, decoded(stylesheet)),
   )
   const staged = {...settings, walked: found.walked}
   const drawn = lint(sources, staged)
   let reported = drawn
   if (fixing) {
+    const refused = [...new Set(
+      drawn.filter((defect) => defect.fix).map((defect) => defect.file),
+    )].filter((file) => !holds(file))
+    refused.forEach((file) => logger.warn(
+      `Left ${file} unfixed, as xslint cannot write it back in its encoding`,
+    ))
     const {contents, applied, remaining} = settled(
       sources,
       drawn,
@@ -898,10 +905,11 @@ module.exports = function xslint(pths, options) {
         current.map((source) => sourceOf(source.file, source.content)), staged,
       ),
       options.fixSuggestions,
+      refused,
     )
     for (const [file, content] of contents) {
       if (!options.fixDryRun) {
-        fs.writeFileSync(file, content)
+        fs.writeFileSync(file, encoded(file, content))
       }
     }
     if (applied.length > 0) {

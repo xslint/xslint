@@ -1227,6 +1227,68 @@ const CROSS = fs
   .readdirSync(path.join(__dirname, '..', 'src', 'resources', 'checks', 'corpus'))
   .map((file) => path.basename(file, '.yaml'))
 
+/**
+ * Stylesheets a fix is written back into, each saved under an encoding it
+ * declares and asked after the one run fixing them all: the committed sheet as
+ * its row spells it, and the sheet the run must leave, spelled the same way.
+ * EUC-JP reads the two bytes of the UTF-8 `é` as one character no byte of it
+ * spells, so that sheet stays as it was (#1445).
+ * @type {Array.<{name: string, label: string, after: string,
+ *  spelled: function(string): Buffer}>}
+ */
+const ENCODED = [
+  {
+    name: 'should write a fix to an ISO-8859-1 stylesheet back in ISO-8859-1',
+    label: 'ISO-8859-1',
+    after: 'cafe.fixed.xsl',
+    spelled: (text) => Buffer.from(text, 'latin1'),
+  },
+  {
+    name: 'should write a fix to a UTF-16 stylesheet back in UTF-16',
+    label: 'UTF-16',
+    after: 'cafe.fixed.xsl',
+    spelled: (text) => Buffer.from(`\ufeff${text}`, 'utf16le').swap16(),
+  },
+  {
+    name: 'cannot write a fix into an EUC-JP stylesheet that cannot hold it',
+    label: 'EUC-JP',
+    after: 'cafe.xsl',
+    spelled: (text) => Buffer.from(text),
+  },
+]
+
+/**
+ * A committed encoding fixture as a row spells it, its declaration naming the
+ * encoding of the row.
+ * @param {{label: string, spelled: function(string): Buffer}} row - A row
+ * @param {string} name - Fixture base name
+ * @return {Buffer} - The bytes of the fixture in that encoding
+ */
+const transcoded = function(row, name) {
+  return row.spelled(
+    fs.readFileSync(path.resolve(__dirname, 'resources', 'encoding', name),
+      'utf-8').replace('UTF-8', row.label),
+  )
+}
+
+/**
+ * The directory the encoding rows are seeded into, which one run fixes.
+ * @type {string}
+ */
+const ENCODINGS = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-encoding-'))
+
+/**
+ * The scratch file each encoding row is seeded into, keyed by the row.
+ * @type {Map.<object, string>}
+ */
+const TRANSCODED = new Map(ENCODED.map((row, index) => {
+  const file = path.join(ENCODINGS, `sheet-${index}.xsl`)
+  fs.writeFileSync(file, transcoded(row, 'cafe.xsl'))
+  return [row, file]
+}))
+
+runXslint(['--fix', '--preset', 'all', ENCODINGS])
+
 describe('fixer', function() {
   it('cannot let a dropped row name a cross-file check', function() {
     assert.deepEqual(
@@ -1332,6 +1394,14 @@ describe('fixer', function() {
         .length,
       1,
     )
+  })
+  ENCODED.forEach((row) => {
+    it(row.name, function() {
+      assert.deepEqual(
+        fs.readFileSync(TRANSCODED.get(row)), transcoded(row, row.after),
+        `cannot leave the ${row.label} stylesheet as it should`,
+      )
+    })
   })
   REWRITTEN.forEach((name) => {
     it(`cannot leave ${name} malformed`, function() {

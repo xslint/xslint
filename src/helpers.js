@@ -20,6 +20,7 @@ const fs = require('fs')
 const path = require('path')
 const {DOMParser} = require('@xmldom/xmldom')
 const {GAP, WHITESPACE} = require('./tokens')
+const {decoded} = require('./encoding')
 const {staticOf} = require('./expressions')
 const {NAMED, parted, offsetAt, placeAt} = require('./source')
 const {delimited, escaped} = require('./fixes')
@@ -190,7 +191,7 @@ const subsetsOf = function(file, str) {
       .map((literal) => [literal, path.resolve(path.dirname(file), literal)])
       .filter(([, whole]) => fs.existsSync(whole) &&
         fs.statSync(whole).isFile())
-      .map(([literal, whole]) => [literal, fs.readFileSync(whole, 'utf-8')]),
+      .map(([literal, whole]) => [literal, decoded(whole)]),
   )
 }
 
@@ -717,7 +718,7 @@ const fromFile = function(type, fromString) {
     if (fs.statSync(path).isDirectory()) {
       throw new Error(`${type} file ${path} is directory, can't parse`)
     }
-    return fromString(fs.readFileSync(path, 'utf-8'))
+    return fromString(decoded(path))
   }
 }
 
