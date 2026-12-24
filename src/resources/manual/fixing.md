@@ -17,7 +17,8 @@ left byte-for-byte intact — and a fix is skipped rather than applied when the
 source no longer matches what it expects. The file is written back in the
 encoding it was read in, which its byte order mark or XML declaration names.
 When that encoding cannot hold the text, as with a two-byte character in an
-EUC-JP or Shift_JIS file, xslint leaves the file unfixed and warns, naming it. Where two corrections cover the same
+EUC-JP or Shift_JIS file, xslint leaves the file unfixed and warns, naming it.
+Where two corrections cover the same
 piece of an expression — the redundant whitespace in `d[position()  =  1]` sits
 inside the predicate that becomes `d[1]` — the wider one is applied first. The
 run then lints the rewritten text and fixes what is still there, pass after
