@@ -160,10 +160,12 @@ const EVALUATING = [
 
 /**
  * The standard functions that ask an element which namespaces it holds, as
- * the `namespace::` axis does.
+ * the `namespace::` axis does, or resolve a name against them.
  * @type {Array.<string>}
  */
-const INSPECTING = ['in-scope-prefixes', 'namespace-uri-for-prefix']
+const INSPECTING = [
+  'in-scope-prefixes', 'namespace-uri-for-prefix', 'resolve-QName',
+]
 
 /**
  * The two spellings of the attribute giving `xsl:evaluate` the element whose
@@ -273,6 +275,9 @@ const RESOLVING = [
   [FUNCTIONS, 'system-property', 0],
   [FUNCTIONS, 'key', 0],
   [FUNCTIONS, 'format-number', 2],
+  [FUNCTIONS, 'format-date', 3],
+  [FUNCTIONS, 'format-time', 3],
+  [FUNCTIONS, 'format-dateTime', 3],
   [FUNCTIONS, 'accumulator-before', 0],
   [FUNCTIONS, 'accumulator-after', 0],
   [SCHEMA, 'QName', 0],
@@ -294,14 +299,33 @@ const handed = function(found, node) {
 }
 
 /**
+ * Whether a node names outright a function no row of `RESOLVING` holds: a
+ * `QName` call handed its namespace and its local name as two strings.
+ * @param {{node: Node, expression: string, pattern: boolean}} found - Record
+ * @param {object} node - A node of its tree
+ * @return {boolean} - True when the name it builds is known and resolves none
+ */
+const outright = function(found, node) {
+  const strings = node.children.map((part) => stringOf(found, part))
+  return calls(found, node, 'QName') &&
+    strings.every((string) => string !== null) &&
+    !RESOLVING.some(([uri, local]) =>
+      uri === strings[0] && local === strings[1])
+}
+
+/**
  * Whether a record hands a function of `RESOLVING` a name it computes, which
  * no literal spells and which may hold a prefix, or names one by a reference
- * reading a name, whatever it is later called on.
+ * reading a name, or by a `function-lookup` not naming `outright` another
+ * function, each bound to the namespaces in scope where it is named.
  * @param {{node: Node, expression: string, pattern: boolean}} found - Record
  * @return {boolean} - True when a name resolves against the namespaces in scope
  */
 const resolving = function(found) {
   return called(found, parseOf(found)).some(({key, node}) =>
+    (key.startsWith(`{${FUNCTIONS}}function-lookup#`) &&
+      !handed(found, node).slice(0, 1)
+        .some((name) => outright(found, name))) ||
     RESOLVING.some(([uri, local, at]) =>
       key.startsWith(`{${uri}}${local}#`) &&
         at < Number(key.slice(key.lastIndexOf('#') + 1)) &&

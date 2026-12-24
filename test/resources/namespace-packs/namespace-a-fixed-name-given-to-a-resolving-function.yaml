@@ -3,8 +3,9 @@
 ---
 pack: redundant-namespace-declarations
 # A literal name is read as written, a local name holds no prefix, and neither
-# a call of another namespace, an argument other than the name, nor a function
-# reading no name resolves one, so the unused foo is reported (#1479).
+# a call of another namespace, an argument other than the name, a function
+# reading no name, nor a lookup naming such a function outright resolves one,
+# so the unused foo is reported (#1479).
 found:
   amount: 1
   positions: [ [ 2, 128 ] ]
@@ -28,5 +29,7 @@ input: |-
       <xsl:value-of select="function-available('my:key'), system-property('xsl:version'), element-available(local-name(*)), type-available('xs:integer')"/>
       <xsl:value-of select="count(key('k', $value)), count('k' =&gt; key($value)), my:key($value), format-number(1, $value), format-number(1, '0', 'd'), count(format-number#2)"/>
       <xsl:value-of select="*/accumulator-before('a'), */accumulator-after(local-name()), xs:QName('my:x'), xs:string($value), unparsed-entity-uri($value)"/>
+      <xsl:value-of select="format-date(current-date(), $value), format-date(current-date(), '[D]', (), 'AD', ()), format-time(current-time(), $value, 'en', 'AD', ())"/>
+      <xsl:value-of select="function-lookup(QName('http://www.w3.org/2005/xpath-functions', 'concat'), 2)($value, 1), QName('urn:my', 'x') =&gt; function-lookup(0)"/>
     </xsl:template>
   </xsl:stylesheet>
