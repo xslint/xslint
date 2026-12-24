@@ -50,7 +50,8 @@ carries, one `found` record `{node, start, expression, pattern, version}`:
   names in the XSLT namespace on any other element (`xsl:use-when`);
 - each expression an attribute value template encloses in braces, offset to
   where it starts, and each a text value template encloses where the nearest
-  `expand-text` is on;
+  `expand-text` is on, an unmatched brace carried as an expression no grammar
+  parses;
 - a shadow attribute (`_select` for `select`), which overrules the plain one.
 
 The namespace decides, never the name, so the `select` of a literal result
