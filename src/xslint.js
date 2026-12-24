@@ -892,12 +892,6 @@ module.exports = function xslint(pths, options) {
   const drawn = lint(sources, staged)
   let reported = drawn
   if (fixing) {
-    const refused = [...new Set(
-      drawn.filter((defect) => defect.fix).map((defect) => defect.file),
-    )].filter((file) => !holds(file))
-    refused.forEach((file) => logger.warn(
-      `Left ${file} unfixed, as xslint cannot write it back in its encoding`,
-    ))
     const {contents, applied, remaining} = settled(
       sources,
       drawn,
@@ -905,7 +899,7 @@ module.exports = function xslint(pths, options) {
         current.map((source) => sourceOf(source.file, source.content)), staged,
       ),
       options.fixSuggestions,
-      refused,
+      holds,
     )
     for (const [file, content] of contents) {
       if (!options.fixDryRun) {

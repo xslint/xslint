@@ -21,12 +21,13 @@ const CAFE = fs.readFileSync(
 /**
  * The fixture saved under the encoding a row declares, through the bytes the
  * row spells the text in, and the text a decoder reads back out of them.
- * @param {{declared: string, mark: string, spelled: function(string): Buffer}}
- *  row - The encoding declared, quoted, the byte order mark, and the spelling
+ * @param {{declared: string, mark: string, spelled: function(string): Buffer,
+ *  sheet: (string|undefined)}} row - The encoding declared, quoted, the byte
+ *  order mark, the spelling, and the sheet where it is not the fixture
  * @return {{file: string, text: string, bytes: Buffer}} - The saved file
  */
 const saved = function(row) {
-  const text = `${row.mark}${CAFE.replace('"UTF-8"', row.declared)}`
+  const text = `${row.mark}${(row.sheet ?? CAFE).replace('"UTF-8"', row.declared)}`
   const file = path.join(
     fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-encoding-')), 'cafe.xsl',
   )
@@ -68,6 +69,18 @@ const SAVED = [
     spelled: (text) => Buffer.from(text, 'utf16le'),
   },
   {
+    name: 'UTF-16 little-endian without a byte order mark',
+    declared: '"UTF-16"',
+    mark: '',
+    spelled: (text) => Buffer.from(text, 'utf16le'),
+  },
+  {
+    name: 'UTF-16 big-endian without a byte order mark',
+    declared: '"UTF-16BE"',
+    mark: '',
+    spelled: (text) => Buffer.from(text, 'utf16le').swap16(),
+  },
+  {
     name: 'UTF-8 behind a byte order mark',
     declared: '"UTF-8"',
     mark: '\ufeff',
@@ -88,15 +101,63 @@ describe('encoding', function() {
       )
     })
     it(`should hold the text of a stylesheet saved in ${row.name}`, function() {
-      assert.ok(holds(saved(row).file), `cannot hold ${row.name}`)
+      const {file, text} = saved(row)
+      assert.ok(holds(file, text), `cannot hold ${row.name}`)
     })
   })
   it('cannot hold a character EUC-JP spells in two bytes', function() {
+    const {file} = saved({
+      declared: '"EUC-JP"', mark: '', spelled: (text) => Buffer.from(text),
+    })
     assert.ok(
-      !holds(saved({
-        declared: '"EUC-JP"', mark: '', spelled: (text) => Buffer.from(text),
-      }).file),
+      !holds(file, decoded(file)),
       'holds a two-byte EUC-JP character it cannot write back',
+    )
+  })
+  it('should read byte 0x80 of an ISO-8859-1 stylesheet as U+0080', function() {
+    const {file, text} = saved({
+      declared: '"ISO-8859-1"',
+      mark: '',
+      spelled: (sheet) => Buffer.from(sheet, 'latin1'),
+      sheet: CAFE.replace('é', '\u0080'),
+    })
+    assert.equal(decoded(file), text, 'reads byte 0x80 as windows-1252')
+  })
+  it('cannot hold a euro sign in an ISO-8859-1 stylesheet', function() {
+    assert.ok(
+      !holds(
+        saved({
+          declared: '"ISO-8859-1"',
+          mark: '',
+          spelled: (sheet) => Buffer.from(sheet, 'latin1'),
+        }).file,
+        CAFE.replace('"UTF-8"', '"ISO-8859-1"').replace('é', '€'),
+      ),
+      'holds a euro sign ISO-8859-1 has no byte for',
+    )
+  })
+  it('should read a byte past 0x7F of a US-ASCII stylesheet as none', function() {
+    const {file, text} = saved({
+      declared: '"US-ASCII"',
+      mark: '',
+      spelled: (sheet) => Buffer.from(sheet, 'latin1'),
+    })
+    assert.equal(
+      decoded(file), text.replace('é', '\ufffd'), 'reads a byte ASCII lacks',
+    )
+  })
+  it('cannot hold a character past 0x7F in a US-ASCII stylesheet', function() {
+    assert.ok(
+      !holds(
+        saved({
+          declared: '"US-ASCII"',
+          mark: '',
+          spelled: (sheet) => Buffer.from(sheet, 'latin1'),
+          sheet: CAFE.replace('é', 'e'),
+        }).file,
+        CAFE.replace('"UTF-8"', '"US-ASCII"'),
+      ),
+      'holds a character ASCII has no byte for',
     )
   })
   it('names the encoding it cannot decode', function() {

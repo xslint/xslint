@@ -1228,46 +1228,59 @@ const CROSS = fs
   .map((file) => path.basename(file, '.yaml'))
 
 /**
- * Stylesheets a fix is written back into, each saved under an encoding it
- * declares and asked after the one run fixing them all: the committed sheet as
- * its row spells it, and the sheet the run must leave, spelled the same way.
- * EUC-JP reads the two bytes of the UTF-8 `é` as one character no byte of it
- * spells, so that sheet stays as it was (#1445).
- * @type {Array.<{name: string, label: string, after: string,
+ * Stylesheets saved in an encoding they declare, each beside the sheet the
+ * one run fixing them all must leave. EUC-JP reads the UTF-8 `é` as a
+ * character no one byte spells, and a fix writes the character a reference
+ * stands for, which ISO-8859-1 has no byte for past U+00FF, so both of those
+ * sheets stay as they were (#1445).
+ * @type {Array.<{name: string, label: string, before: string, after: string,
  *  spelled: function(string): Buffer}>}
  */
 const ENCODED = [
   {
     name: 'should write a fix to an ISO-8859-1 stylesheet back in ISO-8859-1',
     label: 'ISO-8859-1',
-    after: 'cafe.fixed.xsl',
+    before: 'encoding/cafe.xsl',
+    after: 'encoding/cafe.fixed.xsl',
     spelled: (text) => Buffer.from(text, 'latin1'),
   },
   {
     name: 'should write a fix to a UTF-16 stylesheet back in UTF-16',
     label: 'UTF-16',
-    after: 'cafe.fixed.xsl',
+    before: 'encoding/cafe.xsl',
+    after: 'encoding/cafe.fixed.xsl',
     spelled: (text) => Buffer.from(`\ufeff${text}`, 'utf16le').swap16(),
   },
   {
     name: 'cannot write a fix into an EUC-JP stylesheet that cannot hold it',
     label: 'EUC-JP',
-    after: 'cafe.xsl',
+    before: 'encoding/cafe.xsl',
+    after: 'encoding/cafe.xsl',
     spelled: (text) => Buffer.from(text),
+  },
+  {
+    name: [
+      'cannot write a fix into an ISO-8859-1 stylesheet',
+      'as a character past U+00FF',
+    ].join(' '),
+    label: 'ISO-8859-1',
+    before: 'fix/a-reference-outside-latin-1.xsl',
+    after: 'fix/a-reference-outside-latin-1.xsl',
+    spelled: (text) => Buffer.from(text, 'latin1'),
   },
 ]
 
 /**
- * A committed encoding fixture as a row spells it, its declaration naming the
+ * A committed fixture as a row spells it, its declaration naming the
  * encoding of the row.
  * @param {{label: string, spelled: function(string): Buffer}} row - A row
- * @param {string} name - Fixture base name
+ * @param {string} name - Fixture path under `test/resources`
  * @return {Buffer} - The bytes of the fixture in that encoding
  */
 const transcoded = function(row, name) {
   return row.spelled(
-    fs.readFileSync(path.resolve(__dirname, 'resources', 'encoding', name),
-      'utf-8').replace('UTF-8', row.label),
+    fs.readFileSync(path.resolve(__dirname, 'resources', name), 'utf-8')
+      .replace('UTF-8', row.label),
   )
 }
 
@@ -1283,7 +1296,7 @@ const ENCODINGS = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-encoding-'))
  */
 const TRANSCODED = new Map(ENCODED.map((row, index) => {
   const file = path.join(ENCODINGS, `sheet-${index}.xsl`)
-  fs.writeFileSync(file, transcoded(row, 'cafe.xsl'))
+  fs.writeFileSync(file, transcoded(row, row.before))
   return [row, file]
 }))
 

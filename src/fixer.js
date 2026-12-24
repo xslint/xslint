@@ -148,17 +148,20 @@ const PASSES = 10
  * @param {function(Array.<{file: string, content: string}>): Array.<object>}
  *  linted - What linting a set of rewritten sources finds
  * @param {boolean} suggestions - Whether to also apply the suggestions
- * @param {Array.<string>} refused - The files to leave as they are
+ * @param {function(string, string): boolean} writable - Whether a file can
+ *  take a text, which its encoding may have no byte for
  * @return {{contents: Map.<string, string>, applied: Array.<object>,
  *  remaining: Array.<object>}} - The rewritten content by file, the defects
  *  every pass applied, and what linting the last content found
  */
-const settled = function(sources, defects, linted, suggestions, refused = []) {
+const settled = function(
+  sources, defects, linted, suggestions, writable = () => true,
+) {
   const held = new Map(
     sources.map((source) => [source.file, new Set([source.content])]),
   )
   const contents = new Map()
-  const stopped = new Set(refused)
+  const stopped = new Set()
   const current = () => sources.map((source) => ({
     file: source.file,
     content: contents.get(source.file) ?? source.content,
@@ -183,6 +186,11 @@ const settled = function(sources, defects, linted, suggestions, refused = []) {
             [...new Set(ours(file).map((defect) => defect.name))].join(', '),
             'would bring back text it held before',
           ].join(' '),
+        )
+      } else if (!writable(file, content)) {
+        stopped.add(file)
+        logger.warn(
+          `Left ${file} unfixed, as its encoding cannot spell the text a fix leaves`,
         )
       }
     }
