@@ -820,6 +820,22 @@ const sourceOf = function(file, content) {
 }
 
 /**
+ * What a stylesheet holds, or nothing with a warning where its read throws, as
+ * on a file whose mode shuts the run out, so it costs its own report alone.
+ * @param {string} file - Path of the stylesheet
+ * @return {Array.<string>} - Its content, or no entry where it was not read
+ */
+const contentsOf = function(file) {
+  let contents = []
+  try {
+    contents = [fs.readFileSync(file, 'utf-8')]
+  } catch (error) {
+    logger.warn(`File ${file} was not read, the system refusing it with ${error.code}`)
+  }
+  return contents
+}
+
+/**
  * The entries of a baseline whose file still stands beside it and whose check
  * xslint still has, so a prune or a rewrite drops the entries of a sheet
  * deleted since and of a check renamed or retired.
@@ -884,8 +900,10 @@ module.exports = function xslint(pths, options) {
   const found = stylesheetsOf(pths, settings)
   found.problems.forEach((problem) => logger.warn(problem))
   logger.debug(`Found ${found.stylesheets.length} stylesheets to process`)
-  const sources = found.stylesheets.map(
-    (stylesheet) => sourceOf(stylesheet, fs.readFileSync(stylesheet, 'utf-8')),
+  const sources = found.stylesheets.flatMap(
+    (stylesheet) => contentsOf(stylesheet).map(
+      (content) => sourceOf(stylesheet, content),
+    ),
   )
   const staged = {...settings, walked: found.walked}
   const drawn = lint(sources, staged)
@@ -947,7 +965,7 @@ module.exports = function xslint(pths, options) {
       reported, {counts: earlier, base: path.dirname(ledger)},
     ).fresh.concat(lapses)
   }
-  logger.info(`Processed files: ${found.stylesheets.length}`)
+  logger.info(`Processed files: ${sources.length}`)
   if (reported.length > 0) {
     logger.info(`Defects found: ${reported.length}`)
   } else {
