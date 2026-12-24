@@ -300,17 +300,18 @@ const handed = function(found, node) {
 
 /**
  * Whether a node names outright a function no row of `RESOLVING` holds: a
- * `QName` call handed its namespace and its local name as two strings.
+ * `QName` call handed its namespace and a lexical name as two strings, and
+ * no more, the local name being what follows any colon in the second.
  * @param {{node: Node, expression: string, pattern: boolean}} found - Record
  * @param {object} node - A node of its tree
  * @return {boolean} - True when the name it builds is known and resolves none
  */
 const outright = function(found, node) {
   const strings = node.children.map((part) => stringOf(found, part))
-  return calls(found, node, 'QName') &&
+  return calls(found, node, 'QName') && strings.length === 2 &&
     strings.every((string) => string !== null) &&
-    !RESOLVING.some(([uri, local]) =>
-      uri === strings[0] && local === strings[1])
+    !RESOLVING.some(([uri, local]) => uri === strings[0] &&
+      local === strings[1].slice(strings[1].indexOf(':') + 1))
 }
 
 /**
