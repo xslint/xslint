@@ -169,6 +169,18 @@ const COVERED = [
 const CLEAN = 'test/resources/excluded/sheet.xsl'
 
 /**
+ * The runs that meet a stylesheet nobody may open beside one they report:
+ * what each is, and the arguments it takes from the directory and the shut
+ * file. A walk and a file named outright both reach the read (#1486).
+ * @type {Array.<{run: string, args: function(string, string): Array.<string>}>}
+ */
+const REFUSED = [
+  {run: 'a walk', args: (dir) => [dir]},
+  {run: 'a fix', args: (dir) => ['--fix', dir]},
+  {run: 'a run naming it', args: (dir, shut) => [path.join(dir, 'kept.xsl'), shut]},
+]
+
+/**
  * What a run under a configuration naming a public glob only a local variable
  * answers to says of it, by what the run is handed: the project, which it
  * walks and so names the glob, or one stylesheet in it, which says nothing of
@@ -533,6 +545,38 @@ describe('xslint', function() {
         'warning per file nobody asked it to read (#924)',
       ].join(' '),
     )
+  })
+  REFUSED.forEach(({run, args}) => {
+    it(`should report the stylesheets beside one ${run} may not open`, function() {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-'))
+      const shut = path.join(dir, 'shut.xsl')
+      fs.copyFileSync(SPELLED.file, path.join(dir, 'kept.xsl'))
+      fs.copyFileSync(CLEAN, shut)
+      fs.chmodSync(shut, 0o000)
+      let opens = true
+      try {
+        fs.readFileSync(shut)
+      } catch {
+        opens = false
+      }
+      if (opens) {
+        fs.rmSync(dir, {recursive: true, force: true})
+        this.skip()
+      }
+      const printed = runXslint(['--preset', 'all', ...args(dir, shut)])
+      fs.rmSync(dir, {recursive: true, force: true})
+      assert.ok(
+        [
+          `[WARNING] File ${shut} was not read, the system refusing it with EACCES`,
+          'Processed files: 1',
+          '(short-names)',
+        ].every((line) => printed.includes(line)),
+        [
+          'one stylesheet the run may not open threw out of the read, so the',
+          'report of every stylesheet beside it was lost to a stack trace (#1486)',
+        ].join(' '),
+      )
+    })
   })
   it('should report every import the disk holds no file for', function() {
     assert.equal(
