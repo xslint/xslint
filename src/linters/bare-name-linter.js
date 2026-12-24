@@ -9,7 +9,7 @@ const {expressionsOf, whole} = require('../attributes')
 const {TOKENS} = require('../tokens')
 const {holding} = require('../tree')
 const {XSLT} = require('../xsl-version')
-const {attributeOf} = require('../expressions')
+const {EDGES, attributeOf} = require('../expressions')
 const {logger} = require('../logger')
 
 /**
@@ -78,6 +78,16 @@ const binding = function(node) {
   return node.nodeType === 1 && node.namespaceURI === XSLT &&
     node.localName === DECLARES && node.hasAttribute(NAME) &&
     BINDS.some((one) => node.hasAttribute(one))
+}
+
+/**
+ * The name a variable takes, the gaps at its edges stripped as a processor
+ * strips them from a name before it reads one (#1500).
+ * @param {Element} variable - The variable declaring it
+ * @return {string} - The name a bare one is compared with
+ */
+const spelling = function(variable) {
+  return attributeOf(variable, NAME).replace(EDGES, '')
 }
 
 /**
@@ -198,8 +208,8 @@ const declared = function(element) {
     node.parentNode !== element.ownerDocument.documentElement) {
     let sibling = node.previousSibling
     while (sibling !== null) {
-      if (binding(sibling) && !taken.has(sibling.getAttribute(NAME))) {
-        taken.set(sibling.getAttribute(NAME), sibling)
+      if (binding(sibling) && !taken.has(spelling(sibling))) {
+        taken.set(spelling(sibling), sibling)
       }
       sibling = sibling.previousSibling
     }
@@ -227,7 +237,7 @@ const globals = function(xsl) {
     GLOBALS.set(xsl, new Map(
       Array.from(xsl.documentElement.childNodes)
         .filter(binding)
-        .map((node) => [node.getAttribute(NAME), node]),
+        .map((node) => [spelling(node), node]),
     ))
   }
   return GLOBALS.get(xsl)
