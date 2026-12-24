@@ -124,19 +124,15 @@ const identified = function(usages) {
  * Whether a downstream project calls the declaration, which the corpus cannot
  * show: it is global, and a `public:` glob matches its name as the declaring
  * stylesheet spells it, prefix and all, since the configuration binds no
- * prefix to a namespace (#1158). The name is the one its index keys: a
- * function's in either spelling, any other's plain `name` (#1478).
+ * prefix to a namespace (#1158). The name is the one its index keys, read in
+ * either spelling (#1478, #1496).
  * @param {Node} declaration - Declaring node
  * @param {Array.<Minimatch>} globs - The `public` globs, compiled
  * @return {boolean} - True when the declaration is a public one
  */
 const exposed = function(declaration, globs) {
-  let name = declaration.getAttribute('name')
-  if (declaration.localName === 'function') {
-    name = attributeOf(declaration, 'name')
-  }
   return declaration.parentNode === declaration.ownerDocument.documentElement &&
-    globs.some((glob) => glob.match(name.trim()))
+    globs.some((glob) => glob.match(attributeOf(declaration, 'name').trim()))
 }
 
 /**
@@ -610,7 +606,7 @@ const keysOf = function(check, declaration) {
     const name = expanded(declaration, attributeOf(declaration, 'name'))
     keys = [`${name}#${UNREAD}`].concat(answering(declaration))
   } else {
-    keys = [declaration.getAttribute('name').replace(EDGES, '')]
+    keys = [attributeOf(declaration, 'name').replace(EDGES, '')]
   }
   return keys
 }
@@ -630,7 +626,7 @@ const mentioning = function(usages, check, declaration) {
   let found
   if (check.reference === undefined) {
     found = identified(usages).get(
-      expandedOf(declaration, declaration.getAttribute('name').trim()),
+      expandedOf(declaration, attributeOf(declaration, 'name').trim()),
     ) ?? []
   } else {
     const index = indexed(usages, kinded(check.reference))
