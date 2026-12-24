@@ -9,6 +9,13 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Add `unknown-xslt-attribute`, an error on an attribute in the XSLT namespace
+  that no version defines on a literal result element, such as
+  `xsl:inherit-namespace` or `xsl:_use-when`, which an XSLT 2.0 or 3.0
+  processor refuses with XTSE0805. It stays quiet under XSLT 1.0, which
+  xsltproc runs past, and above 3.0, where a processor ignores the attribute.
+  `attribute-newer-than-xslt-version` no longer reads `xsl:_use-when` or
+  `xsl:_version` on a literal result element as a 3.0 shadow (#1498).
 - Stop `redundant-namespace-declarations` from reporting, and
   `--fix-suggestions` from deleting, a declaration whose prefix an extension
   script names bare: `implements-prefix` on the XSLT 1.1 draft's `xsl:script`,

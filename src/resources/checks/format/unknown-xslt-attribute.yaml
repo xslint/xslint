@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+severity: error
+preset: recommended
+message: "No XSLT version defines this XSLT attribute on a literal result element, so a processor refuses the stylesheet. Correct its name, or drop the attribute."
