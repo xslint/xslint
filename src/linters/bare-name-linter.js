@@ -66,28 +66,29 @@ const NAME = 'name'
 const BINDS = [SELECT, `_${SELECT}`]
 
 /**
- * Whether the node is an `xsl:variable` binding a name to an expression, which
- * is the only declaration a bare name can be confused with. A variable bound
- * by content holds a parentless tree instead, whose nodes belong to no
- * document, so `node() except $errors` subtracts nothing and the bare name
- * beside it is the element the template meant to replace (#922).
- * @param {Node} node - A node of the stylesheet
- * @return {boolean} - True when it takes a name a bare one collides with
- */
-const binding = function(node) {
-  return node.nodeType === 1 && node.namespaceURI === XSLT &&
-    node.localName === DECLARES && node.hasAttribute(NAME) &&
-    BINDS.some((one) => node.hasAttribute(one))
-}
-
-/**
- * The name a variable takes, the gaps at its edges stripped as a processor
- * strips them from a name before it reads one (#1500).
+ * The name a variable takes in either spelling, the gaps at its edges stripped
+ * as a processor strips them from a name before it reads one, and empty where
+ * a shadow computes it (#1500).
  * @param {Element} variable - The variable declaring it
  * @return {string} - The name a bare one is compared with
  */
 const spelling = function(variable) {
   return attributeOf(variable, NAME).replace(EDGES, '')
+}
+
+/**
+ * Whether the node is an `xsl:variable` binding a name it spells to an
+ * expression, the only declaration a bare name can be confused with. A
+ * variable bound by content holds a parentless tree instead, whose nodes
+ * belong to no document, so `node() except $errors` subtracts nothing and the
+ * bare name beside it is the element the template meant to replace (#922).
+ * @param {Node} node - A node of the stylesheet
+ * @return {boolean} - True when it takes a name a bare one collides with
+ */
+const binding = function(node) {
+  return node.nodeType === 1 && node.namespaceURI === XSLT &&
+    node.localName === DECLARES && spelling(node) !== '' &&
+    BINDS.some((one) => node.hasAttribute(one))
 }
 
 /**
