@@ -12,7 +12,9 @@ const {
   unfolded,
 } = require('../literals')
 const {logger} = require('../logger')
-const {calls, gathered, isValid, parseOf, stringOf} = require('../syntax')
+const {
+  FUNCTIONS, calls, gathered, isValid, parseOf, stringOf,
+} = require('../syntax')
 const {GAPS, TOKENS} = require('../tokens')
 const {XSLT} = require('../xsl-version')
 
@@ -252,6 +254,62 @@ const plain = function(found, node) {
 }
 
 /**
+ * The namespace of the schema types, among them `xs:QName`, whose constructor
+ * expands the lexical name it is given.
+ * @type {string}
+ */
+const SCHEMA = 'http://www.w3.org/2001/XMLSchema'
+
+/**
+ * The functions expanding a lexical name they are handed as a string against
+ * the namespaces in scope where they are named, each as its namespace, its
+ * local name, and the place of the argument holding the name.
+ * @type {Array.<[string, string, number]>}
+ */
+const RESOLVING = [
+  [FUNCTIONS, 'function-available', 0],
+  [FUNCTIONS, 'element-available', 0],
+  [FUNCTIONS, 'type-available', 0],
+  [FUNCTIONS, 'system-property', 0],
+  [FUNCTIONS, 'key', 0],
+  [FUNCTIONS, 'format-number', 2],
+  [FUNCTIONS, 'accumulator-before', 0],
+  [FUNCTIONS, 'accumulator-after', 0],
+  [SCHEMA, 'QName', 0],
+]
+
+/**
+ * The arguments a node `called` keys hands its function: a static call's
+ * own, the left of an arrow before those in its brackets, and none for a
+ * named reference, which is handed them only where it is called.
+ * @param {{node: Node, expression: string, pattern: boolean}} found - Record
+ * @param {object} node - The node `called` keys the call at
+ * @return {Array.<object>} - The nodes of the arguments, in order
+ */
+const handed = function(found, node) {
+  return gathered(found, ['arrow'])
+    .filter((arrow) => arrow.children[1] === node)
+    .map((arrow) => [arrow.children[0]].concat(arrow.children.slice(2)))
+    .concat([node.children])[0]
+}
+
+/**
+ * Whether a record hands a function of `RESOLVING` a name it computes, which
+ * no literal spells and which may hold a prefix, or names one by a reference
+ * reading a name, whatever it is later called on.
+ * @param {{node: Node, expression: string, pattern: boolean}} found - Record
+ * @return {boolean} - True when a name resolves against the namespaces in scope
+ */
+const resolving = function(found) {
+  return called(found, parseOf(found)).some(({key, node}) =>
+    RESOLVING.some(([uri, local, at]) =>
+      key.startsWith(`{${uri}}${local}#`) &&
+        at < Number(key.slice(key.lastIndexOf('#') + 1)) &&
+        handed(found, node).slice(at, at + 1).every((name) =>
+          name.kind !== 'literal' && !plain(found, name))))
+}
+
+/**
  * The two spellings of the attribute giving `xsl:element` or `xsl:attribute`
  * the namespace of the name it computes.
  * @type {Array.<string>}
@@ -292,8 +350,8 @@ const naming = function(found, records) {
  * Whether the document reads at run time the namespaces it declares, so one
  * nothing spells may still resolve a name: an `xsl:evaluate` with no
  * `namespace-context`, which only a 3.0 processor runs whatever the version,
- * a record `evaluating` or `naming` holds for, or a `reflexive` call beside
- * one `inspecting` namespace nodes. A record that does not parse reads nothing.
+ * a record `evaluating`, `resolving` or `naming` holds for, or a `reflexive`
+ * call beside one `inspecting` namespace nodes. One not parsing reads nothing.
  * @param {Document} xsl - The document to read
  * @param {Array.<Element>} elements - Every element of the document
  * @return {boolean} - True when the namespaces in scope are read
@@ -305,6 +363,7 @@ const introspective = function(xsl, elements) {
       element.localName === 'evaluate' &&
       !CONTEXTS.some((name) => element.hasAttribute(name))) ||
     records.some(evaluating) ||
+    records.some(resolving) ||
     records.some((found) => naming(found, index)) ||
     (records.some((found) => gathered(found, ['call'])
       .some((node) => reflexive(found, node))) && records.some(inspecting))

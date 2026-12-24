@@ -10,6 +10,17 @@ publication date only; detailed notes begin with the Unreleased section.
 ## Unreleased
 
 - Stop `redundant-namespace-declarations` from reporting, and
+  `--fix-suggestions` from deleting, a declaration in a stylesheet that hands a
+  computed name to `function-available`, `element-available`,
+  `type-available`, `system-property`, `key`, `accumulator-before`,
+  `accumulator-after` or the `xs:QName` constructor, or a computed decimal
+  format name to `format-number`. Each expands the lexical name against the
+  namespaces in scope, so the run failed with XTDE1400, XTDE1260, FODF1280 or
+  another undeclared-prefix error once the declaration was gone. A call by an
+  arrow counts, as does a named reference such as `function-available#1`. A
+  literal name, or one that cannot hold a prefix such as `local-name()`, keeps
+  the check on (#1479).
+- Stop `redundant-namespace-declarations` from reporting, and
   `--fix-suggestions` from deleting, a declaration whose prefix an extension
   script names bare: `implements-prefix` on the XSLT 1.1 draft's `xsl:script`,
   MSXML's `msxsl:script`, EXSLT's `func:script` or Saxon's `saxon:script` under

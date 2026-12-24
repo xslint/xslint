@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: redundant-namespace-declarations
+# A literal name is read as written, a local name holds no prefix, and neither
+# a call of another namespace, an argument other than the name, nor a function
+# reading no name resolves one, so the unused foo is reported (#1479).
+found:
+  amount: 1
+  positions: [ [ 2, 128 ] ]
+  fixes: [ "" ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:my="urn:my" xmlns:foo="urn:foo" version="3.0" exclude-result-prefixes="#all">
+    <xsl:output method="text"/>
+    <xsl:param name="value"/>
+    <xsl:key name="k" match="*" use="name()"/>
+    <xsl:decimal-format name="d"/>
+    <xsl:accumulator name="a" initial-value="0">
+      <xsl:accumulator-rule match="*" select="$value + 1"/>
+    </xsl:accumulator>
+    <xsl:mode use-accumulators="#all"/>
+    <xsl:function name="my:key">
+      <xsl:param name="name"/>
+      <xsl:sequence select="$name"/>
+    </xsl:function>
+    <xsl:template match="/">
+      <xsl:value-of select="function-available('my:key'), system-property('xsl:version'), element-available(local-name(*)), type-available('xs:integer')"/>
+      <xsl:value-of select="count(key('k', $value)), count('k' =&gt; key($value)), my:key($value), format-number(1, $value), format-number(1, '0', 'd'), count(format-number#2)"/>
+      <xsl:value-of select="*/accumulator-before('a'), */accumulator-after(local-name()), xs:QName('my:x'), xs:string($value), unparsed-entity-uri($value)"/>
+    </xsl:template>
+  </xsl:stylesheet>
