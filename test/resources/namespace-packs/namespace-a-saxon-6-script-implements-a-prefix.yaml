@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: redundant-namespace-declarations
+# Saxon 6.5 reads its script under its own namespace, binding its functions to
+# the namespace implements-prefix names, so chem is used (#1471).
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:saxon="http://icl.com/saxon" xmlns:chem="urn:chemists" version="1.0" extension-element-prefixes="saxon">
+    <saxon:script implements-prefix="chem" language="java" src="java:com.example.Chem"/>
+    <xsl:template match="/">
+      <result/>
+    </xsl:template>
+  </xsl:stylesheet>

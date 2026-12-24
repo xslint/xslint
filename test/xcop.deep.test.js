@@ -34,8 +34,8 @@ const available = cmdAvailable('xcop', ['--version'], false)
 
 /**
  * Packs whose fixture must carry what xcop rejects: an unused namespace, a
- * prefix named only by a list, an alias or a text value template, the
- * no-break space of #643, the wider gaps of #881, the indentation a nearer
+ * prefix named only by a list, an alias, a script or a text value template,
+ * the no-break space of #643, the wider gaps of #881, the indentation a nearer
  * `xml:space` frees, an entity's internal subset. Each is the path a pack
  * stands at, and each is asserted (#553, #693, #984, #999).
  * @type {Array.<string>}
@@ -66,26 +66,34 @@ const UNFORMATTED = [
   'namespace-packs/namespace-a-dynamic-max-reads-its-scope.yaml',
   'namespace-packs/namespace-a-dynamic-min-reads-its-scope.yaml',
   'namespace-packs/namespace-a-dynamic-sum-reads-its-scope.yaml',
+  'namespace-packs/namespace-a-saxon-6-script-implements-a-prefix.yaml',
   'namespace-packs/namespace-a-saxon-evaluate-reads-its-scope.yaml',
   'namespace-packs/namespace-a-saxon-evaluate-reference.yaml',
   'namespace-packs/namespace-a-saxon-expression-reads-its-scope.yaml',
+  'namespace-packs/namespace-a-saxon-script-implements-a-prefix.yaml',
+  'namespace-packs/namespace-a-script-of-another-namespace.yaml',
   'namespace-packs/namespace-a-shadow-exclusion-on-a-literal.yaml',
   'namespace-packs/namespace-a-shadow-exclusion.yaml',
   'namespace-packs/namespace-a-shadow-extension.yaml',
   'namespace-packs/namespace-a-simplified-stylesheet-carries.yaml',
+  'namespace-packs/namespace-a-xalan-component-names-a-prefix.yaml',
   'namespace-packs/namespace-a-xalan-evaluate-reads-its-scope.yaml',
   'namespace-packs/namespace-all-excluded-in-xslt-1.yaml',
   'namespace-packs/namespace-an-evaluate-of-another-namespace.yaml',
   'namespace-packs/namespace-an-exslt-function-carries-in-xslt-1.yaml',
   'namespace-packs/namespace-an-exslt-function-holds-in-xslt-2.yaml',
+  'namespace-packs/namespace-an-exslt-script-implements-a-prefix.yaml',
   'namespace-packs/namespace-an-extension-below-the-root-in-xslt-1.yaml',
   'namespace-packs/namespace-an-extension-declared-below-the-root.yaml',
   'namespace-packs/namespace-an-extension-on-a-root-in-xslt-1.yaml',
+  'namespace-packs/namespace-an-lxslt-component-names-a-prefix.yaml',
+  'namespace-packs/namespace-an-msxsl-script-implements-a-prefix.yaml',
   'namespace-packs/namespace-an-xsl-evaluate-given-a-context.yaml',
   'namespace-packs/namespace-an-xsl-evaluate-given-the-stylesheet.yaml',
   'namespace-packs/namespace-an-xsl-evaluate-in-xslt-2.yaml',
   'namespace-packs/namespace-an-xsl-evaluate-inside-the-stylesheet.yaml',
   'namespace-packs/namespace-an-xsl-evaluate-reads-its-scope.yaml',
+  'namespace-packs/namespace-an-xsl-script-implements-a-prefix.yaml',
   'namespace-packs/namespace-another-document-is-read.yaml',
   'namespace-packs/namespace-beside-a-malformed-expression.yaml',
   'namespace-packs/namespace-excluded-around-every-literal.yaml',

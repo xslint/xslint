@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: redundant-namespace-declarations
+# A Xalan component binds its functions to the namespace its prefix attribute
+# names, so chem is used (#1471).
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xalan="http://xml.apache.org/xalan" xmlns:chem="urn:chemists" version="1.0">
+    <xalan:component prefix="chem" functions="mass">
+      <xalan:script lang="javascript">function mass(atom) { return 2; }</xalan:script>
+    </xalan:component>
+    <xsl:template match="/">
+      <result/>
+    </xsl:template>
+  </xsl:stylesheet>
