@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: redundant-namespace-declarations
+# A cast to xs:QName expands the lexical name it is given against the
+# namespaces in scope, so the foo a computed one may name is kept, wherever
+# the cast stands in the expression (#1513).
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:foo="urn:foo" version="3.0" exclude-result-prefixes="#all">
+    <xsl:output method="text"/>
+    <xsl:param name="code"/>
+    <xsl:template match="/">
+      <xsl:value-of select="string-join(for $q in (($code || '') cast as xs:QName, $code cast as xs:QName?, upper-case($code) cast as xs:QName) return namespace-uri-from-QName($q), ' ')"/>
+    </xsl:template>
+  </xsl:stylesheet>
