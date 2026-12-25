@@ -15,6 +15,10 @@ publication date only; detailed notes begin with the Unreleased section.
   where Saxon 9.1 loads it, so the check reports it without reading the disk.
   A file name holding a space is spelled `%20`, and an `href` of whitespace
   alone stays with `missing-or-empty-href` (#1544).
+- Stop `--fix` from dying with a stack trace on a stylesheet it can read but
+  not write, such as one whose mode is `0444`. The run warns and names the
+  file, writes the rest, and reports the defects the unwritten file still
+  holds instead of counting them as fixed (#1502).
 - Add `unknown-xslt-attribute`, an error on an attribute in the XSLT namespace
   that no version defines on a literal result element, such as
   `xsl:inherit-namespace` or `xsl:_use-when`. An XSLT 2.0 or 3.0 processor
