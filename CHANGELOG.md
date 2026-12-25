@@ -16,6 +16,11 @@ publication date only; detailed notes begin with the Unreleased section.
   to load such a file, and xslint linted it clean. A stylesheet declaring XML
   1.1 is held to that version, which admits a reference to every control
   character but NUL and forbids the C1 controls typed as themselves (#1524).
+- Report an `xsl:import` or `xsl:include` whose `href` or shadow `_href`
+  holds only whitespace under `missing-or-empty-href`, as an empty one is.
+  Saxon-HE 12 refuses it as an invalid URI, Saxon 9.1 at 2.0 reads it as the
+  stylesheet itself (XTSE0180, XTSE0210), and xsltproc at 1.0 as an invalid
+  URI reference. A computed `_href` stays unreported (#1522).
 - Stop `redundant-namespace-declarations` from reporting, and
   `--fix-suggestions` from deleting, a declaration in a stylesheet that casts
   a computed name to `xs:QName`, asks whether one is castable to it, or
