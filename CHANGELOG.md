@@ -15,6 +15,16 @@ publication date only; detailed notes begin with the Unreleased section.
   where Saxon 9.1 loads it, so the check reports it without reading the disk.
   A file name holding a space is spelled `%20`, and an `href` of whitespace
   alone stays with `missing-or-empty-href` (#1544).
+- Stop `redundant-namespace-declarations` from reporting, and
+  `--fix-suggestions` from deleting, a declaration in a stylesheet that casts
+  a computed name to `xs:QName`, asks whether one is castable to it, or
+  computes a value template holding a lexical name: `format`, `method`,
+  `cdata-section-elements` or `suppress-indentation` on `xsl:result-document`,
+  or `error-code` on `xsl:message` or `xsl:assert`. Each expands the name
+  against the namespaces in scope, so the run failed with FONS0004, XTDE1460
+  or XTDE0030 once the declaration was gone, or, for `castable` and
+  `error-code`, quietly answered otherwise. A literal name, or one that cannot
+  hold a prefix such as `local-name()`, keeps the check on (#1513).
 - Stop `--fix` from dying with a stack trace on a stylesheet it can read but
   not write, such as one whose mode is `0444`. The run warns and names the
   file, writes the rest, and reports the defects the unwritten file still
