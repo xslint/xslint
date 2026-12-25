@@ -62,9 +62,9 @@ the element itself or its innermost ancestor declaring one: `version` (or
 `_version`) on an XSLT element other than `xsl:output`, `xsl:version` on any
 other element.
 
-`src/xpath.js` registers seven selector functions: `xslint:normalize-space` (XML's whitespace),
-`xslint:version`, `xslint:origin` (the version an element arrived in), `xslint:attribute` (either
-spelling), `xslint:name` (an expanded name), `xslint:conditional` and `xslint:plainly-conditional`.
+`src/xpath.js` registers eight selector functions: `xslint:normalize-space` (XML's whitespace),
+`xslint:loose` (a line break at a text edge), `xslint:version`, `xslint:origin`, `xslint:attribute`
+(either spelling), `xslint:name`, `xslint:conditional` and `xslint:plainly-conditional`.
 
 ## Checks
 
@@ -257,13 +257,13 @@ then the wider, wins, and `settled` re-lints and fixes again, ten passes at most
 | `src/attributes.js` | `expressionsOf`, `PATTERNS`, and `whole` |
 | `src/xsl-version.js` | `versionOf`, `numbered`, `originOf` and `since`; `ELEMENTS`, `CONTENT`, `LITERALS`, `SHARED` and `FUNCTIONS`, what each version defines, read through `rowsOf`, `accepts`, `required` and `admits` |
 | `src/conditions.js` | `excluded`, `conditional` and `plainly`: whether a `use-when` drops an element surely, may, or may on a processor before 3.0 |
-| `src/tree.js` | One walk per document: `walked`, `named`, `attributed`, `ranked`, `holding` |
+| `src/tree.js` | One walk per document: `walked`, `named`, `attributed`, `ranked`, `holding`; `runOf`, the text a text node stands in |
 | `src/literals.js` | `spelled`, `extensionsOf`, `documentary`, `unfolded`, `PROXY`, `literal`, `carried`, `qualifying`, `qualifies`, `recordsOf`, `blanked` and `readOf`: how a prefix list is spelled and read, which elements are data no processor instantiates and what stands in for code there, which copy the namespaces in scope into the output, whether any does unexcluded, and where a prefix qualifies a name in an expression's tokens or in an attribute value with its expressions blanked out |
 | `src/roots.js` | `roots`, `entries`, `wholeOf`, `toppedOf`, `surely` and `doubtful`: the root templates, the modules a transformation starts at through what they pull in, the whole tree each one reaches, the tree each module nothing pulls in reaches, and what of a tree a processor surely compiles |
 | `src/comparisons.js` | `comparedToZero`: a call compared with `0` or `1` |
 | `src/booleans.js` | `coerced` and `unwrapped`: where only an effective boolean value is taken |
 | `src/expressions.js` | `enclosed`, `staticOf`, `saidOf`, `attributeOf`, `nameOf`, `resolvable` |
-| `src/tokens.js` | Positioned XPath lexer (`tokenized`, `TOKENS`); `GAP`, `TRIVIA`, `OPAQUE`, `NAMED`, `unquoted`, `normalized` |
+| `src/tokens.js` | Positioned XPath lexer (`tokenized`, `TOKENS`); `GAP`, `TRIVIA`, `OPAQUE`, `NAMED`, `unquoted`, `normalized`, `loose` |
 | `src/grammar.js` | 1964 lines: `parsed` and `matched`, the XPath 3.1 and pattern grammars as recursive descent, at the version in force |
 | `src/syntax.js` | The door between a record and its parse: `parseOf`, `isValid`, `raised`, `hollow`, `gathered`, `textOf`, `calls`, `filters` |
 | `src/import-graph.js` | Resolves `xsl:import`/`xsl:include` hrefs: `importsOf`, `graphOf`, and `superseded`, the DITA-OT templates a generated module stands beside |

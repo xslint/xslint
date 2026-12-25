@@ -16,7 +16,8 @@
  */
 
 const {PREFIXES} = require('./xpath')
-const {TOKENS, TRIVIA, normalized, unquoted} = require('./tokens')
+const {TOKENS, TRIVIA, loose, normalized, unquoted} = require('./tokens')
+const {runOf} = require('./tree')
 const {parsed} = require('./grammar')
 const {ASSUMED} = require('./syntax')
 const {saidOf} = require('./expressions')
@@ -735,6 +736,9 @@ const tested = function(tokens, node, kinds = ELEMENTS) {
     if (carries !== undefined) {
       answer = (context) => carries(context)[0] !== ''
     }
+  } else if (calling(tokens, node, 'xslint:loose') &&
+    node.children.length === 1 && node.children[0].kind === 'context') {
+    answer = (context) => loose(runOf(context))
   }
   return answer
 }

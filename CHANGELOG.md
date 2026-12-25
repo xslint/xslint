@@ -9,6 +9,14 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Narrow `text-outside-xsl-text` to text that holds something besides
+  whitespace and has a line break in the whitespace before or after it, the
+  one shape that leaks a line break and indentation into the output. Tight
+  text such as `<xsl:when test="$l = 'ar'">rtl</xsl:when>`, the parentheses
+  of `(<xsl:value-of select="x"/>)` or the deliberate trailing space of
+  `<xsl:if test="x">, </xsl:if>` is written exactly as typed and draws
+  nothing. A CDATA section, comment or processing instruction that parts
+  one run of text no longer hides a line break beside it (#1452).
 - Add `unknown-xslt-attribute`, an error on an attribute in the XSLT namespace
   that no version defines on a literal result element, such as
   `xsl:inherit-namespace` or `xsl:_use-when`. An XSLT 2.0 or 3.0 processor

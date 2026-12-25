@@ -1,0 +1,45 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: text-outside-xsl-text
+# Text with no line break in the gap opening or closing it is written exactly
+# as typed, a trailing space and a carriage return reference among it, so the
+# first six instructions draw nothing. A line break leaks, whichever end holds
+# it, and so does one standing in a text node beside a CDATA section or a
+# comment, which the processor strips before it merges the text either side.
+found:
+  amount: 7
+  positions:
+    [ [ 13, 5 ], [ 16, 5 ], [ 18, 5 ], [ 20, 5 ], [ 23, 5 ], [ 25, 5 ],
+      [ 27, 5 ] ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0" id="s">
+    <xsl:output method="text"/>
+    <xsl:template match="/">
+      <xsl:choose>
+        <xsl:when test="*/@dir = 'rtl'">rtl</xsl:when>
+        <xsl:otherwise>ltr</xsl:otherwise>
+      </xsl:choose>
+      <xsl:if test="*">(<xsl:value-of select="name(*)"/>)</xsl:if>
+      <xsl:if test="@alpha">, </xsl:if>
+      <xsl:if test="@bravo">&#9;tab&#9;</xsl:if>
+      <xsl:if test="@charlie">return&#13;</xsl:if>
+      <xsl:if test="@delta">
+        own line
+      </xsl:if>
+      <xsl:if test="@echo">trailing
+      </xsl:if>
+      <xsl:if test="@foxtrot">
+        leading</xsl:if>
+      <xsl:if test="@golf">
+        <![CDATA[split]]>
+      </xsl:if>
+      <xsl:if test="@hotel">tight<!-- india -->
+      </xsl:if>
+      <xsl:if test="@juliet">(<xsl:value-of select="."/>)
+      </xsl:if>
+      <xsl:if test="@kilo">
+        (<xsl:value-of select="."/>)</xsl:if>
+    </xsl:template>
+  </xsl:stylesheet>

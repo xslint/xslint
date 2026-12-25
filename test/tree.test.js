@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-const {EVERY, named} = require('../src/tree')
+const {EVERY, named, runOf} = require('../src/tree')
 const {xml} = require('../src/helpers')
 const path = require('path')
 const fs = require('fs')
@@ -28,6 +28,21 @@ const SHEET = xml.parsedFromString(
   ),
 )
 
+/**
+ * Variables of that stylesheet, each beside the text its first text node
+ * stands in once a processor has stripped the comments and merged what they
+ * parted: a CDATA section is text spelled another way, and an element ends
+ * the run.
+ * @type {Array.<[string, string]>}
+ */
+const RUNS = [
+  ['fifteen', 'gamma'],
+  ['sixteen', 'delta'],
+  ['twenty-two', 'iota\n  '],
+  ['twenty-three', 'lambdanu\n  '],
+  ['twenty-four', 'mu\r'],
+]
+
 describe('tree', function() {
   it('buckets a namespace under the key a split reads back', function() {
     assert.deepStrictEqual(
@@ -43,5 +58,18 @@ describe('tree', function() {
         'wildcard a split reads back finds nothing (#893)',
       ].join(' '),
     )
+  })
+  RUNS.forEach(([name, run]) => {
+    it(`reads the run of text the first text node of ${name} stands in`, function() {
+      assert.equal(
+        runOf(
+          Array.from(SHEET.getElementsByTagNameNS(XSLT, 'variable'))
+            .find((one) => one.getAttribute('name') === name)
+            .childNodes.item(0),
+        ),
+        run,
+        `cannot read the text ${name} holds as the processor merges it`,
+      )
+    })
   })
 })

@@ -149,6 +149,8 @@ const UNFORMATTED = [
   'xpath-packs/setting-value-of-variable-cancelled-preserve.yaml',
   'xpath-packs/setting-value-of-variable-incorrectly-in-a-wider-gap.yaml',
   'xpath-packs/text-outside-an-entity-reference.yaml',
+  'xpath-packs/text-outside-xsl-text-beside-a-cdata-section.yaml',
+  'xpath-packs/text-outside-xsl-text-held-tight.yaml',
   'xpath-packs/text-outside-xsl-text-in-a-wider-gap.yaml',
   'xpath-packs/variable-or-param-preserved-inert-content.yaml',
   'xpath-packs/variable-or-param-with-select-and-content-in-a-wider-gap.yaml',

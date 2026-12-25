@@ -5,6 +5,8 @@
 -->
 <stylesheet version="2.0" xmlns="http://www.w3.org/1999/XSL/Transform">
   <template match="/">
-    <if test="a">hello</if>
+    <if test="a">
+      hello
+    </if>
   </template>
 </stylesheet>
