@@ -270,7 +270,7 @@ then the wider, wins, and `settled` re-lints and fixes again, ten passes at most
 | `src/precedence.js` | `rankedOf`: the levels of an import tree from the lowest precedence up, each with its bindings, named templates and functions; `repeatsOf`: where a level repeats one, at the include `redundant-import` names or the one pulling a module in again |
 | `src/fixers.js` | Maps a declarative check to a `node => fix` builder |
 | `src/fixes.js` | Fix builders over the raw source: `deletion`, `substitution`, `excision`, `standsAt` |
-| `src/fixer.js` | Applies fixes to source: decode-walk, verify, end to start, in passes until they settle |
+| `src/fixer.js` | Applies fixes to source: decode-walk, verify, end to start, in passes until they settle; `written` lands them, warning of a file whose write the system refuses |
 | `src/xpath.js` | The fontoxpath environment: `PREFIXES`, the evaluator, `satisfies`, `compiles`, the `xslint:` functions |
 | `src/helpers.js` | XML and YAML parsing, `slashed`, `compared`, `absentOf`, file recursion skipping `.git` and `node_modules` and handing a directory it may not list to its caller |
 | `src/resources/checks.json` | Every check as a run reads it; generated, never edited |
