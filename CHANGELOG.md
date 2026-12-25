@@ -9,6 +9,12 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Report as `broken-href` an `xsl:import` or `xsl:include` whose `href` holds
+  a space, tab or newline beside a path, such as `href=" mod.xsl "` or
+  `href="my lib.xsl"`. xsltproc and Saxon 12 refuse it as an invalid URI
+  where Saxon 9.1 loads it, so the check reports it without reading the disk.
+  A file name holding a space is spelled `%20`, and an `href` of whitespace
+  alone stays with `missing-or-empty-href` (#1544).
 - Add `unknown-xslt-attribute`, an error on an attribute in the XSLT namespace
   that no version defines on a literal result element, such as
   `xsl:inherit-namespace` or `xsl:_use-when`. An XSLT 2.0 or 3.0 processor

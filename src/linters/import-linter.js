@@ -9,6 +9,7 @@ const {conditional} = require('../conditions')
 const {excision} = require('../fixes')
 const {importsOf, graphOf} = require('../import-graph')
 const {logger} = require('../logger')
+const {GAP, WHITESPACE} = require('../tokens')
 
 /**
  * Name of the cycle check.
@@ -33,6 +34,15 @@ const BROKEN = 'broken-href'
  * @type {string}
  */
 const XML = 'http://www.w3.org/XML/1998/namespace'
+
+/**
+ * An href holding a gap beside some other character. No URI reference holds
+ * one, so xsltproc and Saxon 12 refuse it while Saxon 9.1 escapes it, and the
+ * check answers to the strictest (#1544). One of gaps alone is empty to
+ * `missing-or-empty-href`.
+ * @type {RegExp}
+ */
+const SPACED = new RegExp(`^(?=.*[^${WHITESPACE}])(?=.*${GAP})`, 's')
 
 /**
  * Metadata of the three checks, keyed by name.
@@ -269,9 +279,10 @@ const settled = function(node) {
 
 /**
  * Defects for `broken-href` — every `xsl:import`/`xsl:include` whose href the
- * caller found no file behind. The disk is read before `lint`, by whoever
- * hands it the sources, so a run reading none reports none (#209). A defect
- * names the file as the caller spelled it, never as `importsOf` normalized it.
+ * caller found no file behind, or which holds a gap no processor reads alike
+ * (#1544). The disk is read before `lint`, by whoever hands it the sources, so
+ * a run reading none reports only gaps (#209). A defect names the file as the
+ * caller spelled it, never as `importsOf` normalized it.
  * @param {Array.<{file: string, xsl: Document, absent: Set}>} corpus -
  *  Parsed stylesheets, each with the hrefs no file stands behind
  * @return {Array.<object>} - Defects found
@@ -279,8 +290,8 @@ const settled = function(node) {
 const byAbsence = function(corpus) {
   const sources = spelled(corpus)
   return importsOf(corpus)
-    .filter(({file, href, node}) => sources.get(file).absent?.has(href) &&
-      settled(node))
+    .filter(({file, href, node}) => (sources.get(file).absent?.has(href) ||
+      SPACED.test(href)) && settled(node))
     .map(({file, node}) => defect(BROKEN, sources.get(file).file, node))
 }
 
