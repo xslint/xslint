@@ -12,14 +12,14 @@
  * fault stands at comes off that parse (#589). Beside it stands what a check
  * needs of a node: its tokens, text and offset, the nodes of the kinds it asks
  * for, the operator between two operands canonicalised through `WORDED`
- * (#763), whether it calls a function, the string or variable it holds, and
- * whether it can stand as a filtering predicate or as a step (#784, #774).
+ * (#763), whether it calls a function or casts to a type, the string or
+ * variable it holds, and whether it can filter or step (#784, #774).
  */
 
 const {parsed, matched} = require('./grammar')
 const {holding} = require('./tree')
 const {TOKENS, TRIVIA, unquoted} = require('./tokens')
-const {KNOWN, since} = require('./xsl-version')
+const {KNOWN, XSLT, since} = require('./xsl-version')
 
 /**
  * The namespace an unprefixed function name belongs to, which XPath calls the
@@ -29,6 +29,12 @@ const {KNOWN, since} = require('./xsl-version')
  * @type {string}
  */
 const FUNCTIONS = 'http://www.w3.org/2005/xpath-functions'
+
+/**
+ * The namespace of the types XML Schema builds in, `xs:QName` among them.
+ * @type {string}
+ */
+const SCHEMA = 'http://www.w3.org/2001/XMLSchema'
 
 /**
  * The version an expression is read under when its stylesheet declares none,
@@ -261,6 +267,31 @@ const gathered = function(found, kinds) {
 }
 
 /**
+ * The namespace and the local name of the name a token spells: one in braces
+ * reads its URI off them, a prefixed one through the namespaces in scope where
+ * the record stands, and a bare one stands in the namespace given.
+ * @param {{node: Node, expression: string, pattern: boolean}} found - Record
+ * @param {number} at - The index of the token opening the name
+ * @param {string} bare - The namespace an unprefixed name stands in
+ * @return {[?string, string]} - Its namespace, null for an unbound prefix, and
+ *  its local name
+ */
+const expanded = function(found, at, bare) {
+  const tokens = parseOf(found).tokens
+  let local = tokens[at].value
+  let uri = bare
+  if (tokens[at].type === TOKENS.URI) {
+    uri = tokens[at].value.slice(2, -1)
+    local = tokens[at + 1].value
+  } else if (local.includes(':')) {
+    const colon = local.indexOf(':')
+    uri = holding(found.node).lookupNamespaceURI(local.slice(0, colon))
+    local = local.slice(colon + 1)
+  }
+  return [uri, local]
+}
+
+/**
  * Whether the node calls that local name in one of those namespaces, the
  * standard ones by default. The URI tells it from somebody else's, never the
  * prefix: excluding every prefixed spelling missed `fn:count`, excluding none
@@ -273,20 +304,52 @@ const gathered = function(found, kinds) {
  * @return {boolean} - True when the node calls that function
  */
 const calls = function(found, node, name, namespaces = [FUNCTIONS]) {
-  const tokens = parseOf(found).tokens
   let same = false
   if (node.kind === 'call') {
-    const token = tokens[node.from]
-    let local = token.value
-    let uri = FUNCTIONS
-    if (token.type === TOKENS.URI) {
-      uri = token.value.slice(2, -1)
-      local = tokens[node.from + 1].value
-    } else if (local.includes(':')) {
-      const colon = local.indexOf(':')
-      uri = holding(found.node).lookupNamespaceURI(local.slice(0, colon))
-      local = local.slice(colon + 1)
+    const [uri, local] = expanded(found, node.from, FUNCTIONS)
+    same = local === name && namespaces.includes(uri)
+  }
+  return same
+}
+
+/**
+ * The namespace an unprefixed type name stands in where a record stands: the
+ * one the nearest `xpath-default-namespace` gives, bare on an XSLT element and
+ * in the XSLT namespace on a literal result element, an empty one or none
+ * leaving the name in no namespace.
+ * @param {{node: Node}} found - The record
+ * @return {string} - The namespace, empty for none
+ */
+const defaultOf = function(found) {
+  let element = holding(found.node)
+  let declared = null
+  while (declared === null && element.nodeType === 1) {
+    declared = element.getAttributeNodeNS(XSLT, 'xpath-default-namespace')
+    if (element.namespaceURI === XSLT) {
+      declared = element.getAttributeNode('xpath-default-namespace')
     }
+    element = element.parentNode
+  }
+  return declared?.value ?? ''
+}
+
+/**
+ * Whether the node casts to, or asks whether it is castable to, the type of
+ * that local name in one of those namespaces, the schema one by default. The
+ * URI decides, as it does for `calls`, so `Q{...}QName` and a bare `QName`
+ * under an `xpath-default-namespace` naming the schema are `xs:QName` too.
+ * @param {{node: Node, expression: string, pattern: boolean}} found - Record
+ * @param {object} node - A node of its tree
+ * @param {string} name - The type's local name, such as `QName`
+ * @param {Array.<string>} namespaces - The URIs the name means it in
+ * @return {boolean} - True when the node casts to that type
+ */
+const casts = function(found, node, name, namespaces = [SCHEMA]) {
+  let same = false
+  if (['cast', 'castable'].includes(node.kind)) {
+    const [uri, local] = expanded(
+      found, node.children[1].from, defaultOf(found),
+    )
     same = local === name && namespaces.includes(uri)
   }
   return same
@@ -456,10 +519,13 @@ module.exports = {
   FILTERS,
   VALUED,
   FUNCTIONS,
+  SCHEMA,
   LOOSE,
   STEPPED,
   WORDED,
   calls,
+  casts,
+  defaultOf,
   filters,
   gathered,
   hollow,
