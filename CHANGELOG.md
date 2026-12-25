@@ -13,8 +13,13 @@ publication date only; detailed notes begin with the Unreleased section.
   file, in place of piping the `main` branch's installer into bash through a
   process substitution. An HTTP error page used to run as a script and turn the
   job red on an unrelated pull request. `test/workflows.test.js` now refuses a
-  `curl` without `--fail`, one inside `<(...)` or piped into another command,
-  and a URL naming no release or commit (#1523).
+  `curl` without `--fail`, one inside `<(...)`, `$(...)` or backticks or piped
+  into another command, and a URL naming no release or commit (#1523).
+- Report an `xsl:import` or `xsl:include` whose `href` or shadow `_href`
+  holds only whitespace under `missing-or-empty-href`, as an empty one is.
+  Saxon-HE 12 refuses it as an invalid URI, Saxon 9.1 at 2.0 reads it as the
+  stylesheet itself (XTSE0180, XTSE0210), and xsltproc at 1.0 as an invalid
+  URI reference. A computed `_href` stays unreported (#1522).
 - Stop `redundant-namespace-declarations` from reporting, and
   `--fix-suggestions` from deleting, a declaration in a stylesheet that casts
   a computed name to `xs:QName`, asks whether one is castable to it, or
