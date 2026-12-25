@@ -128,9 +128,9 @@ for names it qualifies. Remove the declaration.</p>
 <p>A prefix is used by a name it qualifies, even under <code>use-when=&quot;false()&quot;</code>, a
 prefix list, <code>xsl:namespace-alias</code>, or a script naming it. None is reported
 where any may serve at run time: <code>xsl:evaluate</code> without <code>namespace-context</code>, an
-EXSLT, Saxon or Xalan evaluate, <code>document(&#39;&#39;)</code> reading namespaces, or a name
-computed for <code>key</code>, <code>function-available</code> and kin, or for an <code>xsl:element</code> or
-<code>xsl:attribute</code> with no <code>namespace</code>. Where a literal result element copies the
+extension evaluate, <code>document(&#39;&#39;)</code> reading namespaces, or a computed name that
+<code>key</code> and kin, a cast to <code>xs:QName</code>, or a value template such as <code>error-code</code>
+expands. Where a literal result element copies the
 namespace, unexcluded by <code>#all</code> since XSLT 2.0, removal changes the output.</p>
 
   </div>
