@@ -429,16 +429,17 @@ const RELEASED = RELEASE.jobs.release.steps.map((step) => ({
 }))
 
 /**
- * One `curl` command, up to the list operator, closing parenthesis or line end
- * that ends it, with the `<(` it stands in and the rest of its line. Bash
- * checks no process substitution's status, and a bare `run:` sets no
- * `pipefail`, so a download failing there feeds an empty script on and the
- * step stays green.
+ * One `curl` command, by name or by a path ending in it, up to the list
+ * operator, closing parenthesis or line end that ends it, with the `<(`, `$(`
+ * or backtick it stands in and the rest of its line. A failed download in a
+ * substitution expands to an empty script, and a bare `run:` sets no
+ * `pipefail`, so either way the step can stay green.
  * @type {RegExp}
  */
 const FETCHING = new RegExp(
   [
-    `(<[(]${GAP}*)?((?<![^${WHITESPACE}(|;&\`])curl(?![^${WHITESPACE}])`,
+    `((?:[<$][(]|\`)${GAP}*)?((?<![^${WHITESPACE}(|;&\`])`,
+    `(?:[^${WHITESPACE}(|;&\`]*/)?curl(?![^${WHITESPACE}])`,
     '[^\n|;&)]*)(?=([^\n]*))',
   ].join(''),
   'g',
@@ -468,8 +469,9 @@ const expanded = function(script, env) {
 
 /**
  * Every `curl` command a workflow step runs, as its words, whether a process
- * substitution runs it or a pipe follows it on its line, and its job.
- * A continuation is joined first, so a wrapped flag reads as the argument.
+ * or command substitution runs it or a pipe follows it on its line, and its
+ * job. A continuation is joined first, so a wrapped flag reads as the
+ * argument.
  * @type {Array.<{where: string, words: Array.<string>, substituted: boolean,
  *   piped: boolean}>}
  */
@@ -793,15 +795,15 @@ describe('workflows', function() {
     )
   })
 
-  it('runs no curl inside a process substitution', function() {
+  it('runs no curl inside a substitution', function() {
     assert.deepStrictEqual(
       FETCHES.filter((one) => one.substituted)
         .map((one) => `${one.where}: ${one.words.join(' ')}`),
       [],
       [
-        'cannot run curl inside a process substitution, whose exit status no',
-        'shell checks, so a failed download reads as an empty script that',
-        'succeeds (#1523)',
+        'cannot run curl inside a process or command substitution, whose exit',
+        'status no shell checks, so a failed download reads as an empty',
+        'script that succeeds (#1523)',
       ].join(' '),
     )
   })
