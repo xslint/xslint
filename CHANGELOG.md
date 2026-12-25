@@ -11,11 +11,12 @@ publication date only; detailed notes begin with the Unreleased section.
 
 - Report a stylesheet holding a character XML forbids as
   `malformed-stylesheet`, at that character: a NUL or another control
-  character other than a tab or a line break, a noncharacter such as U+FFFE,
-  or a reference such as `&#0;` or `&#1;` naming one. xsltproc and Saxon refuse
-  to load such a file, and xslint linted it clean. A stylesheet declaring XML
-  1.1 is held to that version, which admits a reference to every control
-  character but NUL and forbids the C1 controls typed as themselves (#1524).
+  character below U+0020 other than a tab or a line break, a noncharacter
+  such as U+FFFE, or a reference such as `&#0;` or `&#1;` naming one. xsltproc
+  and Saxon refuse to load such a file, and xslint linted it clean. A
+  stylesheet declaring XML 1.1 is held to that version, which admits a
+  reference to every control character but NUL and forbids the C1 controls
+  typed as themselves (#1524).
 - Report an `xsl:import` or `xsl:include` whose `href` or shadow `_href`
   holds only whitespace under `missing-or-empty-href`, as an empty one is.
   Saxon-HE 12 refuses it as an invalid URI, Saxon 9.1 at 2.0 reads it as the
