@@ -236,7 +236,7 @@ then the wider, wins, and `settled` re-lints and fixes again, ten passes at most
 | `src/gitignore.js` | `ignoring(start)`: what the project's `.gitignore` files refuse |
 | `src/directives.js` | Parses inline `xslint-disable-*` comments |
 | `src/reporters.js` | `reporterOf(format)`: `text`, `json`, `sarif`, `github`, `gitlab`, or `checkstyle` |
-| `src/validators/xsl-validator.js` | Builds the corpus, each stylesheet as a processor compiles it: no element a literal `use-when` excludes, and top-level data and an inline schema hollowed to what the static phase reads, an XSLT element there put in a `PROXY` stand-in, handed on as written too for the namespace checks; reports each non-well-formed stylesheet |
+| `src/validators/xsl-validator.js` | Builds the corpus, each stylesheet as a processor compiles it: no element a literal `use-when` excludes, each handed on as written for the prefixes the parser binds, and top-level data and an inline schema hollowed to what the static phase reads, an XSLT element there put in a `PROXY` stand-in, handed on as written too for the namespace checks; reports each non-well-formed stylesheet |
 | `src/validators/xpath-validator.js` | Splits the expressions into kept and refused, and says whether a later version admits a refused one |
 | `src/linters/xpath-linter.js` | Loads `checks/xpath/*.yaml`, the per-file declarative kind |
 | `src/linters/corpus-linter.js` | Loads `checks/corpus/*.yaml`, the cross-file declarative kind |
@@ -269,7 +269,7 @@ then the wider, wins, and `settled` re-lints and fixes again, ten passes at most
 | `src/precedence.js` | `rankedOf`: the levels of an import tree from the lowest precedence up, each with its bindings, named templates and functions; `repeatsOf`: where a level repeats one, at the include `redundant-import` names or the one pulling a module in again |
 | `src/fixers.js` | Maps a declarative check to a `node => fix` builder |
 | `src/fixes.js` | Fix builders over the raw source: `deletion`, `substitution`, `excision`, `standsAt` |
-| `src/fixer.js` | Applies fixes to source: decode-walk, verify, end to start, in passes until they settle |
+| `src/fixer.js` | Applies fixes to source: decode-walk, verify, end to start, in passes until they settle; `written` lands them, warning of a file whose write the system refuses |
 | `src/xpath.js` | The fontoxpath environment: `PREFIXES`, the evaluator, `satisfies`, `compiles`, the `xslint:` functions |
 | `src/helpers.js` | XML and YAML parsing, `contentsOf`, `slashed`, `compared`, `absentOf`, file recursion skipping `.git` and `node_modules` |
 | `src/encoding.js` | `decoded`, `encoded` and `holds`: a file read in the encoding its byte order mark or declaration names, and written back in it |

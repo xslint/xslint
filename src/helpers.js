@@ -194,10 +194,9 @@ const contentsOf = function(file) {
 
 /**
  * The files the external parameter entities of a stylesheet name, read
- * relative to it wherever one is there to read, by the system literal naming
- * each. DocBook-XSL takes the entities of its index stylesheets from a
- * `../common/entities.ent`, which a processor reads and the parser does not,
- * so 211 of its expressions reached no check at all (#1010).
+ * relative to it by the system literal naming each, which DocBook-XSL needs
+ * (#1010). A file that is not there is left out, and so is one the run cannot
+ * open (#1503) or decode (#1445), with a warning.
  * @param {string} file - Path of the stylesheet
  * @param {string} str - XML source
  * @return {Map.<string, string>} - System literals to the text they name

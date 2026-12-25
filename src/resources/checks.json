@@ -20,14 +20,14 @@
         "message": "A stylesheet function is never called in any expression across the corpus. Remove it or call it."
       },
       "unused-named-template": {
-        "declaration": "//xsl:template[not(@match) and not(@_match)][@name][not(ends-with(@name, ':initial-template'))]",
+        "declaration": "//xsl:template[not(@match) and not(@_match)][string-length(xslint:attribute(., 'name')) > 0][not(ends-with(xslint:attribute(., 'name'), ':initial-template'))]",
         "usage": "//xsl:call-template/@name | //xsl:call-template/@_name",
         "severity": "warning",
         "preset": "all",
         "message": "A named template is never invoked via xsl:call-template from anything that runs. Remove it or call it."
       },
       "unused-variable": {
-        "declaration": "//xsl:variable[@name]",
+        "declaration": "//xsl:variable[string-length(xslint:attribute(., 'name')) > 0]",
         "usage": "//@*",
         "reference": "variable",
         "scoped": true,
@@ -244,6 +244,11 @@
         "preset": "recommended",
         "message": "A call names a stylesheet function that a module of the linted files declares, but no module of the call's stylesheet does. Import or include the declaring module."
       },
+      "unknown-xslt-attribute": {
+        "severity": "error",
+        "preset": "recommended",
+        "message": "No XSLT version defines this XSLT attribute on a literal result element, so a processor rejects or ignores it. Correct its name, or drop the attribute."
+      },
       "unreachable-module": {
         "severity": "warning",
         "preset": "recommended",
@@ -304,7 +309,7 @@
         "message": "Two xsl:param siblings share a @name. Each parameter of a template, function, or stylesheet must have a distinct name."
       },
       "duplicate-with-param-name": {
-        "xpath": "//xsl:with-param[some $sibling in preceding-sibling::xsl:with-param satisfies xslint:attribute($sibling, 'name') = xslint:attribute(., 'name') and not(xslint:conditional($sibling) or xslint:conditional(.))]",
+        "xpath": "//xsl:with-param[some $sibling in preceding-sibling::xsl:with-param satisfies xslint:name($sibling, 'name') = xslint:name(., 'name') and not(xslint:conditional($sibling) or xslint:conditional(.))]",
         "severity": "error",
         "preset": "recommended",
         "message": "A single call passes two xsl:with-param with the same @name. Each parameter can be supplied only once."
@@ -445,7 +450,7 @@
         "message": "A variable or parameter is assigned via a nested xsl:value-of instead of the select attribute. Use select syntax instead."
       },
       "short-names": {
-        "xpath": "//(xsl:variable | xsl:param | xsl:template | xsl:function)[string-length(substring-after(xslint:attribute(., 'name'), ':')) = 1 or (string-length(xslint:attribute(., 'name')) = 1 and not(contains(xslint:attribute(., 'name'), ':')))]",
+        "xpath": "//(xsl:variable | xsl:param | xsl:template | xsl:function)[string-length( substring-after(xslint:normalize-space(xslint:attribute(., 'name')), ':')) = 1 or (string-length(xslint:normalize-space(xslint:attribute(., 'name'))) = 1 and not(contains(xslint:normalize-space(xslint:attribute(., 'name')), ':')))]",
         "severity": "warning",
         "preset": "all",
         "message": "A variable, parameter, function, or template has a single-character name. Use a descriptive name that reveals intent."

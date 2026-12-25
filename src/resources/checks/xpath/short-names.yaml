@@ -1,7 +1,11 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
 # SPDX-License-Identifier: MIT
 ---
-xpath: "//(xsl:variable | xsl:param | xsl:template | xsl:function)[string-length(substring-after(xslint:attribute(., 'name'), ':')) = 1 or (string-length(xslint:attribute(., 'name')) = 1 and not(contains(xslint:attribute(., 'name'), ':')))]"
+xpath: >-
+  //(xsl:variable | xsl:param | xsl:template | xsl:function)[string-length(
+  substring-after(xslint:normalize-space(xslint:attribute(., 'name')), ':')) = 1
+  or (string-length(xslint:normalize-space(xslint:attribute(., 'name'))) = 1
+  and not(contains(xslint:normalize-space(xslint:attribute(., 'name')), ':')))]
 severity: warning
 preset: all
 message: A variable, parameter, function, or template has a single-character name. Use a descriptive name that reveals intent.

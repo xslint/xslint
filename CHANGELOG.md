@@ -9,6 +9,33 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Stop `--fix` from dying with a stack trace on a stylesheet it can read but
+  not write, such as one whose mode is `0444`. The run warns and names the
+  file, writes the rest, and reports the defects the unwritten file still
+  holds instead of counting them as fixed (#1502).
+- Add `unknown-xslt-attribute`, an error on an attribute in the XSLT namespace
+  that no version defines on a literal result element, such as
+  `xsl:inherit-namespace` or `xsl:_use-when`. An XSLT 2.0 or 3.0 processor
+  refuses it with XTSE0805, and xsltproc runs a 1.0 stylesheet past it
+  without a word. It stays quiet above 3.0, where a processor ignores the
+  attribute. `attribute-newer-than-xslt-version` no longer reads
+  `xsl:_use-when` or `xsl:_version` on a literal result element as a 3.0
+  shadow, which the new check reports instead (#1498).
+- Stop `redundant-namespace-declarations` from reporting, and
+  `--fix-suggestions` from deleting, a declaration in a stylesheet that hands a
+  computed name to `function-available`, `element-available`,
+  `type-available`, `system-property`, `key`, `accumulator-before`,
+  `accumulator-after` or the `xs:QName` constructor, a computed decimal
+  format name to `format-number`, or a computed calendar to `format-date`,
+  `format-time` or `format-dateTime`. Each expands the lexical name against
+  the namespaces in scope, so the run failed with XTDE1400, XTDE1260, FODF1280,
+  FOFD1340 or another undeclared-prefix error once the declaration was gone. A
+  call by an arrow counts, as does a named reference such as
+  `function-available#1` and a `function-lookup` unless it names another
+  function outright with `QName` and two strings. A literal name, or one that
+  cannot hold a prefix such as `local-name()`, keeps the check on. A stylesheet
+  handing itself, read through `document('')`, to `resolve-QName` keeps its
+  declarations too (#1479).
 - Stop `redundant-namespace-declarations` from reporting, and
   `--fix-suggestions` from deleting, a declaration whose prefix an extension
   script names bare: `implements-prefix` on the XSLT 1.1 draft's `xsl:script`,

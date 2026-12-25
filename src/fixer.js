@@ -3,8 +3,10 @@
  * SPDX-License-Identifier: MIT
  */
 
+const fs = require('fs')
 const {character, offsetAt, parted} = require('./source')
 const {logger} = require('./logger')
+const {encoded} = require('./encoding')
 
 /**
  * The raw offset just past the source that decodes to `value` starting at
@@ -214,7 +216,30 @@ const settled = function(
   return {contents: contents, applied: applied, remaining: remaining}
 }
 
+/**
+ * The rewritten stylesheets that reached the disk. A write that throws, as on
+ * a file whose mode keeps it read only, costs a warning and that file alone,
+ * which keeps the text it held.
+ * @param {Map.<string, string>} contents - The rewritten content by file
+ * @return {Map.<string, string>} - The same, less every file left unwritten
+ */
+const written = function(contents) {
+  return new Map(
+    [...contents].filter(([file, content]) => {
+      let wrote = true
+      try {
+        fs.writeFileSync(file, encoded(file, content))
+      } catch (error) {
+        logger.warn(`File ${file} was not written, the system refusing it with ${error.code}`)
+        wrote = false
+      }
+      return wrote
+    }),
+  )
+}
+
 module.exports = {
   fixed,
   settled,
+  written,
 }

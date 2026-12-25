@@ -20,7 +20,7 @@ const fs = require('fs')
 const {
   absentOf, allFilesFrom, compared, contentsOf, slashed, subsetsOf,
 } = require('./helpers')
-const {decoded, encoded, holds} = require('./encoding')
+const {decoded, holds} = require('./encoding')
 const {ignoring} = require('./gitignore')
 const {parted} = require('./source')
 const {SUGGESTION, suppressed} = require('./checks')
@@ -90,7 +90,7 @@ const {lintByBareName, names: bareNameChecks} =
   require('./linters/bare-name-linter')
 const {lintByFormat, names: formatChecks} =
   require('./linters/xpath-format-linter')
-const {fixed, settled} = require('./fixer')
+const {fixed, settled, written} = require('./fixer')
 const {logger, levels} = require('./logger')
 const {reporterOf} = require('./reporters')
 const {configFrom, optioned} = require('./config')
@@ -894,24 +894,26 @@ module.exports = function xslint(pths, options) {
   const drawn = lint(sources, staged)
   let reported = drawn
   if (fixing) {
-    const {contents, applied, remaining} = settled(
-      sources,
-      drawn,
-      (current) => lint(
-        current.map((source) => sourceOf(source.file, source.content)), staged,
-      ),
-      options.fixSuggestions,
-      holds,
+    const linted = (current) => lint(
+      current.map((source) => sourceOf(source.file, source.content)), staged,
     )
-    for (const [file, content] of contents) {
-      if (!options.fixDryRun) {
-        fs.writeFileSync(file, encoded(file, content))
-      }
+    const {contents, applied, remaining} = settled(
+      sources, drawn, linted, options.fixSuggestions, holds,
+    )
+    let stood = contents
+    if (!options.fixDryRun) {
+      stood = written(contents)
     }
-    if (applied.length > 0) {
-      logger.info(`Fixed ${applied.length} defects in ${contents.size} files`)
+    const landed = applied.filter((defect) => stood.has(defect.file))
+    if (landed.length > 0) {
+      logger.info(`Fixed ${landed.length} defects in ${stood.size} files`)
     }
     reported = remaining
+    if (stood.size < contents.size) {
+      reported = logger.muted(() => linted(sources.map((source) => ({
+        file: source.file, content: stood.get(source.file) ?? source.content,
+      }))))
+    }
   } else {
     const auto = reported.filter(
       (defect) => defect.fix && !defect.fix.suggestion,

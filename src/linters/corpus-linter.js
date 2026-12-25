@@ -21,7 +21,7 @@ const {
   EDGES, attributeOf, enclosed, expandedOf, nameOf, saidOf, staticOf,
 } = require('../expressions')
 const {answering, called, expanded} = require('../calls')
-const {expressionsOf} = require('../attributes')
+const {expressionsOf, overruled} = require('../attributes')
 const {graphOf, linked, reaching} = require('../import-graph')
 const {xslt} = require('../precedence')
 const {parseOf} = require('../syntax')
@@ -95,7 +95,8 @@ const within = function(declaration, attribute) {
 /**
  * Usages against the name each one calls by exact identity, per usage set, for
  * a check reading names rather than a kind of reference: the attribute value
- * of an `xsl:call-template`, read statically where it is a shadow (#1009).
+ * of an `xsl:call-template`, read statically where it is a shadow (#1009), and
+ * never a plain one a shadow beside it overrules (#1496).
  * @type {WeakMap.<Array, Map.<string, Array.<Node>>>}
  */
 const IDENTIFIED = new WeakMap()
@@ -108,7 +109,7 @@ const IDENTIFIED = new WeakMap()
 const identified = function(usages) {
   if (!IDENTIFIED.has(usages)) {
     const index = new Map()
-    for (const usage of usages) {
+    for (const usage of usages.filter((one) => !overruled(one))) {
       const name = expandedOf(usage.ownerElement, staticOf(usage.value).trim())
       if (!index.has(name)) {
         index.set(name, [])
@@ -124,19 +125,15 @@ const identified = function(usages) {
  * Whether a downstream project calls the declaration, which the corpus cannot
  * show: it is global, and a `public:` glob matches its name as the declaring
  * stylesheet spells it, prefix and all, since the configuration binds no
- * prefix to a namespace (#1158). The name is the one its index keys: a
- * function's in either spelling, any other's plain `name` (#1478).
+ * prefix to a namespace (#1158). The name is the one its index keys, read in
+ * either spelling (#1478, #1496).
  * @param {Node} declaration - Declaring node
  * @param {Array.<Minimatch>} globs - The `public` globs, compiled
  * @return {boolean} - True when the declaration is a public one
  */
 const exposed = function(declaration, globs) {
-  let name = declaration.getAttribute('name')
-  if (declaration.localName === 'function') {
-    name = attributeOf(declaration, 'name')
-  }
   return declaration.parentNode === declaration.ownerDocument.documentElement &&
-    globs.some((glob) => glob.match(name.trim()))
+    globs.some((glob) => glob.match(attributeOf(declaration, 'name').trim()))
 }
 
 /**
@@ -595,11 +592,11 @@ const usagesOf = function(corpus, check) {
 }
 
 /**
- * The names a declaration answers to in the index. A variable answers to its
- * name, the gaps at its edges stripped as a processor strips them (#1450). A
- * function answers to its expanded name at every arity its parameters allow,
- * one XSLT 4.0 marks optional lowering the floor, and to a call whose arity
- * went unread (#1008).
+ * The names a declaration answers to in the index, the gaps at its name's
+ * edges stripped as a processor strips them (#1450, #1487). A variable
+ * answers to its name. A function answers to its expanded name at every arity
+ * its parameters allow, one XSLT 4.0 marks optional lowering the floor, and
+ * to a call whose arity went unread (#1008).
  * @param {object} check - The check to apply, carrying a `reference` kind
  * @param {Node} declaration - Declaring node
  * @return {Array.<string>} - The keys to look it up under
@@ -607,10 +604,12 @@ const usagesOf = function(corpus, check) {
 const keysOf = function(check, declaration) {
   let keys
   if (kinded(check.reference) === 'call') {
-    const name = expanded(declaration, attributeOf(declaration, 'name'))
+    const name = expanded(
+      declaration, attributeOf(declaration, 'name').replace(EDGES, ''),
+    )
     keys = [`${name}#${UNREAD}`].concat(answering(declaration))
   } else {
-    keys = [declaration.getAttribute('name').replace(EDGES, '')]
+    keys = [attributeOf(declaration, 'name').replace(EDGES, '')]
   }
   return keys
 }
@@ -630,7 +629,7 @@ const mentioning = function(usages, check, declaration) {
   let found
   if (check.reference === undefined) {
     found = identified(usages).get(
-      expandedOf(declaration, declaration.getAttribute('name').trim()),
+      expandedOf(declaration, attributeOf(declaration, 'name').trim()),
     ) ?? []
   } else {
     const index = indexed(usages, kinded(check.reference))

@@ -11,7 +11,7 @@
  * a linter requires no other, so it stands in the core (#208).
  */
 
-const {attributeOf} = require('./expressions')
+const {EDGES, attributeOf} = require('./expressions')
 const {FUNCTIONS} = require('./syntax')
 const {holding} = require('./tree')
 const {TOKENS, TRIVIA} = require('./tokens')
@@ -135,12 +135,15 @@ const called = function(found, parse) {
 
 /**
  * The calls a declaration answers to, each as its expanded name and an arity
- * its parameters allow, one XSLT 4.0 marks optional lowering the floor.
+ * its parameters allow, one XSLT 4.0 marks optional lowering the floor. The
+ * name loses the gaps at its edges, as a processor strips them (#1487).
  * @param {Element} declaration - An `xsl:function`
  * @return {Array.<string>} - Its keys, as `{uri}local#arity`
  */
 const answering = function(declaration) {
-  const name = expanded(declaration, attributeOf(declaration, 'name'))
+  const name = expanded(
+    declaration, attributeOf(declaration, 'name').replace(EDGES, ''),
+  )
   const params = Array.from(declaration.childNodes).filter((node) =>
     node.namespaceURI === XSLT && node.localName === 'param')
   const required = params.filter((node) =>

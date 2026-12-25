@@ -12,7 +12,9 @@ const {
   unfolded,
 } = require('../literals')
 const {logger} = require('../logger')
-const {calls, gathered, isValid, parseOf, stringOf} = require('../syntax')
+const {
+  FUNCTIONS, calls, gathered, isValid, parseOf, stringOf,
+} = require('../syntax')
 const {GAPS, TOKENS} = require('../tokens')
 const {XSLT} = require('../xsl-version')
 
@@ -105,10 +107,28 @@ const listed = function(element) {
 }
 
 /**
- * Whether a prefix is used anywhere in the document — by an element name, an
- * attribute name, a qualified name inside an expression or a literal it
- * holds, the text of a value no expression covers, or a prefix list naming
- * it; a namespace declaration itself is not usage.
+ * Whether an element or an attribute of one is named with a prefix, which the
+ * parser binds whether a processor compiles the element or not; a namespace
+ * declaration names nothing.
+ * @param {Array.<Element>} elements - The elements to read
+ * @param {string} prefix - Prefix to look for
+ * @return {boolean} - True when a name spells the prefix
+ */
+const bound = function(elements, prefix) {
+  const qualifier = `${prefix}:`
+  return elements.some((element) =>
+    element.nodeName.startsWith(qualifier) ||
+      Array.from(element.attributes).some(
+        (attribute) =>
+          !declared(attribute.name) && attribute.name.startsWith(qualifier),
+      ),
+  )
+}
+
+/**
+ * Whether a prefix is used anywhere in the document: by a name it `bound`s,
+ * a qualified name inside an expression or a literal it holds, the text of a
+ * value no expression covers, or a prefix list naming it.
  * @param {Array.<Element>} elements - Every element of the document
  * @param {{streams: Array.<Array>, texts: Array.<string>}} read - What the
  *  document says, as {@link readOf} reads it
@@ -116,30 +136,27 @@ const listed = function(element) {
  * @return {boolean} - True when the prefix is used
  */
 const used = function(elements, read, prefix) {
-  const qualifier = `${prefix}:`
   const pattern = qualifying(prefix)
-  return elements.some((element) =>
-    element.nodeName.startsWith(qualifier) ||
-      listed(element).includes(prefix) ||
-      Array.from(element.attributes).some(
-        (attribute) =>
-          !declared(attribute.name) && attribute.name.startsWith(qualifier),
-      ),
-  ) || read.texts.some((text) => pattern.test(text)) ||
+  return bound(elements, prefix) ||
+    elements.some((element) => listed(element).includes(prefix)) ||
+    read.texts.some((text) => pattern.test(text)) ||
     read.streams.some((tokens) => qualifies(tokens, prefix, pattern))
 }
 
 /**
  * Whether a declaration binds a prefix nothing in the document uses, `xml`
- * being bound whether declared or not.
+ * being bound whether declared or not, and no element a `use-when` excludes
+ * names, since the parser reads it all the same (#1499).
  * @param {Array.<Element>} elements - Every element of the document
  * @param {{streams: Array.<Array>, texts: Array.<string>}} read - What the
  *  document says, as {@link readOf} reads it
  * @param {?string} prefix - The prefix it binds, or null for no declaration
+ * @param {Array.<Element>} pruned - Every element excluded, as written
  * @return {boolean} - True when the declaration names nothing
  */
-const idle = function(elements, read, prefix) {
-  return prefix !== null && prefix !== 'xml' && !used(elements, read, prefix)
+const idle = function(elements, read, prefix, pruned) {
+  return prefix !== null && prefix !== 'xml' &&
+    !used(elements, read, prefix) && !bound(pruned, prefix)
 }
 
 /**
@@ -158,10 +175,12 @@ const EVALUATING = [
 
 /**
  * The standard functions that ask an element which namespaces it holds, as
- * the `namespace::` axis does.
+ * the `namespace::` axis does, or resolve a name against them.
  * @type {Array.<string>}
  */
-const INSPECTING = ['in-scope-prefixes', 'namespace-uri-for-prefix']
+const INSPECTING = [
+  'in-scope-prefixes', 'namespace-uri-for-prefix', 'resolve-QName',
+]
 
 /**
  * The two spellings of the attribute giving `xsl:evaluate` the element whose
@@ -252,6 +271,85 @@ const plain = function(found, node) {
 }
 
 /**
+ * The namespace of the schema types, among them `xs:QName`, whose constructor
+ * expands the lexical name it is given.
+ * @type {string}
+ */
+const SCHEMA = 'http://www.w3.org/2001/XMLSchema'
+
+/**
+ * The functions expanding a lexical name they are handed as a string against
+ * the namespaces in scope where they are named, each as its namespace, its
+ * local name, and the place of the argument holding the name.
+ * @type {Array.<[string, string, number]>}
+ */
+const RESOLVING = [
+  [FUNCTIONS, 'function-available', 0],
+  [FUNCTIONS, 'element-available', 0],
+  [FUNCTIONS, 'type-available', 0],
+  [FUNCTIONS, 'system-property', 0],
+  [FUNCTIONS, 'key', 0],
+  [FUNCTIONS, 'format-number', 2],
+  [FUNCTIONS, 'format-date', 3],
+  [FUNCTIONS, 'format-time', 3],
+  [FUNCTIONS, 'format-dateTime', 3],
+  [FUNCTIONS, 'accumulator-before', 0],
+  [FUNCTIONS, 'accumulator-after', 0],
+  [SCHEMA, 'QName', 0],
+]
+
+/**
+ * The arguments a node `called` keys hands its function: a static call's
+ * own, the left of an arrow before those in its brackets, and none for a
+ * named reference, which is handed them only where it is called.
+ * @param {{node: Node, expression: string, pattern: boolean}} found - Record
+ * @param {object} node - The node `called` keys the call at
+ * @return {Array.<object>} - The nodes of the arguments, in order
+ */
+const handed = function(found, node) {
+  return gathered(found, ['arrow'])
+    .filter((arrow) => arrow.children[1] === node)
+    .map((arrow) => [arrow.children[0]].concat(arrow.children.slice(2)))
+    .concat([node.children])[0]
+}
+
+/**
+ * Whether a node names outright a function no row of `RESOLVING` holds: a
+ * `QName` call handed its namespace and a lexical name as two strings, and
+ * no more, the local name being what follows any colon in the second.
+ * @param {{node: Node, expression: string, pattern: boolean}} found - Record
+ * @param {object} node - A node of its tree
+ * @return {boolean} - True when the name it builds is known and resolves none
+ */
+const outright = function(found, node) {
+  const strings = node.children.map((part) => stringOf(found, part))
+  return calls(found, node, 'QName') && strings.length === 2 &&
+    strings.every((string) => string !== null) &&
+    !RESOLVING.some(([uri, local]) => uri === strings[0] &&
+      local === strings[1].slice(strings[1].indexOf(':') + 1))
+}
+
+/**
+ * Whether a record hands a function of `RESOLVING` a name it computes, which
+ * no literal spells and which may hold a prefix, or names one by a reference
+ * reading a name, or by a `function-lookup` not naming `outright` another
+ * function, each bound to the namespaces in scope where it is named.
+ * @param {{node: Node, expression: string, pattern: boolean}} found - Record
+ * @return {boolean} - True when a name resolves against the namespaces in scope
+ */
+const resolving = function(found) {
+  return called(found, parseOf(found)).some(({key, node}) =>
+    (key.startsWith(`{${FUNCTIONS}}function-lookup#`) &&
+      !handed(found, node).slice(0, 1)
+        .some((name) => outright(found, name))) ||
+    RESOLVING.some(([uri, local, at]) =>
+      key.startsWith(`{${uri}}${local}#`) &&
+        at < Number(key.slice(key.lastIndexOf('#') + 1)) &&
+        handed(found, node).slice(at, at + 1).every((name) =>
+          name.kind !== 'literal' && !plain(found, name))))
+}
+
+/**
  * The two spellings of the attribute giving `xsl:element` or `xsl:attribute`
  * the namespace of the name it computes.
  * @type {Array.<string>}
@@ -292,8 +390,8 @@ const naming = function(found, records) {
  * Whether the document reads at run time the namespaces it declares, so one
  * nothing spells may still resolve a name: an `xsl:evaluate` with no
  * `namespace-context`, which only a 3.0 processor runs whatever the version,
- * a record `evaluating` or `naming` holds for, or a `reflexive` call beside
- * one `inspecting` namespace nodes. A record that does not parse reads nothing.
+ * a record `evaluating`, `resolving` or `naming` holds for, or a `reflexive`
+ * call beside one `inspecting` namespace nodes. One not parsing reads nothing.
  * @param {Document} xsl - The document to read
  * @param {Array.<Element>} elements - Every element of the document
  * @return {boolean} - True when the namespaces in scope are read
@@ -305,6 +403,7 @@ const introspective = function(xsl, elements) {
       element.localName === 'evaluate' &&
       !CONTEXTS.some((name) => element.hasAttribute(name))) ||
     records.some(evaluating) ||
+    records.some(resolving) ||
     records.some((found) => naming(found, index)) ||
     (records.some((found) => gathered(found, ['call'])
       .some((node) => reflexive(found, node))) && records.some(inspecting))
@@ -317,7 +416,8 @@ const introspective = function(xsl, elements) {
  * `deletion`, so either delimiter and any gap around the `=` is deleted rather
  * than declined (#594); where it stands is read the same way (#681).
  * @param {Array.<{file: string, content: string, xsl: Document,
- *  data: Array.<Element>}>} corpus - Parsed stylesheets
+ *  data: Array.<Element>, pruned: Array.<Element>}>} corpus - Parsed
+ *  stylesheets
  * @param {Array.<string>} suppressions - Array of suppressed checks
  * @return {{name: string, severity: string, message: string, file: string,
  *  line: number, pos: number, fix: object}[]} - Defects found
@@ -326,13 +426,15 @@ const lintByNamespace = function(corpus, suppressions = []) {
   logger.debug(`Namespace linting started`)
   const defects = []
   if (!suppressed(CHECK, suppressions)) {
-    for (const {file, content, xsl, data} of corpus) {
+    for (const {file, content, xsl, data, pruned} of corpus) {
       const elements = Array.from(xsl.getElementsByTagName('*'))
       const written = elements.concat(unfolded(data))
       const read = readOf(expressionsOf(xsl), written)
       const output = carried(elements)
+      const excluded = unfolded(pruned)
       let unused = Array.from(xsl.documentElement.attributes)
-        .filter((attribute) => idle(written, read, declared(attribute.name)))
+        .filter((attribute) =>
+          idle(written, read, declared(attribute.name), excluded))
       if (unused.length > 0 && introspective(xsl, elements)) {
         unused = []
       }

@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+# A 3.0 variable may take its name from the shadow alone, and a shadow beside
+# a plain name wins over it. A shadow computed from a static parameter names
+# nothing this check can read, so the bare rows stays unreported (#1500).
+pack: confusing-variable-and-node
+found:
+  amount: 4
+  positions: [ [ 11, 26 ], [ 11, 32 ], [ 11, 41 ], [ 11, 61 ] ]
+  fixes: [ "$kids", "$cells", "$part", "$spelled" ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0" id="style1">
+    <xsl:output encoding="UTF-8" method="xml"/>
+    <xsl:param name="computed" static="yes" select="'rows'"/>
+    <xsl:variable _name="cells" select="/objects/o"/>
+    <xsl:template match="/objects">
+      <xsl:variable _name="kids" select="o/*"/>
+      <xsl:variable _name="{'part'}" select="o"/>
+      <xsl:variable _name="{$computed}" select="o"/>
+      <xsl:variable name="plain" _name="spelled" select="o"/>
+      <xsl:copy-of select="kids, cells/o, part | rows, plain, spelled"/>
+    </xsl:template>
+  </xsl:stylesheet>

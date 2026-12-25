@@ -37,6 +37,6 @@ Correct:
 ```
 
 The check covers `xsl:variable`, `xsl:param`, `xsl:template`, and
-`xsl:function`, and measures the local part, so `eo:k` is as short as `k`. An
-`xsl:with-param` is left alone, since its name is fixed where the parameter is
-declared.
+`xsl:function`, and measures the local part with the gaps at its edges
+dropped, so `eo:k` and `name=" k "` are as short as `k`. An `xsl:with-param` is
+left alone, since its name is fixed where the parameter is declared.
