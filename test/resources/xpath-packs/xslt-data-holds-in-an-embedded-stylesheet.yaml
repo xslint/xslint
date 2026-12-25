@@ -4,7 +4,7 @@
 pack: template-has-no-name-or-match
 found:
   amount: 1
-  positions: [ [ 13, 5 ] ]
+  positions: [ [ 16, 5 ] ]
 input: |-
   <?xml version="1.0"?>
   <?xml-stylesheet type="text/xsl" href="#s"?>
@@ -13,6 +13,9 @@ input: |-
       <xsl:template/>
       <xsl:sort select="."/>
     </shown>
+    <xsl:template match="shown">
+      <xsl:value-of select="."/>
+    </xsl:template>
     <xsl:stylesheet xml:id="s" version="2.0">
       <doc:example>
         <xsl:template/>

@@ -114,13 +114,18 @@ const proxied = function(element) {
 }
 
 /**
- * Hollow an element of `topsOf` to what the static phase reads on it: its
- * elements keep their namespace declarations and `STATIC` attributes, each
- * XSLT one is `proxied`, and a stand-in carrying nothing goes (#1316).
+ * Hollow an element of `topsOf` or `hostedOf` to what the static phase reads
+ * on it: it and its elements keep their namespace declarations and `STATIC`
+ * attributes, each XSLT one is `proxied`, the top too (#1531), and a stand-in
+ * below it carrying nothing goes (#1316).
  * @param {Element} top - A top element of data
  */
 const hollowed = function(top) {
-  const pending = [top]
+  let start = top
+  if (top.namespaceURI === XSLT) {
+    start = proxied(top)
+  }
+  const pending = [start]
   while (pending.length) {
     const element = pending.pop()
     for (const attribute of Array.from(element.attributes)) {
@@ -141,7 +146,7 @@ const hollowed = function(top) {
     }
   }
   for (const proxy of
-    Array.from(top.getElementsByTagNameNS(PROXY, '*')).reverse()) {
+    Array.from(start.getElementsByTagNameNS(PROXY, '*')).reverse()) {
     if (proxy.attributes.length === 0 && !proxy.getElementsByTagName('*')[0]) {
       proxy.parentNode.removeChild(proxy)
     }
