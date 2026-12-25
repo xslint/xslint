@@ -504,15 +504,17 @@ const SELECTING = ['expose', 'accept']
 /**
  * Every kind's index out of one lexing of the usage set, the memo below being
  * per usage set: a pass for each kind would lex DocBook-XSL's 72,077
- * attributes twice over, and a value holding none of the characters a
- * reference is spelled with is never lexed at all (#498).
+ * attributes twice over, a value holding none of the characters a reference
+ * is spelled with is never lexed (#498), and a plain one a shadow overrules
+ * references nothing, a processor never reading it (#1526).
  * @param {Array.<Node>} usages - Usage nodes across the corpus
  * @return {Map.<string, Map.<string, Array.<Node>>>} - Usages by kind and name
  */
 const collected = function(usages) {
   const index = new Map(REFERENCES.map((kind) => [kind, new Map()]))
   for (const usage of usages) {
-    if (MARKS.some((mark) => usage.nodeValue.includes(mark))) {
+    if (MARKS.some((mark) => usage.nodeValue.includes(mark)) &&
+      !(usage.nodeType === 2 && overruled(usage))) {
       for (const [kind, mentioned] of referencing(usage)) {
         if (kind !== 'call' || !xslt(holding(usage), SELECTING)) {
           const held = index.get(kind)

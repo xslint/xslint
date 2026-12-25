@@ -9,6 +9,12 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Stop `unused-variable`, `unused-function` and `unreachable-function` from
+  counting a reference in a plain attribute that a shadow beside it overrules,
+  such as the `$dead` of `<xsl:value-of select="$dead" _select="$live"/>`.
+  Saxon reads only the shadow and never parses the plain attribute, at every
+  version it runs, so a variable or function used nowhere else is dead and is
+  now reported (#1526).
 - Add `unknown-xslt-attribute`, an error on an attribute in the XSLT namespace
   that no version defines on a literal result element, such as
   `xsl:inherit-namespace` or `xsl:_use-when`. An XSLT 2.0 or 3.0 processor

@@ -108,8 +108,8 @@ bracket or behind a `#`, matched by URI, local name and arity; a `variable` is
 a name behind a `$`. `reachable: true` follows the call graph from outside
 every declaration body, so a callee of an uncalled declaration is a defect;
 `scoped: true` counts usage only within the declaration's subtree or an
-importing file. Usage is followed across files, so a function a library
-declares and another file calls is never flagged.
+importing file. Usage crosses files, so a function one file declares and
+another calls is never flagged; a plain attribute its shadow overrules is none.
 
 `fix:` names the tier every fix of the check lands in, and is the one place a
 tier is spelled. `preset:` names the first preset holding the check;
