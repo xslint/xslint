@@ -578,6 +578,40 @@ describe('xslint', function() {
       )
     })
   })
+  it('should report the defects of a stylesheet a fix may not write', function() {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-'))
+    const shut = path.join(dir, 'shut.xsl')
+    for (const name of ['open.xsl', 'shut.xsl']) {
+      fs.copyFileSync(
+        'test/resources/fix/count-compared-to-zero.xsl', path.join(dir, name),
+      )
+    }
+    fs.chmodSync(shut, 0o444)
+    let refusal
+    try {
+      fs.appendFileSync(shut, '')
+    } catch (error) {
+      refusal = error.code
+    }
+    if (refusal === undefined) {
+      fs.rmSync(dir, {recursive: true, force: true})
+      this.skip()
+    }
+    const printed = runXslint(['--only', 'count-compared-to-zero', '--fix', dir])
+    fs.rmSync(dir, {recursive: true, force: true})
+    assert.ok(
+      [
+        `[WARNING] File ${shut} was not written, the system refusing it with ${refusal}`,
+        'Fixed 3 defects in 1 files',
+        'Defects found: 3',
+        `${shut}(10:29)`,
+      ].every((line) => printed.includes(line)),
+      [
+        'a stylesheet the fix may not write threw out of the write, or had its',
+        'defects counted as fixed while the disk still holds them (#1502)',
+      ].join(' '),
+    )
+  })
   it('should report every import the disk holds no file for', function() {
     assert.equal(
       runXslint(['test/resources/hrefs/importing.xsl'])
