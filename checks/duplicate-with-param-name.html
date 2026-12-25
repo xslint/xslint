@@ -106,14 +106,16 @@
   <a class="back" href="../index.html">← all checks</a>
   <div class="meta">
     <span class="severity-error">error</span> <span class="preset-recommended">recommended</span>
-    <code class="xpath">//xsl:with-param[some $sibling in preceding-sibling::xsl:with-param satisfies xslint:attribute($sibling, 'name') = xslint:attribute(., 'name') and not(xslint:conditional($sibling) or xslint:conditional(.))]</code>
+    <code class="xpath">//xsl:with-param[some $sibling in preceding-sibling::xsl:with-param satisfies xslint:name($sibling, 'name') = xslint:name(., 'name') and not(xslint:conditional($sibling) or xslint:conditional(.))]</code>
   </div>
   <div class="check-content">
 <h1>Duplicate <code>xsl:with-param</code> name</h1>
 <p>A single <code>xsl:call-template</code>, <code>xsl:apply-templates</code>, <code>xsl:apply-imports</code>, or
 <code>xsl:next-match</code> supplies each parameter at most once. Two <code>xsl:with-param</code>
 children with matching <code>@name</code> is a static error — the processor cannot tell
-which value to bind — and rejects the stylesheet.</p>
+which value to bind — and rejects the stylesheet. Names compare as expanded
+QNames with the gaps at their edges dropped, so <code>name=&quot; colour &quot;</code> clashes with
+<code>name=&quot;colour&quot;</code>.</p>
 <p>The XSLT 3.0 shadow <code>_name=&quot;{&#39;colour&#39;}&quot;</code> beside <code>name=&quot;colour&quot;</code> supplies one
 parameter twice too. A shadow computed from a static parameter is not
 compared, nor is a parameter carrying a <code>use-when</code>, since a processor may

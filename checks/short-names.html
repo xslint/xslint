@@ -106,7 +106,7 @@
   <a class="back" href="../index.html">← all checks</a>
   <div class="meta">
     <span class="severity-warning">warning</span>
-    <code class="xpath">//(xsl:variable | xsl:param | xsl:template | xsl:function)[string-length(substring-after(xslint:attribute(., 'name'), ':')) = 1 or (string-length(xslint:attribute(., 'name')) = 1 and not(contains(xslint:attribute(., 'name'), ':')))]</code>
+    <code class="xpath">//(xsl:variable | xsl:param | xsl:template | xsl:function)[string-length( substring-after(xslint:normalize-space(xslint:attribute(., 'name')), ':')) = 1 or (string-length(xslint:normalize-space(xslint:attribute(., 'name'))) = 1 and not(contains(xslint:normalize-space(xslint:attribute(., 'name')), ':')))]</code>
   </div>
   <div class="check-content">
 <h1>Short names</h1>
@@ -140,9 +140,9 @@ the declaration to learn what it is for.</p>
 &lt;/xsl:stylesheet&gt;
 </code></pre>
 <p>The check covers <code>xsl:variable</code>, <code>xsl:param</code>, <code>xsl:template</code>, and
-<code>xsl:function</code>, and measures the local part, so <code>eo:k</code> is as short as <code>k</code>. An
-<code>xsl:with-param</code> is left alone, since its name is fixed where the parameter is
-declared.</p>
+<code>xsl:function</code>, and measures the local part with the gaps at its edges
+dropped, so <code>eo:k</code> and <code>name=&quot; k &quot;</code> are as short as <code>k</code>. An <code>xsl:with-param</code> is
+left alone, since its name is fixed where the parameter is declared.</p>
 
   </div>
 </body>
