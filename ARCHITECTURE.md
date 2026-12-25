@@ -295,6 +295,6 @@ then the wider, wins, and `settled` re-lints and fixes again, ten passes at most
 | `test/tiers.test.js` | Declared tiers against what a run offers; README and manual naming none |
 | `test/packs.js` | The one pack harness |
 | `test/xcop.deep.test.js` | xcop over every pack's inline XSL |
-| `test/workflows.test.js` | Workflow scopes, release stamping, and README version pins |
+| `test/workflows.test.js` | Workflow scopes, release stamping, README version pins, and `curl` downloads |
 | `test/manifest.test.js` | `package.json` against what the tree runs and imports |
 | `test/readme.test.js` | Every README figure held to the tree |

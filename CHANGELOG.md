@@ -9,6 +9,13 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Download actionlint in CI from its `v1.7.12` tag with `curl -fsSL` into a
+  file, in place of piping the `main` branch's installer into bash through a
+  process substitution. An HTTP error page used to run as a script and turn the
+  job red on an unrelated pull request. `test/workflows.test.js` now refuses a
+  `curl` without `--fail`, one inside `<(...)`, and a URL naming no release or
+  commit (#1523).
+
 - Add `unknown-xslt-attribute`, an error on an attribute in the XSLT namespace
   that no version defines on a literal result element, such as
   `xsl:inherit-namespace` or `xsl:_use-when`. An XSLT 2.0 or 3.0 processor
