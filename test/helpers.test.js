@@ -140,24 +140,27 @@ describe('helpers', function() {
       )
     })
   it('leaves out a parameter entity file the run cannot open', function() {
-    const file = path.resolve(
-      __dirname, 'resources', 'entities', 'behind-a-parameter-entity.xsl')
-    const read = fs.readFileSync
-    fs.readFileSync = (name, ...rest) => {
-      if (String(name).endsWith('shared.ent')) {
-        throw Object.assign(new Error('EACCES'), {code: 'EACCES'})
-      }
-      return read(name, ...rest)
-    }
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-'))
+    const src = path.resolve(__dirname, 'resources', 'entities')
+    const file = path.join(dir, 'sheet.xsl')
+    const ent = path.join(dir, 'shared.ent')
+    fs.copyFileSync(path.join(src, 'behind-a-parameter-entity.xsl'), file)
+    fs.copyFileSync(path.join(src, 'shared.ent'), ent)
+    fs.chmodSync(ent, 0o000)
+    let opens = true
     try {
-      assert.deepEqual(
-        subsetsOf(file, read(file, 'utf-8')),
-        new Map(),
-        'crashed on an entity file that exists but cannot be opened (#1503)',
-      )
-    } finally {
-      fs.readFileSync = read
+      fs.readFileSync(ent)
+    } catch {
+      opens = false
     }
+    if (opens) {
+      this.skip()
+    }
+    assert.deepEqual(
+      subsetsOf(file, fs.readFileSync(file, 'utf-8')),
+      new Map(),
+      'crashed on an entity file that exists but cannot be opened (#1503)',
+    )
   })
   it('binds the first of two declarations of one entity', function() {
     const file = path.resolve(
