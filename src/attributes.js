@@ -83,7 +83,7 @@ const TEMPLATES = new Map(Object.entries({
     'grouping-separator', 'grouping-size',
   ],
   'for-each-group': ['collation'],
-  'analyze-string': ['flags'],
+  'analyze-string': ['regex', 'flags'],
   'message': ['terminate', 'error-code'],
   'assert': ['error-code'],
   'source-document': ['href'],

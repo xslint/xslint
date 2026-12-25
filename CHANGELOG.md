@@ -9,6 +9,13 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Read the `regex` of `xsl:analyze-string` as the attribute value template
+  XSLT 2.0 and 3.0 declare it, as `flags` beside it already was. A lone `}`
+  there, which Saxon refuses with XTSE0370, and an undoubled quantifier such
+  as `[0-9]{2,}`, which it refuses with XPST0003, now draw
+  `invalid-xpath-expression`, and every check reading expressions sees what
+  its braces enclose, so `undefined-variable` reports a variable no binding
+  declares there (#1530).
 - Add `unknown-xslt-attribute`, an error on an attribute in the XSLT namespace
   that no version defines on a literal result element, such as
   `xsl:inherit-namespace` or `xsl:_use-when`. An XSLT 2.0 or 3.0 processor
