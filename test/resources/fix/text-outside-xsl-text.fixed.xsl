@@ -9,5 +9,7 @@
     <xsl:if test="b"><xsl:text>&amp;</xsl:text></xsl:if>
     <xsl:if test="c"><xsl:text>&lt;</xsl:text></xsl:if>
     <xsl:if test="d"><xsl:text>a &amp; b &lt; c</xsl:text></xsl:if>
+    <xsl:if test="e"><xsl:text>a ]]&gt; b</xsl:text></xsl:if>
+    <xsl:if test="f"><xsl:text>a &#13; b</xsl:text></xsl:if>
   </xsl:template>
 </xsl:stylesheet>

@@ -181,6 +181,18 @@ describe('helpers', function() {
         ].join(' '),
       )
     })
+  it('preserves a carriage return beside an expanded entity', function() {
+    const where = path.resolve(
+      __dirname, 'resources', 'entities', 'carriage-return.xsl',
+    )
+    const content = fs.readFileSync(where, 'utf-8')
+    assert.equal(
+      xml.parsedFromString(content, subsetsOf(where, content))
+        .getElementsByTagName('xsl:text')[0].textContent,
+      'Ex\ry',
+      'cannot normalize a referenced carriage return while expanding an entity',
+    )
+  })
   NESTED.forEach(({name, file, select}) => {
     it(name, function() {
       this.timeout(5000)

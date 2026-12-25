@@ -9,6 +9,9 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Fixes now escape `]]>` and preserve carriage returns in character data
+  so the resulting XML parses with the intended text (#1427).
+
 - Stop `redundant-namespace-declarations` from reporting, and
   `--fix-suggestions` from deleting, a declaration whose prefix an extension
   script names bare: `implements-prefix` on the XSLT 1.1 draft's `xsl:script`,

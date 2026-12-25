@@ -127,7 +127,7 @@ const REFERENCES = {'"': '&quot;', '\'': '&apos;'}
 
 /**
  * The two characters an attribute value may be delimited by, which is what a
- * walk over a tag steps across and the same list {@link escaped} spells one
+ * walk over a tag steps across and the same list {@link delimited} spells one
  * with — asked here as keys rather than written down a second time.
  * @type {Array.<string>}
  */
@@ -219,37 +219,49 @@ const excision = function(element, content) {
 }
 
 /**
- * The text as character data may spell it, the two characters XML forbids
- * there written as references: an `&`, which would open a reference of its
- * own, and a `<`, which would open a tag. The `&` goes first or it would
- * escape the one behind it. A `>` is left bare, XML allowing one: encoding
- * cannot recover what the author wrote as a reference (#982).
+ * The text with the two characters XML forbids in both character data and
+ * attribute values written as references: `&` first so it never escapes the
+ * `&` of a later reference, then `<`.
  * @param {string} text - The decoded text to write
- * @return {string} - The text as character data may spell it
+ * @return {string} - The text with `&` and `<` escaped
  */
-const escaped = function(text) {
+const encoded = function(text) {
   return text
     .split('&').join('&amp;')
     .split('<').join('&lt;')
 }
 
 /**
- * The text as a value delimited by the given quote may hold it, which is
- * character data plus the one character the delimiter adds: a value is parsed
- * as character data is, less the quote that would close it early.
+ * The text as character data may spell it: `&` and `<` as references, the `>`
+ * of `]]>` as `&gt;` because XML forbids `]]>` in character data, and `\r` as
+ * `&#13;` so a later parse does not normalize it to `\n` (#982, #1427). A bare
+ * `>` outside `]]>` stays bare.
+ * @param {string} text - The decoded text to write
+ * @return {string} - The text as character data may spell it
+ */
+const escaped = function(text) {
+  return encoded(text)
+    .split(']]>').join(']]&gt;')
+    .split('\r').join('&#13;')
+}
+
+/**
+ * The text as a value delimited by the given quote may hold it: `&`, `<` and
+ * the delimiter itself written as references, leaving `]]>` alone (#1427).
  * @param {string} text - The decoded text to write
  * @param {string} quote - The delimiter the value stands in
  * @return {string} - The text as that value may spell it
  */
 const delimited = function(text, quote) {
-  return escaped(text).split(quote).join(REFERENCES[quote])
+  return encoded(text).split(quote).join(REFERENCES[quote])
 }
 
 /**
- * The two node kinds whose spelling a fix has to answer to, each beside what
- * it forbids: an attribute value the `&`, the `<` and whichever quote
- * delimits it, a text node the first two. A CDATA section is on neither list,
- * every character inside one standing for itself.
+ * The two node kinds whose spelling a fix has to answer to, each with its
+ * own restrictions. An attribute value forbids `&`, `<` and its delimiter.
+ * Character data forbids `&`, `<` and `]]>`. A parser also turns a literal
+ * carriage return into a line feed, so a fix writes it as a reference.
+ * A CDATA section is on neither list.
  * @type {{attribute: number, text: number}}
  */
 const KINDS = {attribute: 2, text: 3}

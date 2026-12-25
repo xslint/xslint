@@ -1333,6 +1333,22 @@ describe('fixer', function() {
       1,
     )
   })
+  it(
+    'should preserve wrapped text values including ]]> and CR on re-parse',
+    function() {
+      const row = APPLIED.find(
+        (one) => one.before.startsWith('text-outside-xsl-text.'),
+      )
+      const doc = xml.parsedFromString(
+        fs.readFileSync(SEEDED.get(row), 'utf-8'),
+      )
+      assert.deepEqual(
+        Array.from(doc.getElementsByTagName('xsl:if'))
+          .map((node) => node.textContent),
+        ['hello', '&', '<', 'a & b < c', 'a ]]> b', 'a \r b'],
+      )
+    },
+  )
   REWRITTEN.forEach((name) => {
     it(`cannot leave ${name} malformed`, function() {
       assert.doesNotThrow(() => xml.parsedFromString(fixture(name)))
