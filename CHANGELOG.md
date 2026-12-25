@@ -9,6 +9,11 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Report an `xsl:import` or `xsl:include` whose `href` or shadow `_href`
+  holds only whitespace under `missing-or-empty-href`, as an empty one is.
+  Saxon-HE 12 refuses it as an invalid URI, Saxon 9.1 at 2.0 reads it as the
+  stylesheet itself (XTSE0180, XTSE0210), and xsltproc at 1.0 as an invalid
+  URI reference. A computed `_href` stays unreported (#1522).
 - Add `unknown-xslt-attribute`, an error on an attribute in the XSLT namespace
   that no version defines on a literal result element, such as
   `xsl:inherit-namespace` or `xsl:_use-when`. An XSLT 2.0 or 3.0 processor
