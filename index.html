@@ -145,8 +145,8 @@
   that has shipped for decades.</p>
 
   <h2>Checks</h2>
-  <p>84 checks, each with its rationale. A run reports the
-  47 marked
+  <p>85 checks, each with its rationale. A run reports the
+  48 marked
   <span class="preset-recommended">recommended</span> unless asked for
   <code>--preset all</code>: what a processor refuses, and the dead code whose
   report is almost never wrong.</p>
@@ -633,6 +633,12 @@
     <td>format</td>
     <td><span class="severity-error">error</span> <span class="preset-recommended">recommended</span></td>
     <td>A call names a stylesheet function that a module of the linted files declares, but no module of the call's stylesheet does. Import or include the declaring module.</td>
+  </tr>
+  <tr>
+    <td><a href="checks/unknown-xslt-attribute.html">unknown-xslt-attribute</a></td>
+    <td>format</td>
+    <td><span class="severity-error">error</span> <span class="preset-recommended">recommended</span></td>
+    <td>No XSLT version defines this XSLT attribute on a literal result element, so a processor rejects or ignores it. Correct its name, or drop the attribute.</td>
   </tr>
   <tr>
     <td><a href="checks/unreachable-module.html">unreachable-module</a></td>
