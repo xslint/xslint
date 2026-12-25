@@ -14,6 +14,20 @@ publication date only; detailed notes begin with the Unreleased section.
   Saxon-HE 12 refuses it as an invalid URI, Saxon 9.1 at 2.0 reads it as the
   stylesheet itself (XTSE0180, XTSE0210), and xsltproc at 1.0 as an invalid
   URI reference. A computed `_href` stays unreported (#1522).
+- Stop `redundant-namespace-declarations` from reporting, and
+  `--fix-suggestions` from deleting, a declaration in a stylesheet that casts
+  a computed name to `xs:QName`, asks whether one is castable to it, or
+  computes a value template holding a lexical name: `format`, `method`,
+  `cdata-section-elements` or `suppress-indentation` on `xsl:result-document`,
+  or `error-code` on `xsl:message` or `xsl:assert`. Each expands the name
+  against the namespaces in scope, so the run failed with FONS0004, XTDE1460
+  or XTDE0030 once the declaration was gone, or, for `castable` and
+  `error-code`, quietly answered otherwise. A literal name, or one that cannot
+  hold a prefix such as `local-name()`, keeps the check on (#1513).
+- Stop `--fix` from dying with a stack trace on a stylesheet it can read but
+  not write, such as one whose mode is `0444`. The run warns and names the
+  file, writes the rest, and reports the defects the unwritten file still
+  holds instead of counting them as fixed (#1502).
 - Add `unknown-xslt-attribute`, an error on an attribute in the XSLT namespace
   that no version defines on a literal result element, such as
   `xsl:inherit-namespace` or `xsl:_use-when`. An XSLT 2.0 or 3.0 processor
