@@ -9,7 +9,7 @@ const {expressionsOf, whole} = require('../attributes')
 const {TOKENS} = require('../tokens')
 const {holding} = require('../tree')
 const {XSLT} = require('../xsl-version')
-const {EDGES, attributeOf} = require('../expressions')
+const {EDGES, attributeOf, saidOf} = require('../expressions')
 const {logger} = require('../logger')
 
 /**
@@ -89,6 +89,19 @@ const binding = function(node) {
   return node.nodeType === 1 && node.namespaceURI === XSLT &&
     node.localName === DECLARES && spelling(node) !== '' &&
     BINDS.some((one) => node.hasAttribute(one))
+}
+
+/**
+ * Whether the node is an `xsl:variable` whose shadow computes its name, which
+ * may then be any name at all, a bare one among them, so whatever it stands in
+ * front of may be the variable it hides (#1528).
+ * @param {Node} node - A node of the stylesheet
+ * @return {boolean} - True when no name can be read off it
+ */
+const vague = function(node) {
+  return node.nodeType === 1 && node.namespaceURI === XSLT &&
+    node.localName === DECLARES && node.hasAttribute(`_${NAME}`) &&
+    saidOf(node, NAME).length === 0
 }
 
 /**
@@ -193,31 +206,6 @@ const selectable = function(variable) {
     nodal(record, parseOf(record).tree)
 }
 
-/**
- * The variables in scope at the element, each under the name it takes, the
- * nearest one taking it: a local variable reaches the siblings behind it and
- * what they hold, so the walk climbs from the element and reads the siblings
- * in front of it and of each ancestor below the stylesheet's own children,
- * where a variable declared inside an earlier sibling reaches nothing (#1001).
- * @param {Element} element - The element the bare name stands in
- * @return {Map.<string, Element>} - The variables in scope there
- */
-const declared = function(element) {
-  const taken = new Map()
-  let node = element
-  while (node.parentNode.nodeType === 1 &&
-    node.parentNode !== element.ownerDocument.documentElement) {
-    let sibling = node.previousSibling
-    while (sibling !== null) {
-      if (binding(sibling) && !taken.has(spelling(sibling))) {
-        taken.set(spelling(sibling), sibling)
-      }
-      sibling = sibling.previousSibling
-    }
-    node = node.parentNode
-  }
-  return taken
-}
 
 /**
  * The global names of each stylesheet, remembered against it: they depend on
@@ -242,6 +230,40 @@ const globals = function(xsl) {
     ))
   }
   return GLOBALS.get(xsl)
+}
+
+/**
+ * The variables in scope at the element, each under its name, the nearest
+ * one taking it: the walk reads the siblings in front of the element and of
+ * each ancestor below the stylesheet's own children, then its globals (#1001).
+ * A local whose name is computed may take any name standing behind it, so
+ * each one there maps to that local instead (#1528).
+ * @param {Element} element - The element the bare name stands in
+ * @return {Map.<string, Element>} - The variables in scope there
+ */
+const declared = function(element) {
+  const taken = new Map()
+  let veil = undefined
+  let node = element
+  while (node.parentNode.nodeType === 1 &&
+    node.parentNode !== element.ownerDocument.documentElement) {
+    let sibling = node.previousSibling
+    while (sibling !== null) {
+      if (vague(sibling)) {
+        veil = veil ?? sibling
+      } else if (binding(sibling) && !taken.has(spelling(sibling))) {
+        taken.set(spelling(sibling), veil ?? sibling)
+      }
+      sibling = sibling.previousSibling
+    }
+    node = node.parentNode
+  }
+  for (const [name, global] of globals(element.ownerDocument)) {
+    if (!taken.has(name)) {
+      taken.set(name, veil ?? global)
+    }
+  }
+  return taken
 }
 
 /**
@@ -282,7 +304,8 @@ const confused = function(found, taken) {
     const first = tokensOf(found, step)[0]
     if (first.type === TOKENS.NAME && taken.has(first.value)) {
       let fix = undefined
-      if (selectable(taken.get(first.value))) {
+      if (!vague(taken.get(first.value)) &&
+        selectable(taken.get(first.value))) {
         fix = {value: first.value, replacement: `$${first.value}`}
       }
       results.push({at: first.start, fix})
@@ -305,8 +328,7 @@ const selecting = function(found) {
   const element = holding(found.node)
   if (whole(found, SELECT) && element.namespaceURI === XSLT &&
     SELECTING.includes(element.localName)) {
-    taken = new Map([...globals(element.ownerDocument),
-      ...declared(element)])
+    taken = declared(element)
   }
   return taken
 }

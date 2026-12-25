@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+# A local whose shadow computes its name may take any name at all, so every
+# variable behind it, a global or a farther local, may be the one it hides,
+# and spelling it may read the local instead. The bare name still collides
+# with a variable either way, so it stays reported without a fix (#1528).
+pack: confusing-variable-and-node
+found:
+  amount: 8
+  positions: [ [ 10, 26 ], [ 10, 32 ], [ 10, 42 ], [ 10, 49 ], [ 10, 59 ], [ 14, 26 ], [ 21, 26 ], [ 21, 33 ] ]
+  fixes: [ null, null, "$kids", null, null, null, "$rows", "$kids" ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0" id="style1">
+    <xsl:output encoding="UTF-8" method="xml"/>
+    <xsl:param name="computed" static="yes" select="'rows'"/>
+    <xsl:variable name="rows" select="/objects/o"/>
+    <xsl:template match="/objects">
+      <xsl:variable name="cells" select="o/*"/>
+      <xsl:variable _name="{$computed}" select="'v'"/>
+      <xsl:variable name="kids" select="o"/>
+      <xsl:copy-of select="rows, cells/o | kids, (rows)[1], rows, o"/>
+    </xsl:template>
+    <xsl:template match="/objects/o">
+      <xsl:variable _name="{$computed}">v</xsl:variable>
+      <xsl:copy-of select="rows"/>
+    </xsl:template>
+    <xsl:template match="/objects/o/o">
+      <xsl:if test="o">
+        <xsl:variable _name="{$computed}" select="'v'"/>
+      </xsl:if>
+      <xsl:variable name="kids" select="o"/>
+      <xsl:copy-of select="rows | kids"/>
+    </xsl:template>
+  </xsl:stylesheet>
