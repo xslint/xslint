@@ -256,7 +256,8 @@ const blanked = function(node, records) {
 /**
  * Every element of top-level data as written, before the XSL validator
  * hollowed it, where the two namespace checks read the prefixes it spells:
- * a processor reads none of its values, but `document('')` may (#1316).
+ * a processor reads none of its values, but `document('')` may (#1316). What
+ * a `use-when` excluded unfolds the same way (#1499).
  * @param {Array.<Element>} data - A copy of each top-level data element
  * @return {Array.<Element>} - Each one and every element under it
  */

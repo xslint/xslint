@@ -167,13 +167,14 @@ const topsOf = function(root) {
 
 /**
  * The document as a processor compiles it: every element `excluded` answers
- * for goes with all it holds, so no check judges what is never there, and
- * each element of `topsOf` is `hollowed`, handed on as written for the checks
- * reading the prefixes a document spells. The walk removes nothing until it
- * ends.
+ * for goes with all it holds, so no check judges what is never there, and is
+ * handed on as written for the prefixes the parser binds (#1499); each element
+ * of `topsOf` is `hollowed`, handed on as written for the checks reading the
+ * prefixes a document spells. The walk removes nothing until it ends.
  * @param {Document} xsl - The parsed stylesheet
- * @return {{xsl: Document, data: Array.<Element>}} - The same document,
- *  pruned, and a copy of each element of `topsOf` as written
+ * @return {{xsl: Document, data: Array.<Element>, pruned: Array.<Element>}} -
+ *  The same document, pruned, a copy of each element of `topsOf` as written,
+ *  and each element it lost, as written
  */
 const compiled = function(xsl) {
   const pending = [xsl.documentElement]
@@ -196,7 +197,7 @@ const compiled = function(xsl) {
   const tops = topsOf(xsl.documentElement)
   const data = tops.map((top) => top.cloneNode(true))
   tops.forEach(hollowed)
-  return {xsl: xsl, data: data}
+  return {xsl: xsl, data: data, pruned: doomed}
 }
 
 /**
@@ -210,8 +211,8 @@ const compiled = function(xsl) {
  *  its entities name and the hrefs no file stands behind
  * @param {Array.<string>} suppressions - Array of suppressed checks
  * @return {{corpus: Array.<{file: string, content: string, xsl: Document,
- *  data: Array.<Element>, absent: Set}>, defects: Array.<object>}} - Parsed
- *  corpus and defects for the unparsable sources
+ *  data: Array.<Element>, pruned: Array.<Element>, absent: Set}>,
+ *  defects: Array.<object>}} - The corpus, and a defect per unparsable source
  */
 const validate = function(sources, suppressions = []) {
   logger.debug(`Xml validation started`)

@@ -104,6 +104,15 @@ const APPLIED = [
   },
   {
     name: [
+      'should keep a namespace an element excluded by use-when names with',
+      '--fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'redundant-namespace-declarations-an-excluded-element-spells.xsl',
+    after: 'redundant-namespace-declarations-an-excluded-element-spells.fixed.xsl',
+  },
+  {
+    name: [
       'should drop the redundant leading slashes of a match with',
       '--fix-suggestions',
     ].join(' '),
