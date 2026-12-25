@@ -178,22 +178,26 @@ const parametersOf = function(str) {
 
 /**
  * The files the external parameter entities of a stylesheet name, read
- * relative to it wherever one is there to read, by the system literal naming
- * each. DocBook-XSL takes the entities of its index stylesheets from a
- * `../common/entities.ent`, which a processor reads and the parser does not,
- * so 211 of its expressions reached no check at all (#1010).
+ * relative to it by the system literal naming each, which DocBook-XSL needs
+ * (#1010). A file that is not there, or that the run cannot open, is left out
+ * (#1503).
  * @param {string} file - Path of the stylesheet
  * @param {string} str - XML source
  * @return {Map.<string, string>} - System literals to the text they name
  */
 const subsetsOf = function(file, str) {
-  return new Map(
-    [...parametersOf(str).values()]
-      .map((literal) => [literal, path.resolve(path.dirname(file), literal)])
-      .filter(([, whole]) => fs.existsSync(whole) &&
-        fs.statSync(whole).isFile())
-      .map(([literal, whole]) => [literal, fs.readFileSync(whole, 'utf-8')]),
-  )
+  const subsets = new Map()
+  for (const literal of parametersOf(str).values()) {
+    const whole = path.resolve(path.dirname(file), literal)
+    if (fs.existsSync(whole) && fs.statSync(whole).isFile()) {
+      try {
+        subsets.set(literal, fs.readFileSync(whole, 'utf-8'))
+      } catch {
+        // a file the run cannot open stays out, like one that is not there
+      }
+    }
+  }
+  return subsets
 }
 
 /**

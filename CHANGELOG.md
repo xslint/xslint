@@ -16,6 +16,10 @@ publication date only; detailed notes begin with the Unreleased section.
   to load such a file, and xslint linted it clean. A stylesheet declaring XML
   1.1 is held to that version, which admits a reference to every control
   character but NUL and forbids the C1 controls typed as themselves (#1524).
+- Stop `--fix` from dying with a stack trace on a stylesheet it can read but
+  not write, such as one whose mode is `0444`. The run warns and names the
+  file, writes the rest, and reports the defects the unwritten file still
+  holds instead of counting them as fixed (#1502).
 - Add `unknown-xslt-attribute`, an error on an attribute in the XSLT namespace
   that no version defines on a literal result element, such as
   `xsl:inherit-namespace` or `xsl:_use-when`. An XSLT 2.0 or 3.0 processor
