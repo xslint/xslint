@@ -11,5 +11,8 @@
     <xsl:variable _name="{$computed}" select="'v'"/>
     <xsl:variable name="kids" select="o"/>
     <xsl:copy-of select="rows, kids"/>
+    <xsl:for-each select=".">
+      <xsl:copy-of select="rows"/>
+    </xsl:for-each>
   </xsl:template>
 </xsl:stylesheet>

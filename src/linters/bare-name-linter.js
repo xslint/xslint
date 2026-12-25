@@ -206,7 +206,6 @@ const selectable = function(variable) {
     nodal(record, parseOf(record).tree)
 }
 
-
 /**
  * The global names of each stylesheet, remembered against it: they depend on
  * the document alone, where the scan asking for them runs once per expression.
