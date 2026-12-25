@@ -21,6 +21,7 @@ const path = require('path')
 const {DOMParser} = require('@xmldom/xmldom')
 const {GAP, WHITESPACE} = require('./tokens')
 const {decoded} = require('./encoding')
+const {logger} = require('./logger')
 const {staticOf} = require('./expressions')
 const {NAMED, parted, offsetAt, placeAt} = require('./source')
 const {delimited, escaped} = require('./fixes')
@@ -176,6 +177,22 @@ const parametersOf = function(str) {
 }
 
 /**
+ * What a file holds, or nothing with a warning where its read throws: a file
+ * whose mode shuts the run out, or one in an encoding no decoder knows.
+ * @param {string} file - Path of the file
+ * @return {Array.<string>} - Its content, or no entry where it was not read
+ */
+const contentsOf = function(file) {
+  let contents = []
+  try {
+    contents = [decoded(file)]
+  } catch (error) {
+    logger.warn(`File ${file} was not read, ${error.reason ?? `the system refusing it with ${error.code}`}`)
+  }
+  return contents
+}
+
+/**
  * The files the external parameter entities of a stylesheet name, read
  * relative to it wherever one is there to read, by the system literal naming
  * each. DocBook-XSL takes the entities of its index stylesheets from a
@@ -191,7 +208,9 @@ const subsetsOf = function(file, str) {
       .map((literal) => [literal, path.resolve(path.dirname(file), literal)])
       .filter(([, whole]) => fs.existsSync(whole) &&
         fs.statSync(whole).isFile())
-      .map(([literal, whole]) => [literal, decoded(whole)]),
+      .flatMap(([literal, whole]) => contentsOf(whole).map(
+        (text) => [literal, text],
+      )),
   )
 }
 
@@ -936,6 +955,7 @@ const compared = function(one, two) {
 module.exports = {
   absentOf,
   compared,
+  contentsOf,
   allFilesFrom,
   brought,
   SEALED,

@@ -18,9 +18,9 @@
 const path = require('path')
 const fs = require('fs')
 const {
-  absentOf, allFilesFrom, compared, slashed, subsetsOf,
+  absentOf, allFilesFrom, compared, contentsOf, slashed, subsetsOf,
 } = require('./helpers')
-const {decoded, encoded, holds} = require('./encoding')
+const {encoded, holds} = require('./encoding')
 const {ignoring} = require('./gitignore')
 const {parted} = require('./source')
 const {SUGGESTION, suppressed} = require('./checks')
@@ -818,22 +818,6 @@ const sourceOf = function(file, content) {
     subsets: subsetsOf(file, content),
     absent: absentOf(file, content),
   }
-}
-
-/**
- * What a stylesheet holds, or nothing with a warning where its read throws: a
- * file whose mode shuts the run out, or one in an encoding no decoder knows.
- * @param {string} file - Path of the stylesheet
- * @return {Array.<string>} - Its content, or no entry where it was not read
- */
-const contentsOf = function(file) {
-  let contents = []
-  try {
-    contents = [decoded(file)]
-  } catch (error) {
-    logger.warn(`File ${file} was not read, ${error.reason ?? `the system refusing it with ${error.code}`}`)
-  }
-  return contents
 }
 
 /**

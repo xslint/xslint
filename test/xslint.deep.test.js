@@ -602,6 +602,24 @@ describe('xslint', function() {
       ].join(' '),
     )
   })
+  it('should report a stylesheet whose entity file no decoder reads', function() {
+    const sheet = path.resolve(
+      __dirname, 'resources', 'entities', 'behind-an-undecodable-entity.xsl',
+    )
+    const printed = runXslint(['--preset', 'all', sheet, SPELLED.file])
+    assert.ok(
+      [
+        `[WARNING] File ${path.join(path.dirname(sheet), 'undecodable.ent')} was not read, its encoding UTF-32 being one xslint cannot decode`,
+        'Processed files: 2',
+        '(unabbreviated-axis)',
+        '(short-names)',
+      ].every((line) => printed.includes(line)),
+      [
+        'an entity file declaring an encoding no decoder knows threw out of',
+        'the read of the sheet naming it, so no report came out at all (#1445)',
+      ].join(' '),
+    )
+  })
   it('should report every import the disk holds no file for', function() {
     assert.equal(
       runXslint(['test/resources/hrefs/importing.xsl'])
