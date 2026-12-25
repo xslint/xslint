@@ -592,11 +592,11 @@ const usagesOf = function(corpus, check) {
 }
 
 /**
- * The names a declaration answers to in the index. A variable answers to its
- * name, the gaps at its edges stripped as a processor strips them (#1450). A
- * function answers to its expanded name at every arity its parameters allow,
- * one XSLT 4.0 marks optional lowering the floor, and to a call whose arity
- * went unread (#1008).
+ * The names a declaration answers to in the index, the gaps at its name's
+ * edges stripped as a processor strips them (#1450, #1487). A variable
+ * answers to its name. A function answers to its expanded name at every arity
+ * its parameters allow, one XSLT 4.0 marks optional lowering the floor, and
+ * to a call whose arity went unread (#1008).
  * @param {object} check - The check to apply, carrying a `reference` kind
  * @param {Node} declaration - Declaring node
  * @return {Array.<string>} - The keys to look it up under
@@ -604,7 +604,9 @@ const usagesOf = function(corpus, check) {
 const keysOf = function(check, declaration) {
   let keys
   if (kinded(check.reference) === 'call') {
-    const name = expanded(declaration, attributeOf(declaration, 'name'))
+    const name = expanded(
+      declaration, attributeOf(declaration, 'name').replace(EDGES, ''),
+    )
     keys = [`${name}#${UNREAD}`].concat(answering(declaration))
   } else {
     keys = [attributeOf(declaration, 'name').replace(EDGES, '')]
