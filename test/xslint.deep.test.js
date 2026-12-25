@@ -620,6 +620,28 @@ describe('xslint', function() {
       ].join(' '),
     )
   })
+  it('should warn once of an entity file several sheets share', function() {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-'))
+    const entities = path.join(__dirname, 'resources', 'entities')
+    fs.copyFileSync(
+      path.join(entities, 'undecodable.ent'), path.join(dir, 'undecodable.ent'),
+    )
+    for (const name of ['a.xsl', 'b.xsl', 'c.xsl']) {
+      fs.copyFileSync(
+        path.join(entities, 'behind-an-undecodable-entity.xsl'),
+        path.join(dir, name),
+      )
+    }
+    const printed = runXslint(['--preset', 'all', dir])
+    fs.rmSync(dir, {recursive: true, force: true})
+    assert.equal(
+      printed.split('\n').filter(
+        (line) => line.includes('undecodable.ent was not read'),
+      ).length,
+      1,
+      'warns of one entity file once for every sheet naming it (#1445)',
+    )
+  })
   it('should report every import the disk holds no file for', function() {
     assert.equal(
       runXslint(['test/resources/hrefs/importing.xsl'])

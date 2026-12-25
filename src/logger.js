@@ -37,10 +37,17 @@ let currentLevel = LEVELS[LOG_LEVELS.INFO]
 let hushed = false
 
 /**
+ * The warnings each running `distinct` action has said, so it says each one
+ * once; with none running the list is empty and every warning is said.
+ * @type {Array.<Set.<string>>}
+ */
+let said = []
+
+/**
  * Logger.
- * @type {{debug: function(string, ...*), info: function(string, ...*),
- *  warn: function(string, ...*), error: function(string, ...*),
- *  setLevel: function(string), muted: function(function(): *): *}}
+ * @type {{debug: function(...*), info: function(...*), warn: function(...*),
+ *  error: function(...*), setLevel: function(string),
+ *  muted: function(function(): *): *, distinct: function(function(): *): *}}
  */
 const logger = {
   debug: (msg, ...args) => {
@@ -54,7 +61,11 @@ const logger = {
     }
   },
   warn: (msg, ...args) => {
-    if (!hushed && currentLevel <= LEVELS[LOG_LEVELS.WARNING]) {
+    if (
+      !hushed && currentLevel <= LEVELS[LOG_LEVELS.WARNING] &&
+      !said.some((warnings) => warnings.has(msg))
+    ) {
+      said.forEach((warnings) => warnings.add(msg))
       err.warning(msg, ...args)
     }
   },
@@ -82,6 +93,15 @@ const logger = {
       return act()
     } finally {
       hushed = before
+    }
+  },
+  distinct: (act) => {
+    const before = said
+    said = [new Set()]
+    try {
+      return act()
+    } finally {
+      said = before
     }
   },
 }

@@ -103,6 +103,29 @@ describe('logger', function() {
   it('should hand back what a muted action returns', function() {
     assert.equal(logger.muted(() => 'quiet'), 'quiet')
   })
+  it('should say a warning once inside a distinct action', function() {
+    assert.equal(
+      captured(levels.INFO, () => logger.distinct(() => {
+        logger.warn('twice')
+        logger.warn('twice')
+      })).split('\n').filter((line) => line.includes('twice')).length,
+      1,
+      'says one warning twice inside a distinct action',
+    )
+  })
+  it('should say a warning again once a distinct action ends', function() {
+    assert.equal(
+      captured(levels.INFO, () => {
+        logger.distinct(() => logger.warn('again'))
+        logger.distinct(() => logger.warn('again'))
+      }).split('\n').filter((line) => line.includes('again')).length,
+      2,
+      'carries what one distinct action said into the next',
+    )
+  })
+  it('should hand back what a distinct action returns', function() {
+    assert.equal(logger.distinct(() => 'once'), 'once', 'loses the result')
+  })
   it('warns about an unknown level', function() {
     assert.ok(
       captured(levels.DEBUG, () => logger.setLevel('nonsense'))

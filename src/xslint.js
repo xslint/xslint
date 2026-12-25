@@ -20,7 +20,7 @@ const fs = require('fs')
 const {
   absentOf, allFilesFrom, compared, contentsOf, slashed, subsetsOf,
 } = require('./helpers')
-const {encoded, holds} = require('./encoding')
+const {decoded, encoded, holds} = require('./encoding')
 const {ignoring} = require('./gitignore')
 const {parted} = require('./source')
 const {SUGGESTION, suppressed} = require('./checks')
@@ -885,11 +885,11 @@ module.exports = function xslint(pths, options) {
   const found = stylesheetsOf(pths, settings)
   found.problems.forEach((problem) => logger.warn(problem))
   logger.debug(`Found ${found.stylesheets.length} stylesheets to process`)
-  const sources = found.stylesheets.flatMap(
+  const sources = logger.distinct(() => found.stylesheets.flatMap(
     (stylesheet) => contentsOf(stylesheet).map(
       (content) => sourceOf(stylesheet, content),
     ),
-  )
+  ))
   const staged = {...settings, walked: found.walked}
   const drawn = lint(sources, staged)
   let reported = drawn
@@ -974,6 +974,7 @@ module.exports.settingsOf = settingsOf
 module.exports.ranOf = ranOf
 module.exports.stylesheetsOf = stylesheetsOf
 module.exports.sourceOf = sourceOf
+module.exports.decoded = decoded
 module.exports.baselined = baselined
 module.exports.ledgerOf = ledgerOf
 module.exports.PRESETS = PRESETS

@@ -308,7 +308,7 @@ const {contents} = fixed(sources, defects)
 ```
 
 The [API guide][api] documents `lint`, `fixed`, `settingsOf`,
-`stylesheetsOf`, `sourceOf`, `ledgerOf` and `baselined`.
+`stylesheetsOf`, `sourceOf`, `decoded`, `ledgerOf` and `baselined`.
 
 ## How to contribute
 
