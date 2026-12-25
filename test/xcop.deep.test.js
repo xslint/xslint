@@ -44,6 +44,7 @@ const UNFORMATTED = [
   'count-packs/count-inside-an-entity.yaml',
   'count-packs/no-break-space-before-the-bracket.yaml',
   'double-slash-packs/double-slash-inside-an-entity.yaml',
+  'import-packs/broken-href-holding-whitespace.yaml',
   'name-packs/no-break-space-before-the-bracket.yaml',
   'namespace-packs/all-prefixes-excluded-at-once.yaml',
   'namespace-packs/excluded-result-prefixes.yaml',

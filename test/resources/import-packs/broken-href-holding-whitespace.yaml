@@ -3,7 +3,7 @@
 ---
 pack: broken-href
 found:
-  amount: 9
+  amount: 11
   positions:
     - [ 0, 3, 3 ]
     - [ 0, 4, 3 ]
@@ -14,7 +14,9 @@ found:
     - [ 0, 9, 3 ]
     - [ 0, 10, 3 ]
     - [ 0, 11, 3 ]
-  fixes: [ null, null, null, null, null, null, null, null, null ]
+    - [ 0, 13, 3 ]
+    - [ 0, 14, 3 ]
+  fixes: [ null, null, null, null, null, null, null, null, null, null, null ]
 inputs:
   - |-
     <?xml version="1.0"?>
@@ -29,7 +31,10 @@ inputs:
       <xsl:include _href="{' quoted-h8.xsl'}"/>
       <xsl:include href="wrapped-p4.xsl
         "/>
+      <xsl:include href="&#10;lead-r6.xsl"/>
+      <xsl:include xml:base="lib/" href=" based-q5.xsl "/>
       <xsl:include href="clean-j9.xsl"/>
+      <xsl:include href="mod&#xA0;x-s7.xsl"/>
       <xsl:include href="my%20lib-k1.xsl"/>
       <xsl:include _href="{$root} /x-m2.xsl"/>
       <xsl:include href=" "/>
