@@ -29,18 +29,21 @@ const SHEET = xml.parsedFromString(
 )
 
 /**
- * Variables of that stylesheet, each beside the text its first text node
- * stands in once a processor has stripped the comments and merged what they
- * parted: a CDATA section is text spelled another way, and an element ends
- * the run.
- * @type {Array.<[string, string]>}
+ * Variables of that stylesheet, each with which of its child nodes to start
+ * from and the text that node stands in once a processor has stripped the
+ * comments and merged what they parted: a CDATA section is text spelled
+ * another way, an element ends the run, and a node partway in reads the
+ * whole of it.
+ * @type {Array.<[string, number, string]>}
  */
 const RUNS = [
-  ['fifteen', 'gamma'],
-  ['sixteen', 'delta'],
-  ['twenty-two', 'iota\n  '],
-  ['twenty-three', 'lambdanu\n  '],
-  ['twenty-four', 'mu\r'],
+  ['fifteen', 0, 'gamma'],
+  ['sixteen', 0, 'delta'],
+  ['twenty-two', 0, 'iota\n  '],
+  ['twenty-two', 2, 'iota\n  '],
+  ['twenty-three', 0, 'lambdanu\n  '],
+  ['twenty-three', 1, 'lambdanu\n  '],
+  ['twenty-four', 0, 'mu\r'],
 ]
 
 describe('tree', function() {
@@ -59,13 +62,13 @@ describe('tree', function() {
       ].join(' '),
     )
   })
-  RUNS.forEach(([name, run]) => {
-    it(`reads the run of text the first text node of ${name} stands in`, function() {
+  RUNS.forEach(([name, index, run]) => {
+    it(`reads the run of text child ${index} of ${name} stands in`, function() {
       assert.equal(
         runOf(
           Array.from(SHEET.getElementsByTagNameNS(XSLT, 'variable'))
             .find((one) => one.getAttribute('name') === name)
-            .childNodes.item(0),
+            .childNodes.item(index),
         ),
         run,
         `cannot read the text ${name} holds as the processor merges it`,

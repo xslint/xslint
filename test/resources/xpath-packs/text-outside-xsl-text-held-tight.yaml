@@ -7,6 +7,7 @@ pack: text-outside-xsl-text
 # first six instructions draw nothing. A line break leaks, whichever end holds
 # it, and so does one standing in a text node beside a CDATA section or a
 # comment, which the processor strips before it merges the text either side.
+# A line break inside the merged run, as under @lima, is written as typed.
 found:
   amount: 7
   positions:
@@ -41,5 +42,7 @@ input: |-
       </xsl:if>
       <xsl:if test="@kilo">
         (<xsl:value-of select="."/>)</xsl:if>
+      <xsl:if test="@lima">tight<!-- mike -->
+        november</xsl:if>
     </xsl:template>
   </xsl:stylesheet>
