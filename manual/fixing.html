@@ -125,6 +125,10 @@ pass, so <code>not(not(not(not(@a))))</code> comes out as <code>@a</code> in one
 ten passes, and leaves alone a file whose next pass would undo an earlier one.
 Either way it warns and names the file. The report lists what the last pass
 left, at its position in the rewritten file.</p>
+<p>A stylesheet the system refuses to write, such as one whose mode makes it read
+only, earns a warning naming it and keeps the text it held. Its defects are
+reported where they still stand, none of them counted among the fixed, and the
+rest of the tree is written and reported as usual.</p>
 <p>Which corrections a check offers, in which of those two tiers, and why the
 construct is worth correcting at all, is on that check&#39;s own page in the
 <a href="../index.html">check catalog</a>.</p>
