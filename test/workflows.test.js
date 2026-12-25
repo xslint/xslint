@@ -430,18 +430,27 @@ const RELEASED = RELEASE.jobs.release.steps.map((step) => ({
 
 /**
  * One `curl` command, up to the list operator, closing parenthesis or line end
- * that ends it, with the `<(` it stands in and the `|` it feeds. Bash checks
- * no process substitution's status, and a bare `run:` sets no `pipefail`, so a
- * download failing there feeds an empty script on and the step stays green.
+ * that ends it, with the `<(` it stands in and the rest of its line. Bash
+ * checks no process substitution's status, and a bare `run:` sets no
+ * `pipefail`, so a download failing there feeds an empty script on and the
+ * step stays green.
  * @type {RegExp}
  */
 const FETCHING = new RegExp(
   [
     `(<[(]${GAP}*)?((?<![^${WHITESPACE}(|;&\`])curl(?![^${WHITESPACE}])`,
-    '[^\n|;&)]*)([|](?![|]))?',
+    '[^\n|;&)]*)(?=([^\n]*))',
   ].join(''),
   'g',
 )
+
+/**
+ * A pipe, any `|` but the two of `||`. It is looked for anywhere on the rest
+ * of a curl's line, quoted or not: an `&` in a URL or a `2>&1` ends the
+ * command early, and a guard reading a quoted `|` as a pipe errs red (#1523).
+ * @type {RegExp}
+ */
+const PIPE = /(?<![|])[|](?![|])/
 
 /**
  * A script with every `$NAME` and `${NAME}` its `env` binds spelled out, so a
@@ -459,7 +468,7 @@ const expanded = function(script, env) {
 
 /**
  * Every `curl` command a workflow step runs, as its words, whether a process
- * substitution runs it or a pipe takes its output, and the job it stands in.
+ * substitution runs it or a pipe follows it on its line, and its job.
  * A continuation is joined first, so a wrapped flag reads as the argument.
  * @type {Array.<{where: string, words: Array.<string>, substituted: boolean,
  *   piped: boolean}>}
@@ -478,7 +487,7 @@ const FETCHES = allFilesFrom(WORKFLOWS)
         where: `${path.basename(file)}:${entry[0]}`,
         words: found[2].trim().split(GAPS),
         substituted: found[1] !== undefined,
-        piped: found[3] !== undefined,
+        piped: PIPE.test(found[3]),
       }))),
     )
   })
