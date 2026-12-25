@@ -115,7 +115,8 @@
 parent for a local one, or anywhere in the corpus (including a stylesheet that
 imports it) for a top-level one — is dead code and should be removed. A
 reference in a text value template, <code>&lt;p&gt;{$greeting}&lt;/p&gt;</code> under an on
-<code>expand-text</code>, reads the variable as surely as a <code>select</code> does. A top-level one
+<code>expand-text</code>, reads the variable as surely as a <code>select</code> does, while a
+<code>select</code> that a <code>_select</code> beside it overrules reads nothing. A top-level one
 its package publishes through <code>visibility</code> or <code>xsl:expose</code>, or an
 <code>xsl:override</code> declares, is left alone, since outside code may read it.</p>
 <p>Incorrect:</p>
