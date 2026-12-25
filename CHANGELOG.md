@@ -15,8 +15,12 @@ publication date only; detailed notes begin with the Unreleased section.
   text such as `<xsl:when test="$l = 'ar'">rtl</xsl:when>`, the parentheses
   of `(<xsl:value-of select="x"/>)` or the deliberate trailing space of
   `<xsl:if test="x">, </xsl:if>` is written exactly as typed and draws
-  nothing. A CDATA section, comment or processing instruction that parts
-  one run of text no longer hides a line break beside it (#1452).
+  nothing. Text that a CDATA section, comment or processing instruction
+  splits is judged as one run (#1452).
+- Stop `--fix` from dying with a stack trace on a stylesheet it can read but
+  not write, such as one whose mode is `0444`. The run warns and names the
+  file, writes the rest, and reports the defects the unwritten file still
+  holds instead of counting them as fixed (#1502).
 - Add `unknown-xslt-attribute`, an error on an attribute in the XSLT namespace
   that no version defines on a literal result element, such as
   `xsl:inherit-namespace` or `xsl:_use-when`. An XSLT 2.0 or 3.0 processor
