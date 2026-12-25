@@ -22,7 +22,7 @@ Correct:
 A prefix is used by a name it qualifies, even under `use-when="false()"`, a
 prefix list, `xsl:namespace-alias`, or a script naming it. None is reported
 where any may serve at run time: `xsl:evaluate` without `namespace-context`, an
-EXSLT, Saxon or Xalan evaluate, `document('')` reading namespaces, or a name
-computed for `key`, `function-available` and kin, or for an `xsl:element` or
-`xsl:attribute` with no `namespace`. Where a literal result element copies the
+extension evaluate, `document('')` reading namespaces, or a computed name that
+`key` and kin, a cast to `xs:QName`, or a value template such as `error-code`
+expands. Where a literal result element copies the
 namespace, unexcluded by `#all` since XSLT 2.0, removal changes the output.

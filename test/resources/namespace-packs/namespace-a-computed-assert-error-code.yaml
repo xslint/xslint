@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: redundant-namespace-declarations
+# xsl:assert expands the error code it computes as xsl:message does, so the
+# foo it may name is kept (#1513).
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:foo="urn:foo" version="3.0">
+    <xsl:param name="code"/>
+    <xsl:template match="/">
+      <xsl:assert test="false()" error-code="{$code}"/>
+    </xsl:template>
+  </xsl:stylesheet>
