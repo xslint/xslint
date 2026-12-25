@@ -429,16 +429,16 @@ const RELEASED = RELEASE.jobs.release.steps.map((step) => ({
 }))
 
 /**
- * One `curl` command, up to the pipe, list operator, closing parenthesis or
- * line end that ends it, and the `<(` it stands in when a process substitution
- * runs it. Bash checks the exit status of no such substitution, so a download
- * failing there feeds an empty script on and the step stays green (#1523).
+ * One `curl` command, up to the list operator, closing parenthesis or line end
+ * that ends it, with the `<(` it stands in and the `|` it feeds. Bash checks
+ * no process substitution's status, and a bare `run:` sets no `pipefail`, so a
+ * download failing there feeds an empty script on and the step stays green.
  * @type {RegExp}
  */
 const FETCHING = new RegExp(
   [
-    `(<[(]${GAP}*)?(?<![^${WHITESPACE}(|;&\`])curl(?![^${WHITESPACE}])`,
-    '[^\n|;&)]*',
+    `(<[(]${GAP}*)?((?<![^${WHITESPACE}(|;&\`])curl(?![^${WHITESPACE}])`,
+    '[^\n|;&)]*)([|](?![|]))?',
   ].join(''),
   'g',
 )
@@ -459,9 +459,10 @@ const expanded = function(script, env) {
 
 /**
  * Every `curl` command a workflow step runs, as its words, whether a process
- * substitution runs it, and the job it stands in. A continuation is joined
- * first, so a flag wrapped onto the line behind reads as the argument it is.
- * @type {Array.<{where: string, words: Array.<string>, substituted: boolean}>}
+ * substitution runs it or a pipe takes its output, and the job it stands in.
+ * A continuation is joined first, so a wrapped flag reads as the argument.
+ * @type {Array.<{where: string, words: Array.<string>, substituted: boolean,
+ *   piped: boolean}>}
  */
 const FETCHES = allFilesFrom(WORKFLOWS)
   .filter((file) => file.endsWith('.yml'))
@@ -475,11 +476,20 @@ const FETCHES = allFilesFrom(WORKFLOWS)
         ).matchAll(FETCHING),
       ).map((found) => ({
         where: `${path.basename(file)}:${entry[0]}`,
-        words: found[0].slice((found[1] ?? '').length).trim().split(GAPS),
+        words: found[2].trim().split(GAPS),
         substituted: found[1] !== undefined,
+        piped: found[3] !== undefined,
       }))),
     )
   })
+
+/**
+ * A bundle of short flags holding `-f` ahead of any flag taking a value, which
+ * swallows the rest of the word, as `-A` does in `-Afirefox`. The letters are
+ * every short `curl` option `curl --help all` lists with an argument.
+ * @type {RegExp}
+ */
+const BUNDLED = /^-[^-AbcCdDeEFhHKmoPQrtTuUwxXyYz]*f/
 
 /**
  * Whether one word of a `curl` command makes an HTTP error fail it, alone or
@@ -489,8 +499,7 @@ const FETCHES = allFilesFrom(WORKFLOWS)
  *   holding `-f`
  */
 const failing = function(word) {
-  return ['--fail', '--fail-with-body'].includes(word) ||
-    /^-[A-Za-z]*f[A-Za-z]*$/.test(word)
+  return ['--fail', '--fail-with-body'].includes(word) || BUNDLED.test(word)
 }
 
 /**
@@ -784,6 +793,19 @@ describe('workflows', function() {
         'cannot run curl inside a process substitution, whose exit status no',
         'shell checks, so a failed download reads as an empty script that',
         'succeeds (#1523)',
+      ].join(' '),
+    )
+  })
+
+  it('pipes no curl into another command', function() {
+    assert.deepStrictEqual(
+      FETCHES.filter((one) => one.piped)
+        .map((one) => `${one.where}: ${one.words.join(' ')}`),
+      [],
+      [
+        'cannot pipe curl into another command, a run with no pipefail',
+        'judging the step by that command alone, so a failed download reads',
+        'as empty input that succeeds (#1523)',
       ].join(' '),
     )
   })
