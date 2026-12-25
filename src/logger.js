@@ -4,6 +4,7 @@
  */
 
 const {err} = require('./output')
+const {format} = require('util')
 
 /**
  * Log levels.
@@ -37,8 +38,9 @@ let currentLevel = LEVELS[LOG_LEVELS.INFO]
 let hushed = false
 
 /**
- * The warnings each running `distinct` action has said, so it says each one
- * once; with none running the list is empty and every warning is said.
+ * The warnings, formatted, that the outermost running `distinct` action has
+ * said, a record a nested one shares; with none running the list is empty and
+ * every warning is said.
  * @type {Array.<Set.<string>>}
  */
 let said = []
@@ -63,9 +65,9 @@ const logger = {
   warn: (msg, ...args) => {
     if (
       !hushed && currentLevel <= LEVELS[LOG_LEVELS.WARNING] &&
-      !said.some((warnings) => warnings.has(msg))
+      !said.some((warnings) => warnings.has(format(msg, ...args)))
     ) {
-      said.forEach((warnings) => warnings.add(msg))
+      said.forEach((warnings) => warnings.add(format(msg, ...args)))
       err.warning(msg, ...args)
     }
   },
@@ -97,7 +99,7 @@ const logger = {
   },
   distinct: (act) => {
     const before = said
-    said = [new Set()]
+    said = [before[0] ?? new Set()]
     try {
       return act()
     } finally {
