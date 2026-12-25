@@ -251,7 +251,7 @@ then the wider, wins, and `settled` re-lints and fixes again, ten passes at most
 | `src/linters/duplicate-linter.js` | `duplicate-named-template` and `duplicate-function`, judged over an entry point's whole import tree |
 | `src/linters/*-linter.js` | Code-based `checks/format/*.yaml`, one construct each |
 | `src/checks.js` | `metaOf`, `suppressed`, `defect`, `rawly` for code-based linters |
-| `src/source.js` | Raw-text walking: `parted`, `offsetAt`, `placeAt`, `character`, `skip` |
+| `src/source.js` | Raw-text walking: `parted`, `offsetAt`, `placeAt`, `character`, `skip`, and the characters XML forbids: `chartered`, `outlawed` |
 | `src/selectors.js` | `splitOf`: a selector parted into the names the shared walk serves and the tail the engine answers; `chosen` |
 | `src/predicates.js` | `predicateOf`: a served predicate answered off the walk, or nothing |
 | `src/attributes.js` | `expressionsOf`, `PATTERNS`, and `whole` |

@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: MIT
  */
 
+const {GAP} = require('./tokens')
+
 /**
  * The named XML entities the source may spell a character with.
  * @type {{[name: string]: string}}
@@ -183,8 +185,66 @@ const skip = function(content, at, count) {
   return raw
 }
 
+/**
+ * A character outside the Char production of XML 1.0.
+ * @type {RegExp}
+ */
+const UNCHARTED = /[^\t\n\r\x20-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/u
+
+/**
+ * What the Char production of each XML version keeps out of a document, as
+ * itself and behind a character reference. XML 1.0 keeps both out alike; XML
+ * 1.1 admits a reference to every control character but NUL and holds the C0
+ * and C1 controls out as themselves, next line aside (#1524).
+ * @type {{[version: string]: {held: RegExp, referenced: RegExp}}}
+ */
+const CHARTERS = {
+  '1.0': {held: UNCHARTED, referenced: UNCHARTED},
+  '1.1': {
+    held: /[^\t\n\r\x20-\x7E\x85\xA0-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/u,
+    referenced: /[\0\uD800-\uDFFF\uFFFE\uFFFF]/u,
+  },
+}
+
+/**
+ * An XML declaration naming version 1.1, which a text opens with or lacks.
+ * @type {RegExp}
+ */
+const ELEVENTH = new RegExp(
+  `^<\\?xml${GAP}+version${GAP}*=${GAP}*(["'])1\\.1\\1`,
+)
+
+/**
+ * The characters a text may not hold under the XML version it declares, 1.0
+ * where it declares none.
+ * @param {string} text - Source text, its byte order mark held aside
+ * @return {{version: string, held: RegExp, referenced: RegExp}} - The version,
+ *  and what it keeps out as itself and behind a reference
+ */
+const chartered = function(text) {
+  let version = '1.0'
+  if (ELEVENTH.test(text)) {
+    version = '1.1'
+  }
+  return {version: version, ...CHARTERS[version]}
+}
+
+/**
+ * Whether a numeric reference names a character the charter keeps out, a code
+ * point past the highest there is among them.
+ * @param {string} name - The text between the `&` and the `;`
+ * @param {{referenced: RegExp}} charter - What the document's version keeps out
+ * @return {boolean} - True when no document of that version may hold it
+ */
+const outlawed = function(name, charter) {
+  const read = referenced(name)
+  return read === undefined || charter.referenced.test(read)
+}
+
 module.exports = {
   NAMED,
+  chartered,
+  outlawed,
   parted,
   offsetAt,
   placeAt,

@@ -9,6 +9,13 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Report a stylesheet holding a character XML forbids as
+  `malformed-stylesheet`, at that character: a NUL or another control
+  character other than a tab or a line break, a noncharacter such as U+FFFE,
+  or a reference such as `&#0;` or `&#1;` naming one. xsltproc and Saxon refuse
+  to load such a file, and xslint linted it clean. A stylesheet declaring XML
+  1.1 is held to that version, which admits a reference to every control
+  character but NUL and forbids the C1 controls typed as themselves (#1524).
 - Add `unknown-xslt-attribute`, an error on an attribute in the XSLT namespace
   that no version defines on a literal result element, such as
   `xsl:inherit-namespace` or `xsl:_use-when`. An XSLT 2.0 or 3.0 processor
