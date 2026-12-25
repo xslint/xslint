@@ -18,6 +18,11 @@ publication date only; detailed notes begin with the Unreleased section.
   `undefined-variable`, `unimported-function-call`, or a declarative check on
   the XSLT it holds. `leaking-result-namespace` reads `exclude-result-prefixes`
   off the embedded root too, and suggests adding a prefix there (#1531).
+- Report an `xsl:import` or `xsl:include` whose `href` or shadow `_href`
+  holds only whitespace under `missing-or-empty-href`, as an empty one is.
+  Saxon-HE 12 refuses it as an invalid URI, Saxon 9.1 at 2.0 reads it as the
+  stylesheet itself (XTSE0180, XTSE0210), and xsltproc at 1.0 as an invalid
+  URI reference. A computed `_href` stays unreported (#1522).
 - Stop `redundant-namespace-declarations` from reporting, and
   `--fix-suggestions` from deleting, a declaration in a stylesheet that casts
   a computed name to `xs:QName`, asks whether one is castable to it, or
