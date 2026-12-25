@@ -113,8 +113,8 @@
   stylesheet does, or is one of several the check would accept.</p>
   <div class="check-content">
 <h1>Redundant namespace declarations</h1>
-<p>A namespace prefix declared on the <code>xsl:stylesheet</code> and never used sends its
-reader looking for names it qualifies. Remove the declaration.</p>
+<p>A prefix the <code>xsl:stylesheet</code> declares and never uses sends its reader looking
+for names it qualifies. Remove the declaration.</p>
 <p>Incorrect:</p>
 <pre><code class="language-xsl">&lt;xsl:stylesheet xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot; xmlns:foo=&quot;urn:foo&quot; version=&quot;2.0&quot;&gt;
   &lt;!-- the foo prefix is never used anywhere --&gt;
@@ -125,13 +125,13 @@ reader looking for names it qualifies. Remove the declaration.</p>
   &lt;!-- only namespaces that are actually used are declared --&gt;
 &lt;/xsl:stylesheet&gt;
 </code></pre>
-<p>A prefix is used by a name it qualifies, a prefix list, <code>xsl:namespace-alias</code>,
-or an extension script naming it. None is reported where any prefix may serve
-at run time: <code>xsl:evaluate</code> without <code>namespace-context</code>, an EXSLT, Saxon or
-Xalan evaluate, <code>document(&#39;&#39;)</code> reading namespace nodes, or an <code>xsl:element</code> or
-<code>xsl:attribute</code> name computed with no <code>namespace</code> that may hold one. Where a
-literal result element copies the namespace, unexcluded by <code>#all</code> from XSLT 2.0
-on, removing it changes the output.</p>
+<p>A prefix is used by a name it qualifies, even under <code>use-when=&quot;false()&quot;</code>, a
+prefix list, <code>xsl:namespace-alias</code>, or an extension script naming it. None is
+reported where any prefix may serve at run time: <code>xsl:evaluate</code> without
+<code>namespace-context</code>, an EXSLT, Saxon or Xalan evaluate, <code>document(&#39;&#39;)</code> reading
+namespace nodes, or an <code>xsl:element</code> or <code>xsl:attribute</code> name computed with no
+<code>namespace</code> possibly holding one. Where a literal result element copies the
+namespace, unexcluded by <code>#all</code> from XSLT 2.0 on, removal changes the output.</p>
 
   </div>
 </body>
