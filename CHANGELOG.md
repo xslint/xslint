@@ -16,7 +16,8 @@ publication date only; detailed notes begin with the Unreleased section.
   `undefined-named-template`, `undefined-template-parameter`,
   `missing-template-parameter`, `undefined-key`, `undefined-attribute-set`,
   `undefined-variable`, `unimported-function-call`, or a declarative check on
-  the XSLT it holds (#1531).
+  the XSLT it holds. `leaking-result-namespace` reads `exclude-result-prefixes`
+  off the embedded root too, and suggests adding a prefix there (#1531).
 - Stop `--fix` from dying with a stack trace on a stylesheet it can read but
   not write, such as one whose mode is `0444`. The run warns and names the
   file, writes the rest, and reports the defects the unwritten file still

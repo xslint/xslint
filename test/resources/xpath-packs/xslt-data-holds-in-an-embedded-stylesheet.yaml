@@ -4,11 +4,15 @@
 pack: template-has-no-name-or-match
 found:
   amount: 1
-  positions: [ [ 9, 5 ] ]
+  positions: [ [ 13, 5 ] ]
 input: |-
   <?xml version="1.0"?>
   <?xml-stylesheet type="text/xsl" href="#s"?>
   <doc xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:doc="urn:doc">
+    <shown>
+      <xsl:template/>
+      <xsl:sort select="."/>
+    </shown>
     <xsl:stylesheet xml:id="s" version="2.0">
       <doc:example>
         <xsl:template/>

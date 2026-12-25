@@ -20,5 +20,4 @@ input: |-
         </out>
       </xsl:template>
     </xsl:stylesheet>
-    <my:host xsl:bogus="yes"/>
   </doc>
