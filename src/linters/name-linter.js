@@ -15,8 +15,8 @@
  * alone (#962), bar an unprefixed `name()` in 1.0, reported unfixed (#1042).
  */
 
-const {VALUED, calls, isValid, offsetOf, operatorOf, parseOf, stringOf,
-  textOf, tokensOf} = require('../syntax')
+const {VALUED, calls, defaultOf, isValid, offsetOf, operatorOf, parseOf,
+  stringOf, textOf, tokensOf} = require('../syntax')
 const {expressionsOf, whole} = require('../attributes')
 const {holding} = require('../tree')
 const {AXIS_KINDS, TOKENS, TRIVIA, qualified} = require('../tokens')
@@ -292,16 +292,7 @@ const outer = function(found) {
  * @return {boolean} - Whether a bare name test names a namespace there
  */
 const defaulted = function(found) {
-  let element = holding(found.node)
-  let declared = null
-  while (declared === null && element.nodeType === 1) {
-    declared = element.getAttributeNodeNS(XSLT, 'xpath-default-namespace')
-    if (element.namespaceURI === XSLT) {
-      declared = element.getAttributeNode('xpath-default-namespace')
-    }
-    element = element.parentNode
-  }
-  return declared !== null && declared.value !== ''
+  return defaultOf(found) !== ''
 }
 
 /**

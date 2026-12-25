@@ -9,6 +9,16 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Stop `redundant-namespace-declarations` from reporting, and
+  `--fix-suggestions` from deleting, a declaration in a stylesheet that casts
+  a computed name to `xs:QName`, asks whether one is castable to it, or
+  computes a value template holding a lexical name: `format`, `method`,
+  `cdata-section-elements` or `suppress-indentation` on `xsl:result-document`,
+  or `error-code` on `xsl:message` or `xsl:assert`. Each expands the name
+  against the namespaces in scope, so the run failed with FONS0004, XTDE1460
+  or XTDE0030 once the declaration was gone, or, for `castable` and
+  `error-code`, quietly answered otherwise. A literal name, or one that cannot
+  hold a prefix such as `local-name()`, keeps the check on (#1513).
 - Add `unknown-xslt-attribute`, an error on an attribute in the XSLT namespace
   that no version defines on a literal result element, such as
   `xsl:inherit-namespace` or `xsl:_use-when`. An XSLT 2.0 or 3.0 processor
