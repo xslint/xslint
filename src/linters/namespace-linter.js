@@ -107,10 +107,28 @@ const listed = function(element) {
 }
 
 /**
- * Whether a prefix is used anywhere in the document — by an element name, an
- * attribute name, a qualified name inside an expression or a literal it
- * holds, the text of a value no expression covers, or a prefix list naming
- * it; a namespace declaration itself is not usage.
+ * Whether an element or an attribute of one is named with a prefix, which the
+ * parser binds whether a processor compiles the element or not; a namespace
+ * declaration names nothing.
+ * @param {Array.<Element>} elements - The elements to read
+ * @param {string} prefix - Prefix to look for
+ * @return {boolean} - True when a name spells the prefix
+ */
+const bound = function(elements, prefix) {
+  const qualifier = `${prefix}:`
+  return elements.some((element) =>
+    element.nodeName.startsWith(qualifier) ||
+      Array.from(element.attributes).some(
+        (attribute) =>
+          !declared(attribute.name) && attribute.name.startsWith(qualifier),
+      ),
+  )
+}
+
+/**
+ * Whether a prefix is used anywhere in the document: by a name it `bound`s,
+ * a qualified name inside an expression or a literal it holds, the text of a
+ * value no expression covers, or a prefix list naming it.
  * @param {Array.<Element>} elements - Every element of the document
  * @param {{streams: Array.<Array>, texts: Array.<string>}} read - What the
  *  document says, as {@link readOf} reads it
@@ -118,30 +136,27 @@ const listed = function(element) {
  * @return {boolean} - True when the prefix is used
  */
 const used = function(elements, read, prefix) {
-  const qualifier = `${prefix}:`
   const pattern = qualifying(prefix)
-  return elements.some((element) =>
-    element.nodeName.startsWith(qualifier) ||
-      listed(element).includes(prefix) ||
-      Array.from(element.attributes).some(
-        (attribute) =>
-          !declared(attribute.name) && attribute.name.startsWith(qualifier),
-      ),
-  ) || read.texts.some((text) => pattern.test(text)) ||
+  return bound(elements, prefix) ||
+    elements.some((element) => listed(element).includes(prefix)) ||
+    read.texts.some((text) => pattern.test(text)) ||
     read.streams.some((tokens) => qualifies(tokens, prefix, pattern))
 }
 
 /**
  * Whether a declaration binds a prefix nothing in the document uses, `xml`
- * being bound whether declared or not.
+ * being bound whether declared or not, and no element a `use-when` excludes
+ * names, since the parser reads it all the same (#1499).
  * @param {Array.<Element>} elements - Every element of the document
  * @param {{streams: Array.<Array>, texts: Array.<string>}} read - What the
  *  document says, as {@link readOf} reads it
  * @param {?string} prefix - The prefix it binds, or null for no declaration
+ * @param {Array.<Element>} pruned - Every element excluded, as written
  * @return {boolean} - True when the declaration names nothing
  */
-const idle = function(elements, read, prefix) {
-  return prefix !== null && prefix !== 'xml' && !used(elements, read, prefix)
+const idle = function(elements, read, prefix, pruned) {
+  return prefix !== null && prefix !== 'xml' &&
+    !used(elements, read, prefix) && !bound(pruned, prefix)
 }
 
 /**
@@ -401,7 +416,8 @@ const introspective = function(xsl, elements) {
  * `deletion`, so either delimiter and any gap around the `=` is deleted rather
  * than declined (#594); where it stands is read the same way (#681).
  * @param {Array.<{file: string, content: string, xsl: Document,
- *  data: Array.<Element>}>} corpus - Parsed stylesheets
+ *  data: Array.<Element>, pruned: Array.<Element>}>} corpus - Parsed
+ *  stylesheets
  * @param {Array.<string>} suppressions - Array of suppressed checks
  * @return {{name: string, severity: string, message: string, file: string,
  *  line: number, pos: number, fix: object}[]} - Defects found
@@ -410,13 +426,15 @@ const lintByNamespace = function(corpus, suppressions = []) {
   logger.debug(`Namespace linting started`)
   const defects = []
   if (!suppressed(CHECK, suppressions)) {
-    for (const {file, content, xsl, data} of corpus) {
+    for (const {file, content, xsl, data, pruned} of corpus) {
       const elements = Array.from(xsl.getElementsByTagName('*'))
       const written = elements.concat(unfolded(data))
       const read = readOf(expressionsOf(xsl), written)
       const output = carried(elements)
+      const excluded = unfolded(pruned)
       let unused = Array.from(xsl.documentElement.attributes)
-        .filter((attribute) => idle(written, read, declared(attribute.name)))
+        .filter((attribute) =>
+          idle(written, read, declared(attribute.name), excluded))
       if (unused.length > 0 && introspective(xsl, elements)) {
         unused = []
       }

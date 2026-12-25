@@ -50,7 +50,8 @@ carries, one `found` record `{node, start, expression, pattern, version}`:
   names in the XSLT namespace on any other element (`xsl:use-when`);
 - each expression an attribute value template encloses in braces, offset to
   where it starts, and each a text value template encloses where the nearest
-  `expand-text` is on;
+  `expand-text` is on, an unmatched brace carried as an expression no grammar
+  parses;
 - a shadow attribute (`_select` for `select`), which overrules the plain one.
 
 The namespace decides, never the name, so the `select` of a literal result
@@ -236,7 +237,7 @@ then the wider, wins, and `settled` re-lints and fixes again, ten passes at most
 | `src/gitignore.js` | `ignoring(start)`: what the project's `.gitignore` files refuse |
 | `src/directives.js` | Parses inline `xslint-disable-*` comments |
 | `src/reporters.js` | `reporterOf(format)`: `text`, `json`, `sarif`, `github`, `gitlab`, or `checkstyle` |
-| `src/validators/xsl-validator.js` | Builds the corpus, each stylesheet as a processor compiles it: no element a literal `use-when` excludes, and top-level data and an inline schema hollowed to what the static phase reads, an XSLT element there put in a `PROXY` stand-in, handed on as written too for the namespace checks; reports each non-well-formed stylesheet |
+| `src/validators/xsl-validator.js` | Builds the corpus, each stylesheet as a processor compiles it: no element a literal `use-when` excludes, each handed on as written for the prefixes the parser binds, and top-level data and an inline schema hollowed to what the static phase reads, an XSLT element there put in a `PROXY` stand-in, handed on as written too for the namespace checks; reports each non-well-formed stylesheet |
 | `src/validators/xpath-validator.js` | Splits the expressions into kept and refused, and says whether a later version admits a refused one |
 | `src/linters/xpath-linter.js` | Loads `checks/xpath/*.yaml`, the per-file declarative kind |
 | `src/linters/corpus-linter.js` | Loads `checks/corpus/*.yaml`, the cross-file declarative kind |

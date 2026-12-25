@@ -8,8 +8,8 @@
  * spelling the vocabulary answers off the walk, `REFUSED` every one it does
  * not beside what puts it out of reach, and an entry crossing over fails
  * (#811). A third gate holds what the note atop `src/predicates.js` states of
- * the vocabulary's reach, 44 of 61, to `checks.json`; the `xpath` kind alone
- * answers 41 of 57, which no run sees. Whether an answer is correct is
+ * the vocabulary's reach, 42 of 60, to `checks.json`; the `xpath` kind alone
+ * answers 40 of 57, which no run sees. Whether an answer is correct is
  * `CANDIDATES` in `test/selectors.test.js` with `HEADED` beside it, the
  * oracle, 167 rows here, a row with a head of its own being how a predicate
  * is handed an attribute when `AXIS` is one element step.
@@ -286,6 +286,10 @@ const REFUSED = [
   {
     text: 'xsl:param/attribute::name/xslint:attribute(., \'x\') = \'y\'',
     why: 'the third behind a step reaching an attribute rather than an element',
+  },
+  {
+    text: 'xslint:attribute(., \'name\') ! xslint:normalize-space(.) = \'\'',
+    why: 'a simple map, which keeps an absent value absent and no call does',
   },
 ]
 
