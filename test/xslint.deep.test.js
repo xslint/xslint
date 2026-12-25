@@ -578,6 +578,46 @@ describe('xslint', function() {
       )
     })
   })
+  it('should report the stylesheets beside a directory the run may not list', function() {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-'))
+    const locked = ['named', 'tree/locked', 'tree/open/deeper'].map(
+      (sub) => path.join(dir, sub),
+    )
+    for (const sub of locked) {
+      fs.mkdirSync(sub, {recursive: true})
+      fs.copyFileSync(CLEAN, path.join(sub, 'buried.xsl'))
+    }
+    fs.copyFileSync(SPELLED.file, path.join(dir, 'tree', 'kept.xsl'))
+    locked.forEach((sub) => fs.chmodSync(sub, 0o000))
+    let refusal
+    try {
+      fs.readdirSync(locked[0])
+    } catch (error) {
+      refusal = error.code
+    }
+    let printed = ''
+    if (refusal !== undefined) {
+      printed = runXslint(['--preset', 'all', locked[0], path.join(dir, 'tree')])
+    }
+    locked.forEach((sub) => fs.chmodSync(sub, 0o755))
+    fs.rmSync(dir, {recursive: true, force: true})
+    if (refusal === undefined) {
+      this.skip()
+    }
+    assert.ok(
+      [
+        ...locked.map(
+          (sub) => `[WARNING] Directory ${sub} was not read, the system refusing it with ${refusal}`,
+        ),
+        'Processed files: 1',
+        '(short-names)',
+      ].every((line) => printed.includes(line)),
+      [
+        'one directory the run may not list threw out of the walk, so the',
+        'report of every stylesheet beside it was lost to a stack trace (#1525)',
+      ].join(' '),
+    )
+  })
   it('should report every import the disk holds no file for', function() {
     assert.equal(
       runXslint(['test/resources/hrefs/importing.xsl'])

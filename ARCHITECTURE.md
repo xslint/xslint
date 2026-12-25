@@ -272,9 +272,9 @@ then the wider, wins, and `settled` re-lints and fixes again, ten passes at most
 | `src/fixes.js` | Fix builders over the raw source: `deletion`, `substitution`, `excision`, `standsAt` |
 | `src/fixer.js` | Applies fixes to source: decode-walk, verify, end to start, in passes until they settle |
 | `src/xpath.js` | The fontoxpath environment: `PREFIXES`, the evaluator, `satisfies`, `compiles`, the `xslint:` functions |
-| `src/helpers.js` | XML and YAML parsing, `slashed`, `compared`, `absentOf`, file recursion skipping `.git` and `node_modules` |
+| `src/helpers.js` | XML and YAML parsing, `slashed`, `compared`, `absentOf`, file recursion skipping `.git` and `node_modules` and handing a directory it may not list to its caller |
 | `src/resources/checks.json` | Every check as a run reads it; generated, never edited |
-| `src/logger.js` | 4-level logger |
+| `src/logger.js` | 4-level logger; `leveled`, the level the quiet flag and an explicit level resolve to |
 | `src/output.js` | `colorful(stream)` and the leveled `writer` |
 | `src/version.js` | `what` and `when`, stamped by the `release` workflow |
 | `scripts/generate-docs.js` | Builds `docs/` from checks, motives and the manual |

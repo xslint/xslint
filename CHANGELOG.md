@@ -9,6 +9,10 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Stop a run from dying with a stack trace on a directory it may not list, such
+  as one whose mode is `000` or one another user owns. The run warns and names
+  the directory, whether it was named on the command line or met on the walk,
+  skips it, and lints the rest of the tree (#1525).
 - Add `unknown-xslt-attribute`, an error on an attribute in the XSLT namespace
   that no version defines on a literal result element, such as
   `xsl:inherit-namespace` or `xsl:_use-when`. An XSLT 2.0 or 3.0 processor

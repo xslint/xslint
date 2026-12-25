@@ -90,7 +90,7 @@ const {lintByBareName, names: bareNameChecks} =
 const {lintByFormat, names: formatChecks} =
   require('./linters/xpath-format-linter')
 const {fixed, settled} = require('./fixer')
-const {logger, levels} = require('./logger')
+const {logger, leveled} = require('./logger')
 const {reporterOf} = require('./reporters')
 const {configFrom, optioned} = require('./config')
 const {directivesFrom, suppresses, unused} = require('./directives')
@@ -497,33 +497,20 @@ const reaching = function(patterns, base) {
  * either says.
  * @param {string} pth - Path to a stylesheet or a directory holding some
  * @param {object} reach - What the exclusions have reached, from `reaching`
+ * @param {function(string, Error)} shut - Told of each directory the system
+ *  refuses to list, which the walk then passes over (#1525)
  * @return {Array.<string>} - Paths of the stylesheets found
  */
-const sheets = function(pth, reach) {
+const sheets = function(pth, reach, shut) {
   let files = [pth].filter((file) => suffixed(file))
   if (fs.statSync(pth).isDirectory()) {
     reach.walking()
     const ignored = ignoring(pth)
     files = allFilesFrom(
-      pth, (dir) => reach.directory(dir) || ignored.directory(dir),
+      pth, (dir) => reach.directory(dir) || ignored.directory(dir), shut,
     ).filter((file) => suffixed(file) && !ignored.file(file))
   }
   return files
-}
-
-/**
- * The log level a quiet flag and an explicit level resolve to: quiet forces
- * warnings-only, otherwise the explicit level, otherwise info.
- * @param {boolean|null|undefined} quiet - Whether to drop informational logs
- * @param {string|null|undefined} level - Explicit level, if any
- * @return {string} - The level to set
- */
-const leveled = function(quiet, level) {
-  let chosen = level ?? levels.INFO
-  if (quiet) {
-    chosen = levels.WARNING
-  }
-  return chosen
 }
 
 /**
@@ -760,6 +747,9 @@ const settingsOf = function(from, flags = {}) {
 const stylesheetsOf = function(pths, settings) {
   const reach = reaching(settings.exclude, settings.base)
   const problems = []
+  const shut = (dir, error) => problems.push(
+    `Directory ${dir} was not read, the system refusing it with ${error.code}`,
+  )
   let stylesheets = []
   for (const pth of pths.map((named) => path.resolve(process.cwd(), named))) {
     if (!fs.existsSync(pth)) {
@@ -772,7 +762,7 @@ const stylesheetsOf = function(pths, settings) {
         ].join(' '),
       )
     } else {
-      stylesheets = [...stylesheets, ...sheets(pth, reach)]
+      stylesheets = [...stylesheets, ...sheets(pth, reach, shut)]
     }
   }
   const kept = [...new Set(stylesheets)].filter((file) => !reach.file(file))
