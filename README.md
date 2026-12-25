@@ -247,8 +247,8 @@ or `checkstyle` (Checkstyle XML for Jenkins Warnings NG). The
 `--fix` applies the corrections that leave a stylesheet meaning what it meant,
 `--fix-suggestions` adds those that change behavior or are one of several
 reasonable choices, and `--fix-dry-run` writes nothing. Only the flagged span is
-rewritten. The [fixing guide][fixing] covers overlapping fixes and
-expressions that do not parse.
+rewritten. The [fixing guide][fixing] covers overlapping fixes, a stylesheet
+the run may not write, and expressions that do not parse.
 
 ## Exit code
 
