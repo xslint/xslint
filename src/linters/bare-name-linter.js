@@ -9,7 +9,7 @@ const {expressionsOf, whole} = require('../attributes')
 const {TOKENS} = require('../tokens')
 const {holding} = require('../tree')
 const {XSLT} = require('../xsl-version')
-const {attributeOf} = require('../expressions')
+const {EDGES, attributeOf} = require('../expressions')
 const {logger} = require('../logger')
 
 /**
@@ -66,17 +66,28 @@ const NAME = 'name'
 const BINDS = [SELECT, `_${SELECT}`]
 
 /**
- * Whether the node is an `xsl:variable` binding a name to an expression, which
- * is the only declaration a bare name can be confused with. A variable bound
- * by content holds a parentless tree instead, whose nodes belong to no
- * document, so `node() except $errors` subtracts nothing and the bare name
- * beside it is the element the template meant to replace (#922).
+ * The name a variable takes in either spelling, the gaps at its edges stripped
+ * as a processor strips them from a name before it reads one, and empty where
+ * a shadow computes it (#1500).
+ * @param {Element} variable - The variable declaring it
+ * @return {string} - The name a bare one is compared with
+ */
+const spelling = function(variable) {
+  return attributeOf(variable, NAME).replace(EDGES, '')
+}
+
+/**
+ * Whether the node is an `xsl:variable` binding a name it spells to an
+ * expression, the only declaration a bare name can be confused with. A
+ * variable bound by content holds a parentless tree instead, whose nodes
+ * belong to no document, so `node() except $errors` subtracts nothing and the
+ * bare name beside it is the element the template meant to replace (#922).
  * @param {Node} node - A node of the stylesheet
  * @return {boolean} - True when it takes a name a bare one collides with
  */
 const binding = function(node) {
   return node.nodeType === 1 && node.namespaceURI === XSLT &&
-    node.localName === DECLARES && node.hasAttribute(NAME) &&
+    node.localName === DECLARES && spelling(node) !== '' &&
     BINDS.some((one) => node.hasAttribute(one))
 }
 
@@ -198,8 +209,8 @@ const declared = function(element) {
     node.parentNode !== element.ownerDocument.documentElement) {
     let sibling = node.previousSibling
     while (sibling !== null) {
-      if (binding(sibling) && !taken.has(sibling.getAttribute(NAME))) {
-        taken.set(sibling.getAttribute(NAME), sibling)
+      if (binding(sibling) && !taken.has(spelling(sibling))) {
+        taken.set(spelling(sibling), sibling)
       }
       sibling = sibling.previousSibling
     }
@@ -227,7 +238,7 @@ const globals = function(xsl) {
     GLOBALS.set(xsl, new Map(
       Array.from(xsl.documentElement.childNodes)
         .filter(binding)
-        .map((node) => [node.getAttribute(NAME), node]),
+        .map((node) => [spelling(node), node]),
     ))
   }
   return GLOBALS.get(xsl)

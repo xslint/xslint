@@ -304,7 +304,7 @@
         "message": "Two xsl:param siblings share a @name. Each parameter of a template, function, or stylesheet must have a distinct name."
       },
       "duplicate-with-param-name": {
-        "xpath": "//xsl:with-param[some $sibling in preceding-sibling::xsl:with-param satisfies xslint:attribute($sibling, 'name') = xslint:attribute(., 'name') and not(xslint:conditional($sibling) or xslint:conditional(.))]",
+        "xpath": "//xsl:with-param[some $sibling in preceding-sibling::xsl:with-param satisfies xslint:name($sibling, 'name') = xslint:name(., 'name') and not(xslint:conditional($sibling) or xslint:conditional(.))]",
         "severity": "error",
         "preset": "recommended",
         "message": "A single call passes two xsl:with-param with the same @name. Each parameter can be supplied only once."
@@ -445,7 +445,7 @@
         "message": "A variable or parameter is assigned via a nested xsl:value-of instead of the select attribute. Use select syntax instead."
       },
       "short-names": {
-        "xpath": "//(xsl:variable | xsl:param | xsl:template | xsl:function)[string-length(substring-after(xslint:attribute(., 'name'), ':')) = 1 or (string-length(xslint:attribute(., 'name')) = 1 and not(contains(xslint:attribute(., 'name'), ':')))]",
+        "xpath": "//(xsl:variable | xsl:param | xsl:template | xsl:function)[string-length( substring-after(xslint:normalize-space(xslint:attribute(., 'name')), ':')) = 1 or (string-length(xslint:normalize-space(xslint:attribute(., 'name'))) = 1 and not(contains(xslint:normalize-space(xslint:attribute(., 'name')), ':')))]",
         "severity": "warning",
         "preset": "all",
         "message": "A variable, parameter, function, or template has a single-character name. Use a descriptive name that reveals intent."
