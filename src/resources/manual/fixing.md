@@ -23,6 +23,11 @@ ten passes, and leaves alone a file whose next pass would undo an earlier one.
 Either way it warns and names the file. The report lists what the last pass
 left, at its position in the rewritten file.
 
+A stylesheet the system refuses to write, such as one whose mode makes it read
+only, earns a warning naming it and keeps the text it held. Its defects are
+reported where they still stand, none of them counted among the fixed, and the
+rest of the tree is written and reported as usual.
+
 Which corrections a check offers, in which of those two tiers, and why the
 construct is worth correcting at all, is on that check's own page in the
 [check catalog](../index.html).
