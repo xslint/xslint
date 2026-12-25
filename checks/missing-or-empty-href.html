@@ -106,17 +106,18 @@
   <a class="back" href="../index.html">← all checks</a>
   <div class="meta">
     <span class="severity-error">error</span> <span class="preset-recommended">recommended</span>
-    <code class="xpath">//(xsl:import | xsl:include)[(not(@href) and not(@_href)) or xslint:attribute(., 'href') = '']</code>
+    <code class="xpath">//(xsl:import | xsl:include)[(not(@href) and not(@_href)) or xslint:attribute(., 'href') ! xslint:normalize-space(.) = '']</code>
   </div>
   <div class="check-content">
 <h1>An href that names no module</h1>
 <p><code>@href</code> is what tells <code>xsl:import</code> and <code>xsl:include</code> which module to pull in.
-Without one the processor refuses the stylesheet (<code>XTSE0010</code>), and an empty one
-names the stylesheet itself, which is refused too. An empty <code>href</code> is usually a
-module moved or a path deleted mid-edit. Write the path of the module meant.</p>
+Without one the processor refuses the stylesheet (<code>XTSE0010</code>). An empty one,
+or one holding only whitespace, names the stylesheet itself or no valid URI, and
+is refused too. A blank <code>href</code> is usually a module moved or a path deleted
+mid-edit. Write the path of the module meant.</p>
 <p>Incorrect:</p>
 <pre><code class="language-xsl">&lt;xsl:import/&gt;
-&lt;xsl:include href=&quot;&quot;/&gt;
+&lt;xsl:include href=&quot; &quot;/&gt;
 </code></pre>
 <p>Correct:</p>
 <pre><code class="language-xsl">&lt;xsl:import href=&quot;common/attributes.xsl&quot;/&gt;
