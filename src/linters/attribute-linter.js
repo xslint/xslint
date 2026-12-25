@@ -5,28 +5,36 @@
 
 const {metaOf, suppressed} = require('../checks')
 const {walked} = require('../tree')
+const {literal} = require('../literals')
 const {
-  ELEMENTS, KNOWN, LITERALS, SHARED, XSLT, rowsOf, since, versionOf,
+  DECIMAL, ELEMENTS, KNOWN, LITERALS, SHARED, XSLT, rowsOf, since, versionOf,
 } = require('../xsl-version')
 const {logger} = require('../logger')
 
 /**
- * Name of the check this linter owns.
+ * Name of the check on an attribute newer than the version in force.
  * @type {string}
  */
-const CHECK = 'attribute-newer-than-xslt-version'
+const NEWER = 'attribute-newer-than-xslt-version'
+
+/**
+ * Name of the check on an attribute in the XSLT namespace that no version
+ * defines on the literal result element carrying it.
+ * @type {string}
+ */
+const UNKNOWN = 'unknown-xslt-attribute'
 
 /**
  * Names of the checks this linter owns.
  * @type {Array.<string>}
  */
-const names = [CHECK]
+const names = [NEWER, UNKNOWN]
 
 /**
- * Defect metadata of the check.
- * @type {{severity: string, message: string}}
+ * Defect metadata of each check, by its name.
+ * @type {{[check: string]: {severity: string, message: string}}}
  */
-const META = metaOf(CHECK)
+const META = {[NEWER]: metaOf(NEWER), [UNKNOWN]: metaOf(UNKNOWN)}
 
 /**
  * The kind of node this check is about, which a walk yields beside text.
@@ -46,6 +54,13 @@ const SHADOW = /^_/
  * @type {string}
  */
 const SHADOWED = '3.0'
+
+/**
+ * The latest version XSLT defines, above which a processor runs
+ * forwards-compatibly and ignores an attribute it does not know.
+ * @type {string}
+ */
+const LATEST = KNOWN[KNOWN.length - 1]
 
 /**
  * The attributes each version defines on an element, by version: those of its
@@ -71,18 +86,25 @@ const vocabularyOf = function(element) {
 /**
  * The version that introduced an attribute on its element, or empty where no
  * version defines it there. A shadow is as old as the attribute it stands in
- * for and never older than shadows themselves.
+ * for and never older than shadows themselves; only an XSLT element carries
+ * one (XSLT 3.0 §3.13.2), so `xsl:_use-when` on any other is no shadow.
  * @param {Node} attribute - An attribute of an element
  * @return {string} - The version that introduced it, or empty
  */
 const introduced = function(attribute) {
-  const vocabulary = vocabularyOf(attribute.ownerElement)
-  const plain = attribute.localName.replace(SHADOW, '')
+  const element = attribute.ownerElement
+  const vocabulary = vocabularyOf(element)
+  const shadow = element.namespaceURI === XSLT &&
+    SHADOW.test(attribute.localName)
+  let plain = attribute.localName
+  if (shadow) {
+    plain = plain.replace(SHADOW, '')
+  }
   const floor = KNOWN.find(
     (version) => Object.hasOwn(vocabulary[version], plain),
   ) ?? ''
   let found = floor
-  if (SHADOW.test(attribute.localName) && floor !== '') {
+  if (shadow && floor !== '') {
     found = KNOWN.find(
       (version) => since(version, floor) && since(version, SHADOWED),
     )
@@ -114,10 +136,45 @@ const governed = function(attribute, version) {
 }
 
 /**
- * Lint the corpus for an attribute a later XSLT version introduced than the
- * one in force at its element, which a processor of that version refuses or,
- * worse, runs past: a `tunnel="yes"` an XSLT 1.0 processor ignores leaves the
- * parameter empty downstream. Where no version is declared, nothing is (#1071).
+ * Whether an attribute belongs to a later XSLT version than the one in force
+ * at its element.
+ * @param {Node} attribute - An attribute of an element
+ * @param {string} version - The version in force at its element
+ * @return {boolean} - True when the version predates the attribute
+ */
+const newer = function(attribute, version) {
+  const floor = introduced(attribute)
+  return floor !== '' && governed(attribute, version) &&
+    !since(version, floor)
+}
+
+/**
+ * Whether an attribute is one in the XSLT namespace that no version defines
+ * on the literal result element carrying it, under a version up to `LATEST`:
+ * a processor from 2.0 on refuses it (XTSE0805), and xsltproc runs past it.
+ * @param {Node} attribute - An attribute of an element
+ * @param {string} version - The version in force at its element
+ * @return {boolean} - True when a processor of that version refuses or
+ *  ignores it
+ */
+const unknown = function(attribute, version) {
+  return attribute.namespaceURI === XSLT && introduced(attribute) === '' &&
+    DECIMAL.test(version) && Number(version) <= Number(LATEST) &&
+    literal(attribute.ownerElement)
+}
+
+/**
+ * How each check judges an attribute under the version in force.
+ * @type {{[check: string]: function(Node, string): boolean}}
+ */
+const JUDGES = {[NEWER]: newer, [UNKNOWN]: unknown}
+
+/**
+ * Lint the corpus for an attribute the version in force at its element lacks:
+ * a later version's, which a processor refuses or, worse, runs past, as XSLT
+ * 1.0 does a `tunnel="yes"`, leaving the parameter empty (#1071), or one in
+ * the XSLT namespace no version puts on a literal result element, which it
+ * refuses or ignores (#1498). Where no version is declared, nothing is.
  * @param {Array.<{file: string, xsl: Document}>} corpus - Parsed stylesheets
  * @param {Array.<string>} suppressions - Array of suppressed checks
  * @return {{name: string, severity: string, message: string, file: string,
@@ -130,29 +187,25 @@ const lintByAttribute = function(corpus, suppressions = []) {
    *  such as `select` misspelled on `xsl:value-of`, which a processor
    *  refuses with XTSE0090 and the rows of `src/xsl-version.js` tell apart.
    */
-  const defects = []
-  if (!suppressed(CHECK, suppressions)) {
-    for (const {file, xsl} of corpus) {
-      for (const attribute of walked(xsl).filter(
-        (node) => node.nodeType === ATTRIBUTE,
-      )) {
+  const asked = names.filter((name) => !suppressed(name, suppressions))
+  let defects = []
+  if (asked.length > 0) {
+    defects = corpus.flatMap(({file, xsl}) => walked(xsl)
+      .filter((node) => node.nodeType === ATTRIBUTE)
+      .flatMap((attribute) => {
         const version = versionOf(attribute.ownerElement)
-        const floor = introduced(attribute)
-        if (floor !== '' && governed(attribute, version) &&
-          !since(version, floor)) {
-          defects.push({
-            name: CHECK,
-            severity: META.severity,
-            message: META.message,
+        return asked.filter((check) => JUDGES[check](attribute, version))
+          .map((check) => ({
+            name: check,
+            severity: META[check].severity,
+            message: META[check].message,
             file: file,
             line: attribute.lineNumber,
             pos: attribute.columnNumber,
-          })
-        }
-      }
-    }
+          }))
+      }))
   }
-  logger.debug(`Found ${defects.length} attributes newer than their version`)
+  logger.debug(`Found ${defects.length} attributes no version in force defines`)
   return defects
 }
 

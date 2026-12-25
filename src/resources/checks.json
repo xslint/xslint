@@ -244,6 +244,11 @@
         "preset": "recommended",
         "message": "A call names a stylesheet function that a module of the linted files declares, but no module of the call's stylesheet does. Import or include the declaring module."
       },
+      "unknown-xslt-attribute": {
+        "severity": "error",
+        "preset": "recommended",
+        "message": "No XSLT version defines this XSLT attribute on a literal result element, so a processor rejects or ignores it. Correct its name, or drop the attribute."
+      },
       "unreachable-module": {
         "severity": "warning",
         "preset": "recommended",
