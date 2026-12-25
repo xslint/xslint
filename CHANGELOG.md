@@ -9,6 +9,14 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Read top-level data by the nearest XSLT root, so a stylesheet embedded in
+  another document, as `<?xml-stylesheet href="#s"?>` names one, has data of
+  its own. A data element there, and what its host holds outside the
+  stylesheet, no longer draws `unknown-xslt-attribute`,
+  `undefined-named-template`, `undefined-template-parameter`,
+  `missing-template-parameter`, `undefined-key`, `undefined-attribute-set`,
+  `undefined-variable`, `unimported-function-call`, or a declarative check on
+  the XSLT it holds (#1531).
 - Add `unknown-xslt-attribute`, an error on an attribute in the XSLT namespace
   that no version defines on a literal result element, such as
   `xsl:inherit-namespace` or `xsl:_use-when`. An XSLT 2.0 or 3.0 processor

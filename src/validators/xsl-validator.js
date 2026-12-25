@@ -5,7 +5,7 @@
 
 const {twinned, xml} = require('../helpers')
 const {excluded} = require('../conditions')
-const {PROXY, documentary} = require('../literals')
+const {PROXY, documentary, rootsOf} = require('../literals')
 const {XSLT} = require('../xsl-version')
 const {kinds} = require('../resources/checks.json')
 const {logger} = require('../logger')
@@ -150,7 +150,7 @@ const hollowed = function(top) {
 
 /**
  * The elements a processor reads as data from the top: each non-XSLT child of
- * the root, and the inline schema of an `xsl:import-schema`, which goes to a
+ * a root, and the inline schema of an `xsl:import-schema`, which goes to a
  * schema processor; an XSLT element misplaced beside it stays code (#1477).
  * @param {Element} root - The root of a stylesheet
  * @return {Array.<Element>} - Each top element of data
@@ -194,7 +194,7 @@ const compiled = function(xsl) {
   for (const element of doomed) {
     element.parentNode.removeChild(element)
   }
-  const tops = topsOf(xsl.documentElement)
+  const tops = rootsOf(xsl).flatMap((root) => topsOf(root))
   const data = tops.map((top) => top.cloneNode(true))
   tops.forEach(hollowed)
   return {xsl: xsl, data: data, pruned: doomed}
