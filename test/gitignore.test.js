@@ -303,6 +303,62 @@ describe('gitignore', function() {
       'the run said nothing about a repository git could not read (#929)',
     )
   })
+  it('reads a directory whose ignore file it may not read as ignoring nothing',
+    function() {
+      const yard = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-ignore-'))
+      const ignore = path.join(yard, '.gitignore')
+      seeded({'.gitignore': 'reports/\n'}, yard)
+      fs.chmodSync(ignore, 0o000)
+      let refusal
+      try {
+        fs.readFileSync(ignore)
+      } catch (error) {
+        refusal = error.code
+      }
+      const told = []
+      const ignored = ignoring(
+        yard, (file, error) => told.push(`${file} ${error.code}`),
+      ).directory(path.join(yard, 'reports'))
+      fs.chmodSync(ignore, 0o644)
+      fs.rmSync(yard, {recursive: true, force: true})
+      if (refusal === undefined) {
+        this.skip()
+      }
+      assert.deepEqual(
+        [ignored, told],
+        [false, [`${ignore} ${refusal}`]],
+        'an ignore file the run may not read threw, or its directory was ignored unseen (#1536)',
+      )
+    })
+  it('cannot read past an ignore file it may not read unless told to',
+    function() {
+      const yard = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-ignore-'))
+      const ignore = path.join(yard, '.gitignore')
+      seeded({'.gitignore': 'reports/\n'}, yard)
+      fs.chmodSync(ignore, 0o000)
+      let refusal
+      try {
+        fs.readFileSync(ignore)
+      } catch (error) {
+        refusal = error.code
+      }
+      let thrown
+      try {
+        ignoring(yard).directory(path.join(yard, 'reports'))
+      } catch (error) {
+        thrown = error.code
+      }
+      fs.chmodSync(ignore, 0o644)
+      fs.rmSync(yard, {recursive: true, force: true})
+      if (refusal === undefined) {
+        this.skip()
+      }
+      assert.equal(
+        thrown,
+        refusal,
+        'an ignore file a caller named no answer for was passed over in silence (#1536)',
+      )
+    })
   it('refuses a directory no absolute path names', function() {
     assert.throws(
       () => ignoring('one/two'),

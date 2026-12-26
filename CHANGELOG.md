@@ -9,6 +9,10 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Stop a run from dying with a stack trace on a `.gitignore` it may not read,
+  such as one whose mode is `000`. The run warns and names the file once, reads
+  its directory as though that file named nothing, and lints every stylesheet
+  under it, as git itself does with an ignore file it cannot open (#1536).
 - Narrow `text-outside-xsl-text` to text that holds something besides
   whitespace and has a line break in the whitespace before or after it, the
   one shape that leaks a line break and indentation into the output. Tight

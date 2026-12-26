@@ -234,7 +234,7 @@ then the wider, wins, and `settled` re-lints and fixes again, ten passes at most
 | `src/xslint.js` | Discovery, config, staging, output; exports `lint`, `fixed`, `settingsOf`, `ranOf`, `stylesheetsOf`, `sourceOf`, `ledgerOf`, `baselined` |
 | `src/config.js` | Resolves `.xslint.yml` (severities, options, `off`, excludes, `max-warnings`); `optioned`: what of a rule's options its check declares |
 | `src/baseline.js` | `recorded`, `baselined`, `matched`, `lapsed`, `trimmed`, `counted` and `ledgerOf`: the defects a baseline file holds counted by file and check, a run's defects split into fresh and known, the stale entries that fail a run and the errors of the baseline file they are reported as, the file with them dropped, over the files read and the checks `ranOf` names, the refusal of a file in the old line-hash shape, and the file read |
-| `src/gitignore.js` | `ignoring(start)`: what the project's `.gitignore` files refuse |
+| `src/gitignore.js` | `ignoring(start, refused)`: what the project's `.gitignore` files refuse, handing one it may not read to its caller |
 | `src/directives.js` | Parses inline `xslint-disable-*` comments |
 | `src/reporters.js` | `reporterOf(format)`: `text`, `json`, `sarif`, `github`, `gitlab`, or `checkstyle` |
 | `src/validators/xsl-validator.js` | Builds the corpus, each stylesheet as a processor compiles it: no element a literal `use-when` excludes, each handed on as written for the prefixes the parser binds, and top-level data and an inline schema hollowed to what the static phase reads, an XSLT element there put in a `PROXY` stand-in, handed on as written too for the namespace checks; reports each non-well-formed stylesheet |

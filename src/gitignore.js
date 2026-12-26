@@ -119,19 +119,35 @@ const ruled = function(line, base) {
 }
 
 /**
+ * What `ignoring` does with an ignore file the system refuses to read when its
+ * caller names nothing: it gives up, as a walk does with a directory it may
+ * not list.
+ * @param {string} file - Absolute path of the ignore file
+ * @param {Error} error - What reading it threw
+ */
+const thrown = function(file, error) {
+  throw error
+}
+
+/**
  * Every rule the ignore file of one directory holds, in the order it spells
  * them.
  * @param {string} dir - Absolute path of the directory
+ * @param {function(string, Error)} refused - Told of an ignore file the system
+ *  refuses to read, which then holds no rule (#1536)
  * @return {Array.<object>} - Its rules, or nothing where it names no file
  */
-const rulesOf = function(dir) {
-  let rules = []
+const rulesOf = function(dir, refused) {
   const file = path.join(dir, IGNORE)
+  let text = ''
   if (fs.existsSync(file)) {
-    rules = fs.readFileSync(file, 'utf-8').replace(MARK, '').split('\n')
-      .flatMap((line) => ruled(line, dir))
+    try {
+      text = fs.readFileSync(file, 'utf-8')
+    } catch (error) {
+      refused(file, error)
+    }
   }
-  return rules
+  return text.replace(MARK, '').split('\n').flatMap((line) => ruled(line, dir))
 }
 
 /**
@@ -239,11 +255,12 @@ const indexed = function(top, yard) {
  * The rules one directory's own ignore file holds, as the group they are
  * matched in: one relative name per group rather than one per rule.
  * @param {string} dir - Absolute path of the directory
+ * @param {object} yard - What the tree answers, and what it has answered
  * @return {Array.<object>} - The group it holds, or nothing where it has none
  */
-const grouped = function(dir) {
+const grouped = function(dir, yard) {
   let groups = []
-  const rules = rulesOf(dir)
+  const rules = rulesOf(dir, yard.refused)
   if (rules.length > 0) {
     groups = [{base: dir, rules}]
   }
@@ -260,10 +277,10 @@ const grouped = function(dir) {
  */
 const stacked = function(dir, yard) {
   if (!yard.rules.has(dir)) {
-    let stack = {top: dir, groups: grouped(dir)}
+    let stack = {top: dir, groups: grouped(dir, yard)}
     if (dir !== yard.top && !rooted(dir)) {
       const above = stacked(path.dirname(dir), yard)
-      stack = {top: above.top, groups: above.groups.concat(grouped(dir))}
+      stack = {top: above.top, groups: above.groups.concat(grouped(dir, yard))}
     }
     yard.rules.set(dir, stack)
   }
@@ -347,16 +364,19 @@ const ignores = function(pth, directory, yard) {
  * What the ignore files over a directory, and the index of every repository
  * standing over or under it, say about the paths below it.
  * @param {string} start - Absolute path the walk begins at
+ * @param {function(string, Error)} refused - Told of each ignore file the
+ *  system refuses to read, whose directory then ignores nothing (#1536)
  * @return {object} - `directory(pth)` and `file(pth)`, each answering a
  *   boolean
  */
-const ignoring = function(start) {
+const ignoring = function(start, refused = thrown) {
   if (!path.isAbsolute(start)) {
     throw new Error(`a walk starts at an absolute path, not "${start}"`)
   }
   const yard = {
     top: toppedAt(start),
     start,
+    refused,
     indexes: new Map(),
     rules: new Map(),
     covers: new Map(),

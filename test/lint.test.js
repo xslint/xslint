@@ -1248,6 +1248,28 @@ describe('stylesheetsOf and sourceOf (programmatic API)', function() {
       'did not hand back every warning of the discovery, in the order the command line prints them',
     )
   })
+  it('warns once of an ignore file two walks may not read', function() {
+    const dir = planted('presets/regraded.yml', ['own/kept.xsl'])
+    const ignore = path.join(dir, '.gitignore')
+    fs.writeFileSync(ignore, 'own/\n')
+    fs.chmodSync(ignore, 0o000)
+    let refusal
+    try {
+      fs.readFileSync(ignore)
+    } catch (error) {
+      refusal = error.code
+    }
+    const problems = stylesheetsOf([dir, dir], settingsOf(dir)).problems
+    fs.chmodSync(ignore, 0o644)
+    if (refusal === undefined) {
+      this.skip()
+    }
+    assert.deepEqual(
+      problems.filter((said) => said.includes(ignore)),
+      [`File ${ignore} was not read, the system refusing it with ${refusal}`],
+      'an ignore file the run may not read was warned of once per walk meeting it, or never (#1536)',
+    )
+  })
   LINKED.forEach(([link, target, type, what]) => {
     it(`reads the stylesheets beside ${what}`, function() {
       const dir = linked('presets/regraded.yml', link, target, type)
