@@ -10,9 +10,17 @@ publication date only; detailed notes begin with the Unreleased section.
 ## Unreleased
 
 - Stop a run from dying with a stack trace on a `.gitignore` it may not read,
-  such as one whose mode is `000`. The run warns and names the file once, reads
-  its directory as though that file named nothing, and lints every stylesheet
-  under it, as git itself does with an ignore file it cannot open (#1536).
+  such as one whose mode is `000`. The run warns and names the file, reads its
+  directory as though that file named nothing, and lints every stylesheet under
+  it, as git itself does with an ignore file it cannot open. That warning and
+  the one for a directory the run may not list each print once, however many
+  named paths reach the file or directory (#1536).
+- Report as `broken-href` an `xsl:import` or `xsl:include` whose `href` holds
+  a space, tab or newline beside a path, such as `href=" mod.xsl "` or
+  `href="my lib.xsl"`. xsltproc and Saxon 12 refuse it as an invalid URI
+  where Saxon 9.1 loads it, so the check reports it without reading the disk.
+  A file name holding a space is spelled `%20`, and an `href` of whitespace
+  alone stays with `missing-or-empty-href` (#1544).
 - Narrow `text-outside-xsl-text` to text that holds something besides
   whitespace and has a line break in the whitespace before or after it, the
   one shape that leaks a line break and indentation into the output. Tight
