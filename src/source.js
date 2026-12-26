@@ -269,14 +269,15 @@ const ASIDE = '<!--.*?-->|<\\?.*?\\?>'
 /**
  * One piece of a document type declaration's subset: a gap, a comment or an
  * instruction, a parameter entity reference, whose name is captured, or a
- * declaration, its keyword captured where it is `ENTITY` or `ATTLIST`.
+ * declaration, its keyword captured where it is `ENTITY` or `ATTLIST`. A
+ * conditional section opening with `<![` is none of them.
  * @type {string}
  */
 const MARKUP = [
   GAP,
   ASIDE,
   '%(?<parameter>[A-Za-z_][\\w.-]*);',
-  `<!(?<kind>ENTITY|ATTLIST)?(?<body>(?:[^>"']|${QUOTED})*)>`,
+  `<!(?!\\[)(?<kind>ENTITY|ATTLIST)?(?<body>(?:[^>"']|${QUOTED})*)>`,
 ].join('|')
 
 /**
@@ -312,6 +313,32 @@ const PROLOG = new RegExp([
 const VALUE = new RegExp(
   `^${GAP}+(?:%${GAP}+)?[^${WHITESPACE}]+${GAP}+(?<value>${QUOTED})`, 'g',
 )
+
+/**
+ * What a parameter entity declared external holds, its name and the system
+ * literal naming the file it brings in captured, the quotes left out.
+ * @type {RegExp}
+ */
+const SYSTEM = new RegExp([
+  `^${GAP}+%${GAP}+(?<name>[^${WHITESPACE}]+)${GAP}+`,
+  `(?:SYSTEM|PUBLIC${GAP}+(?:${QUOTED}))${GAP}+`,
+  `(?:"(?<double>[^"]*)"|'(?<single>[^']*)')`,
+].join(''), 'g')
+
+/**
+ * The system literal each parameter entity of a subset is declared external
+ * by, the first declaration of a name binding it as XML binds it, and one a
+ * comment holds declaring nothing.
+ * @param {Array.<RegExpMatchArray>} pieces - The subset's pieces, in order
+ * @return {Map.<string, string>} - Parameter entity names to system literals
+ */
+const systemsOf = function(pieces) {
+  return new Map(pieces
+    .filter((piece) => piece.groups.kind === 'ENTITY')
+    .flatMap((piece) => [...piece.groups.body.matchAll(SYSTEM)])
+    .map(({groups}) => [groups.name, groups.double ?? groups.single])
+    .reverse())
+}
 
 /**
  * A numeric character reference, the text between its `&` and `;` captured.
@@ -357,14 +384,16 @@ const literalsOf = function(piece, from) {
  * @param {string} subset - The subset's run of pieces
  * @param {number} from - Offset of the subset in the source
  * @param {object} charter - What the document's XML version keeps out
- * @param {function(string): string} brought - The text of the file a parameter
- *  entity names, empty where none was read
+ * @param {function(string): string} brought - The text of the file a system
+ *  literal names, empty where none was read
  * @return {{at: number, what: string, why: string}} - Where it stands and how
  *  a complaint names it, or `CLEAN`
  */
 const declared = function(subset, from, charter, brought) {
+  const pieces = [...subset.matchAll(PIECES)]
+  const systems = systemsOf(pieces)
   let found = CLEAN
-  for (const piece of subset.matchAll(PIECES)) {
+  for (const piece of pieces) {
     const {parameter} = piece.groups
     const named = literalsOf(piece, from).flatMap((literal) =>
       [...literal.text.matchAll(NUMERIC)]
@@ -378,7 +407,8 @@ const declared = function(subset, from, charter, brought) {
     }
     if (found === CLEAN && parameter) {
       const inside = declared(
-        EXTERNAL.exec(brought(parameter)).groups.subset, 0, charter, () => '')
+        EXTERNAL.exec(brought(systems.get(parameter) ?? '')).groups.subset,
+        0, charter, () => '')
       if (inside !== CLEAN) {
         found = {
           at: from + piece.index, what: `parameter entity "${parameter}"`,
@@ -398,8 +428,8 @@ const declared = function(subset, from, charter, brought) {
  * where it is declared, used or not, as xsltproc and Saxon refuse it.
  * @param {string} text - Source text, its byte order mark held aside
  * @param {object} charter - What the text's XML version keeps out
- * @param {function(string): string} brought - The text of the file a parameter
- *  entity names, empty where none was read
+ * @param {function(string): string} brought - The text of the file a system
+ *  literal names, empty where none was read
  * @return {{at: number, what: string, why: string}} - Where it stands and how
  *  a complaint names it, `at` below zero where the text holds none
  */

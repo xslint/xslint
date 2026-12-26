@@ -180,3 +180,23 @@ kept:
       d.ent: "<!ENTITY e \"x&#1;y\">"
   - name: should keep a document type declaration written in a CDATA section behind an instruction
     content: "<?xml version=\"1.0\"?>\n<a><![CDATA[<?x?><!DOCTYPE a [<!ENTITY e \"&#1;\">]>]]></a>"
+  - name: should keep a forbidden reference in an ignored section behind a closed declaration of a brought file
+    content: "<!DOCTYPE a [<!ENTITY % d SYSTEM \"d.ent\">%d;]>\n<a/>"
+    subsets:
+      d.ent: "<![IGNORE[<!ELEMENT x ANY><!ENTITY e \"&#1;\">]]>"
+  - name: should keep a forbidden reference in an ignored section behind a comment of a brought file
+    content: "<!DOCTYPE a [<!ENTITY % d SYSTEM \"d.ent\">%d;]>\n<a/>"
+    subsets:
+      d.ent: "<![IGNORE[ <!-- c --> <!ENTITY e \"&#1;\"> ]]>"
+  - name: should keep a forbidden reference in a file a commented declaration of the parameter entity names
+    content: "<!DOCTYPE a [<!ENTITY % d SYSTEM \"new.ent\"><!-- <!ENTITY % d SYSTEM \"old.ent\"> -->%d;]>\n<a/>"
+    subsets:
+      new.ent: "<!ENTITY e \"ok\">"
+      old.ent: "<!ENTITY e \"&#1;\">"
+  - name: should keep a forbidden reference in a file the second declaration of the parameter entity names
+    content: "<!DOCTYPE a [<!ENTITY % d SYSTEM \"new.ent\"><!ENTITY % d PUBLIC \"-//x//d\" \"old.ent\">%d;]>\n<a/>"
+    subsets:
+      new.ent: "<!ENTITY e \"ok\">"
+      old.ent: "<!ENTITY e \"&#1;\">"
+  - name: should keep a reference to a parameter entity whose value is written inline
+    content: "<!DOCTYPE a [<!ENTITY % p \"<!ENTITY e &#34;x&#34;>\">%p;]>\n<a/>"
