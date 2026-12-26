@@ -113,8 +113,9 @@
 <p>A stylesheet that is not well-formed XML cannot be parsed, so no processor runs
 it and no other check reads it. Besides an unclosed element, the usual causes
 are a bare <code>&amp;</code> (write <code>&amp;amp;</code>, in a URL too), an unquoted attribute value, a
-<code>]]&gt;</code> outside a CDATA section (write <code>]]&amp;gt;</code>), and a prefix such as <code>xsl</code> with
-no <code>xmlns:xsl</code> declaration in scope.</p>
+<code>]]&gt;</code> outside a CDATA section (write <code>]]&amp;gt;</code>), a prefix such as <code>xsl</code> with no
+<code>xmlns:xsl</code> declaration in scope, and a control character below U+0020 other
+than a tab or a line break, typed or written as a reference such as <code>&amp;#7;</code>.</p>
 <p>Incorrect:</p>
 <pre><code class="language-xsl">&lt;xsl:stylesheet xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot; version=&quot;2.0&quot;&gt;
   &lt;xsl:template match=&quot;/&quot;&gt;
