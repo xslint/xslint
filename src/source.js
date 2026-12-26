@@ -438,15 +438,18 @@ const KEYWORDS = {
  * @return {number} - Offset just past its close
  */
 const skipped = function(text, from) {
+  FENCE.lastIndex = from
   let depth = 1
-  let end = -1
-  for (const fence of text.slice(from).matchAll(FENCE)) {
+  let fence = FENCE.exec(text)
+  while (depth > 0 && fence) {
+    depth += DEPTH.get(fence[0])
     if (depth > 0) {
-      depth += DEPTH.get(fence[0])
+      fence = FENCE.exec(text)
     }
-    if (depth === 0 && end < 0) {
-      end = from + fence.index + fence[0].length
-    }
+  }
+  let end = -1
+  if (depth === 0) {
+    end = FENCE.lastIndex
   }
   return end
 }
@@ -488,24 +491,23 @@ const declare = function(run, bound, brought) {
       if (external) {
         nested = () => ''
       }
-      bind(parted(text).text, 0, bound, nested)
+      bind(parted(text).text, bound, nested)
     }
   }
 }
 
 /**
- * Binds what a text declares from an offset on, as `declare` binds a run, an
- * included section read as its own text and an ignored one skipped, until a
- * piece that is neither. A file a nested system literal names is read relative
- * to the file declaring it, so it brings nothing here (#1570).
+ * Binds what a text declares, as `declare` binds a run, reading an included
+ * section in place and skipping an ignored one, until a piece that is neither
+ * or a close no section is open for. A file a nested system literal names is
+ * relative to the file declaring it, so it brings nothing here (#1570).
  * @param {string} text - The subset, or a text a parameter entity brings
- * @param {number} from - Offset to read from
  * @param {object} bound - What is bound so far, as `declare` fills it
  * @param {function(string): string} brought - The text of a system literal
- * @return {number} - Offset reading stopped at
  */
-const bind = function(text, from, bound, brought) {
-  let at = from
+const bind = function(text, bound, brought) {
+  let at = 0
+  let open = 0
   let reading = true
   while (reading) {
     RUN.lastIndex = at
@@ -514,27 +516,26 @@ const bind = function(text, from, bound, brought) {
     at += run.length
     SECTION.lastIndex = at
     const section = SECTION.exec(text)
-    let end = -1
+    let next = -1
     if (section) {
       const word = section.groups.keyword ??
         bound.parameters.get(section.groups.parameter)?.text ?? ''
-      const inside = at + section[0].length
       if (KEYWORDS.included.test(word)) {
-        const close = bind(text, inside, bound, brought)
-        if (text.startsWith(']]>', close)) {
-          end = close + ']]>'.length
-        }
+        open++
+        next = at + section[0].length
       }
       if (KEYWORDS.ignored.test(word)) {
-        end = skipped(text, inside)
+        next = skipped(text, at + section[0].length)
       }
+    } else if (open > 0 && text.startsWith(']]>', at)) {
+      open--
+      next = at + ']]>'.length
     }
-    reading = end >= 0
+    reading = next >= 0
     if (reading) {
-      at = end
+      at = next
     }
   }
-  return at
 }
 
 /**
@@ -551,7 +552,7 @@ const generalsIn = function(text, brought) {
   const bound = {
     parameters: new Map(), generals: new Map(), expanded: new Set(),
   }
-  bind(PROLOG.exec(parted(text).text).groups.subset ?? '', 0, bound, brought)
+  bind(PROLOG.exec(parted(text).text).groups.subset ?? '', bound, brought)
   return new Map([...bound.generals]
     .map(([name, {double, single}]) => [name, double ?? single])
     .filter(([, value]) => value !== undefined))

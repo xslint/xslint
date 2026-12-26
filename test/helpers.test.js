@@ -331,6 +331,29 @@ describe('helpers', function() {
         'did not stop expanding a parameter entity that names itself',
       )
     })
+  it('reads a file nesting twenty thousand included sections', function() {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-'))
+    const file = path.join(dir, 'sheet.xsl')
+    fs.copyFileSync(
+      path.resolve(
+        __dirname, 'resources', 'entities',
+        'declared-in-an-included-section.xsl'),
+      file)
+    fs.writeFileSync(
+      path.join(dir, 'included.ent'),
+      [
+        '<![INCLUDE['.repeat(20000),
+        '<!ENTITY sum "7">',
+        ']]>'.repeat(20000),
+      ].join(''))
+    const content = fs.readFileSync(file, 'utf-8')
+    assert.equal(
+      xml.parsedFromString(content, subsetsOf(file, content))
+        .getElementsByTagName('xsl:value-of')[0].getAttribute('select'),
+      '7',
+      'did not read an entity file whose included sections nest deep',
+    )
+  })
   LEFT.forEach(({shape, file}) => {
     it(`leaves the entity standing where ${shape}`, function() {
       const where = path.resolve(__dirname, 'resources', 'entities', file)
