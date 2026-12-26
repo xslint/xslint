@@ -261,14 +261,33 @@ const notated = function(text, at) {
 const PARAMETERIZED = /%([A-Za-z_][\w.-]*);/g
 
 /**
+ * A comment, up to the first close.
+ * @type {RegExp}
+ */
+const ASIDE = /<!--.*?-->/gs
+
+/**
+ * A parameter entity declaration, capturing its name and, where it names a
+ * file rather than holding its text inline, the system literal in either
+ * quote.
+ * @type {RegExp}
+ */
+const BINDING = new RegExp(
+  [
+    `<!ENTITY${GAP}+%${GAP}+([A-Za-z_][\\w.-]*)${GAP}+(?:`,
+    `(?:SYSTEM|PUBLIC${GAP}+(?:"[^"]*"|'[^']*'))${GAP}+(?:"([^"]*)"|'([^']*)')`,
+    `|"[^"]*"|'[^']*')`,
+  ].join(''), 'g')
+
+/**
  * The first character the charter keeps out that a text holds as itself, or
  * failing that, one the file a parameter entity reference brings in holds,
- * which stands at the reference's `%`, the file not being the source the
- * complaint places it in (#1524, #1547).
+ * which stands at the reference's `%`. A comment declares and references
+ * nothing, and the first declaration of a name binds it (#1524, #1547).
  * @param {string} text - Source text, its byte order mark held aside
  * @param {{version: string, held: RegExp}} charter - What its version keeps out
- * @param {function(string): string} brought - The text of the file a parameter
- *  entity names, empty where none was read
+ * @param {function(string): string} brought - The text of the file a system
+ *  literal names, empty where none was read
  * @return {{at: number, what: string, why: string}} - Where it stands and how
  *  a complaint names it, `at` below zero where the text holds none
  */
@@ -278,16 +297,20 @@ const contraband = function(text, charter, brought) {
   let found = {at: held, what: '', why: why}
   if (held >= 0) {
     found = {at: held, what: `character ${notated(text, held)}`, why: why}
-  } else {
-    const reference = [...text.matchAll(PARAMETERIZED)]
-      .find((one) => brought(one[1]).search(charter.held) >= 0)
+  } else if (text.search(PARAMETERIZED) >= 0) {
+    const live = text.replace(ASIDE, (aside) => ' '.repeat(aside.length))
+    const bound = new Map([...live.matchAll(BINDING)]
+      .map((match) => [match[1], match[2] ?? match[3] ?? '']).reverse())
+    const reference = [...live.matchAll(PARAMETERIZED)]
+      .map((one) => ({one: one, inside: brought(bound.get(one[1]) ?? '')}))
+      .find(({inside}) => inside.search(charter.held) >= 0)
     if (reference) {
-      const inside = brought(reference[1])
       found = {
-        at: reference.index, what: `parameter entity "${reference[1]}"`,
+        at: reference.one.index, what: `parameter entity "${reference.one[1]}"`,
         why: [
           'brings in the character',
-          notated(inside, inside.search(charter.held)), `that ${why}`,
+          notated(reference.inside, reference.inside.search(charter.held)),
+          `that ${why}`,
         ].join(' '),
       }
     }

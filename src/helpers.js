@@ -897,9 +897,8 @@ const xmlFromString = function(str, subsets = new Map()) {
   const loose = external(text)
   const charter = chartered(text)
   try {
-    const parameters = parametersOf(text)
     const found = contraband(
-      text, charter, (name) => subsets.get(parameters.get(name)) ?? '')
+      text, charter, (literal) => subsets.get(literal) ?? '')
     if (found.at >= 0) {
       throw refusal(complaint(text, found.at, found.what, found.why))
     }
