@@ -190,8 +190,9 @@ xslint --only=short-names,unused path/to/dir
 xslint --only=short-names --only=unused path/to/dir
 ```
 
-The [usage guide][usage] covers how a directory is walked, what
-`.gitignore` keeps out, and how the flags combine.
+The [usage guide][usage] covers how a directory is walked, what happens to
+one the run may not list, what `.gitignore` keeps out, and how the flags
+combine.
 
 ## Configuration
 

@@ -9,6 +9,10 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Stop a run from dying with a stack trace on a directory it may not list, such
+  as one whose mode is `000` or one another user owns. The run warns and names
+  the directory, whether it was named on the command line or met on the walk,
+  skips it, and lints the rest of the tree (#1525).
 - Read the `regex` of `xsl:analyze-string` as the attribute value template
   XSLT 2.0 and 3.0 declare it, as `flags` beside it already was. A lone `}`
   there, which Saxon refuses with XTSE0370, and an undoubled quantifier such
