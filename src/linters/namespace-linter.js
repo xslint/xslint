@@ -13,7 +13,7 @@ const {
 } = require('../literals')
 const {logger} = require('../logger')
 const {
-  FUNCTIONS, calls, gathered, isValid, parseOf, stringOf,
+  FUNCTIONS, SCHEMA, calls, casts, gathered, isValid, parseOf, stringOf,
 } = require('../syntax')
 const {GAPS, TOKENS} = require('../tokens')
 const {XSLT} = require('../xsl-version')
@@ -271,13 +271,6 @@ const plain = function(found, node) {
 }
 
 /**
- * The namespace of the schema types, among them `xs:QName`, whose constructor
- * expands the lexical name it is given.
- * @type {string}
- */
-const SCHEMA = 'http://www.w3.org/2001/XMLSchema'
-
-/**
  * The functions expanding a lexical name they are handed as a string against
  * the namespaces in scope where they are named, each as its namespace, its
  * local name, and the place of the argument holding the name.
@@ -350,38 +343,86 @@ const resolving = function(found) {
 }
 
 /**
+ * Whether a record casts a name it computes to `xs:QName`, or asks whether it
+ * is castable to one, which expands the name against the namespaces in scope.
+ * A literal is read by the text scan, and a value `plain` names no prefix.
+ * @param {{node: Node, expression: string, pattern: boolean}} found - Record
+ * @return {boolean} - True when a cast resolves a name it computes
+ */
+const casting = function(found) {
+  return gathered(found, ['cast', 'castable']).some((node) =>
+    casts(found, node, 'QName') && node.children[0].kind !== 'literal' &&
+      !plain(found, node.children[0]))
+}
+
+/**
  * The two spellings of the attribute giving `xsl:element` or `xsl:attribute`
- * the namespace of the name it computes.
+ * the namespace of the name it computes, which no other element takes.
  * @type {Array.<string>}
  */
 const NAMESPACES = ['namespace', '_namespace']
 
 /**
- * The two spellings of the attribute giving `xsl:element` or `xsl:attribute`
- * the name it computes, a shadow overruling the plain one beside it.
- * @type {Array.<string>}
+ * The value templates of XSLT elements holding one lexical name, expanded at
+ * run time against the namespaces in scope, each as the element's local name
+ * and the attribute's: the name `xsl:element` and `xsl:attribute` compute,
+ * the format and method of `xsl:result-document`, and an error code.
+ * @type {Array.<[string, string]>}
  */
-const LABELS = ['name', '_name']
+const NAMING = [
+  ['element', 'name'],
+  ['attribute', 'name'],
+  ['result-document', 'format'],
+  ['result-document', 'method'],
+  ['message', 'error-code'],
+  ['assert', 'error-code'],
+]
 
 /**
- * Whether a record builds the prefix of a name that an `xsl:element` or
- * `xsl:attribute` with no `namespace` resolves against the namespaces in
- * scope: it stands before the first colon the name spells, or, the name
- * spelling none, its value may name a prefix. A colon spelled before every
- * expression fixes the prefix, which the text scan already reads.
+ * The value templates of XSLT elements holding a list of lexical names, each
+ * expanded as `NAMING` says: the elements `xsl:result-document` serializes.
+ * @type {Array.<[string, string]>}
+ */
+const LISTING = [
+  ['result-document', 'cdata-section-elements'],
+  ['result-document', 'suppress-indentation'],
+]
+
+/**
+ * Whether a record stands in an attribute a row of the table names, in the
+ * plain spelling or the shadow one overruling it.
+ * @param {Array.<[string, string]>} table - `NAMING` or `LISTING`
+ * @param {{node: Node}} found - Record
+ * @return {boolean} - True when a row names its attribute
+ */
+const among = function(table, found) {
+  const owner = found.node.ownerElement
+  return table.some(([local, name]) =>
+    found.node.nodeName.replace(/^_/, '') === name &&
+      owner.namespaceURI === XSLT && owner.localName === local)
+}
+
+/**
+ * Whether a record builds the prefix of a name a value template expands on an
+ * element with no `namespace`: it stands before a colon, the first of a single
+ * name or its own in a list, or its value may name a prefix, unless a colon
+ * spelled before it in a single name fixes one, which the text scan reads.
  * @param {{node: Node, start: number, expression: string}} found - Record
  * @param {Map.<Node, Array.<object>>} records - The records of each node
  * @return {boolean} - True when the record decides a prefix at run time
  */
 const naming = function(found, records) {
-  const owner = found.node.ownerElement
   let named = false
-  if (LABELS.includes(found.node.nodeName) && owner.namespaceURI === XSLT &&
-    ['element', 'attribute'].includes(owner.localName) &&
-    !NAMESPACES.some((name) => owner.hasAttribute(name))) {
-    const colon = blanked(found.node, records).indexOf(':')
-    named = found.start < colon ||
-      (colon < 0 && !plain(found, parseOf(found).tree))
+  if ((among(NAMING, found) || among(LISTING, found)) &&
+    !NAMESPACES.some((name) => found.node.ownerElement.hasAttribute(name))) {
+    const value = blanked(found.node, records)
+    const colon = value.indexOf(':')
+    const open = !plain(found, parseOf(found).tree)
+    named = found.start < colon || (colon < 0 && open)
+    if (among(LISTING, found)) {
+      named = open || value.slice(found.start + found.expression.length)
+        .split(GAPS)[0].includes(':')
+    }
   }
   return named
 }
@@ -390,7 +431,7 @@ const naming = function(found, records) {
  * Whether the document reads at run time the namespaces it declares, so one
  * nothing spells may still resolve a name: an `xsl:evaluate` with no
  * `namespace-context`, which only a 3.0 processor runs whatever the version,
- * a record `evaluating`, `resolving` or `naming` holds for, or a `reflexive`
+ * a record `evaluating`, `resolving`, `casting` or `naming`, or a `reflexive`
  * call beside one `inspecting` namespace nodes. One not parsing reads nothing.
  * @param {Document} xsl - The document to read
  * @param {Array.<Element>} elements - Every element of the document
@@ -404,6 +445,7 @@ const introspective = function(xsl, elements) {
       !CONTEXTS.some((name) => element.hasAttribute(name))) ||
     records.some(evaluating) ||
     records.some(resolving) ||
+    records.some(casting) ||
     records.some((found) => naming(found, index)) ||
     (records.some((found) => gathered(found, ['call'])
       .some((node) => reflexive(found, node))) && records.some(inspecting))

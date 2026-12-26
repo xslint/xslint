@@ -176,22 +176,26 @@ const parametersOf = function(str) {
 
 /**
  * The files the external parameter entities of a stylesheet name, read
- * relative to it wherever one is there to read, by the system literal naming
- * each. DocBook-XSL takes the entities of its index stylesheets from a
- * `../common/entities.ent`, which a processor reads and the parser does not,
- * so 211 of its expressions reached no check at all (#1010).
+ * relative to it by the system literal naming each, which DocBook-XSL needs
+ * (#1010). A file that is not there, or that the run cannot open, is left out
+ * (#1503).
  * @param {string} file - Path of the stylesheet
  * @param {string} str - XML source
  * @return {Map.<string, string>} - System literals to the text they name
  */
 const subsetsOf = function(file, str) {
-  return new Map(
-    [...parametersOf(str).values()]
-      .map((literal) => [literal, path.resolve(path.dirname(file), literal)])
-      .filter(([, whole]) => fs.existsSync(whole) &&
-        fs.statSync(whole).isFile())
-      .map(([literal, whole]) => [literal, fs.readFileSync(whole, 'utf-8')]),
-  )
+  const subsets = new Map()
+  for (const literal of parametersOf(str).values()) {
+    const whole = path.resolve(path.dirname(file), literal)
+    if (fs.existsSync(whole) && fs.statSync(whole).isFile()) {
+      try {
+        subsets.set(literal, fs.readFileSync(whole, 'utf-8'))
+      } catch {
+        // a file the run cannot open stays out, like one that is not there
+      }
+    }
+  }
+  return subsets
 }
 
 /**
@@ -680,6 +684,16 @@ const sealed = function(dir, refuses) {
 }
 
 /**
+ * What a walk does with a directory it may not list when its caller names
+ * nothing: it gives up, so no script over the source tree builds from a part.
+ * @param {string} dir - Absolute path of the directory
+ * @param {Error} error - What listing it threw
+ */
+const thrown = function(dir, error) {
+  throw error
+}
+
+/**
  * Every file under a directory, recursively, in the order the entries are read
  * and with each directory's own files standing where the directory does. The
  * subtree is joined on with `flatMap` rather than spread into a `push`, which
@@ -688,16 +702,24 @@ const sealed = function(dir, refuses) {
  * @param {string} dir - Directory path
  * @param {function(string): boolean} refuses - Whether a directory is one this
  *  caller wants left shut, asked of its absolute path before it is opened
+ * @param {function(string, Error)} shut - What is done with a directory the
+ *  system refuses to list, which then holds no file (#1525)
  * @return {Array.<string>} - Every file it holds, at any depth
  */
-const allFilesFrom = function(dir, refuses = none) {
-  return fs.readdirSync(dir, {withFileTypes: true}).flatMap((entry) => {
+const allFilesFrom = function(dir, refuses = none, shut = thrown) {
+  let entries = []
+  try {
+    entries = fs.readdirSync(dir, {withFileTypes: true})
+  } catch (error) {
+    shut(dir, error)
+  }
+  return entries.flatMap((entry) => {
     const whole = path.resolve(dir, entry.name)
     let found = [whole]
     if (entry.isDirectory() && sealed(whole, refuses)) {
       found = []
     } else if (entry.isDirectory()) {
-      found = allFilesFrom(whole, refuses)
+      found = allFilesFrom(whole, refuses, shut)
     }
     return found
   })
