@@ -100,42 +100,37 @@ const outputs = function(elements) {
 const TEXTS = [3, 4]
 
 /**
- * What the result spells beyond the names `outputs` reads: the values of each
- * voiced literal result element's own attributes and the text each voiced
- * element holds, with the expressions they carry blanked out. So
- * `type="tei:para"` writes its prefix into the output, `{xs:string(.)}` not.
- * @param {Map.<Node, Array.<object>>} records - The records of each node
- * @param {Array.<Element>} elements - Every element of the document
- * @return {Array.<string>} - The texts the result receives
+ * The prefixes declared on an element or an ancestor, the ones a name it
+ * spells may carry.
+ * @param {Element} element - Element to read
+ * @return {Array.<string>} - Each prefix in scope, a rebound one repeated
  */
-const written = function(records, elements) {
-  return elements.filter((element) => voiced(element)).flatMap((element) =>
-    Array.from(element.attributes).filter((attribute) => literal(element) &&
-      attribute.namespaceURI !== XSLT && !attribute.name.startsWith('xmlns'))
-      .concat(Array.from(element.childNodes)
-        .filter((node) => TEXTS.includes(node.nodeType))),
-  ).map((node) => blanked(node, records))
+const scopeOf = function(element) {
+  return lineageOf(element).flatMap((node) => Array.from(node.attributes))
+    .map((attribute) => declared(attribute.name)).filter(Boolean)
 }
 
 /**
- * The prefixes each namespace URI is bound to anywhere in the document, any
- * of which a text the result receives may qualify a name of it with: since
- * excluding a URI withholds every prefix bound to it, `g:x` in a value keeps
- * `e` bound to the same URI as `g` in the output (#1569).
+ * The namespace URIs the result spells beyond the names `outputs` reads, in
+ * the values of each voiced literal result element's own attributes and the
+ * text each voiced element holds, expressions blanked out: each prefix in
+ * scope `named` finds, resolved where it stands (#1569). So `type="tei:para"`
+ * writes the URI of `tei`, `{xs:string(.)}` none.
+ * @param {Map.<Node, Array.<object>>} records - The records of each node
  * @param {Array.<Element>} elements - Every element of the document
- * @return {Map.<string, Array.<string>>} - The prefixes bound to each URI
+ * @return {Set.<string>} - The URIs the result needs bound
  */
-const aliasesOf = function(elements) {
-  const aliases = new Map()
-  for (const attribute of elements.flatMap((element) =>
-    Array.from(element.attributes))) {
-    const prefix = declared(attribute.name)
-    if (prefix) {
-      aliases.set(attribute.value,
-        (aliases.get(attribute.value) ?? []).concat([prefix]))
-    }
-  }
-  return aliases
+const written = function(records, elements) {
+  return new Set(elements.filter((element) => voiced(element))
+    .flatMap((element) => Array.from(element.attributes)
+      .filter((attribute) => literal(element) &&
+        attribute.namespaceURI !== XSLT && !attribute.name.startsWith('xmlns'))
+      .concat(Array.from(element.childNodes)
+        .filter((node) => TEXTS.includes(node.nodeType)))
+      .map((node) => blanked(node, records))
+      .flatMap((text) => scopeOf(element)
+        .filter((prefix) => named(prefix).test(text))
+        .map((prefix) => element.lookupNamespaceURI(prefix)))))
 }
 
 /**
@@ -261,7 +256,6 @@ const leakingAt = function(root, xsl, data) {
     const scanned = Array.from(xsl.getElementsByTagName('*'))
       .concat(unfolded(data))
     const read = readOf(founds, scanned)
-    const aliases = aliasesOf(scanned)
     const lineage = lineageOf(root)
     leaking = lineage.flatMap((node, index) => Array.from(node.attributes)
       .filter((attribute) => lineage.slice(index + 1)
@@ -271,8 +265,7 @@ const leakingAt = function(root, xsl, data) {
         return prefix && prefix !== 'xml' && attribute.value !== XSLT &&
           !extension.has(prefix) && !output.has(prefix) &&
           copying.some((element) => !withheld(element, attribute.value)) &&
-          !aliases.get(attribute.value).some((alias) =>
-            texts.some((text) => named(alias).test(text))) &&
+          !texts.has(attribute.value) &&
           used(scanned, read, prefix)
       })
   }
