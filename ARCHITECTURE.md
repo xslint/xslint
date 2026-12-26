@@ -62,9 +62,9 @@ the element itself or its innermost ancestor declaring one: `version` (or
 `_version`) on an XSLT element other than `xsl:output`, `xsl:version` on any
 other element.
 
-`src/xpath.js` registers seven selector functions: `xslint:normalize-space` (XML's whitespace),
-`xslint:version`, `xslint:origin` (the version an element arrived in), `xslint:attribute` (either
-spelling), `xslint:name` (an expanded name), `xslint:conditional` and `xslint:plainly-conditional`.
+`src/xpath.js` registers eight selector functions: `xslint:normalize-space` (XML's whitespace),
+`xslint:loose` (a line break at a text edge), `xslint:version`, `xslint:origin`, `xslint:attribute`
+(either spelling), `xslint:name`, `xslint:conditional` and `xslint:plainly-conditional`.
 
 ## Checks
 
@@ -108,8 +108,8 @@ bracket or behind a `#`, matched by URI, local name and arity; a `variable` is
 a name behind a `$`. `reachable: true` follows the call graph from outside
 every declaration body, so a callee of an uncalled declaration is a defect;
 `scoped: true` counts usage only within the declaration's subtree or an
-importing file. Usage is followed across files, so a function a library
-declares and another file calls is never flagged.
+importing file. Usage crosses files, so a function one file declares and
+another calls is never flagged; a plain attribute its shadow overrules is none.
 
 `fix:` names the tier every fix of the check lands in, and is the one place a
 tier is spelled. `preset:` names the first preset holding the check;
@@ -257,13 +257,13 @@ then the wider, wins, and `settled` re-lints and fixes again, ten passes at most
 | `src/attributes.js` | `expressionsOf`, `PATTERNS`, and `whole` |
 | `src/xsl-version.js` | `versionOf`, `numbered`, `originOf` and `since`; `ELEMENTS`, `CONTENT`, `LITERALS`, `SHARED` and `FUNCTIONS`, what each version defines, read through `rowsOf`, `accepts`, `required` and `admits` |
 | `src/conditions.js` | `excluded`, `conditional` and `plainly`: whether a `use-when` drops an element surely, may, or may on a processor before 3.0 |
-| `src/tree.js` | One walk per document: `walked`, `named`, `attributed`, `ranked`, `holding` |
+| `src/tree.js` | One walk per document: `walked`, `named`, `attributed`, `ranked`, `holding`; `runOf`, the text a text node stands in |
 | `src/literals.js` | `spelled`, `extensionsOf`, `documentary`, `unfolded`, `PROXY`, `literal`, `carried`, `qualifying`, `qualifies`, `recordsOf`, `blanked` and `readOf`: how a prefix list is spelled and read, which elements are data no processor instantiates and what stands in for code there, which copy the namespaces in scope into the output, whether any does unexcluded, and where a prefix qualifies a name in an expression's tokens or in an attribute value with its expressions blanked out |
 | `src/roots.js` | `roots`, `entries`, `wholeOf`, `toppedOf`, `surely` and `doubtful`: the root templates, the modules a transformation starts at through what they pull in, the whole tree each one reaches, the tree each module nothing pulls in reaches, and what of a tree a processor surely compiles |
 | `src/comparisons.js` | `comparedToZero`: a call compared with `0` or `1` |
 | `src/booleans.js` | `coerced` and `unwrapped`: where only an effective boolean value is taken |
 | `src/expressions.js` | `enclosed`, `staticOf`, `saidOf`, `attributeOf`, `nameOf`, `resolvable` |
-| `src/tokens.js` | Positioned XPath lexer (`tokenized`, `TOKENS`); `GAP`, `TRIVIA`, `OPAQUE`, `NAMED`, `unquoted`, `normalized` |
+| `src/tokens.js` | Positioned XPath lexer (`tokenized`, `TOKENS`); `GAP`, `TRIVIA`, `OPAQUE`, `NAMED`, `unquoted`, `normalized`, `loose` |
 | `src/grammar.js` | 1964 lines: `parsed` and `matched`, the XPath 3.1 and pattern grammars as recursive descent, at the version in force |
 | `src/syntax.js` | The door between a record and its parse: `parseOf`, `isValid`, `raised`, `hollow`, `gathered`, `textOf`, `calls`, `casts`, `filters` |
 | `src/import-graph.js` | Resolves `xsl:import`/`xsl:include` hrefs: `importsOf`, `graphOf`, and `superseded`, the DITA-OT templates a generated module stands beside |
@@ -272,9 +272,9 @@ then the wider, wins, and `settled` re-lints and fixes again, ten passes at most
 | `src/fixes.js` | Fix builders over the raw source: `deletion`, `substitution`, `excision`, `standsAt` |
 | `src/fixer.js` | Applies fixes to source: decode-walk, verify, end to start, in passes until they settle; `written` lands them, warning of a file whose write the system refuses |
 | `src/xpath.js` | The fontoxpath environment: `PREFIXES`, the evaluator, `satisfies`, `compiles`, the `xslint:` functions |
-| `src/helpers.js` | XML and YAML parsing, `slashed`, `compared`, `absentOf`, file recursion skipping `.git` and `node_modules` |
+| `src/helpers.js` | XML and YAML parsing, `slashed`, `compared`, `absentOf`, file recursion skipping `.git` and `node_modules` and handing a directory it may not list to its caller |
 | `src/resources/checks.json` | Every check as a run reads it; generated, never edited |
-| `src/logger.js` | 4-level logger |
+| `src/logger.js` | 4-level logger; `leveled`, the level the quiet flag and an explicit level resolve to |
 | `src/output.js` | `colorful(stream)` and the leveled `writer` |
 | `src/version.js` | `what` and `when`, stamped by the `release` workflow |
 | `scripts/generate-docs.js` | Builds `docs/` from checks, motives and the manual |

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-const {tokenized, qualified, TOKENS} = require('../src/tokens')
+const {tokenized, qualified, loose, TOKENS} = require('../src/tokens')
 const assert = require('assert')
 
 /**
@@ -479,6 +479,29 @@ const PIECES = [
 ]
 
 /**
+ * Text an instruction may hold, beside whether a line break stands in the gap
+ * opening or closing it. A carriage return reaches the tree only through a
+ * character reference, the parser turning a typed one into a line feed, so
+ * it is written as the author spelled it and leaks nothing.
+ * @type {Array.<[string, boolean]>}
+ */
+const LOOSE = [
+  ['rtl', false],
+  [', ', false],
+  ['\ttab\t', false],
+  ['return\r', false],
+  ['\r\rreturn', false],
+  ['first\nsecond', false],
+  ['\n   \n', false],
+  ['', false],
+  ['\n    own line\n  ', true],
+  ['trailing\n', true],
+  ['\nleading', true],
+  [' \t\n\u00a0', true],
+  ['\r\n  both', true],
+]
+
+/**
  * A random expression built from one to twelve pieces.
  * @return {string} - The generated expression
  */
@@ -492,6 +515,15 @@ const generated = function() {
 }
 
 describe('tokens', function() {
+  LOOSE.forEach(([text, verdict]) => {
+    it(`judges ${JSON.stringify(text)} loose only where a gap holds a line break`, function() {
+      assert.equal(
+        loose(text),
+        verdict,
+        `cannot tell whether ${JSON.stringify(text)} leaks a line break`,
+      )
+    })
+  })
   it('tokenizes a run of spaces as one whitespace token', function() {
     assert.equal(
       tokenized('a  b').find((token) => token.type === TOKENS.WHITESPACE).value,

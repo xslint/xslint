@@ -134,6 +134,26 @@ const normalized = function(text) {
 }
 
 /**
+ * A line break in the gap that opens a text or the one that closes it, where
+ * a processor keeps the break and the indentation beside it. A carriage
+ * return the parser leaves standing came from a character reference, so it
+ * is spelled on purpose and counts for no break (#1452).
+ * @type {RegExp}
+ */
+const BROKEN = new RegExp(`^${GAP}*\n|\n${GAP}*$`)
+
+/**
+ * Whether a text written into an instruction leaks layout: it holds
+ * something besides whitespace, and a line break stands in its opening or
+ * closing gap. Text with none is written exactly as typed (#1452).
+ * @param {string} text - The text, merged across what parted it in the source
+ * @return {boolean} - Whether it carries a line break it never meant to write
+ */
+const loose = function(text) {
+  return normalized(text) !== '' && BROKEN.test(text)
+}
+
+/**
  * Quote characters that open a string literal.
  * @type {string}
  */
@@ -807,5 +827,6 @@ module.exports = {
   GAP,
   GAPS,
   normalized,
+  loose,
   unquoted,
 }

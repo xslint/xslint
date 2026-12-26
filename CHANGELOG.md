@@ -15,6 +15,37 @@ publication date only; detailed notes begin with the Unreleased section.
   job red on an unrelated pull request. `test/workflows.test.js` now refuses a
   `curl` without `--fail`, one inside `<(...)`, `$(...)` or backticks or piped
   into another command, and a URL naming no release or commit (#1523).
+- Report as `broken-href` an `xsl:import` or `xsl:include` whose `href` holds
+  a space, tab or newline beside a path, such as `href=" mod.xsl "` or
+  `href="my lib.xsl"`. xsltproc and Saxon 12 refuse it as an invalid URI
+  where Saxon 9.1 loads it, so the check reports it without reading the disk.
+  A file name holding a space is spelled `%20`, and an `href` of whitespace
+  alone stays with `missing-or-empty-href` (#1544).
+- Narrow `text-outside-xsl-text` to text that holds something besides
+  whitespace and has a line break in the whitespace before or after it, the
+  one shape that leaks a line break and indentation into the output. Tight
+  text such as `<xsl:when test="$l = 'ar'">rtl</xsl:when>`, the parentheses
+  of `(<xsl:value-of select="x"/>)` or the deliberate trailing space of
+  `<xsl:if test="x">, </xsl:if>` is written exactly as typed and draws
+  nothing. Text that a CDATA section, comment or processing instruction
+  splits is judged as one run (#1452).
+- Stop a run from dying with a stack trace on a directory it may not list, such
+  as one whose mode is `000` or one another user owns. The run warns and names
+  the directory, whether it was named on the command line or met on the walk,
+  skips it, and lints the rest of the tree (#1525).
+- Read the `regex` of `xsl:analyze-string` as the attribute value template
+  XSLT 2.0 and 3.0 declare it, as `flags` beside it already was. A lone `}`
+  there, which Saxon refuses with XTSE0370, and an undoubled quantifier such
+  as `[0-9]{2,}`, which it refuses with XPST0003, now draw
+  `invalid-xpath-expression`, and every check reading expressions sees what
+  its braces enclose, so `undefined-variable` reports a variable no binding
+  declares there (#1530).
+- Stop `unused-variable`, `unused-function` and `unreachable-function` from
+  counting a reference in a plain attribute that a shadow beside it overrules,
+  such as the `$dead` of `<xsl:value-of select="$dead" _select="$live"/>`.
+  Saxon reads only the shadow and never parses the plain attribute, at every
+  version it runs, so a variable or function used nowhere else is dead and is
+  now reported (#1526).
 - Report an `xsl:import` or `xsl:include` whose `href` or shadow `_href`
   holds only whitespace under `missing-or-empty-href`, as an empty one is.
   Saxon-HE 12 refuses it as an invalid URI, Saxon 9.1 at 2.0 reads it as the
@@ -34,6 +65,11 @@ publication date only; detailed notes begin with the Unreleased section.
   not write, such as one whose mode is `0444`. The run warns and names the
   file, writes the rest, and reports the defects the unwritten file still
   holds instead of counting them as fixed (#1502).
+- Stop `--fix-suggestions` from prepending `$` to a bare name under
+  `confusing-variable-and-node` where a local `xsl:variable` whose `_name`
+  shadow computes its name stands nearer than the variable the name collides
+  with. That local may take the same name, and the rewritten `$rows` then read
+  it instead of the global. The defect is still reported (#1528).
 - Add `unknown-xslt-attribute`, an error on an attribute in the XSLT namespace
   that no version defines on a literal result element, such as
   `xsl:inherit-namespace` or `xsl:_use-when`. An XSLT 2.0 or 3.0 processor

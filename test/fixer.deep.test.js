@@ -437,6 +437,15 @@ const APPLIED = [
   },
   {
     name: [
+      'cannot prepend $ to a bare name a computed local name may veil with',
+      '--fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'a-computed-name-veiling-a-global.xsl',
+    after: 'a-computed-name-veiling-a-global.fixed.xsl',
+  },
+  {
+    name: [
       'should rewrite a value however its attribute is spelled with',
       '--fix-suggestions',
     ].join(' '),
