@@ -507,6 +507,8 @@ const CANDIDATES = [
   'xslint:normalize-space(.) = ""',
   'xslint:normalize-space(.) = "gamma"',
   'string-length(xslint:normalize-space(.)) = 5',
+  'text()[xslint:loose(.)]', 'not(text()[xslint:loose(.)])',
+  'xslint:loose(.)',
   'comment()', 'not(comment())', 'node()', 'processing-instruction()',
   'descendant::text()', 'count(node()) = count(text())',
   [
