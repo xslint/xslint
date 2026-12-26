@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: redundant-namespace-declarations
+# The text an xsl:if holds reaches the fault code as written, so p is used
+# (#1562).
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:p="urn:p" version="3.0">
+    <xsl:template match="/">
+      <faultcode>
+        <xsl:if test="true()">p:Server</xsl:if>
+      </faultcode>
+    </xsl:template>
+  </xsl:stylesheet>

@@ -376,14 +376,18 @@ const voiced = function(element) {
 
 /**
  * The text and CDATA sections each element holds, with the expressions they
- * carry blanked out, where a qualified name needs its prefix bound as much as
- * in a value: the text of a voiced element, and of data (#1562).
+ * carry blanked out, but where an instruction `MUTED` names holds it: what a
+ * sequence constructor writes, and what data says, where a qualified name
+ * needs its prefix bound as much as in a value (#1562).
  * @param {Map.<Node, Array.<object>>} records - The records of each node
  * @param {Array.<Element>} elements - The elements to read
  * @return {Array.<string>} - Each text they hold
  */
 const spoken = function(records, elements) {
-  return elements.flatMap((element) => Array.from(element.childNodes))
+  const muted = new Set(unfolded(elements.filter((element) =>
+    element.namespaceURI === XSLT && MUTED.includes(element.localName))))
+  return elements.filter((element) => !muted.has(element))
+    .flatMap((element) => Array.from(element.childNodes))
     .filter((node) => [node.TEXT_NODE, node.CDATA_SECTION_NODE]
       .includes(node.nodeType))
     .map((node) => blanked(node, records))

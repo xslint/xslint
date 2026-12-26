@@ -10,12 +10,14 @@ publication date only; detailed notes begin with the Unreleased section.
 ## Unreleased
 
 - Count a qualified name like `p:Server` as a use of its prefix in
-  `redundant-namespace-declarations` where it stands in text: what a literal
-  result element, an `xsl:text`, an `xsl:element` or an `xsl:attribute` writes,
-  and what top-level data or the host of an embedded stylesheet says. A SOAP
-  fault code no longer draws advice to delete the namespace it needs, and a
-  `doc:doc` block no longer has its prefix deleted. A colon no name follows,
-  as in `Note: see` or `http://x`, still spells no prefix (#1562).
+  `redundant-namespace-declarations` where it stands in text: in a literal
+  result element, an instruction such as `xsl:when`, `xsl:if` or
+  `xsl:variable`, a template, top-level data or the host of an embedded
+  stylesheet. Text in `xsl:message`, `xsl:assert`, `xsl:comment` and
+  `xsl:processing-instruction` still counts for nothing. A SOAP fault code no
+  longer draws advice to delete the namespace it needs, and a `doc:doc` block
+  no longer has its prefix deleted. A colon no name follows, as in `Note: see`
+  or `http://x`, still spells no prefix (#1562).
 - Judge each stylesheet a document embeds apart in `leaking-result-namespace`
   and `redundant-namespace-declarations`, with the declarations made on it and
   on every element holding it. A prefix an embedded `xsl:stylesheet` declares

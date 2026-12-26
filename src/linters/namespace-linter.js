@@ -9,7 +9,7 @@ const {metaOf, suppressed} = require('../checks')
 const {deletion, standsAt} = require('../fixes')
 const {
   blanked, carried, lineageOf, named, qualifies, qualifying, readOf,
-  recordsOf, scopesOf, spelled, spoken, unfolded, voiced,
+  recordsOf, scopesOf, spelled, spoken, unfolded,
 } = require('../literals')
 const {logger} = require('../logger')
 const {
@@ -458,18 +458,15 @@ const introspective = function(xsl, elements) {
 
 /**
  * The text where a reader resolves a qualified name against the namespaces
- * in scope: what a voiced element writes into the result, what an element
- * holding a root says around it, and what top-level data and a host keep
- * beside it say, as written (#1316, #1562).
+ * in scope: what the stylesheet and its host say, and what top-level data and
+ * a host keep beside it say, as written, as `spoken` reads them (#1316, #1562).
  * @param {Array.<object>} founds - The records `expressionsOf` yields
  * @param {Array.<Element>} elements - Every element of the document
- * @param {Set.<Element>} owners - Each root and each element holding one
  * @param {Array.<Element>} data - A copy of each top-level data element
  * @return {Array.<string>} - Each text to scan
  */
-const said = function(founds, elements, owners, data) {
-  return spoken(recordsOf(founds), elements.filter((element) =>
-    owners.has(element) || voiced(element)).concat(unfolded(data)))
+const said = function(founds, elements, data) {
+  return spoken(recordsOf(founds), elements.concat(unfolded(data)))
 }
 
 /**
@@ -493,12 +490,12 @@ const lintByNamespace = function(corpus, suppressions = []) {
       const elements = Array.from(xsl.getElementsByTagName('*'))
       const written = elements.concat(unfolded(data))
       const founds = expressionsOf(xsl)
-      const owners = new Set(scopesOf(xsl).flatMap(lineageOf))
       const read = {
         ...readOf(founds, written),
-        prose: said(founds, elements, owners, data),
+        prose: said(founds, elements, data),
       }
       const excluded = unfolded(pruned)
+      const owners = new Set(scopesOf(xsl).flatMap(lineageOf))
       let unused = elements.filter((element) => owners.has(element))
         .flatMap((owner) => Array.from(owner.attributes))
         .filter((attribute) =>
