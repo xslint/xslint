@@ -9,6 +9,15 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Read a general entity only from a declaration the internal subset makes, or
+  one a parameter entity reference brings in from the file or literal its
+  first declaration binds it to. A declaration inside a comment, a processing
+  instruction, or the literal of a parameter entity no reference expands, or
+  an earlier declaration binds, no longer gives `&sum;` its value. Each drew a
+  false `invalid-xpath-expression` where xsltproc and Saxon read the first live
+  declaration. An external entity declared before an inline one of the same
+  name now keeps it, so `&sum;` in an attribute draws `malformed-stylesheet`,
+  as both processors refuse it (#1570).
 - Bind a parameter entity to its first declaration, as XML does, and read no
   entity file that a declaration inside a comment names. A subset declaring one
   parameter entity twice, inline first, or again in a comment had its entities

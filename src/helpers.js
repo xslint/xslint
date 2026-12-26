@@ -19,10 +19,10 @@
 const fs = require('fs')
 const path = require('path')
 const {DOMParser} = require('@xmldom/xmldom')
-const {GAP, NAMING} = require('./tokens')
+const {GAP} = require('./tokens')
 const {
-  NAMED, chartered, complaint, contraband, outlawed, parted, offsetAt,
-  systemsIn, textOf,
+  NAMED, chartered, complaint, contraband, generalsIn, outlawed, parted,
+  offsetAt, systemsIn, textOf,
 } = require('./source')
 const {delimited, escaped} = require('./fixes')
 
@@ -131,26 +131,16 @@ const resolved = function(entities) {
 
 /**
  * The general entities the given source declares in its internal DTD subset,
- * mapped to their replacement text, resolved. `@xmldom/xmldom` never expands
- * them, so a reference stays literal in the parsed value. XML binds the first
- * of two declarations of a name, so a later one — inline behind a subset a
- * parameter entity brought, most often — is ignored rather than winning.
+ * or in the files its parameter entities bring in, mapped to their
+ * replacement text, resolved. `@xmldom/xmldom` never expands them, so a
+ * reference stays literal in the parsed value. `generalsIn` says which
+ * declaration binds a name.
  * @param {string} str - XML source
+ * @param {Map.<string, string>} subsets - System literals to the text they name
  * @return {Map.<string, string>} - Declared entity names to their values
  */
-const declaredEntities = function(str) {
-  const entities = new Map()
-  for (const match of str.matchAll(
-    new RegExp(
-      [
-        `<!ENTITY${GAP}+([A-Za-z_][\\w.-]*)${GAP}+`,
-        `(?:"([^"]*)"|'([^']*)')`,
-      ].join(''), 'g'))) {
-    if (!entities.has(match[1])) {
-      entities.set(match[1], match[2] ?? match[3])
-    }
-  }
-  return resolved(entities)
+const declaredEntities = function(str, subsets) {
+  return resolved(generalsIn(str, (literal) => subsets.get(literal) ?? ''))
 }
 
 /**
@@ -175,20 +165,6 @@ const subsetsOf = function(file, str) {
     }
   }
   return subsets
-}
-
-/**
- * The source with every reference to an external parameter entity replaced by
- * the declarations the file it names holds, where that file was read, so the
- * entities it declares are the document's as much as the inline ones are.
- * @param {string} str - XML source
- * @param {Map.<string, string>} subsets - System literals to the text they name
- * @return {string} - The source, its parameter entities read in
- */
-const inlined = function(str, subsets) {
-  const systems = systemsIn(str)
-  return str.replace(new RegExp(`%(${NAMING});`, 'gu'),
-    (whole, name) => subsets.get(systems.get(name)) ?? whole)
 }
 
 /**
@@ -836,7 +812,7 @@ const forbidden = function(str, node, reaches, charter) {
  */
 const xmlFromString = function(str, subsets = new Map()) {
   const {text} = parted(str)
-  const entities = declaredEntities(inlined(text, subsets))
+  const entities = declaredEntities(text, subsets)
   const loose = external(text)
   const charter = chartered(text)
   try {
@@ -914,7 +890,6 @@ module.exports = {
   brought,
   declaredEntities,
   DOCUMENT,
-  inlined,
   SEALED,
   slashed,
   spelledAt,

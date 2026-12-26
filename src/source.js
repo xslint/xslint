@@ -383,6 +383,77 @@ const systemsIn = function(text) {
 }
 
 /**
+ * What a general entity declaration holds, its name captured, then the value
+ * it is declared with inline, the quotes left out, which one declared by an
+ * external identifier lacks.
+ * @type {RegExp}
+ */
+const GENERAL = new RegExp([
+  `^${GAP}+(?<name>[A-Za-z_][\\w.-]*)${GAP}+`,
+  `(?:"(?<double>[^"]*)"|'(?<single>[^']*)')?`,
+].join(''), 'u')
+
+/**
+ * Binds each entity a run of subset pieces declares that no declaration
+ * before it bound, a parameter entity reference binding those declared by the
+ * file its first declaration names, or its literal. A comment, an instruction,
+ * or a literal no reference expands declares nothing, and a parameter entity
+ * expands once, every name it declares being bound by then (#1570).
+ * @param {string} subset - The run of pieces
+ * @param {{parameters: Map.<string, string>, generals: Map.<string, object>,
+ *  expanded: Set.<string>}} bound - What is bound so far, filled in place
+ * @param {function(string): string} brought - The text of the file a system
+ *  literal names, empty where none was read
+ */
+const bind = function(subset, bound, brought) {
+  for (const piece of subset.matchAll(PIECES)) {
+    const {kind, body, parameter} = piece.groups
+    if (kind === 'ENTITY') {
+      const general = GENERAL.exec(body)
+      if (general && !bound.generals.has(general.groups.name)) {
+        bound.generals.set(general.groups.name, general.groups)
+      }
+      for (const {groups} of body.matchAll(SYSTEM)) {
+        let text = groups.double ?? groups.single
+        if (groups.external) {
+          text = brought(text)
+        }
+        if (!bound.parameters.has(groups.name)) {
+          bound.parameters.set(groups.name, text)
+        }
+      }
+    }
+    if (bound.parameters.has(parameter) && !bound.expanded.has(parameter)) {
+      bound.expanded.add(parameter)
+      bind(
+        EXTERNAL.exec(parted(bound.parameters.get(parameter)).text)
+          .groups.subset,
+        bound, brought)
+    }
+  }
+}
+
+/**
+ * The general entities the internal subset of a text declares inline, each
+ * mapped to the value its first declaration gives it, read as a processor
+ * reads the subset, `bind` says how, a leading byte order mark held aside.
+ * One an external identifier declares first is bound, so no later value is.
+ * @param {string} text - Source text
+ * @param {function(string): string} brought - The text of the file a system
+ *  literal names, empty where none was read
+ * @return {Map.<string, string>} - General entity names to their values
+ */
+const generalsIn = function(text, brought) {
+  const bound = {
+    parameters: new Map(), generals: new Map(), expanded: new Set(),
+  }
+  bind(PROLOG.exec(parted(text).text).groups.subset ?? '', bound, brought)
+  return new Map([...bound.generals]
+    .map(([name, {double, single}]) => [name, double ?? single])
+    .filter(([, value]) => value !== undefined))
+}
+
+/**
  * A numeric character reference, the text between its `&` and `;` captured.
  * @type {RegExp}
  */
@@ -591,6 +662,7 @@ module.exports = {
   chartered,
   complaint,
   contraband,
+  generalsIn,
   outlawed,
   parted,
   offsetAt,

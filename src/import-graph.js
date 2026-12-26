@@ -7,7 +7,7 @@ const fs = require('fs')
 const path = require('path')
 const {attributeOf, staticOf} = require('./expressions')
 const {
-  DOCUMENT, declaredEntities, inlined, substituted,
+  DOCUMENT, declaredEntities, substituted,
 } = require('./helpers')
 const {parsedOf} = require('./source')
 const {GAP, WHITESPACE} = require('./tokens')
@@ -229,7 +229,7 @@ const RELATIVE = new RegExp(
  * @return {Set.<string>} - The hrefs naming no file
  */
 const absentOf = function(file, str, subsets) {
-  const entities = declaredEntities(inlined(str, subsets))
+  const entities = declaredEntities(str, subsets)
   let left = DOCUMENT
   return new Set(
     [...str.matchAll(HREF)]

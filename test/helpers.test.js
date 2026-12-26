@@ -68,11 +68,11 @@ const NESTED = [
 ]
 
 /**
- * Stylesheets whose subset declares the parameter entity `chosen` more than
- * once, or only inside a comment, each paired with the files `subsetsOf` reads
- * for it and the `select` its `sum` expands to: the first live declaration
- * binds the name, so `passed-over.ent` is never read, as with xsltproc and
- * Saxon (#1559).
+ * Stylesheets whose subset declares `sum`, or the parameter entity `chosen`,
+ * more than once, or inside a comment, an instruction, or a literal no
+ * reference expands, each paired with the files `subsetsOf` reads for it and
+ * the `select` its `sum` expands to: the first live declaration binds each
+ * name, as with xsltproc and Saxon (#1559, #1570).
  * @type {Array.<{shape: string, file: string, read: Array.<string>,
  *  select: string}>}
  */
@@ -116,6 +116,36 @@ const BOUND = [
   {
     shape: 'only a comment declares a parameter entity',
     file: 'named-in-a-comment.xsl',
+    read: [],
+    select: '7',
+  },
+  {
+    shape: 'a literal declares a parameter entity again',
+    file: 'declared-again-as-a-literal.xsl',
+    read: ['chosen.ent'],
+    select: '7',
+  },
+  {
+    shape: 'a comment declares a general entity first',
+    file: 'declared-first-in-a-comment.xsl',
+    read: [],
+    select: '7',
+  },
+  {
+    shape: 'an instruction declares a general entity first',
+    file: 'declared-first-in-an-instruction.xsl',
+    read: [],
+    select: '7',
+  },
+  {
+    shape: 'a literal no reference expands declares a general entity first',
+    file: 'declared-first-in-an-idle-literal.xsl',
+    read: [],
+    select: '7',
+  },
+  {
+    shape: 'a literal a reference expands declares a general entity first',
+    file: 'declared-first-in-a-literal.xsl',
     read: [],
     select: '7',
   },
@@ -230,6 +260,29 @@ describe('helpers', function() {
       ].join(' '),
     )
   })
+  it('refuses an external entity an inline declaration of its name follows',
+    function() {
+      const file = path.resolve(
+        __dirname, 'resources', 'entities', 'declared-first-as-external.xsl')
+      const content = fs.readFileSync(file, 'utf-8')
+      assert.throws(
+        () => xml.parsedFromString(content, subsetsOf(file, content)),
+        /Couldn't parse XML/,
+        'bound the inline declaration after the external one binding the name',
+      )
+    })
+  it('expands a parameter entity whose literal names itself only once',
+    function() {
+      const file = path.resolve(
+        __dirname, 'resources', 'entities', 'expanding-itself.xsl')
+      const content = fs.readFileSync(file, 'utf-8')
+      assert.equal(
+        xml.parsedFromString(content, subsetsOf(file, content))
+          .getElementsByTagName('xsl:value-of')[0].getAttribute('select'),
+        '7',
+        'did not stop expanding a parameter entity that names itself',
+      )
+    })
   BOUND.forEach(({shape, file, read}) => {
     it(`reads only the file the first declaration names where ${shape}`,
       function() {
@@ -250,7 +303,7 @@ describe('helpers', function() {
           xml.parsedFromString(content, subsetsOf(where, content))
             .getElementsByTagName('xsl:value-of')[0].getAttribute('select'),
           select,
-          'expanded an entity from a file no binding declaration names',
+          'expanded an entity no declaration binding its name gives',
         )
       })
   })
