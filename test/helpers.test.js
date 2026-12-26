@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-const {absentOf, subsetsOf, xml, yaml} = require('../src/helpers')
+const {subsetsOf, xml, yaml} = require('../src/helpers')
 const assert = require('assert')
 const fs = require('fs')
 const path = require('path')
@@ -64,57 +64,6 @@ const NESTED = [
     name: 'leaves a reference standing where its value would outgrow the cap',
     file: 'laughing.xsl',
     select: `count(${'&lol5;'.repeat(10 ** 4)})`,
-  },
-]
-
-/**
- * Stylesheets beside `hrefs/modules/present.xsl`, each with the hrefs it
- * writes that `absentOf` must find no file behind, sorted, and why a miss
- * matters.
- * @type {Array.<{name: string, file: string, absent: Array.<string>,
- *  why: string}>}
- */
-const ABSENT = [
-  {
-    name: 'names the relative hrefs that stand for no file beside the stylesheet',
-    file: 'importing.xsl',
-    absent: ['lost-w4.xsl', 'modules', 'modules/vanished-7q.xsl'],
-    why: [
-      'cannot tell the relative hrefs naming no file from the ones naming',
-      'a file, a URL, an absolute path, a plugin, a fragment or a',
-      'backslashed path, which a catalog or a processor may resolve',
-      'elsewhere (#209)',
-    ].join(' '),
-  },
-  {
-    name: 'names the href a shadow quotes where no file stands behind it',
-    file: 'shadowed.xsl',
-    absent: ['gone-m3.xsl'],
-    why: [
-      'cannot read a braced literal in a _href as the href it quotes,',
-      'so the module it names goes unreported or its braces are (#209)',
-    ].join(' '),
-  },
-  {
-    name: 'names the hrefs a character reference spells as they parse',
-    file: 'referenced.xsl',
-    absent: [
-      'amp&r-z1.xsl', 'gone.xsl', 'lapsed-t8.xsl', 'modules/faded-v2.xsl',
-    ],
-    why: [
-      'cannot read an href spelled with a character reference as the value',
-      'it parses to, so a missing module goes unreported, a present one is',
-      'reported, or a fragment is looked up on disk (#1545)',
-    ].join(' '),
-  },
-  {
-    name: 'names no href an entity spells where its module stands on disk',
-    file: 'entitled.xsl',
-    absent: [],
-    why: [
-      'named an href spelled with an entity the raw text cannot place, which',
-      'no import parses to, so a present module reads as a missing one (#1545)',
-    ].join(' '),
   },
 ]
 
@@ -304,16 +253,6 @@ describe('helpers', function() {
           'expanded an entity from a file no binding declaration names',
         )
       })
-  })
-  ABSENT.forEach(({name, file, absent, why}) => {
-    it(name, function() {
-      const where = path.resolve(__dirname, 'resources', 'hrefs', file)
-      assert.deepEqual(
-        [...absentOf(where, fs.readFileSync(where, 'utf-8'))].sort(),
-        absent,
-        why,
-      )
-    })
   })
   NESTED.forEach(({name, file, select}) => {
     it(name, function() {

@@ -266,13 +266,13 @@ then the wider, wins, and `settled` re-lints and fixes again, ten passes at most
 | `src/tokens.js` | Positioned XPath lexer (`tokenized`, `TOKENS`); `GAP`, `TRIVIA`, `OPAQUE`, `NAMED`, `NAMING`, `unquoted`, `normalized`, `loose` |
 | `src/grammar.js` | 1964 lines: `parsed` and `matched`, the XPath 3.1 and pattern grammars as recursive descent, at the version in force |
 | `src/syntax.js` | The door between a record and its parse: `parseOf`, `isValid`, `raised`, `hollow`, `gathered`, `textOf`, `calls`, `casts`, `filters` |
-| `src/import-graph.js` | Resolves `xsl:import`/`xsl:include` hrefs: `importsOf`, `graphOf`, and `superseded`, the DITA-OT templates a generated module stands beside |
+| `src/import-graph.js` | Resolves `xsl:import`/`xsl:include` hrefs: `importsOf`, `graphOf`, `absentOf`, the hrefs no file stands behind, and `superseded`, the DITA-OT templates a generated module stands beside |
 | `src/precedence.js` | `rankedOf`: the levels of an import tree from the lowest precedence up, each with its bindings, named templates and functions; `repeatsOf`: where a level repeats one, at the include `redundant-import` names or the one pulling a module in again |
 | `src/fixers.js` | Maps a declarative check to a `node => fix` builder |
 | `src/fixes.js` | Fix builders over the raw source: `deletion`, `substitution`, `excision`, `standsAt` |
 | `src/fixer.js` | Applies fixes to source: decode-walk, verify, end to start, in passes until they settle; `written` lands them, warning of a file whose write the system refuses |
 | `src/xpath.js` | The fontoxpath environment: `PREFIXES`, the evaluator, `satisfies`, `compiles`, the `xslint:` functions |
-| `src/helpers.js` | XML and YAML parsing, `slashed`, `compared`, `absentOf`, file recursion skipping `.git` and `node_modules` and handing a directory it may not list to its caller |
+| `src/helpers.js` | XML and YAML parsing, `slashed`, `compared`, file recursion skipping `.git` and `node_modules` and handing a directory it may not list to its caller |
 | `src/resources/checks.json` | Every check as a run reads it; generated, never edited |
 | `src/logger.js` | 4-level logger; `leveled`, the level the quiet flag and an explicit level resolve to |
 | `src/output.js` | `colorful(stream)` and the leveled `writer` |
