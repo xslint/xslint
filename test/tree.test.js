@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-const {EVERY, named} = require('../src/tree')
+const {EVERY, named, runOf} = require('../src/tree')
 const {xml} = require('../src/helpers')
 const path = require('path')
 const fs = require('fs')
@@ -28,6 +28,24 @@ const SHEET = xml.parsedFromString(
   ),
 )
 
+/**
+ * Variables of that stylesheet, each with which of its child nodes to start
+ * from and the text that node stands in once a processor has stripped the
+ * comments and merged what they parted: a CDATA section is text spelled
+ * another way, an element ends the run, and a node partway in reads the
+ * whole of it.
+ * @type {Array.<[string, number, string]>}
+ */
+const RUNS = [
+  ['fifteen', 0, 'gamma'],
+  ['sixteen', 0, 'delta'],
+  ['twenty-two', 0, 'iota\n  '],
+  ['twenty-two', 2, 'iota\n  '],
+  ['twenty-three', 0, 'lambdanu\n  '],
+  ['twenty-three', 1, 'lambdanu\n  '],
+  ['twenty-four', 0, 'mu\r'],
+]
+
 describe('tree', function() {
   it('buckets a namespace under the key a split reads back', function() {
     assert.deepStrictEqual(
@@ -43,5 +61,18 @@ describe('tree', function() {
         'wildcard a split reads back finds nothing (#893)',
       ].join(' '),
     )
+  })
+  RUNS.forEach(([name, index, run]) => {
+    it(`reads the run of text child ${index} of ${name} stands in`, function() {
+      assert.equal(
+        runOf(
+          Array.from(SHEET.getElementsByTagNameNS(XSLT, 'variable'))
+            .find((one) => one.getAttribute('name') === name)
+            .childNodes.item(index),
+        ),
+        run,
+        `cannot read the text ${name} holds as the processor merges it`,
+      )
+    })
   })
 })

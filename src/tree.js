@@ -6,6 +6,7 @@
 /*
  * `walked`, `named`, `attributed` and `holding` — one pass over a document,
  * remembered against it, and the axis every served selector comes off.
+ * `runOf` reads the text a text node stands in once comments are stripped.
  * `named` buckets each element twice, once under its own name and once under
  * its namespace beside `EVERY`, which no local name is, so `//xsl:*` is a
  * bucket the walk already holds (#811). That second key has to be the walk's
@@ -63,6 +64,48 @@ const holding = function(node) {
     where = held(node)
   }
   return where
+}
+
+/**
+ * Node kinds that hold text: a text node and a CDATA section.
+ * @type {Array.<number>}
+ */
+const TEXTUAL = [3, 4]
+
+/**
+ * Node kinds one run of a stylesheet's text spans: its text, and the comments
+ * and processing instructions a processor strips before merging the text
+ * either side of them into one node.
+ * @type {Array.<number>}
+ */
+const SPANNED = TEXTUAL.concat([7, 8])
+
+/**
+ * The text a text node or CDATA section stands in as a processor reads the
+ * stylesheet, joined with the text and CDATA beside it across any comment or
+ * processing instruction between, and empty for any other node. An element
+ * ends the run (#1452).
+ * @param {Node} node - A node of a stylesheet
+ * @return {string} - The run of text it stands in
+ */
+const runOf = function(node) {
+  let first = node
+  let last = node
+  if (TEXTUAL.includes(node.nodeType)) {
+    while (SPANNED.includes(first.previousSibling?.nodeType)) {
+      first = first.previousSibling
+    }
+    while (SPANNED.includes(last.nextSibling?.nodeType)) {
+      last = last.nextSibling
+    }
+  }
+  const parts = []
+  for (let one = first; one !== last.nextSibling; one = one.nextSibling) {
+    if (TEXTUAL.includes(one.nodeType)) {
+      parts.push(one.nodeValue)
+    }
+  }
+  return parts.join('')
 }
 
 /**
@@ -246,5 +289,6 @@ module.exports = {
   holding,
   named,
   ranked,
+  runOf,
   walked,
 }

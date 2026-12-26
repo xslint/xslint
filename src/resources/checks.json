@@ -45,7 +45,7 @@
       "broken-href": {
         "severity": "error",
         "preset": "recommended",
-        "message": "The @href names no file on disk, so no processor will load this stylesheet. Point it at the module, or restore the file."
+        "message": "The @href names no file every processor can load, so the stylesheet fails to compile. Point it at the module, escaping any space as %20, or restore the file."
       },
       "circular-import": {
         "severity": "error",
@@ -474,7 +474,7 @@
         "message": "An xsl:template must have a @match or @name attribute, or both. Add one of them."
       },
       "text-outside-xsl-text": {
-        "xpath": "//xsl:*[text()[xslint:normalize-space(.)] and not(local-name() = ('text','attribute','comment','processing-instruction','message','variable','param','with-param','namespace','value-of','sequence','assert'))]",
+        "xpath": "//xsl:*[text()[xslint:loose(.)] and not(local-name() = ('text','attribute','comment','processing-instruction','message','variable','param','with-param','namespace','value-of','sequence','assert'))]",
         "severity": "warning",
         "preset": "all",
         "message": "Literal text appears directly inside an XSLT instruction element. Wrap it in xsl:text.",

@@ -2,14 +2,14 @@
 
 A stylesheet function that no expression in the corpus calls, in its own
 stylesheet or in one that imports it, is dead code: it costs the reader time and
-drifts out of date unnoticed. Remove it, or call it.
+drifts out of date unnoticed.
 
-A call matches a function by namespace URI, local name, and arity, so a
-declaration with two parameters stays dead under a call passing one. A
-function called only from functions never reached is reported by
-`unreachable-function` instead. A function its package publishes through
-`visibility` or `xsl:expose`, or an `xsl:override` declares, is left alone:
-outside code calls it.
+A call matches by namespace URI, local name, and arity, so a two-parameter
+function stays dead under a call passing one, and one in a `select` its
+`_select` overrules never runs. A function called only from functions never
+reached is reported by `unreachable-function` instead. A function its package
+publishes through `visibility` or `xsl:expose`, or an `xsl:override` declares,
+is left alone: outside code calls it.
 
 Incorrect:
 
