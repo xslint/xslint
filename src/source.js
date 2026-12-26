@@ -222,7 +222,7 @@ const AMPERSAND = /&/g
  * @param {boolean} data - Whether the run is character data
  * @return {{at: number, stop: string}} - Its first offset, and what ends it
  */
-const runOf = function(str, node, data) {
+const stretch = function(str, node, data) {
   const opening = offsetAt(str, node.lineNumber, node.columnNumber)
   let run = {at: opening, stop: '<'}
   if (!data) {
@@ -243,7 +243,7 @@ const runOf = function(str, node, data) {
  * @return {Set.<number>} - Offsets into the value of each `&` the source spells
  */
 const genuine = function(str, node, data) {
-  const run = runOf(str, node, data)
+  const run = stretch(str, node, data)
   const spelt = []
   let at = run.at
   while (at < str.length && str[at] !== run.stop) {
@@ -651,7 +651,7 @@ module.exports = {
   character,
   genuine,
   parsedOf,
-  runOf,
+  stretch,
   skip,
   systemsIn,
   textOf,

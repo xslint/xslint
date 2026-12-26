@@ -22,7 +22,7 @@ const {DOMParser} = require('@xmldom/xmldom')
 const {GAP, NAMING} = require('./tokens')
 const {
   NAMED, chartered, complaint, contraband, genuine, outlawed, parted,
-  runOf, systemsIn, textOf,
+  stretch, systemsIn, textOf,
 } = require('./source')
 const {delimited, escaped} = require('./fixes')
 
@@ -771,7 +771,7 @@ const amiss = function(str, at, data, reaches, charter) {
  * @return {object} - The complaint, or `SOUND` when there is none
  */
 const strayed = function(str, node, data, reaches, charter) {
-  const run = runOf(str, node, data)
+  const run = stretch(str, node, data)
   let at = run.at
   let found = SOUND
   while (!found.reason && at < str.length && str[at] !== run.stop) {
