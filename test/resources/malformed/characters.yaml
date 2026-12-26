@@ -200,3 +200,11 @@ kept:
       old.ent: "<!ENTITY e \"&#1;\">"
   - name: should keep a reference to a parameter entity whose value is written inline
     content: "<!DOCTYPE a [<!ENTITY % p \"<!ENTITY e &#34;x&#34;>\">%p;]>\n<a/>"
+  - name: should keep a forbidden reference in a file a parameter entity declared inline first names later
+    content: "<!DOCTYPE a [<!ENTITY % d \"<!ENTITY z 'ok'>\"><!ENTITY % d SYSTEM \"bad.ent\">%d;]>\n<a/>"
+    subsets:
+      bad.ent: "<!ENTITY e \"&#1;\">"
+  - name: should keep a reference to a parameter entity a brought file declares
+    content: "<!DOCTYPE a [<!ENTITY % d SYSTEM \"d.ent\">%d;%x;]>\n<a/>"
+    subsets:
+      d.ent: "<!ENTITY % x \"<!ENTITY y 'ok'>\">"

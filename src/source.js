@@ -315,20 +315,22 @@ const VALUE = new RegExp(
 )
 
 /**
- * What a parameter entity declared external holds, its name and the system
- * literal naming the file it brings in captured, the quotes left out.
+ * What a parameter entity declaration holds, its name captured, then the
+ * keyword of an external identifier, captured where it stands, and the
+ * literal after it, the quotes left out: the system literal naming the file
+ * it brings in, or the value it is declared with inline.
  * @type {RegExp}
  */
 const SYSTEM = new RegExp([
   `^${GAP}+%${GAP}+(?<name>[^${WHITESPACE}]+)${GAP}+`,
-  `(?:SYSTEM|PUBLIC${GAP}+(?:${QUOTED}))${GAP}+`,
+  `(?:(?<external>SYSTEM|PUBLIC${GAP}+(?:${QUOTED}))${GAP}+)?`,
   `(?:"(?<double>[^"]*)"|'(?<single>[^']*)')`,
 ].join(''), 'g')
 
 /**
  * The system literal each parameter entity of a subset is declared external
- * by, the first declaration of a name binding it as XML binds it, and one a
- * comment holds declaring nothing.
+ * by, empty for one declared inline, the first declaration of a name binding
+ * it as XML binds it, and one a comment holds declaring nothing.
  * @param {Array.<RegExpMatchArray>} pieces - The subset's pieces, in order
  * @return {Map.<string, string>} - Parameter entity names to system literals
  */
@@ -336,7 +338,13 @@ const systemsOf = function(pieces) {
   return new Map(pieces
     .filter((piece) => piece.groups.kind === 'ENTITY')
     .flatMap((piece) => [...piece.groups.body.matchAll(SYSTEM)])
-    .map(({groups}) => [groups.name, groups.double ?? groups.single])
+    .map(({groups}) => {
+      let literal = ''
+      if (groups.external) {
+        literal = groups.double ?? groups.single
+      }
+      return [groups.name, literal]
+    })
     .reverse())
 }
 
