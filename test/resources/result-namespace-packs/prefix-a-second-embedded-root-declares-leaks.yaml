@@ -4,20 +4,20 @@
 pack: leaking-result-namespace
 found:
   amount: 1
-  positions: [ [ 11, 30 ] ]
+  positions: [ [ 11, 19 ] ]
   fixes: [ ' exclude-result-prefixes="q"' ]
 input: |-
   <?xml version="1.0"?>
   <?xml-stylesheet type="text/xsl" href="#t"?>
   <doc xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
-    <xsl:stylesheet xml:id="s" xmlns:q="urn:q" version="3.0" exclude-result-prefixes="q">
+    <xsl:stylesheet xmlns:q="urn:q" xml:id="s" version="3.0" exclude-result-prefixes="q">
       <xsl:template match="/">
         <out>
           <xsl:value-of select="count(//q:x)"/>
         </out>
       </xsl:template>
     </xsl:stylesheet>
-    <xsl:stylesheet xml:id="t" xmlns:q="urn:q" version="3.0">
+    <xsl:stylesheet xmlns:q="urn:q" xml:id="t" version="3.0">
       <xsl:template match="/">
         <other>
           <xsl:value-of select="count(//q:x)"/>

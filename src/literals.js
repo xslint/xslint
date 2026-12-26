@@ -183,17 +183,21 @@ const extensionsOf = function(elements) {
 }
 
 /**
- * Whether a test holds for the element or one of its ancestors, the scope a
- * prefix list on an XSLT or literal element governs.
+ * Whether a test holds for the element or one of its ancestors up to the
+ * nearest XSLT root, the scope a prefix list on an XSLT or literal element
+ * governs: no processor reads one on a host holding the root (#1537).
  * @param {Element} element - Element to start from
  * @param {function(Element): boolean} test - What to ask of each one
  * @return {boolean} - True when the element or an ancestor passes
  */
 const along = function(element, test) {
   let found = false
-  for (let node = element; node.nodeType === node.ELEMENT_NODE;
-    node = node.parentNode) {
+  let node = element
+  let past = false
+  while (!past && node.nodeType === node.ELEMENT_NODE) {
     found = found || test(node)
+    past = xslt(node, ROOTS)
+    node = node.parentNode
   }
   return found
 }

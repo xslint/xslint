@@ -440,6 +440,15 @@ const APPLIED = [
   },
   {
     name: [
+      'should exclude a prefix leaking past an extension list on a host with',
+      '--fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'leaking-result-namespace-a-host-extension-list.xsl',
+    after: 'leaking-result-namespace-a-host-extension-list.fixed.xsl',
+  },
+  {
+    name: [
       'should rewrite a boolean-constant test to true()/false() with',
       '--fix-suggestions',
     ].join(' '),
@@ -673,6 +682,14 @@ const UNCHANGED = [
     name: 'cannot trust #all to keep a namespace out of a 1.0 output',
     flag: '--fix-suggestions',
     sheet: 'redundant-namespace-declarations-all-in-xslt-1.xsl',
+  },
+  {
+    name: [
+      'cannot trust #all on a host to keep a namespace out of the output of',
+      'the stylesheet it holds',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    sheet: 'redundant-namespace-declarations-a-host-excludes-all.xsl',
   },
   {
     name: 'cannot rewrite a literal a run behind an entity walks onto',
