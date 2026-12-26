@@ -1167,6 +1167,24 @@ describe('lint (programmatic API)', function() {
         ].join(' '),
       )
     })
+  it('reports an import spelled with a character reference naming no file',
+    function() {
+      assert.deepEqual(
+        lint([
+          sourceOf(
+            path.resolve(__dirname, 'resources', 'hrefs', 'referenced.xsl'),
+            source('hrefs/referenced.xsl').content,
+          ),
+        ])
+          .filter((defect) => defect.name === 'broken-href')
+          .map((defect) => defect.line),
+        [9, 10, 11, 12],
+        [
+          'cannot tell an href spelled with a character reference that names',
+          'no file from one naming a module on disk (#1545)',
+        ].join(' '),
+      )
+    })
   SPELLED.forEach(([check, names, files, fault]) => {
     it(`reports ${fault} on the path its caller spelled`, function() {
       assert.deepEqual(

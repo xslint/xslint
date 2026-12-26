@@ -39,6 +39,14 @@ publication date only; detailed notes begin with the Unreleased section.
   `curl` without `--fail`, one inside `<(...)`, `$(...)` or backticks or piped
   into another command, and a URL naming no release or commit (#1523).
 - Report as `broken-href` an `xsl:import` or `xsl:include` whose `href` holds
+  a no-break space or another Unicode space, a control character, or a
+  delimiter such as `|`, `{` or `^`, none of which a URI reference holds.
+  xsltproc, Saxon 9.1 and Saxon 12 all refuse such an `href` whether or not a
+  file stands behind it. A character such as `é`, which both Saxons load,
+  stays silent. An `href` spelled with a character reference, such as
+  `href="gone&#46;xsl"`, is looked up on disk by the value it parses to
+  (#1545).
+- Report as `broken-href` an `xsl:import` or `xsl:include` whose `href` holds
   a space, tab or newline beside a path, such as `href=" mod.xsl "` or
   `href="my lib.xsl"`. xsltproc and Saxon 12 refuse it as an invalid URI
   where Saxon 9.1 loads it, so the check reports it without reading the disk.
