@@ -254,9 +254,70 @@ const notated = function(text, at) {
   return `U+${code.padStart(4, '0')}`
 }
 
+/**
+ * The complaint a forbidden sequence earns, saying where in the source it
+ * stands.
+ * @param {string} str - XML source
+ * @param {number} at - Offset the sequence begins at
+ * @param {string} what - How the message should name the sequence
+ * @param {string} why - What is wrong with it standing there
+ * @return {{reason: string, line: number, pos: number, namespace: boolean}} -
+ *  The one-sentence complaint, and where it stands
+ */
+const complaint = function(str, at, what, why) {
+  const {line, pos} = placeAt(str, at)
+  return {
+    reason: `the ${what} at ${line}:${pos} ${why}`,
+    line: line, pos: pos, namespace: false,
+  }
+}
+
+/**
+ * U+FFFD REPLACEMENT CHARACTER, a character XML admits.
+ * @type {string}
+ */
+const REPLACEMENT = '\uFFFD'
+
+/**
+ * The bytes UTF-8 writes the replacement character in.
+ * @type {Buffer}
+ */
+const WRITTEN = Buffer.from(REPLACEMENT)
+
+/**
+ * The text of a file's bytes, read as UTF-8. A byte UTF-8 cannot read decodes
+ * to the replacement character a written one also reads as, so the first such
+ * byte reads instead as the lone surrogate U+DC80 to U+DCFF naming it, which
+ * no XML document may hold, and the parse refuses the file there (#1547).
+ * @param {Buffer} bytes - What the file holds
+ * @return {string} - Its text
+ */
+const textOf = function(bytes) {
+  const text = bytes.toString('utf8')
+  let read = text
+  let last = 0
+  let byte = 0
+  let at = text.indexOf(REPLACEMENT)
+  while (at >= 0) {
+    byte += Buffer.byteLength(text.slice(last, at))
+    last = at
+    at = text.indexOf(REPLACEMENT, at + 1)
+    if (!bytes.subarray(byte, byte + WRITTEN.length).equals(WRITTEN)) {
+      read = [
+        text.slice(0, last),
+        String.fromCharCode(0xDC00 + bytes[byte]),
+        text.slice(last + 1),
+      ].join('')
+      at = -1
+    }
+  }
+  return read
+}
+
 module.exports = {
   NAMED,
   chartered,
+  complaint,
   notated,
   outlawed,
   parted,
@@ -264,4 +325,5 @@ module.exports = {
   placeAt,
   character,
   skip,
+  textOf,
 }

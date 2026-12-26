@@ -9,6 +9,12 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Stop reporting a stylesheet that holds a literal U+FFFD REPLACEMENT
+  CHARACTER as `malformed-stylesheet` at 1:1. XML admits the character, and
+  xsltproc and Saxon load such a file. A byte that is not UTF-8, such as a
+  Latin-1 `é` in a file declaring UTF-8, used to fall under the same refusal at
+  1:1; it is now reported as `malformed-stylesheet` where the byte stands
+  (#1547).
 - Report a stylesheet holding a character XML forbids as
   `malformed-stylesheet`, at that character: a NUL or another control
   character below U+0020 other than a tab or a line break, a noncharacter

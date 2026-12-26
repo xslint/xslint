@@ -22,7 +22,7 @@ const {DOMParser} = require('@xmldom/xmldom')
 const {GAP, WHITESPACE} = require('./tokens')
 const {staticOf} = require('./expressions')
 const {
-  NAMED, chartered, notated, outlawed, parted, offsetAt, placeAt,
+  NAMED, chartered, complaint, notated, outlawed, parted, offsetAt, textOf,
 } = require('./source')
 const {delimited, escaped} = require('./fixes')
 
@@ -191,7 +191,7 @@ const subsetsOf = function(file, str) {
     const whole = path.resolve(path.dirname(file), literal)
     if (fs.existsSync(whole) && fs.statSync(whole).isFile()) {
       try {
-        subsets.set(literal, fs.readFileSync(whole, 'utf-8'))
+        subsets.set(literal, textOf(fs.readFileSync(whole)))
       } catch {
         // a file the run cannot open stays out, like one that is not there
       }
@@ -299,6 +299,16 @@ const ENTITIES = [
 const UNBOUND = 'NamespaceError: prefix is non-null and namespace is null'
 
 /**
+ * The one warning `@xmldom/xmldom` raises over a text XML allows: a U+FFFD in
+ * it, which stands only where the file writes one, `textOf` reading a byte
+ * UTF-8 cannot as a surrogate instead. Its other warnings are attribute faults
+ * it repairs (#574), so the level alone cannot pass this one, and only its
+ * message, matched whole, tells it apart (#1547).
+ * @type {string}
+ */
+const REPLACED = 'Unicode replacement character detected, source encoding issues?'
+
+/**
  * What a document nothing is wrong with earns: no reason at all.
  * @type {{reason: string, line: number, pos: number, namespace: boolean}}
  */
@@ -329,8 +339,8 @@ const located = function(locator) {
 
 /**
  * The document XML text spells, refusing it on any complaint the parser makes,
- * the recoverable ones included and the level not consulted (#574), an entity
- * complaint excepted as `ENTITIES` says. The parser rethrows what its handler
+ * the recoverable ones included (#574), but an entity complaint `ENTITIES`
+ * names and the warning `REPLACED` names. The parser rethrows what its handler
  * raises as a message of its own, so the first complaint is kept aside and
  * thrown once the parse gives up, where it stood (#1019).
  * @param {string} text - XML as string
@@ -345,7 +355,8 @@ const documentOf = function(text, where = located) {
     doc = new DOMParser({
       onError: (level, message, context) => {
         const reason = message.trim()
-        if (!ENTITIES.some((one) => reason.startsWith(one))) {
+        if (!ENTITIES.some((one) => reason.startsWith(one)) &&
+          !(level === 'warning' && reason === REPLACED)) {
           fault = {
             reason: reason, ...where(context.locator),
             namespace: reason.includes(UNBOUND),
@@ -761,24 +772,6 @@ const OPENS = /^&(?:([A-Za-z_][\w.-]*)|(#[0-9]+|#x[0-9A-Fa-f]+));/
  * @type {string}
  */
 const CLOSE = ']]>'
-
-/**
- * The complaint a forbidden sequence earns, saying where in the source it
- * stands.
- * @param {string} str - XML source
- * @param {number} at - Offset the sequence begins at
- * @param {string} what - How the message should name the sequence
- * @param {string} why - What is wrong with it standing there
- * @return {{reason: string, line: number, pos: number, namespace: boolean}} -
- *  The one-sentence complaint, and where it stands
- */
-const complaint = function(str, at, what, why) {
-  const {line, pos} = placeAt(str, at)
-  return {
-    reason: `the ${what} at ${line}:${pos} ${why}`,
-    line: line, pos: pos, namespace: false,
-  }
-}
 
 /**
  * Whether the document reaches an entity of that name: one of XML's five

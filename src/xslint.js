@@ -21,7 +21,7 @@ const {
   absentOf, allFilesFrom, compared, slashed, subsetsOf,
 } = require('./helpers')
 const {ignoring} = require('./gitignore')
-const {parted} = require('./source')
+const {parted, textOf} = require('./source')
 const {SUGGESTION, suppressed} = require('./checks')
 const {
   recorded, matched, baselined, trimmed, lapsed, ledgerOf,
@@ -818,7 +818,7 @@ const sourceOf = function(file, content) {
 const contentsOf = function(file) {
   let contents = []
   try {
-    contents = [fs.readFileSync(file, 'utf-8')]
+    contents = [textOf(fs.readFileSync(file))]
   } catch (error) {
     logger.warn(`File ${file} was not read, the system refusing it with ${error.code}`)
   }

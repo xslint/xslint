@@ -117,3 +117,13 @@ kept:
     content: "<?xml version=\"1.1\"?>\n<a b=\"&#1;\">x&#x1F;&#x7F;&#x80;y</a>"
   - name: should keep a next line character standing as itself under a 1.1 declaration
     content: "<?xml version=\"1.1\"?>\n<a>x\x85y</a>"
+  - name: should keep a replacement character standing as itself in text
+    content: "<a>x\uFFFDy</a>"
+  - name: should keep a replacement character standing in an attribute value
+    content: "<a>\n  <b c=\"x\uFFFDy\"/>\n</a>"
+  - name: should keep three replacement characters standing in a comment
+    content: "<a><!-- \uFFFD\uFFFD\uFFFD --></a>"
+  - name: should keep a replacement character standing as itself under a 1.1 declaration
+    content: "<?xml version=\"1.1\"?>\n<a>x\uFFFDy</a>"
+  - name: should keep a replacement character an internal entity brings
+    content: "<!DOCTYPE a [<!ENTITY e \"x\uFFFDy\">]>\n<a>&e;</a>"
