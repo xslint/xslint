@@ -8,7 +8,7 @@ const {metaOf, suppressed} = require('../checks')
 const {standsAt, substitution} = require('../fixes')
 const {
   audible, blanked, extensionsOf, lineageOf, literal, named, qualifies,
-  qualifying, readOf, recordsOf, scopesOf, spoken, unfolded, withheld,
+  qualifying, quoted, readOf, recordsOf, scopesOf, spoken, unfolded, withheld,
 } = require('../literals')
 const {logger} = require('../logger')
 const {gathered, isValid, variableOf} = require('../syntax')
@@ -201,17 +201,25 @@ const written = function(founds, elements) {
 }
 
 /**
- * The namespace URIs any text a root holds spells, `heard` or not: the text of
- * a variable or a parameter may reach the result through another variable or
- * a loop no scan follows, so excluding one of them is no fix to offer (#1577).
+ * The namespace URIs any text a root holds spells, `heard` or not, or a string
+ * literal of an expression in it: a variable's text may reach the result
+ * through another variable or a loop no scan follows, and a literal through
+ * any select, so excluding one of them is no fix to offer (#1577).
  * @param {Element} root - The stylesheet root
  * @param {Document} xsl - The document it stands in
  * @return {Set.<string>} - The URIs its text may write
  */
 const hedged = function(root, xsl) {
-  const records = recordsOf(expressionsOf(xsl))
-  return new Set(audible(unfolded([root])).flatMap((element) =>
-    spelt(element, spoken(records, [element]))))
+  const founds = expressionsOf(xsl)
+  const records = recordsOf(founds)
+  const elements = audible(unfolded([root]))
+  const held = new Set(elements)
+  return new Set(elements.flatMap((element) =>
+    spelt(element, spoken(records, [element])))
+    .concat(founds.map((found) => [found.node.ownerElement ??
+      found.node.parentNode, found])
+      .filter(([element]) => held.has(element))
+      .flatMap(([element, found]) => spelt(element, quoted(found)))))
 }
 
 /**

@@ -16,9 +16,10 @@ publication date only; detailed notes begin with the Unreleased section.
   filling an attribute, is no longer reported, since the suggested exclusion
   left `e:x` unbound in the output. Text in a message, a comment, or a
   variable no expression writes still leaves the prefix leaking, but where
-  any text in the stylesheet spells a prefix bound to the leaking namespace,
-  the check offers no exclusion, since a variable may carry that text out
-  through another variable or a loop (#1577).
+  any text or string literal in the stylesheet spells a prefix bound to the
+  leaking namespace, the check offers no exclusion, since a variable may carry
+  that text out through another variable or a loop, and a select may write
+  the literal, as `select="'e:x'"` (#1577).
 - Expand a declared entity only where the source spells its reference, never
   behind an escaped `&`. An href such as `&amp;lost;`, `&#38;lost;` or
   `&#x26;lost;` names a file called `&lost;`, as xsltproc and Saxon read it,

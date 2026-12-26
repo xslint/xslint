@@ -335,6 +335,18 @@ const qualifies = function(tokens, prefix, pattern) {
 }
 
 /**
+ * The literals an expression holds, quotes and all, each text a `LITERALS`
+ * token carries: where a string the result may receive spells a prefix as
+ * surely as text does (#1577).
+ * @param {{node: Node, expression: string}} found - The record to read
+ * @return {Array.<string>} - Each literal it holds
+ */
+const quoted = function(found) {
+  return parseOf(found).tokens.filter((token) => LITERALS.includes(token.type))
+    .map((token) => token.value)
+}
+
+/**
  * Each node of a document mapped to the expression records it carries.
  * @param {Array.<object>} founds - The records `expressionsOf` yields
  * @return {Map.<Node, Array.<object>>} - The records of each node
@@ -462,6 +474,7 @@ module.exports = {
   named,
   qualifies,
   qualifying,
+  quoted,
   readOf,
   recordsOf,
   rootsOf,

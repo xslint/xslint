@@ -753,6 +753,11 @@ const UNCHANGED = [
     sheet: 'leaking-result-namespace-written-in-a-chained-variable.xsl',
   },
   {
+    name: 'cannot exclude a namespace whose prefix a string literal writes',
+    flag: '--fix-suggestions',
+    sheet: 'leaking-result-namespace-written-in-a-string.xsl',
+  },
+  {
     name: 'cannot trust #all to keep a namespace out of a 1.0 output',
     flag: '--fix-suggestions',
     sheet: 'redundant-namespace-declarations-all-in-xslt-1.xsl',

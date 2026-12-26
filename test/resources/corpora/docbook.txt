@@ -283,7 +283,7 @@ contrib/xsl/tabular-toc/xsl/html/website.xsl:35:1 malformed-stylesheet
 contrib/xsl/tabular-toc/xsl/html/xref.xsl:11:1 malformed-stylesheet
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:2:1 missing-id-in-stylesheet
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:2:1 too-many-templates
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:5:17 leaking-result-namespace suggestion "doc html suwl"
+contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:5:17 leaking-result-namespace
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:458:1 unused-variable
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:622:1 duplicate-param-name
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:623:1 duplicate-param-name
@@ -2420,7 +2420,7 @@ xsl/roundtrip/normalise2sections.xsl:3:4 leaking-result-namespace
 xsl/roundtrip/normalise2sections.xsl:4:4 leaking-result-namespace
 xsl/roundtrip/pages2normalise.xsl:1:1 missing-id-in-stylesheet
 xsl/roundtrip/pages2normalise.xsl:1:1 too-many-templates
-xsl/roundtrip/pages2normalise.xsl:3:3 leaking-result-namespace suggestion "sfa sf xsi appsl d"
+xsl/roundtrip/pages2normalise.xsl:3:3 leaking-result-namespace
 xsl/roundtrip/pages2normalise.xsl:98:11 use-choose-without-otherwise
 xsl/roundtrip/pages2normalise.xsl:153:15 count-compared-to-zero fix "not($model/sf:grid/sf:horizontal-gridline-styles/*)"
 xsl/roundtrip/pages2normalise.xsl:156:15 count-compared-to-zero fix "not($model/sf:grid/sf:horizontal-gridline-styles/*)"
@@ -2445,7 +2445,7 @@ xsl/roundtrip/sections2blocks.xsl:201:47 redundant-whitespace fix " "
 xsl/roundtrip/sections2blocks.xsl:201:70 redundant-whitespace fix " "
 xsl/roundtrip/wordml2normalise.xsl:1:1 missing-id-in-stylesheet
 xsl/roundtrip/wordml2normalise.xsl:1:1 too-many-templates
-xsl/roundtrip/wordml2normalise.xsl:3:3 leaking-result-namespace suggestion "w v w10 sl aml wx o dt d"
+xsl/roundtrip/wordml2normalise.xsl:3:3 leaking-result-namespace
 xsl/roundtrip/wordml2normalise.xsl:66:11 not-creating-attribute-correctly
 xsl/roundtrip/wordml2normalise.xsl:99:7 use-choose-without-otherwise
 xsl/roundtrip/wordml2normalise.xsl:232:5 unused-function-template-parameter
