@@ -19,12 +19,10 @@
 const fs = require('fs')
 const path = require('path')
 const {DOMParser} = require('@xmldom/xmldom')
-const {GAP, WHITESPACE} = require('./tokens')
+const {GAP} = require('./tokens')
 const {contentsOf, decoded} = require('./encoding')
-const {staticOf} = require('./expressions')
 const {
-  NAMED, chartered, complaint, contraband, outlawed, parsedOf, parted,
-  offsetAt,
+  NAMED, chartered, complaint, contraband, outlawed, parted, offsetAt,
 } = require('./source')
 const {delimited, escaped} = require('./fixes')
 
@@ -196,53 +194,6 @@ const subsetsOf = function(file, str) {
       .flatMap(([literal, whole]) => contentsOf(whole).map(
         (text) => [literal, text],
       )),
-  )
-}
-
-/**
- * An `href` or `_href` attribute, capturing the underscore a shadow carries
- * and the value either quote holds.
- * @type {RegExp}
- */
-const HREF = new RegExp(
-  [
-    `(?<![\\w:.-])(_?)href${GAP}*=${GAP}*`,
-    `(?:"([^"]*)"|'([^']*)')`,
-  ].join(''), 'g')
-
-/**
- * An href this run can resolve alone: no scheme, no leading slash, and none
- * of the characters a URI escapes or a catalog or processor reads its own way.
- * @type {RegExp}
- */
-const RELATIVE = new RegExp(
-  `^(?![A-Za-z][A-Za-z0-9+.-]*:)[^/?#%\\\\${WHITESPACE}][^?#%\\\\${WHITESPACE}]*$`,
-)
-
-/**
- * The relative hrefs a stylesheet writes that no file stands behind, read
- * relative to it, by the value it parses to, or the literal a shadow quotes,
- * so `gone&#46;xsl` names `gone.xsl` (#1545). A URL, an absolute path and a
- * `plugin:` URI are a catalog's to resolve and never named here (#209).
- * @param {string} file - Path of the stylesheet
- * @param {string} str - XML source
- * @return {Set.<string>} - The hrefs naming no file
- */
-const absentOf = function(file, str) {
-  return new Set(
-    [...str.matchAll(HREF)]
-      .flatMap((match) => parsedOf(match[2] ?? match[3]).map((value) => {
-        let href = value
-        if (match[1]) {
-          href = staticOf(value)
-        }
-        return href
-      }))
-      .filter((href) => RELATIVE.test(href))
-      .filter((href) => {
-        const whole = path.resolve(path.dirname(file), href)
-        return !fs.existsSync(whole) || !fs.statSync(whole).isFile()
-      }),
   )
 }
 
@@ -433,6 +384,32 @@ const scoped = function(node) {
  */
 const affordable = function(growth, left) {
   return growth <= Math.min(CEILING, left)
+}
+
+/**
+ * A value with every reference to a declared entity replaced by its
+ * replacement text, unless `affordable` leaves it standing, and the span each
+ * replacement takes in the value it builds.
+ * @param {string} value - The value, its references literal
+ * @param {Map.<string, string>} entities - Declared entity values
+ * @param {number} left - Characters the document may still gain
+ * @return {{value: string, spans: Array.<Array.<number>>, grown: number}} -
+ *  The value built, its spans, and the characters it gained
+ */
+const substituted = function(value, entities, left) {
+  const spans = []
+  let grown = 0
+  const built = value.replace(REFERENCE, (whole, name, index) => {
+    let text = whole
+    const growth = (entities.get(name) ?? whole).length - whole.length
+    if (entities.has(name) && affordable(grown + growth, left)) {
+      text = entities.get(name)
+      spans.push([index + grown, text.length])
+      grown += growth
+    }
+    return text
+  })
+  return {value: built, spans: spans, grown: grown}
 }
 
 /**
@@ -627,18 +604,7 @@ const standing = function(text, entities, bare, left) {
 const expand = function(node, entities, bare, left) {
   let rest = left
   if (node.nodeType === 2 && node.nodeValue.includes('&')) {
-    const spans = []
-    let grown = 0
-    const value = node.nodeValue.replace(REFERENCE, (whole, name, index) => {
-      let text = whole
-      const growth = (entities.get(name) ?? whole).length - whole.length
-      if (entities.has(name) && affordable(grown + growth, rest)) {
-        text = entities.get(name)
-        spans.push([index + grown, text.length])
-        grown += growth
-      }
-      return text
-    })
+    const {value, spans, grown} = substituted(node.nodeValue, entities, rest)
     if (spans.length > 0) {
       WRITTEN.set(node, spans)
     }
@@ -963,14 +929,17 @@ const compared = function(one, two) {
 }
 
 module.exports = {
-  absentOf,
   compared,
   allFilesFrom,
   brought,
+  declaredEntities,
+  DOCUMENT,
+  inlined,
   SEALED,
   slashed,
   spelledAt,
   subsetsOf,
+  substituted,
   twinned,
   unwritten,
   xml: {

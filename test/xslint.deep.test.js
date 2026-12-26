@@ -890,13 +890,17 @@ describe('xslint', function() {
   })
   it('should report every import the disk holds no file for', function() {
     assert.equal(
-      runXslint(['test/resources/hrefs/importing.xsl'])
-        .split('(broken-href)').length - 1,
-      3,
+      runXslint([
+        'test/resources/hrefs/importing.xsl',
+        'test/resources/hrefs/declared.xsl',
+      ]).split('(broken-href)').length - 1,
+      7,
       [
-        'reported other than the three relative hrefs naming no file, where a',
+        'reported other than the seven relative hrefs naming no file, where a',
         'URL, an absolute path, a plugin, a fragment and a backslashed path',
-        'are a catalog\'s or a processor\'s to resolve (#209)',
+        'are a catalog\'s or a processor\'s to resolve (#209), and four of',
+        'them are spelled with entities, one a parameter entity\'s file',
+        'declares (#1554)',
       ].join(' '),
     )
   })

@@ -17,9 +17,8 @@
 
 const path = require('path')
 const fs = require('fs')
-const {
-  absentOf, allFilesFrom, compared, slashed, subsetsOf,
-} = require('./helpers')
+const {allFilesFrom, compared, slashed, subsetsOf} = require('./helpers')
+const {absentOf} = require('./import-graph')
 const {contentsOf, decoded, holds} = require('./encoding')
 const {ignoring} = require('./gitignore')
 const {parted} = require('./source')
@@ -807,11 +806,12 @@ const stylesheetsOf = function(pths, settings) {
  *  absent: Set.<string>}} - The source `lint` takes
  */
 const sourceOf = function(file, content) {
+  const subsets = subsetsOf(file, content)
   return {
     file: file,
     content: content,
-    subsets: subsetsOf(file, content),
-    absent: absentOf(file, content),
+    subsets: subsets,
+    absent: absentOf(file, content, subsets),
   }
 }
 
