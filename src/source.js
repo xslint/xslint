@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-const {GAP} = require('./tokens')
+const {GAP, WHITESPACE} = require('./tokens')
 
 /**
  * The named XML entities the source may spell a character with.
@@ -276,10 +276,212 @@ const notated = function(text, at) {
   return `U+${code.padStart(4, '0')}`
 }
 
+/**
+ * A literal, up to the quote that opened it.
+ * @type {string}
+ */
+const QUOTED = `"[^"]*"|'[^']*'`
+
+/**
+ * A comment and a processing instruction, each up to the first close.
+ * @type {string}
+ */
+const ASIDE = '<!--.*?-->|<\\?.*?\\?>'
+
+/**
+ * One piece of a document type declaration's subset: a gap, a comment or an
+ * instruction, a parameter entity reference, whose name is captured, or a
+ * declaration, its keyword captured where it is `ENTITY` or `ATTLIST`. A
+ * conditional section opening with `<![` is none of them.
+ * @type {string}
+ */
+const MARKUP = [
+  GAP,
+  ASIDE,
+  '%(?<parameter>[A-Za-z_][\\w.-]*);',
+  `<!(?!\\[)(?<kind>ENTITY|ATTLIST)?(?<body>(?:[^>"']|${QUOTED})*)>`,
+].join('|')
+
+/**
+ * The pieces of a subset one after another, each a match of `MARKUP`.
+ * @type {RegExp}
+ */
+const PIECES = new RegExp(MARKUP, 'gs')
+
+/**
+ * The run of pieces an external subset opens with, up to the first it does
+ * not parse, a conditional section among them.
+ * @type {RegExp}
+ */
+const EXTERNAL = new RegExp(`^(?<subset>(?:${MARKUP})*)`, 's')
+
+/**
+ * The prolog up to the internal subset of its document type declaration,
+ * capturing the subset's run of pieces, or nothing where it declares none.
+ * @type {RegExp}
+ */
+const PROLOG = new RegExp([
+  `^(?:${ASIDE}|${GAP})*`,
+  `(?:<!DOCTYPE${GAP}+[^${WHITESPACE}[>]+`,
+  `(?:${GAP}+(?:SYSTEM|PUBLIC${GAP}+(?:${QUOTED}))${GAP}+(?:${QUOTED}))?`,
+  `${GAP}*\\[(?<subset>(?:${MARKUP})*))?`,
+].join(''), 's')
+
+/**
+ * What an entity declaration holds ahead of a value written inline, which a
+ * declaration naming an external identifier lacks, and the value itself.
+ * @type {RegExp}
+ */
+const VALUE = new RegExp(
+  `^${GAP}+(?:%${GAP}+)?[^${WHITESPACE}]+${GAP}+(?<value>${QUOTED})`, 'g',
+)
+
+/**
+ * What a parameter entity declaration holds, its name captured, then the
+ * keyword of an external identifier, captured where it stands, and the
+ * literal after it, the quotes left out: the system literal naming the file
+ * it brings in, or the value it is declared with inline.
+ * @type {RegExp}
+ */
+const SYSTEM = new RegExp([
+  `^${GAP}+%${GAP}+(?<name>[^${WHITESPACE}]+)${GAP}+`,
+  `(?:(?<external>SYSTEM|PUBLIC${GAP}+(?:${QUOTED}))${GAP}+)?`,
+  `(?:"(?<double>[^"]*)"|'(?<single>[^']*)')`,
+].join(''), 'g')
+
+/**
+ * The system literal each parameter entity of a subset is declared external
+ * by, empty for one declared inline, the first declaration of a name binding
+ * it as XML binds it, and one a comment holds declaring nothing.
+ * @param {Array.<RegExpMatchArray>} pieces - The subset's pieces, in order
+ * @return {Map.<string, string>} - Parameter entity names to system literals
+ */
+const systemsOf = function(pieces) {
+  return new Map(pieces
+    .filter((piece) => piece.groups.kind === 'ENTITY')
+    .flatMap((piece) => [...piece.groups.body.matchAll(SYSTEM)])
+    .map(({groups}) => {
+      let literal = ''
+      if (groups.external) {
+        literal = groups.double ?? groups.single
+      }
+      return [groups.name, literal]
+    })
+    .reverse())
+}
+
+/**
+ * A numeric character reference, the text between its `&` and `;` captured.
+ * @type {RegExp}
+ */
+const NUMERIC = /&(#[0-9]+|#x[0-9A-Fa-f]+);/g
+
+/**
+ * No character forbidden anywhere.
+ * @type {{at: number, what: string, why: string}}
+ */
+const CLEAN = {at: -1, what: '', why: ''}
+
+/**
+ * The literals a declaration resolves references in, each beside its offset:
+ * the value of an entity declared inline, and every default of an attribute
+ * list, its enumerations being unquoted.
+ * @param {RegExpMatchArray} piece - A declaration matched by `MARKUP`
+ * @param {number} from - Offset of the subset in the source
+ * @return {Array.<{at: number, text: string}>} - The literals in order
+ */
+const literalsOf = function(piece, from) {
+  const {kind, body} = piece.groups
+  const at = from + piece.index + '<!'.length + (kind ?? '').length
+  let held = []
+  if (kind === 'ENTITY') {
+    held = [...body.matchAll(VALUE)].map((value) => ({
+      at: at + value[0].length - value.groups.value.length,
+      text: value.groups.value,
+    }))
+  } else if (kind === 'ATTLIST') {
+    held = [...body.matchAll(new RegExp(QUOTED, 'g'))]
+      .map((literal) => ({at: at + literal.index, text: literal[0]}))
+  }
+  return held
+}
+
+/**
+ * The first reference to a character the charter keeps out that a literal
+ * of a subset holds, where a declaration there or in the file a parameter
+ * entity brings resolves it. One a file brings stands at that entity's `%`,
+ * the file not being the source the complaint places it in.
+ * @param {string} subset - The subset's run of pieces
+ * @param {number} from - Offset of the subset in the source
+ * @param {object} charter - What the document's XML version keeps out
+ * @param {function(string): string} brought - The text of the file a system
+ *  literal names, empty where none was read
+ * @return {{at: number, what: string, why: string}} - Where it stands and how
+ *  a complaint names it, or `CLEAN`
+ */
+const declared = function(subset, from, charter, brought) {
+  const pieces = [...subset.matchAll(PIECES)]
+  const systems = systemsOf(pieces)
+  let found = CLEAN
+  for (const piece of pieces) {
+    const {parameter} = piece.groups
+    const named = literalsOf(piece, from).flatMap((literal) =>
+      [...literal.text.matchAll(NUMERIC)]
+        .filter((reference) => outlawed(reference[1], charter))
+        .map((reference) => ({at: literal.at + reference.index, reference})))
+    if (found === CLEAN && named.length > 0) {
+      found = {
+        at: named[0].at, what: `reference "${named[0].reference[0]}"`,
+        why: `names a character XML ${charter.version} forbids`,
+      }
+    }
+    if (found === CLEAN && parameter) {
+      const inside = declared(
+        EXTERNAL.exec(brought(systems.get(parameter) ?? '')).groups.subset,
+        0, charter, () => '')
+      if (inside !== CLEAN) {
+        found = {
+          at: from + piece.index, what: `parameter entity "${parameter}"`,
+          why: `brings in a ${inside.what} that ${inside.why}`,
+        }
+      }
+    }
+  }
+  return found
+}
+
+/**
+ * The first character a text holds that its XML version forbids: one typed
+ * as itself anywhere, else one a reference names in an entity value or an
+ * attribute default of its internal subset, or of a file a parameter entity
+ * there brings in (#1524, #1540). A reference in an entity value counts once,
+ * where it is declared, used or not, as xsltproc and Saxon refuse it.
+ * @param {string} text - Source text, its byte order mark held aside
+ * @param {object} charter - What the text's XML version keeps out
+ * @param {function(string): string} brought - The text of the file a system
+ *  literal names, empty where none was read
+ * @return {{at: number, what: string, why: string}} - Where it stands and how
+ *  a complaint names it, `at` below zero where the text holds none
+ */
+const contraband = function(text, charter, brought) {
+  const held = text.search(charter.held)
+  const prolog = PROLOG.exec(text)
+  const subset = prolog.groups.subset ?? ''
+  let found = declared(
+    subset, prolog[0].length - subset.length, charter, brought)
+  if (held >= 0) {
+    found = {
+      at: held, what: `character ${notated(text, held)}`,
+      why: `is one XML ${charter.version} forbids`,
+    }
+  }
+  return found
+}
+
 module.exports = {
   NAMED,
   chartered,
-  notated,
+  contraband,
   outlawed,
   parted,
   offsetAt,
