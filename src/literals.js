@@ -16,6 +16,7 @@
  * and the XSL validator hollows data by it (#1316, #1477).
  */
 
+const {ROOTS, xslt} = require('./precedence')
 const {GAPS, NAMED, TOKENS} = require('./tokens')
 const {parseOf} = require('./syntax')
 const {XSLT, since, versionOf} = require('./xsl-version')
@@ -29,26 +30,67 @@ const {XSLT, since, versionOf} = require('./xsl-version')
 const PROXY = 'https://github.com/xslint/xslint/proxy'
 
 /**
- * Whether the element is data a processor never instantiates: top-level data
- * or inside it, a non-XSLT child of an XSLT root such as an oXygen `doc:doc`
- * block (#1006), or the inline schema of an `xsl:import-schema` (#1174).
- * Below 2.0 a child in an extension namespace is code: xsltproc compiles an
- * EXSLT `func:function`, which Saxon ignores at every version (#1306).
+ * The roots of each document read so far, as `rootsOf` found them.
+ * @type {WeakMap.<Document, Array.<Element>>}
+ */
+const HELD = new WeakMap()
+
+/**
+ * Whether no XSLT root stands above the element.
+ * @param {Element} element - Element to test
+ * @return {boolean} - True when no ancestor is a root
+ */
+const outermost = function(element) {
+  let node = element.parentNode
+  while (node.nodeType === node.ELEMENT_NODE && !xslt(node, ROOTS)) {
+    node = node.parentNode
+  }
+  return node.nodeType !== node.ELEMENT_NODE
+}
+
+/**
+ * The XSLT roots of a document: its element when that is one, or else each
+ * stylesheet embedded below an element of another vocabulary, as
+ * `<?xml-stylesheet href="#id"?>` names one, and none inside another (#1531).
+ * @param {Document} xsl - Parsed document
+ * @return {Array.<Element>} - Each root, none for a simplified stylesheet
+ */
+const rootsOf = function(xsl) {
+  if (!HELD.has(xsl)) {
+    let roots = [xsl.documentElement]
+    if (!xslt(xsl.documentElement, ROOTS)) {
+      roots = ROOTS.flatMap(
+        (name) => Array.from(xsl.getElementsByTagNameNS(XSLT, name)),
+      ).filter((root) => outermost(root))
+    }
+    HELD.set(xsl, roots)
+  }
+  return HELD.get(xsl)
+}
+
+/**
+ * Whether the element is data a processor never instantiates: a non-XSLT
+ * child of the nearest XSLT root, as a `doc:doc` block (#1006), or within one,
+ * an `xsl:import-schema` schema (#1174), or what a host holds outside its
+ * embedded stylesheet (#1531). Below 2.0 an extension child is code: xsltproc
+ * compiles an EXSLT `func:function`, which Saxon ignores (#1306).
  * @param {Element} element - Element to test
  * @return {boolean} - True for data outside every sequence constructor
  */
 const documentary = function(element) {
-  const xsl = element.ownerDocument
   let top = element
   let schema = false
-  while (top.parentNode !== xsl && top.parentNode.parentNode !== xsl) {
+  while (!xslt(top, ROOTS) && !xslt(top.parentNode, ROOTS) &&
+    top.parentNode.nodeType === top.ELEMENT_NODE) {
     top = top.parentNode
-    schema = schema || (top.namespaceURI === XSLT &&
-      top.localName === 'import-schema')
+    schema = schema || xslt(top, ['import-schema'])
   }
-  return xsl.documentElement.namespaceURI === XSLT &&
-    (schema || (top.namespaceURI !== XSLT &&
-      (since(versionOf(top), '2.0') || !instructed(top))))
+  let data = !xslt(top, ROOTS) && rootsOf(element.ownerDocument).length > 0
+  if (xslt(top.parentNode, ROOTS)) {
+    data = schema || (top.namespaceURI !== XSLT &&
+      (since(versionOf(top), '2.0') || !instructed(top)))
+  }
+  return data
 }
 
 /**
@@ -80,8 +122,7 @@ const known = function(element, name) {
   let plain = true
   if (element.namespaceURI === XSLT) {
     shadow = element.hasAttribute(`_${name}`)
-    plain = element === element.ownerDocument.documentElement ||
-      since(versionOf(element), '2.0')
+    plain = xslt(element, ROOTS) || since(versionOf(element), '2.0')
   }
   return plain && !shadow
 }
@@ -300,6 +341,7 @@ module.exports = {
   qualifying,
   readOf,
   recordsOf,
+  rootsOf,
   unfolded,
   spelled,
 }

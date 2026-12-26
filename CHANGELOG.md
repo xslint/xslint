@@ -9,6 +9,15 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Read top-level data by the nearest XSLT root, so a stylesheet embedded in
+  another document, as `<?xml-stylesheet href="#s"?>` names one, has data of
+  its own. A data element there, and what its host holds outside the
+  stylesheet, no longer draws `unknown-xslt-attribute`,
+  `undefined-named-template`, `undefined-template-parameter`,
+  `missing-template-parameter`, `undefined-key`, `undefined-attribute-set`,
+  `undefined-variable`, `unimported-function-call`, or a declarative check on
+  the XSLT it holds. `leaking-result-namespace` reads `exclude-result-prefixes`
+  off the embedded root too, and suggests adding a prefix there (#1531).
 - Report as `malformed-stylesheet` a reference to a character XML forbids,
   such as `&#1;`, in an entity value or an attribute default of the internal
   DTD subset, at its `&`, or at the parameter entity that brings in the file
