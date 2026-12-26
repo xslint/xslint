@@ -163,6 +163,27 @@ const written = function(records, elements) {
 }
 
 /**
+ * The prefixes each namespace URI is bound to anywhere in the document, any
+ * of which a text the result receives may qualify a name of it with: since
+ * excluding a URI withholds every prefix bound to it, `g:x` in a value keeps
+ * `e` bound to the same URI as `g` in the output (#1569).
+ * @param {Array.<Element>} elements - Every element of the document
+ * @return {Map.<string, Array.<string>>} - The prefixes bound to each URI
+ */
+const aliasesOf = function(elements) {
+  const aliases = new Map()
+  for (const attribute of elements.flatMap((element) =>
+    Array.from(element.attributes))) {
+    const prefix = declared(attribute.name)
+    if (prefix) {
+      aliases.set(attribute.value,
+        (aliases.get(attribute.value) ?? []).concat([prefix]))
+    }
+  }
+  return aliases
+}
+
+/**
  * Whether a prefix is used anywhere in the document — by an element name, an
  * attribute name, a qualified name inside an expression or a literal it
  * holds, or the text of a value no expression covers — so that a prefix used
@@ -262,11 +283,11 @@ const exclusion = function(root, prefix, content) {
 }
 
 /**
- * The declarations in scope at a root that leak into what it writes, made on
- * the root or an element holding it, the one nearest the root binding its
- * prefix (#1537). One leaks when it binds no XSLT URI (#1075), a literal
- * result element copies it unexcluded (#1561), and it is no extension prefix,
- * absent from the result, yet used anywhere in the document.
+ * The declarations in scope at a root leaking into what it writes, on the root
+ * or a host, the one nearest the root binding its prefix (#1537). One leaks
+ * when it binds no XSLT URI (#1075), a literal result element copies its URI
+ * unexcluded (#1561), no written text names a prefix bound to it (#1569), and
+ * it is no extension prefix, absent from the result, yet used in the document.
  * @param {Element} root - The stylesheet root
  * @param {Document} xsl - The document it stands in
  * @param {Array.<Element>} data - A copy of each top-level data element
@@ -275,7 +296,7 @@ const exclusion = function(root, prefix, content) {
 const leakingAt = function(root, xsl, data) {
   const elements = unfolded([root])
   const copying = elements.filter((element) => literal(element) &&
-    !withheld(element, '#all'))
+    !withheld(element))
   let leaking = []
   if (!textual(elements) && copying.length > 0) {
     const extension = extensionsOf(elements)
@@ -285,6 +306,7 @@ const leakingAt = function(root, xsl, data) {
     const scanned = Array.from(xsl.getElementsByTagName('*'))
       .concat(unfolded(data))
     const read = readOf(founds, scanned)
+    const aliases = aliasesOf(scanned)
     const lineage = lineageOf(root)
     leaking = lineage.flatMap((node, index) => Array.from(node.attributes)
       .filter((attribute) => lineage.slice(index + 1)
@@ -293,8 +315,9 @@ const leakingAt = function(root, xsl, data) {
         const prefix = declared(attribute.name)
         return prefix && prefix !== 'xml' && attribute.value !== XSLT &&
           !extension.has(prefix) && !output.has(prefix) &&
-          copying.some((element) => !withheld(element, prefix)) &&
-          !texts.some((text) => named(prefix).test(text)) &&
+          copying.some((element) => !withheld(element, attribute.value)) &&
+          !aliases.get(attribute.value).some((alias) =>
+            texts.some((text) => named(alias).test(text))) &&
           used(scanned, read, prefix)
       })
   }

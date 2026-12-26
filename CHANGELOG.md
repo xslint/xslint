@@ -9,6 +9,13 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Match exclusions by namespace URI in `leaking-result-namespace`, as XSLT
+  does. A prefix list, or `#default`, naming another prefix bound to the same
+  URI now counts as excluding a declaration, so it no longer draws the check.
+  A declaration whose URI the output writes under another prefix, as
+  `type="g:x"` with `e` and `g` bound to one URI, is no longer reported, since
+  excluding `e` withholds `g` too and the suggested fix left `g:x` unbound
+  (#1569).
 - Read `xsl:exclude-result-prefixes` on a literal result element, and the plain
   attribute on an XSLT element below the root, in `leaking-result-namespace`
   from 2.0 on, since xsltproc reads neither in a 1.0 stylesheet. A prefix now
