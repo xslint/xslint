@@ -168,6 +168,7 @@ const UNFORMATTED = [
   'result-namespace-packs/prefix-an-alias-writes-in-an-xsl-otherwise-in-xslt-1-stays.yaml',
   'result-namespace-packs/prefix-an-alias-writes-in-an-xsl-text-in-xslt-1-stays.yaml',
   'result-namespace-packs/prefix-an-alias-writes-in-an-xsl-when-stays.yaml',
+  'result-namespace-packs/prefix-another-namespace-written-in-a-variable-leaks.yaml',
   'result-namespace-packs/prefix-ending-another-names-nothing.yaml',
   'result-namespace-packs/prefix-in-a-text-value-template-leaks.yaml',
   'result-namespace-packs/prefix-written-in-a-variable-a-text-value-template-holds-stays.yaml',

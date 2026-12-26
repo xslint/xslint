@@ -108,7 +108,10 @@ const scopeOf = function(element) {
  * The instructions whose `select` writes what it selects into the result.
  * @type {Array.<string>}
  */
-const WRITING = ['value-of', 'copy-of', 'sequence', 'attribute']
+const WRITING = [
+  'value-of', 'copy-of', 'sequence', 'attribute', 'apply-templates', 'copy',
+  'perform-sort', 'on-empty', 'on-non-empty', 'try', 'catch',
+]
 
 /**
  * The instructions binding a name to the value their content builds.
@@ -135,6 +138,21 @@ const emitted = function(founds) {
 }
 
 /**
+ * The instruction `BINDINGS` names nearest an element or the element itself,
+ * or the document where none holds it.
+ * @param {Element} element - The element holding the text
+ * @return {Node} - The binding, or the document
+ */
+const bindingOf = function(element) {
+  let binding = element
+  while (binding.nodeType === binding.ELEMENT_NODE &&
+    !(binding.namespaceURI === XSLT && BINDINGS.includes(binding.localName))) {
+    binding = binding.parentNode
+  }
+  return binding
+}
+
+/**
  * Whether the text an element holds reaches the result: it stands in no
  * instruction `BINDINGS` names, or in one whose name an expression writes, so
  * a variable compared and never written writes none of its text (#1577).
@@ -143,21 +161,30 @@ const emitted = function(founds) {
  * @return {boolean} - True when its text may reach the result
  */
 const heard = function(element, names) {
-  let binding = element
-  while (binding.nodeType === binding.ELEMENT_NODE &&
-    !(binding.namespaceURI === XSLT && BINDINGS.includes(binding.localName))) {
-    binding = binding.parentNode
-  }
+  const binding = bindingOf(element)
   return binding.nodeType !== binding.ELEMENT_NODE ||
     names.has(binding.getAttribute('name'))
 }
 
 /**
+ * The namespace URIs of each prefix in scope at an element that `named` finds
+ * in a text it holds; a text with no colon names none.
+ * @param {Element} element - The element holding the texts
+ * @param {Array.<string>} texts - The texts, expressions blanked out
+ * @return {Array.<string>} - The URIs they spell
+ */
+const spelt = function(element, texts) {
+  return texts.filter((text) => text.includes(':')).flatMap((text) =>
+    scopeOf(element).filter((prefix) => named(prefix).test(text))
+      .map((prefix) => element.lookupNamespaceURI(prefix)))
+}
+
+/**
  * The namespace URIs the result spells beyond the names `outputs` reads, in
  * the values of each literal result element's own attributes and the text
- * `spoken` reads where it is `heard`, expressions blanked out: each prefix in
- * scope `named` finds, resolved where it stands (#1569, #1577). So
- * `type="tei:p"` or `<xsl:if>tei:p</xsl:if>` writes the URI of `tei`.
+ * `spoken` reads where it is `heard`, expressions blanked out, each prefix
+ * resolved where it stands (#1569, #1577). So `type="tei:p"` or
+ * `<xsl:if>tei:p</xsl:if>` writes the URI of `tei`.
  * @param {Array.<object>} founds - Every expression of the document
  * @param {Array.<Element>} elements - Every element of the document
  * @return {Set.<string>} - The URIs the result needs bound
@@ -165,14 +192,26 @@ const heard = function(element, names) {
 const written = function(founds, elements) {
   const records = recordsOf(founds)
   const names = emitted(founds)
-  return new Set(audible(elements).flatMap((element) =>
+  return new Set(audible(elements).flatMap((element) => spelt(element,
     Array.from(element.attributes).filter((attribute) => literal(element) &&
       attribute.namespaceURI !== XSLT && !attribute.name.startsWith('xmlns'))
       .map((attribute) => blanked(attribute, records))
-      .concat(spoken(records, [element].filter((held) => heard(held, names))))
-      .flatMap((text) => scopeOf(element)
-        .filter((prefix) => named(prefix).test(text))
-        .map((prefix) => element.lookupNamespaceURI(prefix)))))
+      .concat(spoken(records,
+        [element].filter((held) => heard(held, names)))))))
+}
+
+/**
+ * The namespace URIs any text a root holds spells, `heard` or not: the text of
+ * a variable or a parameter may reach the result through another variable or
+ * a loop no scan follows, so excluding one of them is no fix to offer (#1577).
+ * @param {Element} root - The stylesheet root
+ * @param {Document} xsl - The document it stands in
+ * @return {Set.<string>} - The URIs its text may write
+ */
+const hedged = function(root, xsl) {
+  const records = recordsOf(expressionsOf(xsl))
+  return new Set(audible(unfolded([root])).flatMap((element) =>
+    spelt(element, spoken(records, [element]))))
 }
 
 /**
@@ -318,8 +357,8 @@ const leakingAt = function(root, xsl, data) {
  * Lint the corpus for prefixes declared on a stylesheet, used only in its
  * logic, and copied into the output by a literal result element, each root
  * `scopesOf` gives judged apart (#1531, #1537). The fix excludes a prefix on
- * the one root it leaks into, where no other leaks, both editing one
- * attribute. Where it stands is asked of the source, by `standsAt` (#681).
+ * the one root it leaks into, where no other leaks and no binding's text may
+ * spell it (#1577). Where it stands is asked of `standsAt` (#681).
  * @param {Array.<{file: string, content: string, xsl: Document,
  *  data: Array.<Element>}>} corpus - Parsed stylesheets
  * @param {Array.<string>} suppressions - Array of suppressed checks
@@ -350,6 +389,7 @@ const lintByResultNamespace = function(corpus, suppressions = []) {
           line: where.line,
           pos: where.pos,
           ...(alone && spelling(roots[0]) &&
+            !hedged(roots[0], xsl).has(attribute.value) &&
             {fix: exclusion(roots[0], declared(attribute.name), content)}),
         }
       }).sort((one, other) => one.line - other.line || one.pos - other.pos))

@@ -2553,7 +2553,7 @@ odds/odd2odd.xsl:2402:49 redundant-whitespace fix " "
 odds/odd2odd.xsl:2405:49 redundant-whitespace fix " "
 odds/odd2relax.xsl:2:1 missing-id-in-stylesheet
 odds/odd2relax.xsl:2:1 too-many-templates
-odds/odd2relax.xsl:10:5 leaking-result-namespace suggestion "a fo html i rng sch xi xs xsl teix"
+odds/odd2relax.xsl:10:5 leaking-result-namespace
 odds/odd2relax.xsl:76:7 unused-function-template-parameter
 odds/odd2relax.xsl:80:3 empty-variable
 odds/odd2relax.xsl:82:3 empty-variable

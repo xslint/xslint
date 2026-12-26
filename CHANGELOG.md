@@ -15,7 +15,10 @@ publication date only; detailed notes begin with the Unreleased section.
   does. A declaration whose prefix such text spells, as `e:x` in an `xsl:if`
   filling an attribute, is no longer reported, since the suggested exclusion
   left `e:x` unbound in the output. Text in a message, a comment, or a
-  variable no expression writes still leaves the prefix leaking (#1577).
+  variable no expression writes still leaves the prefix leaking, but where
+  any text in the stylesheet spells a prefix bound to the leaking namespace,
+  the check offers no exclusion, since a variable may carry that text out
+  through another variable or a loop (#1577).
 - Match exclusions by namespace URI in `leaking-result-namespace`, as XSLT
   does. A prefix list, or `#default`, naming another prefix bound to the same
   URI now counts as excluding a declaration, so it no longer draws the check.
