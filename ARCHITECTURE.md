@@ -251,7 +251,7 @@ then the wider, wins, and `settled` re-lints and fixes again, ten passes at most
 | `src/linters/duplicate-linter.js` | `duplicate-named-template` and `duplicate-function`, judged over an entry point's whole import tree |
 | `src/linters/*-linter.js` | Code-based `checks/format/*.yaml`, one construct each |
 | `src/checks.js` | `metaOf`, `suppressed`, `defect`, `rawly` for code-based linters |
-| `src/source.js` | Raw-text walking: `textOf`, `parted`, `offsetAt`, `placeAt`, `character`, `parsedOf`, `skip`, and the characters XML forbids, typed or referenced in text, an attribute, the DTD or a file it brings in: `chartered`, `outlawed`, `contraband`, `complaint` |
+| `src/source.js` | Raw-text walking: `textOf`, `parted`, `offsetAt`, `placeAt`, `character`, `parsedOf`, `skip`, and the characters XML forbids, typed or referenced in text, an attribute, the DTD or a file it brings in: `chartered`, `outlawed`, `contraband`, `complaint`, and the file each parameter entity of the internal subset is bound to: `systemsIn` |
 | `src/selectors.js` | `splitOf`: a selector parted into the names the shared walk serves and the tail the engine answers; `chosen` |
 | `src/predicates.js` | `predicateOf`: a served predicate answered off the walk, or nothing |
 | `src/attributes.js` | `expressionsOf`, `PATTERNS`, and `whole` |
@@ -263,7 +263,7 @@ then the wider, wins, and `settled` re-lints and fixes again, ten passes at most
 | `src/comparisons.js` | `comparedToZero`: a call compared with `0` or `1` |
 | `src/booleans.js` | `coerced` and `unwrapped`: where only an effective boolean value is taken |
 | `src/expressions.js` | `enclosed`, `staticOf`, `saidOf`, `attributeOf`, `nameOf`, `resolvable` |
-| `src/tokens.js` | Positioned XPath lexer (`tokenized`, `TOKENS`); `GAP`, `TRIVIA`, `OPAQUE`, `NAMED`, `unquoted`, `normalized`, `loose` |
+| `src/tokens.js` | Positioned XPath lexer (`tokenized`, `TOKENS`); `GAP`, `TRIVIA`, `OPAQUE`, `NAMED`, `NAMING`, `unquoted`, `normalized`, `loose` |
 | `src/grammar.js` | 1964 lines: `parsed` and `matched`, the XPath 3.1 and pattern grammars as recursive descent, at the version in force |
 | `src/syntax.js` | The door between a record and its parse: `parseOf`, `isValid`, `raised`, `hollow`, `gathered`, `textOf`, `calls`, `casts`, `filters` |
 | `src/import-graph.js` | Resolves `xsl:import`/`xsl:include` hrefs: `importsOf`, `graphOf`, `absentOf`, the hrefs no file stands behind, and `superseded`, the DITA-OT templates a generated module stands beside |

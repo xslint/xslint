@@ -388,6 +388,14 @@ const NAMED = /[\p{L}\p{N}\p{M}_.:·‿⁀-]/u
 const STARTS = /[\p{L}_]/u
 
 /**
+ * An XML `Name` as a pattern to build a regular expression with the `u` flag:
+ * a letter, `_` or `:` to open it, then any character `NAMED` holds, so an
+ * entity called `été` or `db:x` is read as XML reads it (#1559).
+ * @type {string}
+ */
+const NAMING = `(?:${STARTS.source}|:)${NAMED.source}*`
+
+/**
  * Whether one part of a name is an NCName: it holds something, opens the way a
  * name may, and carries name characters the rest of the way. The colon that
  * split the parts is the one `NAMED` character a part cannot hold, and it is
@@ -820,6 +828,7 @@ module.exports = {
   GLUES,
   TOKENS,
   NAMED,
+  NAMING,
   OPAQUE,
   TRIVIA,
   AXIS_KINDS,

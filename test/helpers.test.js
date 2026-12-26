@@ -68,6 +68,60 @@ const NESTED = [
 ]
 
 /**
+ * Stylesheets whose subset declares the parameter entity `chosen` more than
+ * once, or only inside a comment, each paired with the files `subsetsOf` reads
+ * for it and the `select` its `sum` expands to: the first live declaration
+ * binds the name, so `passed-over.ent` is never read, as with xsltproc and
+ * Saxon (#1559).
+ * @type {Array.<{shape: string, file: string, read: Array.<string>,
+ *  select: string}>}
+ */
+const BOUND = [
+  {
+    shape: 'a parameter entity is declared twice',
+    file: 'declared-again.xsl',
+    read: ['chosen.ent'],
+    select: '7',
+  },
+  {
+    shape: 'a stylesheet opening with a byte order mark declares one twice',
+    file: 'declared-again-behind-a-mark.xsl',
+    read: ['chosen.ent'],
+    select: '7',
+  },
+  {
+    shape: 'a comment declares a parameter entity again',
+    file: 'declared-again-in-a-comment.xsl',
+    read: ['chosen.ent'],
+    select: '7',
+  },
+  {
+    shape: 'an inline declaration binds a parameter entity first',
+    file: 'declared-inline-first.xsl',
+    read: [],
+    select: '7',
+  },
+  {
+    shape: 'a reference to a name past ASCII stands before the binding',
+    file: 'bound-behind-a-wide-name.xsl',
+    read: ['chosen.ent'],
+    select: '7',
+  },
+  {
+    shape: 'a reference to a name holding a colon stands before the binding',
+    file: 'bound-behind-a-colon-name.xsl',
+    read: ['chosen.ent'],
+    select: '7',
+  },
+  {
+    shape: 'only a comment declares a parameter entity',
+    file: 'named-in-a-comment.xsl',
+    read: [],
+    select: '7',
+  },
+]
+
+/**
  * Stylesheets referencing `lol9` of `laughing.xsl` more often than one value
  * or one document may grow by, each paired with what is read back once the
  * rest are left standing. Each resolves to sixty thousand characters, so
@@ -175,6 +229,30 @@ describe('helpers', function() {
         'brought, where XML binds the first a document gives',
       ].join(' '),
     )
+  })
+  BOUND.forEach(({shape, file, read}) => {
+    it(`reads only the file the first declaration names where ${shape}`,
+      function() {
+        const where = path.resolve(__dirname, 'resources', 'entities', file)
+        assert.deepEqual(
+          [...subsetsOf(where, fs.readFileSync(where, 'utf-8')).keys()],
+          read,
+          'read a file no declaration binding the parameter entity names',
+        )
+      })
+  })
+  BOUND.forEach(({shape, file, select}) => {
+    it(`expands the entity the first declaration brings where ${shape}`,
+      function() {
+        const where = path.resolve(__dirname, 'resources', 'entities', file)
+        const content = fs.readFileSync(where, 'utf-8')
+        assert.equal(
+          xml.parsedFromString(content, subsetsOf(where, content))
+            .getElementsByTagName('xsl:value-of')[0].getAttribute('select'),
+          select,
+          'expanded an entity from a file no binding declaration names',
+        )
+      })
   })
   NESTED.forEach(({name, file, select}) => {
     it(name, function() {

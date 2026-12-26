@@ -16,6 +16,15 @@ publication date only; detailed notes begin with the Unreleased section.
   `type="g:x"` with `e` and `g` bound to one URI, is no longer reported, since
   excluding `e` withholds `g` too and the suggested fix left `g:x` unbound
   (#1569).
+- Bind a parameter entity to its first declaration, as XML does, and read no
+  entity file that a declaration inside a comment names. A subset declaring one
+  parameter entity twice, inline first, or again in a comment had its entities
+  expanded from the last file named, and drew a false `invalid-xpath-expression`
+  where xsltproc and Saxon read the first. A parameter entity reference whose
+  name goes past ASCII, such as `%été;` or `%db:x;`, no longer hides the
+  declarations after it, so the file a later one names is read, and a
+  forbidden character reference that file holds draws `malformed-stylesheet`
+  (#1559).
 - Count a qualified name like `p:Server` as a use of its prefix in
   `redundant-namespace-declarations` where it stands in text: in a literal
   result element, an instruction such as `xsl:when`, `xsl:if` or
