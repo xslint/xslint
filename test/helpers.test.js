@@ -153,6 +153,18 @@ const BOUND = [
     select: '7',
   },
   {
+    shape: 'a reference to a name past ASCII stands before the binding',
+    file: 'bound-behind-a-wide-name.xsl',
+    read: ['chosen.ent'],
+    select: '7',
+  },
+  {
+    shape: 'a reference to a name holding a colon stands before the binding',
+    file: 'bound-behind-a-colon-name.xsl',
+    read: ['chosen.ent'],
+    select: '7',
+  },
+  {
     shape: 'only a comment declares a parameter entity',
     file: 'named-in-a-comment.xsl',
     read: [],

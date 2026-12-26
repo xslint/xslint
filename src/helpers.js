@@ -19,7 +19,7 @@
 const fs = require('fs')
 const path = require('path')
 const {DOMParser} = require('@xmldom/xmldom')
-const {GAP, WHITESPACE} = require('./tokens')
+const {GAP, NAMING, WHITESPACE} = require('./tokens')
 const {staticOf} = require('./expressions')
 const {
   NAMED, chartered, contraband, outlawed, parsedOf, parted, offsetAt,
@@ -165,7 +165,7 @@ const declaredEntities = function(str) {
  */
 const subsetsOf = function(file, str) {
   const subsets = new Map()
-  for (const literal of [...systemsIn(str).values()].filter(Boolean)) {
+  for (const literal of systemsIn(str).values()) {
     const whole = path.resolve(path.dirname(file), literal)
     if (fs.existsSync(whole) && fs.statSync(whole).isFile()) {
       try {
@@ -235,7 +235,7 @@ const absentOf = function(file, str) {
  */
 const inlined = function(str, subsets) {
   const systems = systemsIn(str)
-  return str.replace(/%([A-Za-z_][\w.-]*);/g,
+  return str.replace(new RegExp(`%(${NAMING});`, 'gu'),
     (whole, name) => subsets.get(systems.get(name)) ?? whole)
 }
 

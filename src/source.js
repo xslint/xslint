@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-const {GAP, WHITESPACE} = require('./tokens')
+const {GAP, NAMING, WHITESPACE} = require('./tokens')
 
 /**
  * The named XML entities the source may spell a character with.
@@ -298,7 +298,7 @@ const ASIDE = '<!--.*?-->|<\\?.*?\\?>'
 const MARKUP = [
   GAP,
   ASIDE,
-  '%(?<parameter>[A-Za-z_][\\w.-]*);',
+  `%(?<parameter>${NAMING});`,
   `<!(?!\\[)(?<kind>ENTITY|ATTLIST)?(?<body>(?:[^>"']|${QUOTED})*)>`,
 ].join('|')
 
@@ -306,14 +306,14 @@ const MARKUP = [
  * The pieces of a subset one after another, each a match of `MARKUP`.
  * @type {RegExp}
  */
-const PIECES = new RegExp(MARKUP, 'gs')
+const PIECES = new RegExp(MARKUP, 'gsu')
 
 /**
  * The run of pieces an external subset opens with, up to the first it does
  * not parse, a conditional section among them.
  * @type {RegExp}
  */
-const EXTERNAL = new RegExp(`^(?<subset>(?:${MARKUP})*)`, 's')
+const EXTERNAL = new RegExp(`^(?<subset>(?:${MARKUP})*)`, 'su')
 
 /**
  * The prolog up to the internal subset of its document type declaration,
@@ -325,7 +325,7 @@ const PROLOG = new RegExp([
   `(?:<!DOCTYPE${GAP}+[^${WHITESPACE}[>]+`,
   `(?:${GAP}+(?:SYSTEM|PUBLIC${GAP}+(?:${QUOTED}))${GAP}+(?:${QUOTED}))?`,
   `${GAP}*\\[(?<subset>(?:${MARKUP})*))?`,
-].join(''), 's')
+].join(''), 'su')
 
 /**
  * What an entity declaration holds ahead of a value written inline, which a
