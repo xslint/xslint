@@ -126,12 +126,12 @@ reader looking for names it qualifies. Remove it.</p>
 &lt;/xsl:stylesheet&gt;
 </code></pre>
 <p>A prefix is used by a name it qualifies, even under <code>use-when=&quot;false()&quot;</code>, a
-prefix list, <code>xsl:namespace-alias</code>, or a script naming it. None is reported
-where any may serve at run time: <code>xsl:evaluate</code> without <code>namespace-context</code>, an
-extension evaluate, <code>document(&#39;&#39;)</code> reading namespaces, or a computed name that
-<code>key</code> and kin, a cast to <code>xs:QName</code>, or a value template like <code>error-code</code>
-expands. Where a literal result element copies the namespace, unexcluded by
-<code>#all</code> since 2.0, removal changes the output.</p>
+prefix list, <code>xsl:namespace-alias</code>, a script, or text like <code>p:Server</code> outside
+a message, assertion, comment or processing instruction. None is reported
+where any serves at run time: <code>xsl:evaluate</code> without <code>namespace-context</code>, an
+extension evaluate, <code>document(&#39;&#39;)</code> reading namespaces, or a name <code>key</code> and kin,
+an <code>xs:QName</code> cast, or <code>error-code</code> computes. Where a literal result element
+copies it unexcluded by <code>#all</code> since 2.0, removal changes the output.</p>
 
   </div>
 </body>
