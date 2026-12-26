@@ -9,6 +9,72 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Read the text an `xsl:if`, `xsl:when`, `xsl:otherwise`, `xsl:for-each`, a
+  named template or a written variable holds as written in
+  `leaking-result-namespace`, as `redundant-namespace-declarations` already
+  does. A declaration whose prefix such text spells, as `e:x` in an `xsl:if`
+  filling an attribute, is no longer reported, since the suggested exclusion
+  left `e:x` unbound in the output. Text in a message, a comment, or a
+  variable no expression writes still leaves the prefix leaking, but where
+  any text or string literal in the stylesheet spells a prefix bound to the
+  leaking namespace, the check offers no exclusion, since a variable may carry
+  that text out through another variable or a loop, and a select may write
+  the literal, as `select="'e:x'"` (#1577).
+- Read a general entity only from a declaration the internal subset makes, or
+  one a parameter entity reference brings in from the file or literal its
+  first declaration binds it to. A declaration inside a comment, a processing
+  instruction, or the literal of a parameter entity no reference expands, or
+  an earlier declaration binds, no longer gives `&sum;` its value. Each drew a
+  false `invalid-xpath-expression` where xsltproc and Saxon read the first live
+  declaration. A file a parameter entity brings is read through its
+  conditional sections, an `INCLUDE` one read and an `IGNORE` one skipped,
+  whether a keyword or a parameter entity names it, so a declaration an ignored
+  section holds no longer draws a false `invalid-xpath-expression`. A system
+  literal inside that file names no file the run reads, since it is relative to
+  the file. An external entity declared before an inline one of the same name
+  now keeps it, so `&sum;` draws `malformed-stylesheet` in an attribute, as both
+  processors refuse it, and in content too, where they read the file, as issue
+  #1578 tracks (#1570).
+- Expand a declared entity only where the source spells its reference, never
+  behind an escaped `&`. An href such as `&amp;lost;`, `&#38;lost;` or
+  `&#x26;lost;` names a file called `&lost;`, as xsltproc and Saxon read it,
+  so a missing one draws `broken-href` where xslint used to look up what
+  `lost` stands for. An expression or a text holding `&amp;x;` reads the
+  text `&x;`, and an escaped reference beside one to an external subset
+  nobody read is no longer dropped with it (#1565).
+- Match exclusions by namespace URI in `leaking-result-namespace`, as XSLT
+  does. A prefix list, or `#default`, naming another prefix bound to the same
+  URI now counts as excluding a declaration, so it no longer draws the check.
+  A declaration whose URI the output writes under another prefix, as
+  `type="g:x"` with `e` and `g` bound to one URI, is no longer reported, since
+  excluding `e` withholds `g` too and the suggested fix left `g:x` unbound
+  (#1569).
+- Bind a parameter entity to its first declaration, as XML does, and read no
+  entity file that a declaration inside a comment names. A subset declaring one
+  parameter entity twice, inline first, or again in a comment had its entities
+  expanded from the last file named, and drew a false `invalid-xpath-expression`
+  where xsltproc and Saxon read the first. A parameter entity reference whose
+  name goes past ASCII, such as `%été;` or `%db:x;`, no longer hides the
+  declarations after it, so the file a later one names is read, and a
+  forbidden character reference that file holds draws `malformed-stylesheet`
+  (#1559).
+- Count a qualified name like `p:Server` as a use of its prefix in
+  `redundant-namespace-declarations` where it stands in text: in a literal
+  result element, an instruction such as `xsl:when`, `xsl:if` or
+  `xsl:variable`, a template, top-level data or the host of an embedded
+  stylesheet. Text in `xsl:message`, `xsl:assert`, `xsl:comment` and
+  `xsl:processing-instruction` still counts for nothing. A SOAP fault code no
+  longer draws advice to delete the namespace it needs, and a `doc:doc` block
+  no longer has its prefix deleted. A colon no name follows, as in `Note: see`
+  or `http://x`, still spells no prefix (#1562).
+- Read `xsl:exclude-result-prefixes` on a literal result element, and the plain
+  attribute on an XSLT element below the root, in `leaking-result-namespace`
+  from 2.0 on, since xsltproc reads neither in a 1.0 stylesheet. A prefix now
+  leaks only through a literal result element that copies it, one that neither
+  it nor an ancestor up to the root excludes, so an exclusion written on the
+  element that needs it no longer draws the check. From 3.0 on, a list a
+  shadow attribute hides counts as excluding every prefix, since no scan knows
+  what the shadow holds (#1561).
 - Look up an `xsl:import` or `xsl:include` href spelled with an entity, such
   as `href="&lost;"`, by what the entity stands for, whether the internal
   subset declares it or a file a parameter entity brings in does. A missing

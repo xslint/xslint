@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-const {GAP, WHITESPACE} = require('./tokens')
+const {GAP, NAMING, WHITESPACE} = require('./tokens')
 
 /**
  * The named XML entities the source may spell a character with.
@@ -208,6 +208,59 @@ const skip = function(content, at, count) {
 }
 
 /**
+ * An `&` standing in a parsed value, whichever reference the source spelled it
+ * with.
+ * @type {RegExp}
+ */
+const AMPERSAND = /&/g
+
+/**
+ * The run of source one node spans: an attribute value from past the quote
+ * opening it up to the one closing it, or a text node up to the `<` ending it.
+ * @param {string} str - XML source
+ * @param {Node} node - The attribute or text node spanning the run
+ * @param {boolean} data - Whether the run is character data
+ * @return {{at: number, stop: string}} - Its first offset, and what ends it
+ */
+const stretch = function(str, node, data) {
+  const opening = offsetAt(str, node.lineNumber, node.columnNumber)
+  let run = {at: opening, stop: '<'}
+  if (!data) {
+    run = {at: opening + 1, stop: str[opening]}
+  }
+  return run
+}
+
+/**
+ * The offsets into a node's value where a reference the source spells opens.
+ * `&amp;`, `&#38;` and `&#x26;` parse to an `&` opening none, so `&amp;x;` is
+ * the text `&x;` and never the entity `x` (#1565). The `&`s of the value come
+ * in the order of the references in its run that read as one, so each answers
+ * for its own.
+ * @param {string} str - XML source
+ * @param {Node} node - The attribute or text node spanning the run
+ * @param {boolean} data - Whether the run is character data
+ * @return {Set.<number>} - Offsets into the value of each `&` the source spells
+ */
+const genuine = function(str, node, data) {
+  const run = stretch(str, node, data)
+  const spelt = []
+  let at = run.at
+  while (at < str.length && str[at] !== run.stop) {
+    const [char, next] = character(str, at)
+    if (char === undefined || char === '&') {
+      spelt.push(char === undefined)
+    }
+    at = next
+  }
+  return new Set(
+    [...node.nodeValue.matchAll(AMPERSAND)]
+      .filter((match, index) => spelt[index])
+      .map((match) => match.index),
+  )
+}
+
+/**
  * A character outside the Char production of XML 1.0.
  * @type {RegExp}
  */
@@ -298,7 +351,7 @@ const ASIDE = '<!--.*?-->|<\\?.*?\\?>'
 const MARKUP = [
   GAP,
   ASIDE,
-  '%(?<parameter>[A-Za-z_][\\w.-]*);',
+  `%(?<parameter>${NAMING});`,
   `<!(?!\\[)(?<kind>ENTITY|ATTLIST)?(?<body>(?:[^>"']|${QUOTED})*)>`,
 ].join('|')
 
@@ -306,14 +359,14 @@ const MARKUP = [
  * The pieces of a subset one after another, each a match of `MARKUP`.
  * @type {RegExp}
  */
-const PIECES = new RegExp(MARKUP, 'gs')
+const PIECES = new RegExp(MARKUP, 'gsu')
 
 /**
  * The run of pieces an external subset opens with, up to the first it does
  * not parse, a conditional section among them.
  * @type {RegExp}
  */
-const EXTERNAL = new RegExp(`^(?<subset>(?:${MARKUP})*)`, 's')
+const EXTERNAL = new RegExp(`^(?<subset>(?:${MARKUP})*)`, 'su')
 
 /**
  * The prolog up to the internal subset of its document type declaration,
@@ -325,7 +378,7 @@ const PROLOG = new RegExp([
   `(?:<!DOCTYPE${GAP}+[^${WHITESPACE}[>]+`,
   `(?:${GAP}+(?:SYSTEM|PUBLIC${GAP}+(?:${QUOTED}))${GAP}+(?:${QUOTED}))?`,
   `${GAP}*\\[(?<subset>(?:${MARKUP})*))?`,
-].join(''), 's')
+].join(''), 'su')
 
 /**
  * What an entity declaration holds ahead of a value written inline, which a
@@ -368,6 +421,213 @@ const systemsOf = function(pieces) {
       return [groups.name, literal]
     })
     .reverse())
+}
+
+/**
+ * The system literal each parameter entity the internal subset of a text
+ * declares is bound to, as `systemsOf` binds it, a leading byte order mark
+ * held aside, so no file a later or a commented declaration names is read.
+ * @param {string} text - Source text
+ * @return {Map.<string, string>} - Parameter entity names to system literals
+ */
+const systemsIn = function(text) {
+  return systemsOf(
+    [...(PROLOG.exec(parted(text).text).groups.subset ?? '').matchAll(PIECES)])
+}
+
+/**
+ * What a general entity declaration holds, its name captured, then the value
+ * it is declared with inline, the quotes left out, which one declared by an
+ * external identifier lacks.
+ * @type {RegExp}
+ */
+const GENERAL = new RegExp([
+  `^${GAP}+(?<name>[A-Za-z_][\\w.-]*)${GAP}+`,
+  `(?:"(?<double>[^"]*)"|'(?<single>[^']*)')?`,
+].join(''), 'u')
+
+/**
+ * One subset piece, read from where its `lastIndex` stands.
+ * @type {RegExp}
+ */
+const PIECE = new RegExp(MARKUP, 'suy')
+
+/**
+ * The opening of a conditional section, read from where its `lastIndex`
+ * stands, its keyword captured, or the parameter entity standing for it.
+ * @type {RegExp}
+ */
+const SECTION = new RegExp([
+  `<!\\[${GAP}*(?:(?<keyword>INCLUDE|IGNORE)|%(?<parameter>${NAMING});)`,
+  `${GAP}*\\[`,
+].join(''), 'suy')
+
+/**
+ * The opening or the close of a conditional section.
+ * @type {RegExp}
+ */
+const FENCE = /<!\[|\]\]>/g
+
+/**
+ * How deep each fence of `FENCE` takes a section skipped.
+ * @type {Map.<string, number>}
+ */
+const DEPTH = new Map([['<![', 1], [']]>', -1]])
+
+/**
+ * The keywords of a conditional section, as a parameter entity may pad them.
+ * @type {{included: RegExp, ignored: RegExp}}
+ */
+const KEYWORDS = {
+  included: new RegExp(`^${GAP}*INCLUDE${GAP}*$`, 'u'),
+  ignored: new RegExp(`^${GAP}*IGNORE${GAP}*$`, 'u'),
+}
+
+/**
+ * Where an ignored section a text opens before an offset closes, past the
+ * sections it nests, or below zero where it never does.
+ * @param {string} text - The text holding the section
+ * @param {number} from - Offset just past the section's opening
+ * @return {number} - Offset just past its close
+ */
+const skipped = function(text, from) {
+  FENCE.lastIndex = from
+  let depth = 1
+  let fence = FENCE.exec(text)
+  while (depth > 0 && fence) {
+    depth += DEPTH.get(fence[0])
+    if (depth > 0) {
+      fence = FENCE.exec(text)
+    }
+  }
+  let end = -1
+  if (depth === 0) {
+    end = FENCE.lastIndex
+  }
+  return end
+}
+
+/**
+ * Binds each entity a declaration piece declares that no declaration before
+ * it bound: a general entity to its value, or to none where an external
+ * identifier declares it, and a parameter entity to the file or literal it
+ * brings. A comment or an instruction declares nothing (#1570).
+ * @param {RegExpMatchArray} piece - A piece matched by `MARKUP`
+ * @param {{parameters: Map.<string, object>, generals: Map.<string, object>,
+ *  expanded: Set.<string>}} bound - What is bound so far, filled in place
+ * @param {function(string): string} brought - The text of a system literal
+ */
+const declare = function(piece, bound, brought) {
+  const {kind, body} = piece.groups
+  if (kind === 'ENTITY') {
+    const general = GENERAL.exec(body)
+    if (general && !bound.generals.has(general.groups.name)) {
+      bound.generals.set(general.groups.name, general.groups)
+    }
+    for (const {groups} of body.matchAll(SYSTEM)) {
+      let text = groups.double ?? groups.single
+      if (groups.external) {
+        text = brought(text)
+      }
+      if (!bound.parameters.has(groups.name)) {
+        bound.parameters.set(
+          groups.name, {text: text, external: Boolean(groups.external)})
+      }
+    }
+  }
+}
+
+/**
+ * Where a frame reads on past what stands at its offset: a declaration, a
+ * section opening, or a close, an included section counted open on its frame
+ * and an ignored one skipped, or below zero where none stands there.
+ * @param {{text: string, at: number, open: number}} frame - Where reading is
+ * @param {object} bound - What is bound so far, as `declare` fills it
+ * @return {number} - Offset reading goes on from
+ */
+const past = function(frame, bound) {
+  SECTION.lastIndex = frame.at
+  const section = SECTION.exec(frame.text)
+  let next = -1
+  if (section) {
+    const word = section.groups.keyword ??
+      bound.parameters.get(section.groups.parameter)?.text ?? ''
+    if (KEYWORDS.included.test(word)) {
+      frame.open++
+      next = frame.at + section[0].length
+    }
+    if (KEYWORDS.ignored.test(word)) {
+      next = skipped(frame.text, frame.at + section[0].length)
+    }
+  } else if (frame.open > 0 && frame.text.startsWith(']]>', frame.at)) {
+    frame.open--
+    next = frame.at + ']]>'.length
+  }
+  return next
+}
+
+/**
+ * Binds what a text declares piece by piece, a parameter entity reference
+ * reading the text it brings first, once, every name it declares being bound
+ * by then. Each text is a frame on one stack, read until `past` stops, so no
+ * chain nests a call, and a system literal inside a brought file, relative to
+ * that file, brings nothing (#1570).
+ * @param {string} text - The subset
+ * @param {object} bound - What is bound so far, as `declare` fills it
+ * @param {function(string): string} brought - The text of a system literal
+ */
+const bind = function(text, bound, brought) {
+  const frames = [{text: text, at: 0, open: 0, brought: brought}]
+  while (frames.length > 0) {
+    const frame = frames.at(-1)
+    PIECE.lastIndex = frame.at
+    const piece = PIECE.exec(frame.text)
+    let next = -1
+    let nested = []
+    if (piece) {
+      next = frame.at + piece[0].length
+      declare(piece, bound, frame.brought)
+      const {parameter} = piece.groups
+      if (bound.parameters.has(parameter) && !bound.expanded.has(parameter)) {
+        bound.expanded.add(parameter)
+        const {text: inside, external} = bound.parameters.get(parameter)
+        let read = frame.brought
+        if (external) {
+          read = () => ''
+        }
+        nested = [{text: parted(inside).text, at: 0, open: 0, brought: read}]
+      }
+    }
+    if (!piece) {
+      next = past(frame, bound)
+    }
+    if (next >= 0) {
+      frame.at = next
+    } else {
+      frames.pop()
+    }
+    nested.forEach((one) => frames.push(one))
+  }
+}
+
+/**
+ * The general entities the internal subset of a text declares inline, each
+ * mapped to the value its first declaration gives it, read as a processor
+ * reads the subset, `bind` says how, a leading byte order mark held aside.
+ * One an external identifier declares first is bound, so no later value is.
+ * @param {string} text - Source text
+ * @param {function(string): string} brought - The text of the file a system
+ *  literal names, empty where none was read
+ * @return {Map.<string, string>} - General entity names to their values
+ */
+const generalsIn = function(text, brought) {
+  const bound = {
+    parameters: new Map(), generals: new Map(), expanded: new Set(),
+  }
+  bind(PROLOG.exec(parted(text).text).groups.subset ?? '', bound, brought)
+  return new Map([...bound.generals]
+    .map(([name, {double, single}]) => [name, double ?? single])
+    .filter(([, value]) => value !== undefined))
 }
 
 /**
@@ -562,12 +822,16 @@ module.exports = {
   chartered,
   complaint,
   contraband,
+  generalsIn,
   outlawed,
   parted,
   offsetAt,
   placeAt,
   character,
+  genuine,
   parsedOf,
+  stretch,
   skip,
+  systemsIn,
   textOf,
 }

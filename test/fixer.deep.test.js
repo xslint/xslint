@@ -449,6 +449,24 @@ const APPLIED = [
   },
   {
     name: [
+      'should exclude on the root a prefix a 1.0 literal result element',
+      'excludes alone with --fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'leaking-result-namespace-a-literal-exclusion-in-xslt-1.xsl',
+    after: 'leaking-result-namespace-a-literal-exclusion-in-xslt-1.fixed.xsl',
+  },
+  {
+    name: [
+      'should exclude a prefix whose namespace another prefix names an element',
+      'with --fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'leaking-result-namespace-an-alias-names-an-element.xsl',
+    after: 'leaking-result-namespace-an-alias-names-an-element.fixed.xsl',
+  },
+  {
+    name: [
       'should rewrite a boolean-constant test to true()/false() with',
       '--fix-suggestions',
     ].join(' '),
@@ -704,6 +722,40 @@ const UNCHANGED = [
     name: 'cannot delete a namespace a literal result element carries out',
     flag: '--fix-suggestions',
     sheet: 'redundant-namespace-declarations-the-output-carries.xsl',
+  },
+  {
+    name: 'cannot append to an exclusion list a shadow attribute hides',
+    flag: '--fix-suggestions',
+    sheet: 'leaking-result-namespace-a-shadowed-list.xsl',
+  },
+  {
+    name: [
+      'cannot exclude a namespace another prefix bound to it writes into a',
+      'value',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    sheet: 'leaking-result-namespace-an-alias-written.xsl',
+  },
+  {
+    name: [
+      'cannot exclude a namespace whose prefix an xsl:if writes into a',
+      'value',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    sheet: 'leaking-result-namespace-written-in-an-xsl-if.xsl',
+  },
+  {
+    name: [
+      'cannot exclude a namespace whose prefix a variable spells, read through',
+      'another variable',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    sheet: 'leaking-result-namespace-written-in-a-chained-variable.xsl',
+  },
+  {
+    name: 'cannot exclude a namespace whose prefix a string literal writes',
+    flag: '--fix-suggestions',
+    sheet: 'leaking-result-namespace-written-in-a-string.xsl',
   },
   {
     name: 'cannot trust #all to keep a namespace out of a 1.0 output',

@@ -240,6 +240,42 @@ const shut = function(element) {
 }
 
 /**
+ * The namespace URI a prefix list token stands for at the element listing it:
+ * the default namespace for `#default`, else the one its prefix binds there,
+ * null where it binds none.
+ * @param {Element} element - The element holding the list
+ * @param {string} token - A token of the list
+ * @return {?string} - The namespace URI, or null
+ */
+const resolved = function(element, token) {
+  let prefix = token
+  if (token === '#default') {
+    prefix = ''
+  }
+  return element.lookupNamespaceURI(prefix)
+}
+
+/**
+ * Whether a prefix list on the element or an ancestor up to the nearest XSLT
+ * root names `#all`, or a token bound there to the namespace URI (#1569), or
+ * hides its tokens behind a 3.0 shadow attribute, which withholds all a scan
+ * knows of (#1561). Below 2.0 only the list on a root counts, since xsltproc
+ * reads none on another element (#1174).
+ * @param {Element} element - Element to test
+ * @param {string} uri - Namespace URI to look for, none to ask of `#all` alone
+ * @return {boolean} - True when the element copies no namespace it names
+ */
+const withheld = function(element, uri = undefined) {
+  return along(element, (node) =>
+    ((!known(node, 'exclude-result-prefixes') &&
+      since(versionOf(node), '3.0')) ||
+      spelled(node, 'exclude-result-prefixes').some((token) =>
+        token === '#all' || resolved(node, token) === uri)) &&
+    (xslt(node, ROOTS) || node === node.ownerDocument.documentElement ||
+      since(versionOf(node), '2.0')))
+}
+
+/**
  * Whether the output carries the namespaces the root declares: a literal
  * result element copies every one in scope that `#all` does not exclude, so
  * deleting one that names nothing still changes what the stylesheet writes.
@@ -299,6 +335,18 @@ const qualifies = function(tokens, prefix, pattern) {
 }
 
 /**
+ * The literals an expression holds, quotes and all, each text a `LITERALS`
+ * token carries: where a string the result may receive spells a prefix as
+ * surely as text does (#1577).
+ * @param {{node: Node, expression: string}} found - The record to read
+ * @return {Array.<string>} - Each literal it holds
+ */
+const quoted = function(found) {
+  return parseOf(found).tokens.filter((token) => LITERALS.includes(token.type))
+    .map((token) => token.value)
+}
+
+/**
  * Each node of a document mapped to the expression records it carries.
  * @param {Array.<object>} founds - The records `expressionsOf` yields
  * @return {Map.<Node, Array.<object>>} - The records of each node
@@ -327,6 +375,56 @@ const blanked = function(node, records) {
     ].join(''),
     node.nodeValue,
   )
+}
+
+/**
+ * What finds a prefix qualifying a name in text: a use `qualifying` finds,
+ * followed by the first character of a name or the `*` of an aliased
+ * wildcard, so neither `Note: see`, `http://x`, `{x: 0}` in a script nor
+ * `Form f: fill in` spells a prefix.
+ * @param {string} prefix - Prefix to look for
+ * @return {RegExp} - The pattern of its use
+ */
+const named = function(prefix) {
+  return new RegExp(`${qualifying(prefix).source}(?=[\\p{L}\\p{Nl}_*])`, 'u')
+}
+
+/**
+ * The instructions whose content never reaches the result as markup: a message
+ * goes to the processor, an assertion's to the error it raises, and a comment
+ * or a processing instruction holds text no namespace binds.
+ * @type {Array.<string>}
+ */
+const MUTED = ['message', 'assert', 'comment', 'processing-instruction']
+
+/**
+ * The elements no instruction `MUTED` names holds, whose text a sequence
+ * constructor writes or data says, wherever it stands: in an `xsl:if`, a
+ * named template or a variable as much as in a literal result element (#1577).
+ * @param {Array.<Element>} elements - The elements to read
+ * @return {Array.<Element>} - Each one whose text is heard
+ */
+const audible = function(elements) {
+  const muted = new Set(unfolded(elements.filter((element) =>
+    element.namespaceURI === XSLT && MUTED.includes(element.localName))))
+  return elements.filter((element) => !muted.has(element))
+}
+
+/**
+ * The text and CDATA sections each `audible` element holds, with the
+ * expressions they carry blanked out: what a sequence constructor writes, and
+ * what data says, where a qualified name needs its prefix bound as much as in
+ * a value (#1562).
+ * @param {Map.<Node, Array.<object>>} records - The records of each node
+ * @param {Array.<Element>} elements - The elements to read
+ * @return {Array.<string>} - Each text they hold
+ */
+const spoken = function(records, elements) {
+  return audible(elements)
+    .flatMap((element) => Array.from(element.childNodes))
+    .filter((node) => [node.TEXT_NODE, node.CDATA_SECTION_NODE]
+      .includes(node.nodeType))
+    .map((node) => blanked(node, records))
 }
 
 /**
@@ -365,6 +463,7 @@ const readOf = function(founds, elements) {
 
 module.exports = {
   PROXY,
+  audible,
   blanked,
   carried,
   documentary,
@@ -372,12 +471,16 @@ module.exports = {
   instructed,
   lineageOf,
   literal,
+  named,
   qualifies,
   qualifying,
+  quoted,
   readOf,
   recordsOf,
   rootsOf,
   scopesOf,
+  spoken,
   unfolded,
+  withheld,
   spelled,
 }
