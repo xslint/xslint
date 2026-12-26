@@ -21,8 +21,8 @@ const path = require('path')
 const {DOMParser} = require('@xmldom/xmldom')
 const {GAP, NAMING} = require('./tokens')
 const {
-  NAMED, chartered, complaint, contraband, outlawed, parted, offsetAt,
-  systemsIn, textOf,
+  NAMED, chartered, complaint, contraband, genuine, outlawed, parted,
+  runOf, systemsIn, textOf,
 } = require('./source')
 const {delimited, escaped} = require('./fixes')
 
@@ -301,22 +301,6 @@ const documentOf = function(text, where = located) {
 }
 
 /**
- * The entity names the source spells as a reference of its own, XML's five
- * predefined ones aside. A `&name;` nobody declared and the `&amp;name;` that
- * is literal text reach a parsed value as the same characters, so what tells
- * them apart is whether the source spells that name bare anywhere (#984).
- * @param {string} str - XML source
- * @return {Set.<string>} - Names a reference in the source spells
- */
-const spelled = function(str) {
-  return new Set(
-    [...str.matchAll(REFERENCE)]
-      .map((match) => match[1])
-      .filter((name) => !Object.hasOwn(NAMED, name)),
-  )
-}
-
-/**
  * An attribute declaring a namespace, in either spelling XML gives it.
  * @type {RegExp}
  */
@@ -368,21 +352,24 @@ const affordable = function(growth, left) {
 
 /**
  * A value with every reference to a declared entity replaced by its
- * replacement text, unless `affordable` leaves it standing, and the span each
- * replacement takes in the value it builds.
+ * replacement text, unless `affordable` leaves it standing or the source
+ * escapes its `&`, and the span each replacement takes in the value it builds.
  * @param {string} value - The value, its references literal
  * @param {Map.<string, string>} entities - Declared entity values
  * @param {number} left - Characters the document may still gain
+ * @param {Set.<number>} opens - Offsets where a reference the source spells
+ *  opens, or every one where the value is the literal the source spells
  * @return {{value: string, spans: Array.<Array.<number>>, grown: number}} -
  *  The value built, its spans, and the characters it gained
  */
-const substituted = function(value, entities, left) {
+const substituted = function(value, entities, left, opens = undefined) {
   const spans = []
   let grown = 0
   const built = value.replace(REFERENCE, (whole, name, index) => {
     let text = whole
     const growth = (entities.get(name) ?? whole).length - whole.length
-    if (entities.has(name) && affordable(grown + growth, left)) {
+    if ((opens?.has(index) ?? true) && entities.has(name) &&
+      affordable(grown + growth, left)) {
       text = entities.get(name)
       spans.push([index + grown, text.length])
       grown += growth
@@ -399,22 +386,24 @@ const substituted = function(value, entities, left) {
  * character around them is escaped rather than parsed a second time.
  * @param {string} value - The node's parsed value
  * @param {Map.<string, string>} entities - Declared entity values
- * @param {Set.<string>} bare - Names the source spells as a reference
+ * @param {Set.<number>} opens - Offsets where a reference the source spells
+ *  opens
  * @param {number} left - Characters the document may still gain
  * @return {{text: string, grown: number}} - The value as markup, and what the
  *   replacements added to it
  */
-const markup = function(value, entities, bare, left) {
+const markup = function(value, entities, opens, left) {
   let built = ''
   let at = 0
   let grown = 0
   for (const match of value.matchAll(REFERENCE)) {
     built += escaped(value.slice(at, match.index))
     const growth = (entities.get(match[1]) ?? '').length - match[0].length
-    if (entities.has(match[1]) && affordable(grown + growth, left)) {
+    if (opens.has(match.index) && entities.has(match[1]) &&
+      affordable(grown + growth, left)) {
       built += entities.get(match[1])
       grown += growth
-    } else if (entities.has(match[1]) || !bare.has(match[1])) {
+    } else if (entities.has(match[1]) || !opens.has(match.index)) {
       built += escaped(match[0])
     }
     at = match.index + match[0].length
@@ -551,12 +540,13 @@ const grafted = function(text, at) {
  * loose.
  * @param {Node} text - Text node holding at least one reference
  * @param {Map.<string, string>} entities - Declared entity values
- * @param {Set.<string>} bare - Names the source spells as a reference
+ * @param {string} str - XML source
  * @param {number} left - Characters the document may still gain
  * @return {number} - Characters the document may gain after it
  */
-const standing = function(text, entities, bare, left) {
-  const {text: built, grown} = markup(text.nodeValue, entities, bare, left)
+const standing = function(text, entities, str, left) {
+  const {text: built, grown} = markup(
+    text.nodeValue, entities, genuine(str, text, true), left)
   const nodes = grafted(built, text)
   if (nodes.length === 1 && nodes[0].nodeType === 3) {
     text.nodeValue = nodes[0].nodeValue
@@ -577,14 +567,15 @@ const standing = function(text, entities, bare, left) {
  * reference that brought it, unless `affordable` leaves it standing.
  * @param {Node} node - Node whose subtree to repair
  * @param {Map.<string, string>} entities - Declared entity values
- * @param {Set.<string>} bare - Names the source spells as a reference
+ * @param {string} str - XML source
  * @param {number} left - Characters the document may still gain
  * @return {number} - Characters the document may gain after this subtree
  */
-const expand = function(node, entities, bare, left) {
+const expand = function(node, entities, str, left) {
   let rest = left
   if (node.nodeType === 2 && node.nodeValue.includes('&')) {
-    const {value, spans, grown} = substituted(node.nodeValue, entities, rest)
+    const {value, spans, grown} = substituted(
+      node.nodeValue, entities, rest, genuine(str, node, false))
     if (spans.length > 0) {
       WRITTEN.set(node, spans)
     }
@@ -594,7 +585,7 @@ const expand = function(node, entities, bare, left) {
   }
   if (node.attributes) {
     for (let index = 0; index < node.attributes.length; index++) {
-      rest = expand(node.attributes.item(index), entities, bare, rest)
+      rest = expand(node.attributes.item(index), entities, str, rest)
     }
   }
   const kids = []
@@ -603,9 +594,9 @@ const expand = function(node, entities, bare, left) {
   }
   for (const kid of kids) {
     if (kid.nodeType === 3 && kid.nodeValue.includes('&')) {
-      rest = standing(kid, entities, bare, rest)
+      rest = standing(kid, entities, str, rest)
     } else if (kid.nodeType === 1) {
-      rest = expand(kid, entities, bare, rest)
+      rest = expand(kid, entities, str, rest)
     }
   }
   return rest
@@ -780,15 +771,10 @@ const amiss = function(str, at, data, reaches, charter) {
  * @return {object} - The complaint, or `SOUND` when there is none
  */
 const strayed = function(str, node, data, reaches, charter) {
-  const opening = offsetAt(str, node.lineNumber, node.columnNumber)
-  let stop = '<'
-  let at = opening
-  if (!data) {
-    stop = str[opening]
-    at = opening + 1
-  }
+  const run = runOf(str, node, data)
+  let at = run.at
   let found = SOUND
-  while (!found.reason && at < str.length && str[at] !== stop) {
+  while (!found.reason && at < str.length && str[at] !== run.stop) {
     found = amiss(str, at, data, reaches, charter)
     at += 1
   }
@@ -852,7 +838,7 @@ const xmlFromString = function(str, subsets = new Map()) {
       throw refusal(refused)
     }
     if (entities.size || loose) {
-      expand(doc.documentElement, entities, spelled(text), DOCUMENT)
+      expand(doc.documentElement, entities, text, DOCUMENT)
     }
     return doc
   } catch (err) {

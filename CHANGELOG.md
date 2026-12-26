@@ -9,6 +9,13 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Expand a declared entity only where the source spells its reference, never
+  behind an escaped `&`. An href such as `&amp;lost;`, `&#38;lost;` or
+  `&#x26;lost;` names a file called `&lost;`, as xsltproc and Saxon read it,
+  so a missing one draws `broken-href` where xslint used to look up what
+  `lost` stands for. An expression or a text holding `&amp;x;` reads the
+  text `&x;`, and an escaped reference beside one to an external subset
+  nobody read is no longer dropped with it (#1565).
 - Bind a parameter entity to its first declaration, as XML does, and read no
   entity file that a declaration inside a comment names. A subset declaring one
   parameter entity twice, inline first, or again in a comment had its entities
