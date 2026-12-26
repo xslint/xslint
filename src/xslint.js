@@ -499,13 +499,15 @@ const reaching = function(patterns, base) {
  * @param {object} reach - What the exclusions have reached, from `reaching`
  * @param {function(string, Error)} shut - Told of each directory the system
  *  refuses to list, which the walk then passes over (#1525)
+ * @param {function(string, Error)} refused - Told of each ignore file the
+ *  system refuses to read, whose rules the walk then goes without (#1536)
  * @return {Array.<string>} - Paths of the stylesheets found
  */
-const sheets = function(pth, reach, shut) {
+const sheets = function(pth, reach, shut, refused) {
   let files = [pth].filter((file) => suffixed(file))
   if (fs.statSync(pth).isDirectory()) {
     reach.walking()
-    const ignored = ignoring(pth)
+    const ignored = ignoring(pth, refused)
     files = allFilesFrom(
       pth, (dir) => reach.directory(dir) || ignored.directory(dir), shut,
     ).filter((file) => suffixed(file) && !ignored.file(file))
@@ -750,6 +752,9 @@ const stylesheetsOf = function(pths, settings) {
   const shut = (dir, error) => problems.push(
     `Directory ${dir} was not read, the system refusing it with ${error.code}`,
   )
+  const refused = (file, error) => problems.push(
+    `File ${file} was not read, the system refusing it with ${error.code}`,
+  )
   let stylesheets = []
   for (const pth of pths.map((named) => path.resolve(process.cwd(), named))) {
     if (!fs.existsSync(pth)) {
@@ -762,7 +767,7 @@ const stylesheetsOf = function(pths, settings) {
         ].join(' '),
       )
     } else {
-      stylesheets = [...stylesheets, ...sheets(pth, reach, shut)]
+      stylesheets = [...stylesheets, ...sheets(pth, reach, shut, refused)]
     }
   }
   const kept = [...new Set(stylesheets)].filter((file) => !reach.file(file))
@@ -775,7 +780,7 @@ const stylesheetsOf = function(pths, settings) {
   return {
     stylesheets: stylesheets,
     problems: [
-      ...problems,
+      ...new Set(problems),
       ...[...unread].map(
         (file) => `File ${file} was not read, a stylesheet being a regular file`,
       ),

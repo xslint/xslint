@@ -1167,6 +1167,24 @@ describe('lint (programmatic API)', function() {
         ].join(' '),
       )
     })
+  it('reports an import spelled with a character reference naming no file',
+    function() {
+      assert.deepEqual(
+        lint([
+          sourceOf(
+            path.resolve(__dirname, 'resources', 'hrefs', 'referenced.xsl'),
+            source('hrefs/referenced.xsl').content,
+          ),
+        ])
+          .filter((defect) => defect.name === 'broken-href')
+          .map((defect) => defect.line),
+        [9, 10, 11, 12],
+        [
+          'cannot tell an href spelled with a character reference that names',
+          'no file from one naming a module on disk (#1545)',
+        ].join(' '),
+      )
+    })
   SPELLED.forEach(([check, names, files, fault]) => {
     it(`reports ${fault} on the path its caller spelled`, function() {
       assert.deepEqual(
@@ -1246,6 +1264,49 @@ describe('stylesheetsOf and sourceOf (programmatic API)', function() {
         `Exclusion 'vendor/**' in configuration excluded nothing`,
       ],
       'did not hand back every warning of the discovery, in the order the command line prints them',
+    )
+  })
+  it('warns once of an ignore file two walks may not read', function() {
+    const dir = planted('presets/regraded.yml', ['own/kept.xsl'])
+    const ignore = path.join(dir, '.gitignore')
+    fs.writeFileSync(ignore, 'own/\n')
+    fs.chmodSync(ignore, 0o000)
+    let refusal
+    try {
+      fs.readFileSync(ignore)
+    } catch (error) {
+      refusal = error.code
+    }
+    const problems = stylesheetsOf([dir, dir], settingsOf(dir)).problems
+    fs.chmodSync(ignore, 0o644)
+    if (refusal === undefined) {
+      this.skip()
+    }
+    assert.deepEqual(
+      problems.filter((said) => said.includes(ignore)),
+      [`File ${ignore} was not read, the system refusing it with ${refusal}`],
+      'an ignore file the run may not read was warned of once per walk meeting it, or never (#1536)',
+    )
+  })
+  it('warns once of a directory two walks may not list', function() {
+    const dir = planted('presets/regraded.yml', ['locked/kept.xsl'])
+    const locked = path.join(dir, 'locked')
+    fs.chmodSync(locked, 0o000)
+    let refusal
+    try {
+      fs.readdirSync(locked)
+    } catch (error) {
+      refusal = error.code
+    }
+    const problems = stylesheetsOf([dir, dir], settingsOf(dir)).problems
+    fs.chmodSync(locked, 0o755)
+    if (refusal === undefined) {
+      this.skip()
+    }
+    assert.deepEqual(
+      problems.filter((said) => said.includes(locked)),
+      [`Directory ${locked} was not read, the system refusing it with ${refusal}`],
+      'a directory the run may not list was warned of once per walk meeting it, or never (#1536)',
     )
   })
   LINKED.forEach(([link, target, type, what]) => {

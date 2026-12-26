@@ -163,6 +163,28 @@ const character = function(content, at) {
 }
 
 /**
+ * The value an attribute literal parses to, each reference read as the
+ * character it stands for, or nothing where one names an entity no walk of
+ * the raw text can place.
+ * @param {string} literal - The value between the quotes, as written
+ * @return {Array.<string>} - The value it parses to, or nothing
+ */
+const parsedOf = function(literal) {
+  const read = []
+  let at = 0
+  while (at < literal.length) {
+    const [char, next] = character(literal, at)
+    read.push(char)
+    at = next
+  }
+  let parsed = [read.join('')]
+  if (read.includes(undefined)) {
+    parsed = []
+  }
+  return parsed
+}
+
+/**
  * The raw offset reached after skipping that many decoded characters, so an
  * offset into a parsed value maps back to its true place even when an entity
  * ahead of it is several characters wide. Where the span holds no `&` and no
@@ -465,5 +487,6 @@ module.exports = {
   offsetAt,
   placeAt,
   character,
+  parsedOf,
   skip,
 }
