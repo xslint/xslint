@@ -114,11 +114,10 @@
   <div class="check-content">
 <h1>Leaking result namespace</h1>
 <p>A literal result element copies every namespace in scope into the result, so a
-prefix declared only for the stylesheet&#39;s logic (<code>xs</code> for <code>as=&quot;xs:integer&quot;</code>)
-is serialized onto output elements that never use it. List the prefix in
-<code>exclude-result-prefixes</code> on the stylesheet root, the embedded <code>xsl:stylesheet</code>
-even where its host declares the prefix: expressions still use it, and the
-output no longer carries it.</p>
+prefix only the stylesheet&#39;s logic uses (<code>xs</code> in <code>as=&quot;xs:integer&quot;</code>) lands on
+output elements that never use it. List the prefix in <code>exclude-result-prefixes</code>
+on the stylesheet root, the embedded <code>xsl:stylesheet</code> even where its host
+declares the prefix: expressions still use it, and the output drops it.</p>
 <p>Incorrect:</p>
 <pre><code class="language-xsl">&lt;xsl:stylesheet version=&quot;2.0&quot;
   xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot;
@@ -143,9 +142,10 @@ output no longer carries it.</p>
   &lt;/xsl:template&gt;
 &lt;/xsl:stylesheet&gt;
 </code></pre>
-<p>A simplified stylesheet, whose root is itself a literal result element, spells
-the attribute <code>xsl:exclude-result-prefixes</code>. A prefix the output itself writes
-in a value or text, as <code>type=&quot;xs:string&quot;</code> in a generated schema, stays declared.</p>
+<p>A literal result element, a simplified stylesheet&#39;s root among them, spells it
+<code>xsl:exclude-result-prefixes</code>, covering that element and its content alone.
+A prefix the output writes in a value or text, as <code>type=&quot;xs:string&quot;</code> in a
+generated schema, stays declared.</p>
 
   </div>
 </body>
