@@ -21,7 +21,9 @@ const path = require('path')
 const {DOMParser} = require('@xmldom/xmldom')
 const {GAP, WHITESPACE} = require('./tokens')
 const {staticOf} = require('./expressions')
-const {NAMED, parted, offsetAt, placeAt} = require('./source')
+const {
+  NAMED, chartered, notated, outlawed, parted, offsetAt, placeAt,
+} = require('./source')
 const {delimited, escaped} = require('./fixes')
 
 /**
@@ -745,13 +747,13 @@ const fromFile = function(type, fromString) {
 
 /**
  * A reference as it must be spelled where one opens: a named entity, whose
- * name is captured, a decimal character reference, or a hexadecimal one. An
- * `&` may stand nowhere else, so one this does not match at is a well-
- * formedness error, and a name it captures is one the document must reach an
- * entity by.
+ * name is captured first, or a decimal or hexadecimal character reference,
+ * captured second. An `&` may stand nowhere else, so one this does not match
+ * at is a well-formedness error, and a name it captures is one the document
+ * must reach an entity by.
  * @type {RegExp}
  */
-const OPENS = /^&(?:#[0-9]+|#x[0-9A-Fa-f]+|([A-Za-z_][\w.-]*));/
+const OPENS = /^&(?:([A-Za-z_][\w.-]*)|(#[0-9]+|#x[0-9A-Fa-f]+));/
 
 /**
  * The one string XML reserves outright: `]]>` marks the end of a CDATA section
@@ -793,17 +795,19 @@ const entitled = function(name, entities, loose) {
 
 /**
  * The complaint the sequence standing at that offset earns, or `SOUND`
- * when it earns none. `@xmldom/xmldom` lets three stand: a bare `&`, which it
- * rewrites to `&amp;` (#574), a reference to an entity nothing declares, and a
- * `]]>` closing no section (#691) — that last one content's alone, an
- * attribute value holding one legally, not being character data.
+ * when it earns none. `@xmldom/xmldom` lets four stand: a bare `&`, which it
+ * rewrites to `&amp;` (#574), a reference to an entity nothing declares, one
+ * to a character the document's XML version forbids (#1524), and a `]]>`
+ * closing no section (#691), that last one content's alone.
  * @param {string} str - XML source
  * @param {number} at - Offset to weigh
  * @param {boolean} data - Whether the run is character data
  * @param {function(string): boolean} reaches - Whether a name resolves
+ * @param {{version: string, referenced: RegExp}} charter - What the
+ *  document's XML version keeps out behind a reference
  * @return {object} - The complaint, or `SOUND` when there is none
  */
-const amiss = function(str, at, data, reaches) {
+const amiss = function(str, at, data, reaches, charter) {
   let found = SOUND
   if (str[at] === '&') {
     const opens = OPENS.exec(str.slice(at))
@@ -814,6 +818,10 @@ const amiss = function(str, at, data, reaches) {
       found = complaint(
         str, at, `entity "${opens[1]}"`,
         'is declared nowhere this document reaches')
+    } else if (opens[2] && outlawed(opens[2], charter)) {
+      found = complaint(
+        str, at, `reference "${opens[0]}"`,
+        `names a character XML ${charter.version} forbids`)
     }
   } else if (data && str.startsWith(CLOSE, at)) {
     found = complaint(
@@ -831,9 +839,10 @@ const amiss = function(str, at, data, reaches) {
  * @param {Node} node - The attribute or text node spanning the run
  * @param {boolean} data - Whether the run is character data
  * @param {function(string): boolean} reaches - Whether a name resolves
+ * @param {object} charter - What the document's XML version keeps out
  * @return {object} - The complaint, or `SOUND` when there is none
  */
-const strayed = function(str, node, data, reaches) {
+const strayed = function(str, node, data, reaches, charter) {
   const opening = offsetAt(str, node.lineNumber, node.columnNumber)
   let stop = '<'
   let at = opening
@@ -843,7 +852,7 @@ const strayed = function(str, node, data, reaches) {
   }
   let found = SOUND
   while (!found.reason && at < str.length && str[at] !== stop) {
-    found = amiss(str, at, data, reaches)
+    found = amiss(str, at, data, reaches, charter)
     at += 1
   }
   return found
@@ -857,21 +866,23 @@ const strayed = function(str, node, data, reaches) {
  * @param {string} str - XML source
  * @param {Node} node - The document, or a node within it
  * @param {function(string): boolean} reaches - Whether a name resolves
+ * @param {object} charter - What the document's XML version keeps out
  * @return {object} - The complaint, or `SOUND` when there is none
  */
-const forbidden = function(str, node, reaches) {
+const forbidden = function(str, node, reaches, charter) {
   let found = SOUND
   if (node.attributes) {
     for (let index = 0; !found.reason && index < node.attributes.length;
       index++) {
-      found = strayed(str, node.attributes.item(index), false, reaches)
+      found = strayed(
+        str, node.attributes.item(index), false, reaches, charter)
     }
   }
   for (let kid = node.firstChild; !found.reason && kid; kid = kid.nextSibling) {
     if (kid.nodeType === 3) {
-      found = strayed(str, kid, true, reaches)
+      found = strayed(str, kid, true, reaches, charter)
     } else if (kid.nodeType === 1) {
-      found = forbidden(str, kid, reaches)
+      found = forbidden(str, kid, reaches, charter)
     }
   }
   return found
@@ -890,10 +901,17 @@ const xmlFromString = function(str, subsets = new Map()) {
   const {text} = parted(str)
   const entities = declaredEntities(inlined(text, subsets))
   const loose = external(text)
+  const charter = chartered(text)
   try {
+    const held = text.search(charter.held)
+    if (held >= 0) {
+      throw refusal(complaint(
+        text, held, `character ${notated(text, held)}`,
+        `is one XML ${charter.version} forbids`))
+    }
     const doc = documentOf(text)
     const refused = forbidden(
-      text, doc, (name) => entitled(name, entities, loose))
+      text, doc, (name) => entitled(name, entities, loose), charter)
     if (refused.reason) {
       throw refusal(refused)
     }

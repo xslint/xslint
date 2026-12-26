@@ -5,7 +5,7 @@
 
 const {twinned, xml} = require('../helpers')
 const {excluded} = require('../conditions')
-const {PROXY, documentary} = require('../literals')
+const {PROXY, documentary, rootsOf} = require('../literals')
 const {XSLT} = require('../xsl-version')
 const {kinds} = require('../resources/checks.json')
 const {logger} = require('../logger')
@@ -114,13 +114,18 @@ const proxied = function(element) {
 }
 
 /**
- * Hollow an element of `topsOf` to what the static phase reads on it: its
- * elements keep their namespace declarations and `STATIC` attributes, each
- * XSLT one is `proxied`, and a stand-in carrying nothing goes (#1316).
+ * Hollow an element of `topsOf` or `hostedOf` to what the static phase reads
+ * on it: it and its elements keep their namespace declarations and `STATIC`
+ * attributes, each XSLT one is `proxied`, the top too (#1531), and a stand-in
+ * below it carrying nothing goes (#1316).
  * @param {Element} top - A top element of data
  */
 const hollowed = function(top) {
-  const pending = [top]
+  let start = top
+  if (top.namespaceURI === XSLT) {
+    start = proxied(top)
+  }
+  const pending = [start]
   while (pending.length) {
     const element = pending.pop()
     for (const attribute of Array.from(element.attributes)) {
@@ -141,7 +146,7 @@ const hollowed = function(top) {
     }
   }
   for (const proxy of
-    Array.from(top.getElementsByTagNameNS(PROXY, '*')).reverse()) {
+    Array.from(start.getElementsByTagNameNS(PROXY, '*')).reverse()) {
     if (proxy.attributes.length === 0 && !proxy.getElementsByTagName('*')[0]) {
       proxy.parentNode.removeChild(proxy)
     }
@@ -150,7 +155,7 @@ const hollowed = function(top) {
 
 /**
  * The elements a processor reads as data from the top: each non-XSLT child of
- * the root, and the inline schema of an `xsl:import-schema`, which goes to a
+ * a root, and the inline schema of an `xsl:import-schema`, which goes to a
  * schema processor; an XSLT element misplaced beside it stays code (#1477).
  * @param {Element} root - The root of a stylesheet
  * @return {Array.<Element>} - Each top element of data
@@ -166,14 +171,35 @@ const topsOf = function(root) {
 }
 
 /**
+ * The elements a host keeps beside its embedded stylesheets: each child of an
+ * element holding a root that is no root and holds none, which no processor
+ * compiles (#1531). A document rooted at a stylesheet has none.
+ * @param {Document} xsl - The parsed document
+ * @return {Array.<Element>} - Each top element of what the host holds
+ */
+const hostedOf = function(xsl) {
+  const roots = rootsOf(xsl)
+  const holding = new Set()
+  for (const root of roots) {
+    for (let node = root.parentNode; node.nodeType === node.ELEMENT_NODE;
+      node = node.parentNode) {
+      holding.add(node)
+    }
+  }
+  return Array.from(holding).flatMap((node) => Array.from(node.childNodes))
+    .filter((child) => child.nodeType === child.ELEMENT_NODE &&
+      !holding.has(child) && !roots.includes(child))
+}
+
+/**
  * The document as a processor compiles it: every element `excluded` answers
- * for goes with all it holds, so no check judges what is never there, and is
- * handed on as written for the prefixes the parser binds (#1499); each element
- * of `topsOf` is `hollowed`, handed on as written for the checks reading the
- * prefixes a document spells. The walk removes nothing until it ends.
+ * for goes with all it holds, handed on as written for the prefixes the parser
+ * binds (#1499); each one of `topsOf` and `hostedOf` is `hollowed`, handed on
+ * as written for the checks reading the prefixes a document spells. The walk
+ * removes nothing until it ends.
  * @param {Document} xsl - The parsed stylesheet
  * @return {{xsl: Document, data: Array.<Element>, pruned: Array.<Element>}} -
- *  The same document, pruned, a copy of each element of `topsOf` as written,
+ *  The same document, pruned, a copy of each one hollowed as written,
  *  and each element it lost, as written
  */
 const compiled = function(xsl) {
@@ -194,7 +220,8 @@ const compiled = function(xsl) {
   for (const element of doomed) {
     element.parentNode.removeChild(element)
   }
-  const tops = topsOf(xsl.documentElement)
+  const tops = rootsOf(xsl).flatMap((root) => topsOf(root))
+    .concat(hostedOf(xsl))
   const data = tops.map((top) => top.cloneNode(true))
   tops.forEach(hollowed)
   return {xsl: xsl, data: data, pruned: doomed}

@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: unknown-xslt-attribute
+found:
+  amount: 1
+  positions: [ [ 10, 23 ] ]
+  fixes: [ null ]
+input: |-
+  <?xml version="1.0"?>
+  <?xml-stylesheet type="text/xsl" href="#s"?>
+  <doc xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:my">
+    <xsl:stylesheet xml:id="s" version="3.0">
+      <my:data xsl:bogus="yes">
+        <my:row xsl:bogus="yes"/>
+      </my:data>
+      <xsl:template match="/">
+        <out>
+          <in xsl:bogus="yes"/>
+        </out>
+      </xsl:template>
+    </xsl:stylesheet>
+  </doc>

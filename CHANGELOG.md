@@ -15,6 +15,29 @@ publication date only; detailed notes begin with the Unreleased section.
   it, as git itself does with an ignore file it cannot open. That warning and
   the one for a directory the run may not list each print once, however many
   named paths reach the file or directory (#1536).
+- Read top-level data by the nearest XSLT root, so a stylesheet embedded in
+  another document, as `<?xml-stylesheet href="#s"?>` names one, has data of
+  its own. A data element there, and what its host holds outside the
+  stylesheet, no longer draws `unknown-xslt-attribute`,
+  `undefined-named-template`, `undefined-template-parameter`,
+  `missing-template-parameter`, `undefined-key`, `undefined-attribute-set`,
+  `undefined-variable`, `unimported-function-call`, or a declarative check on
+  the XSLT it holds. `leaking-result-namespace` reads `exclude-result-prefixes`
+  off the embedded root too, and suggests adding a prefix there (#1531).
+- Report a stylesheet holding a character XML forbids as
+  `malformed-stylesheet`, at that character: a NUL or another control
+  character below U+0020 other than a tab or a line break, a noncharacter
+  such as U+FFFE, or a reference such as `&#0;` or `&#1;` naming one. xsltproc
+  and Saxon refuse to load such a file, and xslint linted it clean. A
+  stylesheet declaring XML 1.1 is held to that version, which admits a
+  reference to every control character but NUL and forbids the C1 controls
+  typed as themselves (#1524).
+- Download actionlint in CI from its `v1.7.12` tag with `curl -fsSL` into a
+  file, in place of piping the `main` branch's installer into bash through a
+  process substitution. An HTTP error page used to run as a script and turn the
+  job red on an unrelated pull request. `test/workflows.test.js` now refuses a
+  `curl` without `--fail`, one inside `<(...)`, `$(...)` or backticks or piped
+  into another command, and a URL naming no release or commit (#1523).
 - Report as `broken-href` an `xsl:import` or `xsl:include` whose `href` holds
   a space, tab or newline beside a path, such as `href=" mod.xsl "` or
   `href="my lib.xsl"`. xsltproc and Saxon 12 refuse it as an invalid URI
@@ -70,6 +93,12 @@ publication date only; detailed notes begin with the Unreleased section.
   shadow computes its name stands nearer than the variable the name collides
   with. That local may take the same name, and the rewritten `$rows` then read
   it instead of the global. The defect is still reported (#1528).
+- Stop `confusing-variable-and-node` from reporting a bare name against a
+  variable that a nearer local `xsl:param`, or a local `xsl:variable` bound by
+  content, hides by taking the same name, where `--fix-suggestions` rewrote
+  the name to read that local. A local `xsl:param` whose `_name` shadow
+  computes its name now costs the names behind it their fix, as such an
+  `xsl:variable` does (#1529).
 - Add `unknown-xslt-attribute`, an error on an attribute in the XSLT namespace
   that no version defines on a literal result element, such as
   `xsl:inherit-namespace` or `xsl:_use-when`. An XSLT 2.0 or 3.0 processor

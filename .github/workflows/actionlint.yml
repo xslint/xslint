@@ -16,8 +16,12 @@ jobs:
       - uses: actions/checkout@v7
       - name: Download actionlint
         id: get_actionlint
-        # yamllint disable-line rule:line-length
-        run: bash <(curl https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash)
+        env:
+          VERSION: '1.7.12'
+        run: |
+          curl -fsSL -o "${RUNNER_TEMP}/download-actionlint.bash" \
+            "https://raw.githubusercontent.com/rhysd/actionlint/v${VERSION}/scripts/download-actionlint.bash"
+          bash "${RUNNER_TEMP}/download-actionlint.bash" "${VERSION}"
         shell: bash
       - name: Check workflow files
         run: ${{ steps.get_actionlint.outputs.executable }} -color
