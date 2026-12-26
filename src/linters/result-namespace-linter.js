@@ -7,10 +7,11 @@ const {expressionsOf} = require('../attributes')
 const {metaOf, suppressed} = require('../checks')
 const {standsAt, substitution} = require('../fixes')
 const {
-  blanked, extensionsOf, lineageOf, literal, named, qualifies, qualifying,
-  readOf, recordsOf, scopesOf, unfolded, voiced, withheld,
+  audible, blanked, extensionsOf, lineageOf, literal, named, qualifies,
+  qualifying, readOf, recordsOf, scopesOf, spoken, unfolded, withheld,
 } = require('../literals')
 const {logger} = require('../logger')
+const {gathered, isValid, variableOf} = require('../syntax')
 
 /**
  * Name of the check this linter owns.
@@ -93,13 +94,6 @@ const outputs = function(elements) {
 }
 
 /**
- * The node kinds holding text the result receives: a text node and a CDATA
- * section.
- * @type {Array.<number>}
- */
-const TEXTS = [3, 4]
-
-/**
  * The prefixes declared on an element or an ancestor, the ones a name it
  * spells may carry.
  * @param {Element} element - Element to read
@@ -111,23 +105,71 @@ const scopeOf = function(element) {
 }
 
 /**
+ * The instructions whose `select` writes what it selects into the result.
+ * @type {Array.<string>}
+ */
+const WRITING = ['value-of', 'copy-of', 'sequence', 'attribute']
+
+/**
+ * The instructions binding a name to the value their content builds.
+ * @type {Array.<string>}
+ */
+const BINDINGS = ['variable', 'param', 'with-param']
+
+/**
+ * The names of the variables an expression writes into the result: one a
+ * `WRITING` instruction selects, or a value template in text or in an
+ * attribute of a literal result element holds, wherever in it they stand.
+ * @param {Array.<object>} founds - Every expression of the document
+ * @return {Set.<string>} - The names written
+ */
+const emitted = function(founds) {
+  return new Set(founds.filter((found) => isValid(found) &&
+    (found.node.nodeType !== found.node.ATTRIBUTE_NODE ||
+      literal(found.node.ownerElement) ||
+      (found.node.ownerElement.namespaceURI === XSLT &&
+        WRITING.includes(found.node.ownerElement.localName) &&
+        found.node.name === 'select')))
+    .flatMap((found) => gathered(found, ['variable'])
+      .map((node) => variableOf(found, node))))
+}
+
+/**
+ * Whether the text an element holds reaches the result: it stands in no
+ * instruction `BINDINGS` names, or in one whose name an expression writes, so
+ * a variable compared and never written writes none of its text (#1577).
+ * @param {Element} element - The element holding the text
+ * @param {Set.<string>} names - The names `emitted` gives
+ * @return {boolean} - True when its text may reach the result
+ */
+const heard = function(element, names) {
+  let binding = element
+  while (binding.nodeType === binding.ELEMENT_NODE &&
+    !(binding.namespaceURI === XSLT && BINDINGS.includes(binding.localName))) {
+    binding = binding.parentNode
+  }
+  return binding.nodeType !== binding.ELEMENT_NODE ||
+    names.has(binding.getAttribute('name'))
+}
+
+/**
  * The namespace URIs the result spells beyond the names `outputs` reads, in
- * the values of each voiced literal result element's own attributes and the
- * text each voiced element holds, expressions blanked out: each prefix in
- * scope `named` finds, resolved where it stands (#1569). So `type="tei:para"`
- * writes the URI of `tei`, `{xs:string(.)}` none.
- * @param {Map.<Node, Array.<object>>} records - The records of each node
+ * the values of each literal result element's own attributes and the text
+ * `spoken` reads where it is `heard`, expressions blanked out: each prefix in
+ * scope `named` finds, resolved where it stands (#1569, #1577). So
+ * `type="tei:p"` or `<xsl:if>tei:p</xsl:if>` writes the URI of `tei`.
+ * @param {Array.<object>} founds - Every expression of the document
  * @param {Array.<Element>} elements - Every element of the document
  * @return {Set.<string>} - The URIs the result needs bound
  */
-const written = function(records, elements) {
-  return new Set(elements.filter((element) => voiced(element))
-    .flatMap((element) => Array.from(element.attributes)
-      .filter((attribute) => literal(element) &&
-        attribute.namespaceURI !== XSLT && !attribute.name.startsWith('xmlns'))
-      .concat(Array.from(element.childNodes)
-        .filter((node) => TEXTS.includes(node.nodeType)))
-      .map((node) => blanked(node, records))
+const written = function(founds, elements) {
+  const records = recordsOf(founds)
+  const names = emitted(founds)
+  return new Set(audible(elements).flatMap((element) =>
+    Array.from(element.attributes).filter((attribute) => literal(element) &&
+      attribute.namespaceURI !== XSLT && !attribute.name.startsWith('xmlns'))
+      .map((attribute) => blanked(attribute, records))
+      .concat(spoken(records, [element].filter((held) => heard(held, names))))
       .flatMap((text) => scopeOf(element)
         .filter((prefix) => named(prefix).test(text))
         .map((prefix) => element.lookupNamespaceURI(prefix)))))
@@ -252,7 +294,7 @@ const leakingAt = function(root, xsl, data) {
     const extension = extensionsOf(elements)
     const output = outputs(elements)
     const founds = expressionsOf(xsl)
-    const texts = written(recordsOf(founds), elements)
+    const texts = written(founds, elements)
     const scanned = Array.from(xsl.getElementsByTagName('*'))
       .concat(unfolded(data))
     const read = readOf(founds, scanned)

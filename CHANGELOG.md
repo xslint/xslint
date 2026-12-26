@@ -9,6 +9,13 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Read the text an `xsl:if`, `xsl:when`, `xsl:otherwise`, `xsl:for-each`, a
+  named template or a written variable holds as written in
+  `leaking-result-namespace`, as `redundant-namespace-declarations` already
+  does. A declaration whose prefix such text spells, as `e:x` in an `xsl:if`
+  filling an attribute, is no longer reported, since the suggested exclusion
+  left `e:x` unbound in the output. Text in a message, a comment, or a
+  variable no expression writes still leaves the prefix leaking (#1577).
 - Match exclusions by namespace URI in `leaking-result-namespace`, as XSLT
   does. A prefix list, or `#default`, naming another prefix bound to the same
   URI now counts as excluding a declaration, so it no longer draws the check.

@@ -378,14 +378,6 @@ const named = function(prefix) {
 }
 
 /**
- * The instructions whose own text the result receives as written, beside a
- * literal result element: an `xsl:text`, and the content of an `xsl:element`
- * or an `xsl:attribute`.
- * @type {Array.<string>}
- */
-const VOICED = ['text', 'element', 'attribute']
-
-/**
  * The instructions whose content never reaches the result as markup: a message
  * goes to the processor, an assertion's to the error it raises, and a comment
  * or a processing instruction holds text no namespace binds.
@@ -394,35 +386,29 @@ const VOICED = ['text', 'element', 'attribute']
 const MUTED = ['message', 'assert', 'comment', 'processing-instruction']
 
 /**
- * Whether an element's own text and values reach the result as written: a
- * literal result element or an instruction `VOICED` names, inside no
- * instruction `MUTED` names.
- * @param {Element} element - Element to test
- * @return {boolean} - True when what it says reaches the result
+ * The elements no instruction `MUTED` names holds, whose text a sequence
+ * constructor writes or data says, wherever it stands: in an `xsl:if`, a
+ * named template or a variable as much as in a literal result element (#1577).
+ * @param {Array.<Element>} elements - The elements to read
+ * @return {Array.<Element>} - Each one whose text is heard
  */
-const voiced = function(element) {
-  let heard = literal(element) ||
-    (element.namespaceURI === XSLT && VOICED.includes(element.localName))
-  for (let node = element; heard && node.nodeType === node.ELEMENT_NODE;
-    node = node.parentNode) {
-    heard = !(node.namespaceURI === XSLT && MUTED.includes(node.localName))
-  }
-  return heard
+const audible = function(elements) {
+  const muted = new Set(unfolded(elements.filter((element) =>
+    element.namespaceURI === XSLT && MUTED.includes(element.localName))))
+  return elements.filter((element) => !muted.has(element))
 }
 
 /**
- * The text and CDATA sections each element holds, with the expressions they
- * carry blanked out, but where an instruction `MUTED` names holds it: what a
- * sequence constructor writes, and what data says, where a qualified name
- * needs its prefix bound as much as in a value (#1562).
+ * The text and CDATA sections each `audible` element holds, with the
+ * expressions they carry blanked out: what a sequence constructor writes, and
+ * what data says, where a qualified name needs its prefix bound as much as in
+ * a value (#1562).
  * @param {Map.<Node, Array.<object>>} records - The records of each node
  * @param {Array.<Element>} elements - The elements to read
  * @return {Array.<string>} - Each text they hold
  */
 const spoken = function(records, elements) {
-  const muted = new Set(unfolded(elements.filter((element) =>
-    element.namespaceURI === XSLT && MUTED.includes(element.localName))))
-  return elements.filter((element) => !muted.has(element))
+  return audible(elements)
     .flatMap((element) => Array.from(element.childNodes))
     .filter((node) => [node.TEXT_NODE, node.CDATA_SECTION_NODE]
       .includes(node.nodeType))
@@ -465,6 +451,7 @@ const readOf = function(founds, elements) {
 
 module.exports = {
   PROXY,
+  audible,
   blanked,
   carried,
   documentary,
@@ -483,5 +470,4 @@ module.exports = {
   unfolded,
   withheld,
   spelled,
-  voiced,
 }

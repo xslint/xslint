@@ -737,6 +737,14 @@ const UNCHANGED = [
     sheet: 'leaking-result-namespace-an-alias-written.xsl',
   },
   {
+    name: [
+      'cannot exclude a namespace whose prefix an xsl:if writes into a',
+      'value',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    sheet: 'leaking-result-namespace-written-in-an-xsl-if.xsl',
+  },
+  {
     name: 'cannot trust #all to keep a namespace out of a 1.0 output',
     flag: '--fix-suggestions',
     sheet: 'redundant-namespace-declarations-all-in-xslt-1.xsl',

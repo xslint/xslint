@@ -39,4 +39,4 @@ Correct:
 A literal result element, a simplified stylesheet's root among them, spells it
 `xsl:exclude-result-prefixes`, for itself and its content alone. Any prefix
 bound to a URI excludes it, so one written in a value or text, as
-`type="xs:string"`, stays declared.
+`<xsl:if>xs:string</xsl:if>`, stays declared.
