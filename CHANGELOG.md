@@ -9,6 +9,9 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Write the line endings of the text the `text-outside-xsl-text` fix wraps in
+  `xsl:text` as the source spells them. In a CRLF file the wrapped text came
+  out with bare LF endings, leaving the file with mixed ones (#1527).
 - Read the text an `xsl:if`, `xsl:when`, `xsl:otherwise`, `xsl:for-each`, a
   named template or a written variable holds as written in
   `leaking-result-namespace`, as `redundant-namespace-declarations` already

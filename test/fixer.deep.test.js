@@ -24,6 +24,17 @@ const fixture = function(name) {
 }
 
 /**
+ * A committed fix fixture with every line ended the way a row names, or as
+ * committed where the row names no ending.
+ * @param {{ending: (string|undefined)}} row - A row
+ * @param {string} name - Fixture base name
+ * @return {string} - The fixture's content in the row's line endings
+ */
+const ended = function(row, name) {
+  return fixture(name).split('\n').join(row.ending ?? '\n')
+}
+
+/**
  * Copy the given content into a fresh temporary file, so a fixing run never
  * mutates the committed fixture, and return its path.
  * @param {string} content - Stylesheet to seed the file with
@@ -60,9 +71,10 @@ const REWRITTEN = fs
 
 /**
  * Cases where a flag rewrites the `before` fixture into the `after` one, under
- * the configuration a row names beside it, or none (#1172).
+ * the configuration a row names beside it, or none (#1172), both read in the
+ * line ending a row names (#1527).
  * @type {Array.<{name: string, flag: string, before: string, after: string,
- *  config: (string|undefined)}>}
+ *  config: (string|undefined), ending: (string|undefined)}>}
  */
 const APPLIED = [
   {
@@ -569,6 +581,13 @@ const APPLIED = [
     flag: '--fix-suggestions',
     before: 'text-outside-xsl-text-under-another-prefix.xsl',
     after: 'text-outside-xsl-text-under-another-prefix.fixed.xsl',
+  },
+  {
+    name: 'should wrap loose text of a CRLF file in CRLF line endings',
+    flag: '--fix-suggestions',
+    ending: '\r\n',
+    before: 'text-outside-xsl-text-across-lines.xsl',
+    after: 'text-outside-xsl-text-across-lines.fixed.xsl',
   },
   {
     name: 'should apply a suggestion with --fix-suggestions',
@@ -1326,7 +1345,7 @@ const SEEDED = new Map(ROWS.map((row, index) => {
     YARDS.set(key, fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-fix-')))
   }
   const file = path.join(YARDS.get(key), `sheet-${index}.xsl`)
-  fs.writeFileSync(file, fixture(row.before ?? row.sheet))
+  fs.writeFileSync(file, ended(row, row.before ?? row.sheet))
   return [row, file]
 }))
 
@@ -1458,7 +1477,7 @@ describe('fixer', function() {
   APPLIED.forEach((row) => {
     it(row.name, function() {
       assert.equal(
-        fs.readFileSync(SEEDED.get(row), 'utf-8'), fixture(row.after),
+        fs.readFileSync(SEEDED.get(row), 'utf-8'), ended(row, row.after),
       )
     })
   })

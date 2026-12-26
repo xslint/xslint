@@ -818,6 +818,7 @@ const contraband = function(text, charter, brought) {
 }
 
 module.exports = {
+  ENDINGS,
   NAMED,
   chartered,
   complaint,
