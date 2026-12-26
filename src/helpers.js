@@ -22,7 +22,7 @@ const {DOMParser} = require('@xmldom/xmldom')
 const {GAP, WHITESPACE} = require('./tokens')
 const {staticOf} = require('./expressions')
 const {
-  NAMED, chartered, notated, outlawed, parted, offsetAt, placeAt,
+  NAMED, chartered, contraband, outlawed, parted, offsetAt, placeAt,
 } = require('./source')
 const {delimited, escaped} = require('./fixes')
 
@@ -903,11 +903,10 @@ const xmlFromString = function(str, subsets = new Map()) {
   const loose = external(text)
   const charter = chartered(text)
   try {
-    const held = text.search(charter.held)
-    if (held >= 0) {
-      throw refusal(complaint(
-        text, held, `character ${notated(text, held)}`,
-        `is one XML ${charter.version} forbids`))
+    const found = contraband(
+      text, charter, (name) => subsets.get(parametersOf(text).get(name)) ?? '')
+    if (found.at >= 0) {
+      throw refusal(complaint(text, found.at, found.what, found.why))
     }
     const doc = documentOf(text)
     const refused = forbidden(

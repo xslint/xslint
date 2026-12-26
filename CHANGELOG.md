@@ -9,6 +9,11 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Report as `malformed-stylesheet` a reference to a character XML forbids,
+  such as `&#1;`, in an entity value or an attribute default of the internal
+  DTD subset, at its `&`, or at the parameter entity that brings in the file
+  declaring it. xsltproc and Saxon refuse such a file whether the entity is
+  used or not, and xslint linted it clean (#1540).
 - Report a stylesheet holding a character XML forbids as
   `malformed-stylesheet`, at that character: a NUL or another control
   character below U+0020 other than a tab or a line break, a noncharacter

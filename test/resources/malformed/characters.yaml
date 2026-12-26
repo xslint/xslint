@@ -98,6 +98,55 @@ refused:
   - name: should read a 1.1 declaration spelled with single quotes and wide gaps
     content: "<?xml  version = '1.1' encoding='UTF-8'?>\n<a>x\x86y</a>"
     place: [ 2, 5 ]
+  - name: should report a reference in an entity value once where the entity is used
+    content: "<!DOCTYPE a [<!ENTITY e \"x&#1;y\">]>\n<a>&e;</a>"
+    place: [ 1, 27 ]
+  - name: should report a reference in the value of an entity nothing uses
+    content: "<!DOCTYPE a [<!ENTITY e \"x&#1;y\">]>\n<a/>"
+    place: [ 1, 27 ]
+  - name: should report a hexadecimal reference in an entity value in single quotes
+    content: "<!DOCTYPE a [<!ENTITY e 'x&#x1F;y'>]>\n<a/>"
+    place: [ 1, 27 ]
+  - name: should report a reference in a parameter entity value
+    content: "<!DOCTYPE a [<!ENTITY % p \"x&#1;y\">]>\n<a/>"
+    place: [ 1, 29 ]
+  - name: should report a reference in an attribute default value
+    content: "<!DOCTYPE a [<!ATTLIST a b CDATA \"x&#1;y\">]>\n<a/>"
+    place: [ 1, 36 ]
+  - name: should report a reference in a fixed default behind an enumerated one
+    content: "<!DOCTYPE a [<!ATTLIST a b (p|q) \"p\" c CDATA #FIXED \"&#x1F;\">]>\n<a/>"
+    place: [ 1, 54 ]
+  - name: should report the first of three forbidden references in one entity value
+    content: "<!DOCTYPE a [<!ENTITY e \"&#x41;&#2;&#3;&#4;\">]>\n<a>&e;</a>"
+    place: [ 1, 32 ]
+  - name: should report the first of two declarations holding forbidden references
+    content: "<!DOCTYPE a [<!ATTLIST a b CDATA \"&#1;\"><!ENTITY e \"&#2;\">]>\n<a/>"
+    place: [ 1, 35 ]
+  - name: should report a reference to a code point past the highest in an entity value
+    content: "<!DOCTYPE a [<!ENTITY e \"&#x110000;\">]>\n<a/>"
+    place: [ 1, 26 ]
+  - name: should report a reference in an entity value behind a comment, an instruction and a value holding a bracket
+    content: "<?xml version=\"1.0\"?>\n<!-- c -->\n<!DOCTYPE a [\n  <!-- &#1; -->\n  <?pi &#1;?>\n  <!ENTITY f \"x>y\">\n  <!ENTITY e \"&#2;\">\n]>\n<a>&e;&f;</a>"
+    place: [ 7, 15 ]
+  - name: should report a reference in an entity value behind a system identifier
+    content: "<!DOCTYPE a SYSTEM \"a.dtd\" [<!ENTITY e \"&#1;\">]>\n<a/>"
+    place: [ 1, 41 ]
+  - name: should report a reference in an entity value behind a public identifier holding a bracket
+    content: "<!DOCTYPE a PUBLIC \"-//x//a\" \"a[1].dtd\" [<!ENTITY e \"&#1;\">]>\n<a/>"
+    place: [ 1, 54 ]
+  - name: should report a reference to NUL in an entity value under a 1.1 declaration
+    content: "<?xml version=\"1.1\"?>\n<!DOCTYPE a [<!ENTITY e \"x&#0;y\">]>\n<a/>"
+    place: [ 2, 27 ]
+  - name: should report a reference in an entity value at the parameter entity bringing it
+    content: "<!DOCTYPE a [\n  <!ENTITY % d SYSTEM \"d.ent\">\n  %d;\n]>\n<a>&e;</a>"
+    subsets:
+      d.ent: "<?xml encoding=\"UTF-8\"?>\n<!-- &#2; -->\n<!ENTITY e \"x&#1;y\">"
+    place: [ 3, 3 ]
+  - name: should report a reference a brought file declares past a parameter entity of its own
+    content: "<!DOCTYPE a [<!ENTITY % d SYSTEM \"d.ent\"><!ELEMENT a ANY>%d;]>\n<a/>"
+    subsets:
+      d.ent: "<!ENTITY % x SYSTEM \"x.ent\">\n%x;\n<!ENTITY e \"&#xFFFE;\">"
+    place: [ 1, 58 ]
 kept:
   - name: should keep a tab, a line feed and a carriage return standing as themselves
     content: "<a b=\"\t\">x\ty\nz\r\nw</a>"
@@ -117,3 +166,17 @@ kept:
     content: "<?xml version=\"1.1\"?>\n<a b=\"&#1;\">x&#x1F;&#x7F;&#x80;y</a>"
   - name: should keep a next line character standing as itself under a 1.1 declaration
     content: "<?xml version=\"1.1\"?>\n<a>x\x85y</a>"
+  - name: should keep a reference to a tab, a line feed, a carriage return and a space in an entity value
+    content: "<!DOCTYPE a [<!ENTITY e \"&#9;&#xA;&#xD;&#x20;\"><!ATTLIST a b CDATA \"&#9;\">]>\n<a>&e;</a>"
+  - name: should keep a reference that stands in a comment or an instruction of the subset
+    content: "<!DOCTYPE a [<!-- &#1; --><?pi &#1;?>]>\n<a/>"
+  - name: should keep a reference to a control character in an entity value under a 1.1 declaration
+    content: "<?xml version=\"1.1\"?>\n<!DOCTYPE a [<!ENTITY e \"&#1;\"><!ATTLIST a b CDATA \"&#x1F;\">]>\n<a>&e;</a>"
+  - name: should keep an entity declaration written in a comment of the element tree
+    content: "<a><!-- <!DOCTYPE a [<!ENTITY e \"&#1;\">]> --></a>"
+  - name: should keep a forbidden reference in a file a parameter entity names but never brings
+    content: "<!DOCTYPE a [<!ENTITY % d SYSTEM \"d.ent\">]>\n<a/>"
+    subsets:
+      d.ent: "<!ENTITY e \"x&#1;y\">"
+  - name: should keep a document type declaration written in a CDATA section behind an instruction
+    content: "<?xml version=\"1.0\"?>\n<a><![CDATA[<?x?><!DOCTYPE a [<!ENTITY e \"&#1;\">]>]]></a>"
