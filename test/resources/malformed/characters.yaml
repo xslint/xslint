@@ -118,6 +118,10 @@ refused:
     content: "<!DOCTYPE a [\n<!ENTITY % ents SYSTEM \"e.ent\">\n%ents;\n]>\n<a/>"
     subsets: {e.ent: "\uFEFF<?xml version='1.0' encoding='utf-8'?>\n<!ENTITY e \"x\x01y\">"}
     place: [ 3, 1 ]
+  - name: should report a control character a parameter entity brings in from a file declaring UTF8
+    content: "<!DOCTYPE a [\n<!ENTITY % ents SYSTEM \"e.ent\">\n%ents;\n]>\n<a/>"
+    subsets: {e.ent: "<?xml encoding=\"UTF8\"?>\n<!ENTITY e \"x\x01y\">"}
+    place: [ 3, 1 ]
   - name: should report a reference in an entity value once where the entity is used
     content: "<!DOCTYPE a [<!ENTITY e \"x&#1;y\">]>\n<a>&e;</a>"
     place: [ 1, 27 ]
@@ -276,3 +280,11 @@ kept:
     content: "<!DOCTYPE a [\n<!ENTITY % ents SYSTEM \"e.ent\">\n%ents;\n]>\n<a/>"
     subsets:
       e.ent: "\uDCFE\uFFFD\0<\0?\0x\0m\0l\0 \0e\0n\0c\0o\0d\0i\0n\0g\0=\0\"\0U\0T\0F\0-\01\06\0\"\0?\0>\0\n\0<\0!\0E\0N\0T\0I\0T\0Y\0 \0e\0 \0\"\0x\0\"\0>"
+  - name: should keep a file a parameter entity brings in that is UTF-16 little-endian with no byte order mark
+    content: "<!DOCTYPE a [\n<!ENTITY % ents SYSTEM \"e.ent\">\n%ents;\n]>\n<a/>"
+    subsets:
+      e.ent: "<\0?\0x\0m\0l\0 \0e\0n\0c\0o\0d\0i\0n\0g\0=\0\"\0U\0T\0F\0-\01\06\0\"\0?\0>\0\n\0<\0!\0E\0N\0T\0I\0T\0Y\0 \0e\0 \0\"\0x\0\"\0>\0"
+  - name: should keep a file a parameter entity brings in that is UTF-16 big-endian with no byte order mark
+    content: "<!DOCTYPE a [\n<!ENTITY % ents SYSTEM \"e.ent\">\n%ents;\n]>\n<a/>"
+    subsets:
+      e.ent: "\0<\0?\0x\0m\0l\0 \0e\0n\0c\0o\0d\0i\0n\0g\0=\0\"\0U\0T\0F\0-\01\06\0\"\0?\0>\0\n\0<\0!\0E\0N\0T\0I\0T\0Y\0 \0e\0 \0\"\0x\0\"\0>"

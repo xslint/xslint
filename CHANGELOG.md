@@ -16,9 +16,9 @@ publication date only; detailed notes begin with the Unreleased section.
   1:1; it is now reported as `malformed-stylesheet` where the byte stands.
   Such a byte, or a control character such as U+0001, in a file a parameter
   entity brings in is reported at the `%name;` that brings the file in, where
-  it used to lint clean or stand at the entity reference. A file opening with
-  a UTF-16 byte order mark or declaring an encoding other than UTF-8 is left
-  unchecked there (#1547).
+  it used to lint clean or stand at the entity reference. A file in UTF-16,
+  or one declaring an encoding other than UTF-8, is left unchecked there
+  (#1547).
 - Judge each stylesheet a document embeds apart in `leaking-result-namespace`
   and `redundant-namespace-declarations`, with the declarations made on it and
   on every element holding it. A prefix an embedded `xsl:stylesheet` declares

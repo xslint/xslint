@@ -408,15 +408,16 @@ const literalsOf = function(piece, from) {
 
 /**
  * The opening of a file a UTF-8 read garbles: a UTF-16 byte order mark, as
- * `textOf` reads it, or a text declaration naming another encoding.
+ * `textOf` reads it, a UTF-16 `<?` in either byte order, or a text
+ * declaration naming an encoding other than UTF-8 (XML 1.0 Appendix F).
  * @type {RegExp}
  * @todo #1445:30min Chart every file a parameter entity brings in, dropping
  *  `FOREIGN`, once `subsetsOf` decodes such a file by its text declaration as
  *  #1514 does, so a Latin-1 or UTF-16 entity file is read for what it holds.
  */
 const FOREIGN = new RegExp([
-  '^(?:[\\uDCFE\\uDCFF]\\uFFFD|\\uFEFF?<\\?xml',
-  `${GAP}[^?]*encoding${GAP}*=${GAP}*(["'])(?!utf-8["'])[^"']*\\1)`,
+  '^(?:[\\uDCFE\\uDCFF]\\uFFFD|<\\0\\?\\0|\\0<\\0\\?|\\uFEFF?<\\?xml',
+  `${GAP}[^?]*encoding${GAP}*=${GAP}*(["'])(?!utf-?8["'])[^"']*\\1)`,
 ].join(''), 'i')
 
 /**
