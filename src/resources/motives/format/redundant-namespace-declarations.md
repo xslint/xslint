@@ -1,7 +1,7 @@
 # Redundant namespace declarations
 
-A prefix the `xsl:stylesheet` declares and never uses sends its reader looking
-for names it qualifies. Remove the declaration.
+A prefix declared on the `xsl:stylesheet` or its host and never used sends its
+reader looking for names it qualifies. Remove it.
 
 Incorrect:
 
@@ -23,6 +23,6 @@ A prefix is used by a name it qualifies, even under `use-when="false()"`, a
 prefix list, `xsl:namespace-alias`, or a script naming it. None is reported
 where any may serve at run time: `xsl:evaluate` without `namespace-context`, an
 extension evaluate, `document('')` reading namespaces, or a computed name that
-`key` and kin, a cast to `xs:QName`, or a value template such as `error-code`
-expands. Where a literal result element copies the
-namespace, unexcluded by `#all` since XSLT 2.0, removal changes the output.
+`key` and kin, a cast to `xs:QName`, or a value template like `error-code`
+expands. Where a literal result element copies the namespace, unexcluded by
+`#all` since 2.0, removal changes the output.

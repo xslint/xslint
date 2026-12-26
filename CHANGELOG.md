@@ -19,6 +19,13 @@ publication date only; detailed notes begin with the Unreleased section.
   it used to lint clean or stand at the entity reference. A file opening with
   a UTF-16 byte order mark or declaring an encoding other than UTF-8 is left
   unchecked there (#1547).
+- Judge each stylesheet a document embeds apart in `leaking-result-namespace`
+  and `redundant-namespace-declarations`, with the declarations made on it and
+  on every element holding it. A prefix an embedded `xsl:stylesheet` declares
+  now draws either check. A prefix list a host spells in the XSLT namespace no
+  longer hides a leak, nor makes deleting a namespace the output carries look
+  safe, and a host prefix leaking into one of two embedded roots gets the
+  exclusion on that root (#1537).
 - Stop a run from dying with a stack trace on a `.gitignore` it may not read,
   such as one whose mode is `000`. The run warns and names the file, reads its
   directory as though that file named nothing, and lints every stylesheet under
