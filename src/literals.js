@@ -331,8 +331,9 @@ const blanked = function(node, records) {
 
 /**
  * What finds a prefix qualifying a name in text: a use `qualifying` finds,
- * followed by the first character of a name or the `*` of a wildcard, so
- * neither `Note: see` nor `http://x` spells a prefix.
+ * followed by the first character of a name or the `*` of an aliased
+ * wildcard, so neither `Note: see`, `http://x`, `{x: 0}` in a script nor
+ * `Form f: fill in` spells a prefix.
  * @param {string} prefix - Prefix to look for
  * @return {RegExp} - The pattern of its use
  */
@@ -357,9 +358,9 @@ const VOICED = ['text', 'element', 'attribute']
 const MUTED = ['message', 'assert', 'comment', 'processing-instruction']
 
 /**
- * Whether an element's own text reaches the result as written: a literal
- * result element or an instruction `VOICED` names, inside no instruction
- * `MUTED` names.
+ * Whether an element's own text and values reach the result as written: a
+ * literal result element or an instruction `VOICED` names, inside no
+ * instruction `MUTED` names.
  * @param {Element} element - Element to test
  * @return {boolean} - True when what it says reaches the result
  */
