@@ -114,10 +114,11 @@
   <div class="check-content">
 <h1>Leaking result namespace</h1>
 <p>A literal result element copies every namespace in scope into the result, so a
-prefix declared only for the stylesheet&#39;s logic (<code>xs</code> for <code>as=&quot;xs:integer&quot;</code>, a
-prefix for your own functions) is serialized onto output elements that never
-use it. List the prefix in <code>exclude-result-prefixes</code> on the stylesheet root:
-expressions still use it, and the output no longer carries it.</p>
+prefix declared only for the stylesheet&#39;s logic (<code>xs</code> for <code>as=&quot;xs:integer&quot;</code>)
+is serialized onto output elements that never use it. List the prefix in
+<code>exclude-result-prefixes</code> on the stylesheet root, the embedded <code>xsl:stylesheet</code>
+even where its host declares the prefix: expressions still use it, and the
+output no longer carries it.</p>
 <p>Incorrect:</p>
 <pre><code class="language-xsl">&lt;xsl:stylesheet version=&quot;2.0&quot;
   xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot;
