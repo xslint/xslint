@@ -234,7 +234,7 @@ then the wider, wins, and `settled` re-lints and fixes again, ten passes at most
 | `src/xslint.js` | Discovery, config, staging, output; exports `lint`, `fixed`, `settingsOf`, `ranOf`, `stylesheetsOf`, `sourceOf`, `ledgerOf`, `baselined` |
 | `src/config.js` | Resolves `.xslint.yml` (severities, options, `off`, excludes, `max-warnings`); `optioned`: what of a rule's options its check declares |
 | `src/baseline.js` | `recorded`, `baselined`, `matched`, `lapsed`, `trimmed`, `counted` and `ledgerOf`: the defects a baseline file holds counted by file and check, a run's defects split into fresh and known, the stale entries that fail a run and the errors of the baseline file they are reported as, the file with them dropped, over the files read and the checks `ranOf` names, the refusal of a file in the old line-hash shape, and the file read |
-| `src/gitignore.js` | `ignoring(start)`: what the project's `.gitignore` files refuse |
+| `src/gitignore.js` | `ignoring(start, refused)`: what the project's `.gitignore` files refuse, handing one it may not read to its caller |
 | `src/directives.js` | Parses inline `xslint-disable-*` comments |
 | `src/reporters.js` | `reporterOf(format)`: `text`, `json`, `sarif`, `github`, `gitlab`, or `checkstyle` |
 | `src/validators/xsl-validator.js` | Builds the corpus, each stylesheet as a processor compiles it: no element a literal `use-when` excludes, each handed on as written for the prefixes the parser binds, and the top-level data of each root, what a host keeps beside its embedded roots, and an inline schema hollowed to what the static phase reads, an XSLT element there put in a `PROXY` stand-in, handed on as written too for the namespace checks; reports each non-well-formed stylesheet |
@@ -251,7 +251,7 @@ then the wider, wins, and `settled` re-lints and fixes again, ten passes at most
 | `src/linters/duplicate-linter.js` | `duplicate-named-template` and `duplicate-function`, judged over an entry point's whole import tree |
 | `src/linters/*-linter.js` | Code-based `checks/format/*.yaml`, one construct each |
 | `src/checks.js` | `metaOf`, `suppressed`, `defect`, `rawly` for code-based linters |
-| `src/source.js` | Raw-text walking: `textOf`, `parted`, `offsetAt`, `placeAt`, `character`, `skip`, and the characters XML forbids: `chartered`, `outlawed`, `notated`, `contraband` (in the text or a file a `PARAMETERIZED` reference brings in), `complaint` |
+| `src/source.js` | Raw-text walking: `textOf`, `parted`, `offsetAt`, `placeAt`, `character`, `parsedOf`, `skip`, and the characters XML forbids, typed or referenced in text, an attribute, the DTD or a file it brings in: `chartered`, `outlawed`, `contraband`, `complaint` |
 | `src/selectors.js` | `splitOf`: a selector parted into the names the shared walk serves and the tail the engine answers; `chosen` |
 | `src/predicates.js` | `predicateOf`: a served predicate answered off the walk, or nothing |
 | `src/attributes.js` | `expressionsOf`, `PATTERNS`, and `whole` |

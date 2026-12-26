@@ -4,7 +4,8 @@
  */
 
 const {
-  runXslint, xslintStatus, xslintStreams, xslintUnread, repository,
+  runXslint, spawnXslint, xslintStatus, xslintStreams, xslintUnread,
+  repository,
 } = require('./helpers')
 const {PRESETS, SUFFIXES, excluded, pruned} = require('../src/xslint')
 const assert = require('assert')
@@ -651,6 +652,44 @@ describe('xslint', function() {
       [
         'one directory the run may not list threw out of the walk, so the',
         'report of every stylesheet beside it was lost to a stack trace (#1525)',
+      ].join(' '),
+    )
+  })
+  it('should lint every stylesheet under a directory whose ignore file the run may not read', function() {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-'))
+    const ignore = path.join(dir, '.gitignore')
+    fs.mkdirSync(path.join(dir, 'reports'))
+    fs.copyFileSync(CLEAN, path.join(dir, 'reports', 'buried.xsl'))
+    fs.copyFileSync(CLEAN, path.join(dir, 'kept.xsl'))
+    fs.writeFileSync(ignore, 'reports/\n')
+    fs.chmodSync(ignore, 0o000)
+    let refusal
+    try {
+      fs.readFileSync(ignore)
+    } catch (error) {
+      refusal = error.code
+    }
+    let ran = {status: 0, stdout: '', stderr: ''}
+    if (refusal !== undefined) {
+      ran = spawnXslint([dir])
+    }
+    fs.chmodSync(ignore, 0o644)
+    fs.rmSync(dir, {recursive: true, force: true})
+    if (refusal === undefined) {
+      this.skip()
+    }
+    assert.deepEqual(
+      [
+        ran.status,
+        [
+          `[WARNING] File ${ignore} was not read, the system refusing it with ${refusal}`,
+          'Processed files: 2',
+        ].filter((line) => !`${ran.stdout}${ran.stderr}`.includes(line)),
+      ],
+      [0, []],
+      [
+        'an ignore file the run may not read threw out of the walk, so no',
+        'stylesheet under it was linted and the run died on a stack trace (#1536)',
       ].join(' '),
     )
   })

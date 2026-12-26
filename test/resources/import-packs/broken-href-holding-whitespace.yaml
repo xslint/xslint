@@ -3,7 +3,7 @@
 ---
 pack: broken-href
 found:
-  amount: 11
+  amount: 12
   positions:
     - [ 0, 3, 3 ]
     - [ 0, 4, 3 ]
@@ -16,7 +16,8 @@ found:
     - [ 0, 11, 3 ]
     - [ 0, 13, 3 ]
     - [ 0, 14, 3 ]
-  fixes: [ null, null, null, null, null, null, null, null, null, null, null ]
+    - [ 0, 16, 3 ]
+  fixes: [ null, null, null, null, null, null, null, null, null, null, null, null ]
 inputs:
   - |-
     <?xml version="1.0"?>

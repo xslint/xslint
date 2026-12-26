@@ -5,8 +5,9 @@ whole stylesheet from compiling (XTSE0165), usually after the module was
 renamed or moved. A relative `href` resolves against its stylesheet's
 directory.
 
-A space, tab, or newline in an `href` is as fatal: xsltproc and Saxon 12
-refuse it as no URI, though Saxon 9.1 loads it. Spell a space `%20`.
+An `href` holding a space, tab, newline, no-break space, control character,
+or a `|`, `{` or `^` is no URI, and xsltproc and Saxon 12 refuse it.
+Percent-encode the character, a space as `%20`.
 
 Incorrect, where the module has moved to `lib/`:
 

@@ -431,9 +431,10 @@ const GRAFTED = [
 
 /**
  * Sources holding characters outside the Char production of the XML version
- * they declare, as themselves, as a reference, or in a file a parameter entity
- * brings in, each refused one beside the line and column of that character or
- * reference, and sources holding only their legal neighbours (#1524, #1547).
+ * they declare, as themselves or as a reference, in their text or in a literal
+ * of their document type declaration, each refused one beside the line and
+ * column of that character, and sources holding only their legal neighbours,
+ * each with the files its parameter entities name, if any (#1524, #1540).
  * @type {{refused: Array.<{name: string, content: string, subsets: object,
  *   place: Array.<number>}>, kept: Array.<{name: string, content: string,
  *   subsets: object}>}}
@@ -511,12 +512,11 @@ describe('xsl-validator', function() {
       )
     })
   })
-  CHARACTERS.refused.forEach(({name, content, subsets, place}) => {
+  CHARACTERS.refused.forEach(({name, content, place, subsets = {}}) => {
     it(name, function() {
       assert.deepStrictEqual(
         validate([{
-          file: 'c.xsl', content,
-          subsets: new Map(Object.entries(subsets ?? {})),
+          file: 'c.xsl', content, subsets: new Map(Object.entries(subsets)),
         }]).defects
           .map((defect) => [defect.name, defect.line, defect.pos]),
         [['malformed-stylesheet', ...place]],
@@ -524,12 +524,11 @@ describe('xsl-validator', function() {
       )
     })
   })
-  CHARACTERS.kept.forEach(({name, content, subsets}) => {
+  CHARACTERS.kept.forEach(({name, content, subsets = {}}) => {
     it(name, function() {
       assert.deepStrictEqual(
         validate([{
-          file: 'k.xsl', content,
-          subsets: new Map(Object.entries(subsets ?? {})),
+          file: 'k.xsl', content, subsets: new Map(Object.entries(subsets)),
         }]).defects, [],
         'a character XML admits is reported as malformed',
       )

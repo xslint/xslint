@@ -45,6 +45,16 @@ const XML = 'http://www.w3.org/XML/1998/namespace'
 const SPACED = new RegExp(`^(?=.*[^${WHITESPACE}])(?=.*${GAP})`, 's')
 
 /**
+ * A character past the gaps that no URI reference holds anywhere and no
+ * processor escapes: any other space or control, or an ASCII delimiter RFC
+ * 3986 leaves out, the brackets an IPv6 host holds aside. xsltproc, Saxon 9.1
+ * and Saxon 12 all refuse it, where both Saxons load others past ASCII, such
+ * as `é` (#1545).
+ * @type {RegExp}
+ */
+const STRAY = new RegExp(`(?![${WHITESPACE}])[\\p{Z}\\p{Cc}"<>^\`{|}]`, 'u')
+
+/**
  * Metadata of the three checks, keyed by name.
  * @type {{[check: string]: {severity: string, message: string}}}
  */
@@ -289,9 +299,9 @@ const settled = function(node) {
 }
 
 /**
- * Whether a gap in the href of an import is a fault: no `use-when` on it or
- * above it may drop it, while an `xml:base` moves where the href points and
- * leaves it no URI all the same (#1544).
+ * Whether a character no URI holds in the href of an import is a fault: no
+ * `use-when` on it or above it may drop it, while an `xml:base` moves where the
+ * href points and leaves it no URI all the same (#1544, #1545).
  * @param {Element} node - The `xsl:import`/`xsl:include` element
  * @return {boolean} - True when every processor reads the href
  */
@@ -301,10 +311,10 @@ const read = function(node) {
 
 /**
  * Defects for `broken-href` — every `xsl:import`/`xsl:include` whose href the
- * caller found no file behind, or which holds a gap no processor reads alike
- * (#1544). The disk is read before `lint`, by whoever hands it the sources, so
- * a run reading none reports only gaps (#209). A defect names the file as the
- * caller spelled it, never as `importsOf` normalized it.
+ * caller found no file behind, or which holds a character no URI holds (#1544,
+ * #1545). The disk is read before `lint`, by its caller, so a run reading none
+ * reports only those (#209). A defect names the file as the caller spelled it,
+ * never as `importsOf` normalized it.
  * @param {Array.<{file: string, xsl: Document, absent: Set}>} corpus -
  *  Parsed stylesheets, each with the hrefs no file stands behind
  * @return {Array.<object>} - Defects found
@@ -314,7 +324,7 @@ const byAbsence = function(corpus) {
   return importsOf(corpus)
     .filter(({file, href, node}) =>
       sources.get(file).absent?.has(href) && settled(node) ||
-      SPACED.test(href) && read(node))
+      (SPACED.test(href) || STRAY.test(href)) && read(node))
     .map(({file, node}) => defect(BROKEN, sources.get(file).file, node))
 }
 
