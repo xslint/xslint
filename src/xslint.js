@@ -17,11 +17,10 @@
 
 const path = require('path')
 const fs = require('fs')
-const {
-  absentOf, allFilesFrom, compared, slashed, subsetsOf,
-} = require('./helpers')
+const {allFilesFrom, compared, slashed, subsetsOf} = require('./helpers')
+const {absentOf} = require('./import-graph')
 const {ignoring} = require('./gitignore')
-const {parted} = require('./source')
+const {parted, textOf} = require('./source')
 const {SUGGESTION, suppressed} = require('./checks')
 const {
   recorded, matched, baselined, trimmed, lapsed, ledgerOf,
@@ -806,11 +805,12 @@ const stylesheetsOf = function(pths, settings) {
  *  absent: Set.<string>}} - The source `lint` takes
  */
 const sourceOf = function(file, content) {
+  const subsets = subsetsOf(file, content)
   return {
     file: file,
     content: content,
-    subsets: subsetsOf(file, content),
-    absent: absentOf(file, content),
+    subsets: subsets,
+    absent: absentOf(file, content, subsets),
   }
 }
 
@@ -823,7 +823,7 @@ const sourceOf = function(file, content) {
 const contentsOf = function(file) {
   let contents = []
   try {
-    contents = [fs.readFileSync(file, 'utf-8')]
+    contents = [textOf(fs.readFileSync(file))]
   } catch (error) {
     logger.warn(`File ${file} was not read, the system refusing it with ${error.code}`)
   }

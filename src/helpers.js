@@ -19,11 +19,10 @@
 const fs = require('fs')
 const path = require('path')
 const {DOMParser} = require('@xmldom/xmldom')
-const {GAP, WHITESPACE} = require('./tokens')
-const {staticOf} = require('./expressions')
+const {GAP} = require('./tokens')
 const {
-  NAMED, chartered, contraband, outlawed, parsedOf, parted, offsetAt,
-  placeAt,
+  NAMED, chartered, complaint, contraband, outlawed, parted, offsetAt,
+  textOf,
 } = require('./source')
 const {delimited, escaped} = require('./fixes')
 
@@ -192,60 +191,13 @@ const subsetsOf = function(file, str) {
     const whole = path.resolve(path.dirname(file), literal)
     if (fs.existsSync(whole) && fs.statSync(whole).isFile()) {
       try {
-        subsets.set(literal, fs.readFileSync(whole, 'utf-8'))
+        subsets.set(literal, textOf(fs.readFileSync(whole)))
       } catch {
         // a file the run cannot open stays out, like one that is not there
       }
     }
   }
   return subsets
-}
-
-/**
- * An `href` or `_href` attribute, capturing the underscore a shadow carries
- * and the value either quote holds.
- * @type {RegExp}
- */
-const HREF = new RegExp(
-  [
-    `(?<![\\w:.-])(_?)href${GAP}*=${GAP}*`,
-    `(?:"([^"]*)"|'([^']*)')`,
-  ].join(''), 'g')
-
-/**
- * An href this run can resolve alone: no scheme, no leading slash, and none
- * of the characters a URI escapes or a catalog or processor reads its own way.
- * @type {RegExp}
- */
-const RELATIVE = new RegExp(
-  `^(?![A-Za-z][A-Za-z0-9+.-]*:)[^/?#%\\\\${WHITESPACE}][^?#%\\\\${WHITESPACE}]*$`,
-)
-
-/**
- * The relative hrefs a stylesheet writes that no file stands behind, read
- * relative to it, by the value it parses to, or the literal a shadow quotes,
- * so `gone&#46;xsl` names `gone.xsl` (#1545). A URL, an absolute path and a
- * `plugin:` URI are a catalog's to resolve and never named here (#209).
- * @param {string} file - Path of the stylesheet
- * @param {string} str - XML source
- * @return {Set.<string>} - The hrefs naming no file
- */
-const absentOf = function(file, str) {
-  return new Set(
-    [...str.matchAll(HREF)]
-      .flatMap((match) => parsedOf(match[2] ?? match[3]).map((value) => {
-        let href = value
-        if (match[1]) {
-          href = staticOf(value)
-        }
-        return href
-      }))
-      .filter((href) => RELATIVE.test(href))
-      .filter((href) => {
-        const whole = path.resolve(path.dirname(file), href)
-        return !fs.existsSync(whole) || !fs.statSync(whole).isFile()
-      }),
-  )
 }
 
 /**
@@ -299,6 +251,16 @@ const ENTITIES = [
 const UNBOUND = 'NamespaceError: prefix is non-null and namespace is null'
 
 /**
+ * The one warning `@xmldom/xmldom` raises over a text XML allows: a U+FFFD in
+ * it, which stands only where the file writes one, `textOf` reading a byte
+ * UTF-8 cannot as a surrogate instead. Its other warnings are attribute faults
+ * it repairs (#574), so the level alone cannot pass this one, and only its
+ * message, matched whole, tells it apart (#1547).
+ * @type {string}
+ */
+const REPLACED = 'Unicode replacement character detected, source encoding issues?'
+
+/**
  * What a document nothing is wrong with earns: no reason at all.
  * @type {{reason: string, line: number, pos: number, namespace: boolean}}
  */
@@ -329,8 +291,8 @@ const located = function(locator) {
 
 /**
  * The document XML text spells, refusing it on any complaint the parser makes,
- * the recoverable ones included and the level not consulted (#574), an entity
- * complaint excepted as `ENTITIES` says. The parser rethrows what its handler
+ * the recoverable ones included (#574), but an entity complaint `ENTITIES`
+ * names and the warning `REPLACED` names. The parser rethrows what its handler
  * raises as a message of its own, so the first complaint is kept aside and
  * thrown once the parse gives up, where it stood (#1019).
  * @param {string} text - XML as string
@@ -345,7 +307,8 @@ const documentOf = function(text, where = located) {
     doc = new DOMParser({
       onError: (level, message, context) => {
         const reason = message.trim()
-        if (!ENTITIES.some((one) => reason.startsWith(one))) {
+        if (!ENTITIES.some((one) => reason.startsWith(one)) &&
+          !(level === 'warning' && reason === REPLACED)) {
           fault = {
             reason: reason, ...where(context.locator),
             namespace: reason.includes(UNBOUND),
@@ -424,6 +387,32 @@ const scoped = function(node) {
  */
 const affordable = function(growth, left) {
   return growth <= Math.min(CEILING, left)
+}
+
+/**
+ * A value with every reference to a declared entity replaced by its
+ * replacement text, unless `affordable` leaves it standing, and the span each
+ * replacement takes in the value it builds.
+ * @param {string} value - The value, its references literal
+ * @param {Map.<string, string>} entities - Declared entity values
+ * @param {number} left - Characters the document may still gain
+ * @return {{value: string, spans: Array.<Array.<number>>, grown: number}} -
+ *  The value built, its spans, and the characters it gained
+ */
+const substituted = function(value, entities, left) {
+  const spans = []
+  let grown = 0
+  const built = value.replace(REFERENCE, (whole, name, index) => {
+    let text = whole
+    const growth = (entities.get(name) ?? whole).length - whole.length
+    if (entities.has(name) && affordable(grown + growth, left)) {
+      text = entities.get(name)
+      spans.push([index + grown, text.length])
+      grown += growth
+    }
+    return text
+  })
+  return {value: built, spans: spans, grown: grown}
 }
 
 /**
@@ -618,18 +607,7 @@ const standing = function(text, entities, bare, left) {
 const expand = function(node, entities, bare, left) {
   let rest = left
   if (node.nodeType === 2 && node.nodeValue.includes('&')) {
-    const spans = []
-    let grown = 0
-    const value = node.nodeValue.replace(REFERENCE, (whole, name, index) => {
-      let text = whole
-      const growth = (entities.get(name) ?? whole).length - whole.length
-      if (entities.has(name) && affordable(grown + growth, rest)) {
-        text = entities.get(name)
-        spans.push([index + grown, text.length])
-        grown += growth
-      }
-      return text
-    })
+    const {value, spans, grown} = substituted(node.nodeValue, entities, rest)
     if (spans.length > 0) {
       WRITTEN.set(node, spans)
     }
@@ -761,24 +739,6 @@ const OPENS = /^&(?:([A-Za-z_][\w.-]*)|(#[0-9]+|#x[0-9A-Fa-f]+));/
  * @type {string}
  */
 const CLOSE = ']]>'
-
-/**
- * The complaint a forbidden sequence earns, saying where in the source it
- * stands.
- * @param {string} str - XML source
- * @param {number} at - Offset the sequence begins at
- * @param {string} what - How the message should name the sequence
- * @param {string} why - What is wrong with it standing there
- * @return {{reason: string, line: number, pos: number, namespace: boolean}} -
- *  The one-sentence complaint, and where it stands
- */
-const complaint = function(str, at, what, why) {
-  const {line, pos} = placeAt(str, at)
-  return {
-    reason: `the ${what} at ${line}:${pos} ${why}`,
-    line: line, pos: pos, namespace: false,
-  }
-}
 
 /**
  * Whether the document reaches an entity of that name: one of XML's five
@@ -972,14 +932,17 @@ const compared = function(one, two) {
 }
 
 module.exports = {
-  absentOf,
   compared,
   allFilesFrom,
   brought,
+  declaredEntities,
+  DOCUMENT,
+  inlined,
   SEALED,
   slashed,
   spelledAt,
   subsetsOf,
+  substituted,
   twinned,
   unwritten,
   xml: {

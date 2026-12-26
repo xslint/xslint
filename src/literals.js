@@ -240,6 +240,24 @@ const shut = function(element) {
 }
 
 /**
+ * Whether a prefix list on the element or an ancestor up to the nearest XSLT
+ * root names a token, or hides its tokens behind a 3.0 shadow attribute, which
+ * withholds all a scan knows of (#1561). Below 2.0 only the list on a root
+ * counts, since xsltproc reads none on another element (#1174).
+ * @param {Element} element - Element to test
+ * @param {string} token - Prefix, or `#all`, to look for
+ * @return {boolean} - True when the element copies no namespace it names
+ */
+const withheld = function(element, token) {
+  return along(element, (node) =>
+    ((!known(node, 'exclude-result-prefixes') &&
+      since(versionOf(node), '3.0')) ||
+      spelled(node, 'exclude-result-prefixes').includes(token)) &&
+    (xslt(node, ROOTS) || node === node.ownerDocument.documentElement ||
+      since(versionOf(node), '2.0')))
+}
+
+/**
  * Whether the output carries the namespaces the root declares: a literal
  * result element copies every one in scope that `#all` does not exclude, so
  * deleting one that names nothing still changes what the stylesheet writes.
@@ -445,6 +463,7 @@ module.exports = {
   scopesOf,
   spoken,
   unfolded,
+  withheld,
   spelled,
   voiced,
 }

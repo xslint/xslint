@@ -579,6 +579,42 @@ describe('xslint', function() {
       )
     })
   })
+  it('should refuse a byte UTF-8 cannot read and keep a replacement character', function() {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-'))
+    const read = (...parts) => fs.readFileSync(
+      path.join(__dirname, 'resources', ...parts), 'utf-8',
+    )
+    const latin = (text) => Buffer.from(
+      text.replace('\uFFFD', '\u00E9'), 'latin1',
+    )
+    const sheet = read('entities', 'behind-a-replacement-character.xsl')
+    const entity = read('entities', 'replacement.ent')
+    const files = [
+      ['replaced.xsl', read('encoding', 'replaced.xsl')],
+      ['undecodable.xsl', latin(read('encoding', 'replaced.xsl'))],
+      ['brought.xsl', sheet],
+      ['replacement.ent', entity],
+      ['undecodable-entity.xsl', sheet.replace('replacement', 'undecodable')],
+      ['undecodable.ent', latin(entity)],
+    ]
+    files.forEach(
+      ([name, held]) => fs.writeFileSync(path.join(dir, name), held),
+    )
+    const printed = runXslint(['--preset', 'all', dir])
+    fs.rmSync(dir, {recursive: true, force: true})
+    assert.deepStrictEqual(
+      printed.split('\n')
+        .filter((line) => line.endsWith('(malformed-stylesheet)'))
+        .map((line) => /[\w-]+\.xsl\(\d+:\d+\)/.exec(line)[0])
+        .sort(),
+      ['undecodable-entity.xsl(8:1)', 'undecodable.xsl(8:16)'],
+      [
+        'a written U+FFFD was refused as malformed, or a byte UTF-8 cannot',
+        'read, in a stylesheet or a file its parameter entity brings in, was',
+        'not refused where it stands (#1547)',
+      ].join(' '),
+    )
+  })
   it('should report the stylesheets beside a directory the run may not list', function() {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-'))
     const locked = ['named', 'tree/locked', 'tree/open/deeper'].map(
@@ -693,13 +729,17 @@ describe('xslint', function() {
   })
   it('should report every import the disk holds no file for', function() {
     assert.equal(
-      runXslint(['test/resources/hrefs/importing.xsl'])
-        .split('(broken-href)').length - 1,
-      3,
+      runXslint([
+        'test/resources/hrefs/importing.xsl',
+        'test/resources/hrefs/declared.xsl',
+      ]).split('(broken-href)').length - 1,
+      7,
       [
-        'reported other than the three relative hrefs naming no file, where a',
+        'reported other than the seven relative hrefs naming no file, where a',
         'URL, an absolute path, a plugin, a fragment and a backslashed path',
-        'are a catalog\'s or a processor\'s to resolve (#209)',
+        'are a catalog\'s or a processor\'s to resolve (#209), and four of',
+        'them are spelled with entities, one a parameter entity\'s file',
+        'declares (#1554)',
       ].join(' '),
     )
   })
