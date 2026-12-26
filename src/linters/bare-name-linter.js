@@ -43,6 +43,14 @@ const SELECT = 'select'
 const DECLARES = 'variable'
 
 /**
+ * The XSLT elements declaring a local name, each hiding every variable of that
+ * name behind it: a parameter of a template, an iteration, or a function takes
+ * the name as fully as a variable does (#1529).
+ * @type {Array.<string>}
+ */
+const LOCALS = [DECLARES, 'param']
+
+/**
  * The XSLT instructions whose `@select` chooses nodes, every one of which a
  * bare name can be confused in. `xsl:apply-templates` was the whole list until
  * #560, and a `select="items"` reads the child element in all four alike.
@@ -77,6 +85,17 @@ const spelling = function(variable) {
 }
 
 /**
+ * Whether the node is a local declaration spelling the name it takes, which
+ * hides whatever variable of that name stands behind it (#1529).
+ * @param {Node} node - A node of the stylesheet
+ * @return {boolean} - True when it takes a name it spells
+ */
+const declaring = function(node) {
+  return node.nodeType === 1 && node.namespaceURI === XSLT &&
+    LOCALS.includes(node.localName) && spelling(node) !== ''
+}
+
+/**
  * Whether the node is an `xsl:variable` binding a name it spells to an
  * expression, the only declaration a bare name can be confused with. A
  * variable bound by content holds a parentless tree instead, whose nodes
@@ -86,21 +105,20 @@ const spelling = function(variable) {
  * @return {boolean} - True when it takes a name a bare one collides with
  */
 const binding = function(node) {
-  return node.nodeType === 1 && node.namespaceURI === XSLT &&
-    node.localName === DECLARES && spelling(node) !== '' &&
+  return declaring(node) && node.localName === DECLARES &&
     BINDS.some((one) => node.hasAttribute(one))
 }
 
 /**
- * Whether the node is an `xsl:variable` whose shadow computes its name, which
- * may then be any name at all, a bare one among them, so whatever it stands in
- * front of may be the variable it hides (#1528).
+ * Whether the node is a local declaration whose shadow computes its name,
+ * which may then be any name at all, a bare one among them, so whatever it
+ * stands in front of may be the variable it hides (#1528, #1529).
  * @param {Node} node - A node of the stylesheet
  * @return {boolean} - True when no name can be read off it
  */
 const vague = function(node) {
   return node.nodeType === 1 && node.namespaceURI === XSLT &&
-    node.localName === DECLARES && node.hasAttribute(`_${NAME}`) &&
+    LOCALS.includes(node.localName) && node.hasAttribute(`_${NAME}`) &&
     saidOf(node, NAME).length === 0
 }
 
@@ -233,10 +251,10 @@ const globals = function(xsl) {
 
 /**
  * The variables in scope at the element, each under its name, the nearest
- * one taking it: the walk reads the siblings in front of the element and of
- * each ancestor below the stylesheet's own children, then its globals (#1001).
- * A local whose name is computed may take any name standing behind it, so
- * each one there maps to that local instead (#1528).
+ * one taking it, read off the siblings in front of the element and of each
+ * ancestor below the stylesheet's children, then its globals (#1001). A name
+ * behind a computed one maps to that local (#1528), and one whose nearest
+ * declaration binds no expression drops out (#1529).
  * @param {Element} element - The element the bare name stands in
  * @return {Map.<string, Element>} - The variables in scope there
  */
@@ -250,7 +268,7 @@ const declared = function(element) {
     while (sibling !== null) {
       if (vague(sibling)) {
         veil = veil ?? sibling
-      } else if (binding(sibling) && !taken.has(spelling(sibling))) {
+      } else if (declaring(sibling) && !taken.has(spelling(sibling))) {
         taken.set(spelling(sibling), veil ?? sibling)
       }
       sibling = sibling.previousSibling
@@ -262,7 +280,9 @@ const declared = function(element) {
       taken.set(name, veil ?? global)
     }
   }
-  return taken
+  return new Map(
+    Array.from(taken).filter(([, node]) => vague(node) || binding(node)),
+  )
 }
 
 /**

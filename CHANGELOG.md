@@ -87,6 +87,12 @@ publication date only; detailed notes begin with the Unreleased section.
   shadow computes its name stands nearer than the variable the name collides
   with. That local may take the same name, and the rewritten `$rows` then read
   it instead of the global. The defect is still reported (#1528).
+- Stop `confusing-variable-and-node` from reporting a bare name against a
+  variable that a nearer local `xsl:param`, or a local `xsl:variable` bound by
+  content, hides by taking the same name, where `--fix-suggestions` rewrote
+  the name to read that local. A local `xsl:param` whose `_name` shadow
+  computes its name now costs the names behind it their fix, as such an
+  `xsl:variable` does (#1529).
 - Add `unknown-xslt-attribute`, an error on an attribute in the XSLT namespace
   that no version defines on a literal result element, such as
   `xsl:inherit-namespace` or `xsl:_use-when`. An XSLT 2.0 or 3.0 processor
