@@ -14,6 +14,16 @@ publication date only; detailed notes begin with the Unreleased section.
   subset declares it or a file a parameter entity brings in does. A missing
   module spelled that way now draws `broken-href`, as xsltproc and Saxon
   refuse to load it, and a present one stays silent (#1554).
+- Stop reporting a stylesheet that holds a literal U+FFFD REPLACEMENT
+  CHARACTER as `malformed-stylesheet` at 1:1. XML admits the character, and
+  xsltproc and Saxon load such a file. A byte that is not UTF-8, such as a
+  Latin-1 `é` in a file declaring UTF-8, used to fall under the same refusal at
+  1:1; it is now reported as `malformed-stylesheet` where the byte stands.
+  Such a byte, or a control character such as U+0001, in a file a parameter
+  entity brings in is reported at the `%name;` that brings the file in, where
+  it used to lint clean or stand at the entity reference. A file in UTF-16,
+  or one declaring an encoding other than UTF-8, is left unchecked there
+  (#1547).
 - Judge each stylesheet a document embeds apart in `leaking-result-namespace`
   and `redundant-namespace-declarations`, with the declarations made on it and
   on every element holding it. A prefix an embedded `xsl:stylesheet` declares
