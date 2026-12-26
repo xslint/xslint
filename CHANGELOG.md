@@ -9,6 +9,14 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Withhold the fix that deletes an element or an attribute, in
+  `redundant-import`, `redundant-namespace-declarations`,
+  `using-disable-output-escaping`, `mode-or-priority-without-match` and
+  `variable-or-param-with-select-and-content`, where the span it cuts holds a
+  reference to an entity the internal subset declares. The report stays. Such
+  a fix carried a value spelling `undefined`, as
+  `<xsl:include href="undefined"/>` for an `href="&mod;"`, which `--fix` then
+  refused as text the file no longer held (#1556).
 - Read the text an `xsl:if`, `xsl:when`, `xsl:otherwise`, `xsl:for-each`, a
   named template or a written variable holds as written in
   `leaking-result-namespace`, as `redundant-namespace-declarations` already
