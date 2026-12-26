@@ -143,9 +143,9 @@ declares the prefix: expressions still use it, and the output drops it.</p>
 &lt;/xsl:stylesheet&gt;
 </code></pre>
 <p>A literal result element, a simplified stylesheet&#39;s root among them, spells it
-<code>xsl:exclude-result-prefixes</code>, covering that element and its content alone.
-A prefix the output writes in a value or text, as <code>type=&quot;xs:string&quot;</code> in a
-generated schema, stays declared.</p>
+<code>xsl:exclude-result-prefixes</code>, for itself and its content alone. Any prefix
+bound to a URI excludes it, so one written in a value or text, as
+<code>type=&quot;xs:string&quot;</code>, stays declared.</p>
 
   </div>
 </body>
