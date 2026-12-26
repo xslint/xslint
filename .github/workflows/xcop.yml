@@ -30,6 +30,7 @@ jobs:
           --exclude 'test/resources/fix/**'
           --exclude 'test/resources/directives/wrapped*.xsl'
           --exclude 'test/resources/entities/**'
+          --exclude 'test/resources/hrefs/declared.xsl'
           --exclude 'test/resources/hrefs/referenced.xsl'
           --exclude 'test/resources/scaling/**'
           --exclude 'test/resources/xcop/refused.xsl'

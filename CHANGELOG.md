@@ -17,6 +17,11 @@ publication date only; detailed notes begin with the Unreleased section.
   element that needs it no longer draws the check. From 3.0 on, a list a
   shadow attribute hides counts as excluding every prefix, since no scan knows
   what the shadow holds (#1561).
+- Look up an `xsl:import` or `xsl:include` href spelled with an entity, such
+  as `href="&lost;"`, by what the entity stands for, whether the internal
+  subset declares it or a file a parameter entity brings in does. A missing
+  module spelled that way now draws `broken-href`, as xsltproc and Saxon
+  refuse to load it, and a present one stays silent (#1554).
 - Stop reporting a stylesheet that holds a literal U+FFFD REPLACEMENT
   CHARACTER as `malformed-stylesheet` at 1:1. XML admits the character, and
   xsltproc and Saxon load such a file. A byte that is not UTF-8, such as a
