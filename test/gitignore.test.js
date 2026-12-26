@@ -330,6 +330,31 @@ describe('gitignore', function() {
         'an ignore file the run may not read threw, or its directory was ignored unseen (#1536)',
       )
     })
+  it('tells once of a nested ignore file it may not read', function() {
+    const yard = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-ignore-'))
+    const ignore = path.join(yard, 'sub', '.gitignore')
+    seeded({'sub/.gitignore': 'gen/\n'}, yard)
+    fs.chmodSync(ignore, 0o000)
+    let refusal
+    try {
+      fs.readFileSync(ignore)
+    } catch (error) {
+      refusal = error.code
+    }
+    const told = []
+    ignoring(yard, (file, error) => told.push(`${file} ${error.code}`))
+      .directory(path.join(yard, 'sub', 'gen'))
+    fs.chmodSync(ignore, 0o644)
+    fs.rmSync(yard, {recursive: true, force: true})
+    if (refusal === undefined) {
+      this.skip()
+    }
+    assert.deepEqual(
+      told,
+      [`${ignore} ${refusal}`],
+      'a nested ignore file the run may not read was told of more than once, so it was read twice (#1536)',
+    )
+  })
   it('cannot read past an ignore file it may not read unless told to',
     function() {
       const yard = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-ignore-'))

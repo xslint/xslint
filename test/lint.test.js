@@ -1270,6 +1270,27 @@ describe('stylesheetsOf and sourceOf (programmatic API)', function() {
       'an ignore file the run may not read was warned of once per walk meeting it, or never (#1536)',
     )
   })
+  it('warns once of a directory two walks may not list', function() {
+    const dir = planted('presets/regraded.yml', ['locked/kept.xsl'])
+    const locked = path.join(dir, 'locked')
+    fs.chmodSync(locked, 0o000)
+    let refusal
+    try {
+      fs.readdirSync(locked)
+    } catch (error) {
+      refusal = error.code
+    }
+    const problems = stylesheetsOf([dir, dir], settingsOf(dir)).problems
+    fs.chmodSync(locked, 0o755)
+    if (refusal === undefined) {
+      this.skip()
+    }
+    assert.deepEqual(
+      problems.filter((said) => said.includes(locked)),
+      [`Directory ${locked} was not read, the system refusing it with ${refusal}`],
+      'a directory the run may not list was warned of once per walk meeting it, or never (#1536)',
+    )
+  })
   LINKED.forEach(([link, target, type, what]) => {
     it(`reads the stylesheets beside ${what}`, function() {
       const dir = linked('presets/regraded.yml', link, target, type)

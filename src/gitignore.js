@@ -277,10 +277,11 @@ const grouped = function(dir, yard) {
  */
 const stacked = function(dir, yard) {
   if (!yard.rules.has(dir)) {
-    let stack = {top: dir, groups: grouped(dir, yard)}
+    const own = grouped(dir, yard)
+    let stack = {top: dir, groups: own}
     if (dir !== yard.top && !rooted(dir)) {
       const above = stacked(path.dirname(dir), yard)
-      stack = {top: above.top, groups: above.groups.concat(grouped(dir, yard))}
+      stack = {top: above.top, groups: above.groups.concat(own)}
     }
     yard.rules.set(dir, stack)
   }

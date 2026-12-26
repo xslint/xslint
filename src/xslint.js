@@ -752,12 +752,9 @@ const stylesheetsOf = function(pths, settings) {
   const shut = (dir, error) => problems.push(
     `Directory ${dir} was not read, the system refusing it with ${error.code}`,
   )
-  const refused = (file, error) => {
-    const said = `File ${file} was not read, the system refusing it with ${error.code}`
-    if (!problems.includes(said)) {
-      problems.push(said)
-    }
-  }
+  const refused = (file, error) => problems.push(
+    `File ${file} was not read, the system refusing it with ${error.code}`,
+  )
   let stylesheets = []
   for (const pth of pths.map((named) => path.resolve(process.cwd(), named))) {
     if (!fs.existsSync(pth)) {
@@ -783,7 +780,7 @@ const stylesheetsOf = function(pths, settings) {
   return {
     stylesheets: stylesheets,
     problems: [
-      ...problems,
+      ...new Set(problems),
       ...[...unread].map(
         (file) => `File ${file} was not read, a stylesheet being a regular file`,
       ),
