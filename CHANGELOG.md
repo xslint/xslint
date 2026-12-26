@@ -9,6 +9,11 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Look up an `xsl:import` or `xsl:include` href spelled with an entity, such
+  as `href="&lost;"`, by what the entity stands for, whether the internal
+  subset declares it or a file a parameter entity brings in does. A missing
+  module spelled that way now draws `broken-href`, as xsltproc and Saxon
+  refuse to load it, and a present one stays silent (#1554).
 - Stop a run from dying with a stack trace on a `.gitignore` it may not read,
   such as one whose mode is `000`. The run warns and names the file, reads its
   directory as though that file named nothing, and lints every stylesheet under

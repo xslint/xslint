@@ -3,8 +3,12 @@
  * SPDX-License-Identifier: MIT
  */
 
+const fs = require('fs')
 const path = require('path')
-const {attributeOf} = require('./expressions')
+const {attributeOf, staticOf} = require('./expressions')
+const {declaredEntities, inlined, substituted} = require('./helpers')
+const {parsedOf} = require('./source')
+const {GAP, WHITESPACE} = require('./tokens')
 
 /**
  * The XSLT namespace, whose `import`/`include` elements pull in other modules.
@@ -191,7 +195,60 @@ const linked = function(edges, side, other) {
   return links
 }
 
+/**
+ * An `href` or `_href` attribute, capturing the underscore a shadow carries
+ * and the value either quote holds.
+ * @type {RegExp}
+ */
+const HREF = new RegExp(
+  [
+    `(?<![\\w:.-])(_?)href${GAP}*=${GAP}*`,
+    `(?:"([^"]*)"|'([^']*)')`,
+  ].join(''), 'g')
+
+/**
+ * An href this run can resolve alone: no scheme, no leading slash, and none
+ * of the characters a URI escapes or a catalog or processor reads its own way.
+ * @type {RegExp}
+ */
+const RELATIVE = new RegExp(
+  `^(?![A-Za-z][A-Za-z0-9+.-]*:)[^/?#%\\\\${WHITESPACE}][^?#%\\\\${WHITESPACE}]*$`,
+)
+
+/**
+ * The relative hrefs a stylesheet writes that no file stands behind, read
+ * relative to it, by the value it parses to with the entities it and its
+ * subsets declare, or the literal a shadow quotes, so `gone&#46;xsl` names
+ * `gone.xsl` (#1545) and `&lost;` what it stands for (#1554). A URL, an
+ * absolute path and a `plugin:` URI are a catalog's to resolve (#209).
+ * @param {string} file - Path of the stylesheet
+ * @param {string} str - XML source
+ * @param {Map.<string, string>} subsets - System literals to the text they name
+ * @return {Set.<string>} - The hrefs naming no file
+ */
+const absentOf = function(file, str, subsets) {
+  const entities = declaredEntities(inlined(str, subsets))
+  return new Set(
+    [...str.matchAll(HREF)]
+      .flatMap((match) => parsedOf(
+        substituted(match[2] ?? match[3], entities).value,
+      ).map((value) => {
+        let href = value
+        if (match[1]) {
+          href = staticOf(value)
+        }
+        return href
+      }))
+      .filter((href) => RELATIVE.test(href))
+      .filter((href) => {
+        const whole = path.resolve(path.dirname(file), href)
+        return !fs.existsSync(whole) || !fs.statSync(whole).isFile()
+      }),
+  )
+}
+
 module.exports = {
+  absentOf,
   reaching,
   linked,
   importsOf,
