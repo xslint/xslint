@@ -446,6 +446,33 @@ const APPLIED = [
   },
   {
     name: [
+      'cannot prepend $ to a bare name a local parameter hides a variable',
+      'from with --fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'a-local-parameter-hiding-a-global.xsl',
+    after: 'a-local-parameter-hiding-a-global.fixed.xsl',
+  },
+  {
+    name: [
+      'cannot prepend $ to a bare name a variable bound by content hides a',
+      'variable from with --fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'a-content-bound-variable-hiding-a-global.xsl',
+    after: 'a-content-bound-variable-hiding-a-global.fixed.xsl',
+  },
+  {
+    name: [
+      'cannot prepend $ to a bare name a computed parameter name may veil',
+      'with --fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'a-computed-name-parameter-veiling-a-global.xsl',
+    after: 'a-computed-name-parameter-veiling-a-global.fixed.xsl',
+  },
+  {
+    name: [
       'should rewrite a value however its attribute is spelled with',
       '--fix-suggestions',
     ].join(' '),
