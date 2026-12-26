@@ -130,8 +130,9 @@ it or spell the child <code>child::title</code> instead.</p>
   &lt;xsl:apply-templates select=&quot;$title&quot;/&gt;
 &lt;/xsl:template&gt;
 </code></pre>
-<p>Only a name opening a path is checked, against a variable in scope that binds
-its value with <code>select</code>.</p>
+<p>Only a name opening a path is checked, against the nearest declaration in
+scope taking that name, and only where that is a variable binding its value
+with <code>select</code>, never a parameter or a variable bound by content.</p>
 
   </div>
 </body>
