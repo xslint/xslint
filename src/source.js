@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: MIT
  */
 
+const {GAP} = require('./tokens')
+
 /**
  * The named XML entities the source may spell a character with.
  * @type {{[name: string]: string}}
@@ -161,6 +163,28 @@ const character = function(content, at) {
 }
 
 /**
+ * The value an attribute literal parses to, each reference read as the
+ * character it stands for, or nothing where one names an entity no walk of
+ * the raw text can place.
+ * @param {string} literal - The value between the quotes, as written
+ * @return {Array.<string>} - The value it parses to, or nothing
+ */
+const parsedOf = function(literal) {
+  const read = []
+  let at = 0
+  while (at < literal.length) {
+    const [char, next] = character(literal, at)
+    read.push(char)
+    at = next
+  }
+  let parsed = [read.join('')]
+  if (read.includes(undefined)) {
+    parsed = []
+  }
+  return parsed
+}
+
+/**
  * The raw offset reached after skipping that many decoded characters, so an
  * offset into a parsed value maps back to its true place even when an entity
  * ahead of it is several characters wide. Where the span holds no `&` and no
@@ -183,11 +207,84 @@ const skip = function(content, at, count) {
   return raw
 }
 
+/**
+ * A character outside the Char production of XML 1.0.
+ * @type {RegExp}
+ */
+const UNCHARTED = /[^\t\n\r\x20-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/u
+
+/**
+ * What the Char production of each XML version keeps out of a document, as
+ * itself anywhere in the text and behind a character reference. XML 1.0 keeps
+ * both out alike; XML 1.1 admits a reference to every control character but
+ * NUL and holds the C0 and C1 controls out as themselves, next line aside
+ * (#1524).
+ * @type {{[version: string]: {held: RegExp, referenced: RegExp}}}
+ */
+const CHARTERS = {
+  '1.0': {held: UNCHARTED, referenced: UNCHARTED},
+  '1.1': {
+    held: /[^\t\n\r\x20-\x7E\x85\xA0-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/u,
+    referenced: /[\0\uD800-\uDFFF\uFFFE\uFFFF]/u,
+  },
+}
+
+/**
+ * An XML declaration naming version 1.1, which a text opens with or lacks.
+ * @type {RegExp}
+ */
+const ELEVENTH = new RegExp(
+  `^<\\?xml${GAP}+version${GAP}*=${GAP}*(["'])1\\.1\\1`,
+)
+
+/**
+ * The characters a text may not hold under the XML version it declares, 1.0
+ * where it declares none.
+ * @param {string} text - Source text, its byte order mark held aside
+ * @return {{version: string, held: RegExp, referenced: RegExp}} - The version,
+ *  and what it keeps out as itself and behind a reference
+ */
+const chartered = function(text) {
+  let version = '1.0'
+  if (ELEVENTH.test(text)) {
+    version = '1.1'
+  }
+  return {version: version, ...CHARTERS[version]}
+}
+
+/**
+ * Whether a numeric reference names a character the charter keeps out, a code
+ * point past the highest there is among them.
+ * @param {string} name - The text between the `&` and the `;`
+ * @param {{referenced: RegExp}} charter - What the document's version keeps out
+ * @return {boolean} - True when no document of that version may hold it
+ */
+const outlawed = function(name, charter) {
+  const read = referenced(name)
+  return read === undefined || charter.referenced.test(read)
+}
+
+/**
+ * The code point at an offset as Unicode spells it, `U+` and four hexadecimal
+ * digits or more, so a complaint names a character no terminal shows.
+ * @param {string} text - Source text
+ * @param {number} at - Zero-based offset of the character
+ * @return {string} - Its notation, such as `U+0000`
+ */
+const notated = function(text, at) {
+  const code = text.codePointAt(at).toString(16).toUpperCase()
+  return `U+${code.padStart(4, '0')}`
+}
+
 module.exports = {
   NAMED,
+  chartered,
+  notated,
+  outlawed,
   parted,
   offsetAt,
   placeAt,
   character,
+  parsedOf,
   skip,
 }

@@ -1,0 +1,119 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+refused:
+  - name: should report a NUL standing in text at the character
+    content: "<a>x\0y</a>"
+    place: [ 1, 5 ]
+  - name: should report a control character standing in an attribute value
+    content: "<a>\n  <b c=\"x\x01y\"/>\n</a>"
+    place: [ 2, 10 ]
+  - name: should report the control character just below the tab
+    content: "<a>x\by</a>"
+    place: [ 1, 5 ]
+  - name: should report the vertical tab between the line feed and the carriage return
+    content: "<a>x\vy</a>"
+    place: [ 1, 5 ]
+  - name: should report the form feed between the line feed and the carriage return
+    content: "<a>x\fy</a>"
+    place: [ 1, 5 ]
+  - name: should report the control character just above the carriage return
+    content: "<a>x\x0Ey</a>"
+    place: [ 1, 5 ]
+  - name: should report the last control character below the space
+    content: "<a>x\x1Fy</a>"
+    place: [ 1, 5 ]
+  - name: should report a control character standing in a comment
+    content: "<a><!-- x\x01y --></a>"
+    place: [ 1, 10 ]
+  - name: should report a control character standing in a processing instruction
+    content: "<a><?pi x\x01y?></a>"
+    place: [ 1, 10 ]
+  - name: should report a control character standing in a CDATA section
+    content: "<a><![CDATA[x\x01y]]></a>"
+    place: [ 1, 14 ]
+  - name: should report a control character standing between two attributes
+    content: "<a b=\"c\"\x01d=\"e\"/>"
+    place: [ 1, 9 ]
+  - name: should report the first of three control characters in one run
+    content: "<a>x\x02y\x03z\x04</a>"
+    place: [ 1, 5 ]
+  - name: should report a noncharacter U+FFFE standing in text
+    content: "<a>x\uFFFEy</a>"
+    place: [ 1, 5 ]
+  - name: should report a noncharacter U+FFFF standing in text
+    content: "<a>x\uFFFFy</a>"
+    place: [ 1, 5 ]
+  - name: should report a lone surrogate standing in text
+    content: "<a>x\uD800y</a>"
+    place: [ 1, 5 ]
+  - name: should report a reference to NUL at its ampersand
+    content: "<a>\n  x&#0;y\n</a>"
+    place: [ 2, 4 ]
+  - name: should report a reference to a control character in an attribute value
+    content: "<a b=\"x&#1;y\"/>"
+    place: [ 1, 8 ]
+  - name: should report a hexadecimal reference to a control character
+    content: "<a>x&#x1F;y</a>"
+    place: [ 1, 5 ]
+  - name: should report a reference to the vertical tab
+    content: "<a>x&#xB;y</a>"
+    place: [ 1, 5 ]
+  - name: should report a reference spelled with leading zeros
+    content: "<a>x&#0008;y</a>"
+    place: [ 1, 5 ]
+  - name: should report the first of three forbidden references in one value
+    content: "<a b=\"&#x41;&#2;&#3;&#4;\"/>"
+    place: [ 1, 13 ]
+  - name: should report a reference to a noncharacter
+    content: "<a>x&#xFFFE;y</a>"
+    place: [ 1, 5 ]
+  - name: should report a reference to a surrogate
+    content: "<a>x&#xD800;y</a>"
+    place: [ 1, 5 ]
+  - name: should report a reference past the highest code point
+    content: "<a>x&#x110000;y</a>"
+    place: [ 1, 5 ]
+  - name: should report a reference to a control character deep in the tree
+    content: "<a><b/><c><d e=\"f\">x&#1;</d></c></a>"
+    place: [ 1, 21 ]
+  - name: should report a reference to a control character under a 1.0 declaration
+    content: "<?xml version=\"1.0\"?>\n<a>x&#1;y</a>"
+    place: [ 2, 5 ]
+  - name: should report a reference to NUL under a 1.1 declaration
+    content: "<?xml version=\"1.1\"?>\n<a>x&#0;y</a>"
+    place: [ 2, 5 ]
+  - name: should report a control character standing as itself under a 1.1 declaration
+    content: "<?xml version=\"1.1\"?>\n<a>x\x01y</a>"
+    place: [ 2, 5 ]
+  - name: should report a delete character standing as itself under a 1.1 declaration
+    content: "<?xml version=\"1.1\"?>\n<a>x\x7Fy</a>"
+    place: [ 2, 5 ]
+  - name: should report a C1 control character standing as itself under a 1.1 declaration
+    content: "<?xml version=\"1.1\"?>\n<a>x\x80y</a>"
+    place: [ 2, 5 ]
+  - name: should report the last C1 control character under a 1.1 declaration
+    content: "<?xml version=\"1.1\"?>\n<a>x\x9Fy</a>"
+    place: [ 2, 5 ]
+  - name: should read a 1.1 declaration spelled with single quotes and wide gaps
+    content: "<?xml  version = '1.1' encoding='UTF-8'?>\n<a>x\x86y</a>"
+    place: [ 2, 5 ]
+kept:
+  - name: should keep a tab, a line feed and a carriage return standing as themselves
+    content: "<a b=\"\t\">x\ty\nz\r\nw</a>"
+  - name: should keep a reference to a tab, a line feed, a carriage return and a space
+    content: "<a b=\"&#9;&#xA;&#xD;\">&#9;&#xA;&#xD;&#x20;</a>"
+  - name: should keep a reference to each edge of the ranges XML admits
+    content: "<a>&#xD7FF;&#xE000;&#xFFFD;&#x10000;&#x10FFFF;</a>"
+  - name: should keep a delete and a C1 control character under no declaration
+    content: "<a>x\x7F\x80\x85\x9Fy</a>"
+  - name: should keep a character past the basic plane
+    content: "<a>x\U0001F600y</a>"
+  - name: should keep a reference that stands in a CDATA section as text
+    content: "<a><![CDATA[&#0;]]></a>"
+  - name: should keep a reference that stands in a comment as text
+    content: "<a><!-- &#1; --></a>"
+  - name: should keep a reference to a control character under a 1.1 declaration
+    content: "<?xml version=\"1.1\"?>\n<a b=\"&#1;\">x&#x1F;&#x7F;&#x80;y</a>"
+  - name: should keep a next line character standing as itself under a 1.1 declaration
+    content: "<?xml version=\"1.1\"?>\n<a>x\x85y</a>"

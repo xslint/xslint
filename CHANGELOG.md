@@ -9,6 +9,20 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Report a stylesheet holding a character XML forbids as
+  `malformed-stylesheet`, at that character: a NUL or another control
+  character below U+0020 other than a tab or a line break, a noncharacter
+  such as U+FFFE, or a reference such as `&#0;` or `&#1;` naming one. xsltproc
+  and Saxon refuse to load such a file, and xslint linted it clean. A
+  stylesheet declaring XML 1.1 is held to that version, which admits a
+  reference to every control character but NUL and forbids the C1 controls
+  typed as themselves (#1524).
+- Download actionlint in CI from its `v1.7.12` tag with `curl -fsSL` into a
+  file, in place of piping the `main` branch's installer into bash through a
+  process substitution. An HTTP error page used to run as a script and turn the
+  job red on an unrelated pull request. `test/workflows.test.js` now refuses a
+  `curl` without `--fail`, one inside `<(...)`, `$(...)` or backticks or piped
+  into another command, and a URL naming no release or commit (#1523).
 - Report as `broken-href` an `xsl:import` or `xsl:include` whose `href` holds
   a no-break space or another Unicode space, a control character, or a
   delimiter such as `|`, `{` or `^`, none of which a URI reference holds.

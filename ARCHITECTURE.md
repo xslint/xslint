@@ -251,7 +251,7 @@ then the wider, wins, and `settled` re-lints and fixes again, ten passes at most
 | `src/linters/duplicate-linter.js` | `duplicate-named-template` and `duplicate-function`, judged over an entry point's whole import tree |
 | `src/linters/*-linter.js` | Code-based `checks/format/*.yaml`, one construct each |
 | `src/checks.js` | `metaOf`, `suppressed`, `defect`, `rawly` for code-based linters |
-| `src/source.js` | Raw-text walking: `parted`, `offsetAt`, `placeAt`, `character`, `skip` |
+| `src/source.js` | Raw-text walking: `parted`, `offsetAt`, `placeAt`, `character`, `parsedOf`, `skip`, and the characters XML forbids: `chartered`, `outlawed`, `notated` |
 | `src/selectors.js` | `splitOf`: a selector parted into the names the shared walk serves and the tail the engine answers; `chosen` |
 | `src/predicates.js` | `predicateOf`: a served predicate answered off the walk, or nothing |
 | `src/attributes.js` | `expressionsOf`, `PATTERNS`, and `whole` |
@@ -295,6 +295,6 @@ then the wider, wins, and `settled` re-lints and fixes again, ten passes at most
 | `test/tiers.test.js` | Declared tiers against what a run offers; README and manual naming none |
 | `test/packs.js` | The one pack harness |
 | `test/xcop.deep.test.js` | xcop over every pack's inline XSL |
-| `test/workflows.test.js` | Workflow scopes, release stamping, and README version pins |
+| `test/workflows.test.js` | Workflow scopes, release stamping, README version pins, and `curl` downloads |
 | `test/manifest.test.js` | `package.json` against what the tree runs and imports |
 | `test/readme.test.js` | Every README figure held to the tree |
