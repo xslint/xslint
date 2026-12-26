@@ -419,10 +419,44 @@ const literalsOf = function(piece, from) {
 }
 
 /**
+ * The opening of a file a UTF-8 read garbles: a UTF-16 byte order mark, as
+ * `textOf` reads it, a UTF-16 `<?` in either byte order, or a text
+ * declaration naming an encoding other than UTF-8 (XML 1.0 Appendix F).
+ * @type {RegExp}
+ * @todo #1445:30min Chart every file a parameter entity brings in, dropping
+ *  `FOREIGN`, once `subsetsOf` decodes such a file by its text declaration as
+ *  #1514 does, so a Latin-1 or UTF-16 entity file is read for what it holds.
+ */
+const FOREIGN = new RegExp([
+  '^(?:[\\uDCFE\\uDCFF]\\uFFFD|<\\0\\?\\0|\\0<\\0\\?|\\uFEFF?<\\?xml',
+  `${GAP}[^?]*encoding${GAP}*=${GAP}*(["'])(?!utf-?8["'])[^"']*\\1)`,
+].join(''), 'i')
+
+/**
+ * The first character a text holds as itself that its XML version forbids.
+ * @param {string} text - The document's text, or a file it brings in
+ * @param {object} charter - What the document's XML version keeps out
+ * @return {{at: number, what: string, why: string}} - Where it stands and how
+ *  a complaint names it, or `CLEAN`
+ */
+const typed = function(text, charter) {
+  const held = text.search(charter.held)
+  let found = CLEAN
+  if (held >= 0) {
+    found = {
+      at: held, what: `character ${notated(text, held)}`,
+      why: `is one XML ${charter.version} forbids`,
+    }
+  }
+  return found
+}
+
+/**
  * The first reference to a character the charter keeps out that a literal
  * of a subset holds, where a declaration there or in the file a parameter
- * entity brings resolves it. One a file brings stands at that entity's `%`,
- * the file not being the source the complaint places it in.
+ * entity brings resolves it, or a character the whole of that file holds as
+ * itself (#1547). One a file brings stands at that entity's `%`, the file not
+ * being the source the complaint places it in.
  * @param {string} subset - The subset's run of pieces
  * @param {number} from - Offset of the subset in the source
  * @param {object} charter - What the document's XML version keeps out
@@ -448,9 +482,15 @@ const declared = function(subset, from, charter, brought) {
       }
     }
     if (found === CLEAN && parameter) {
-      const inside = declared(
-        EXTERNAL.exec(brought(systems.get(parameter) ?? '')).groups.subset,
-        0, charter, () => '')
+      const file = brought(systems.get(parameter) ?? '')
+      let inside = CLEAN
+      if (!FOREIGN.test(file)) {
+        inside = typed(file, charter)
+      }
+      if (inside === CLEAN) {
+        inside = declared(
+          EXTERNAL.exec(file).groups.subset, 0, charter, () => '')
+      }
       if (inside !== CLEAN) {
         found = {
           at: from + piece.index, what: `parameter entity "${parameter}"`,
@@ -460,6 +500,66 @@ const declared = function(subset, from, charter, brought) {
     }
   }
   return found
+}
+
+/**
+ * The complaint a forbidden sequence earns, saying where in the source it
+ * stands.
+ * @param {string} str - XML source
+ * @param {number} at - Offset the sequence begins at
+ * @param {string} what - How the message should name the sequence
+ * @param {string} why - What is wrong with it standing there
+ * @return {{reason: string, line: number, pos: number, namespace: boolean}} -
+ *  The one-sentence complaint, and where it stands
+ */
+const complaint = function(str, at, what, why) {
+  const {line, pos} = placeAt(str, at)
+  return {
+    reason: `the ${what} at ${line}:${pos} ${why}`,
+    line: line, pos: pos, namespace: false,
+  }
+}
+
+/**
+ * U+FFFD REPLACEMENT CHARACTER, a character XML admits.
+ * @type {string}
+ */
+const REPLACEMENT = '\uFFFD'
+
+/**
+ * The bytes UTF-8 writes the replacement character in.
+ * @type {Buffer}
+ */
+const WRITTEN = Buffer.from(REPLACEMENT)
+
+/**
+ * The text of a file's bytes, read as UTF-8. A byte UTF-8 cannot read decodes
+ * to the replacement character a written one also reads as, so the first such
+ * byte reads instead as the lone surrogate U+DC80 to U+DCFF naming it, which
+ * no XML document may hold, and the parse refuses the file there (#1547).
+ * @param {Buffer} bytes - What the file holds
+ * @return {string} - Its text
+ */
+const textOf = function(bytes) {
+  const text = bytes.toString('utf8')
+  let read = text
+  let last = 0
+  let byte = 0
+  let at = text.indexOf(REPLACEMENT)
+  while (at >= 0) {
+    byte += Buffer.byteLength(text.slice(last, at))
+    last = at
+    at = text.indexOf(REPLACEMENT, at + 1)
+    if (!bytes.subarray(byte, byte + WRITTEN.length).equals(WRITTEN)) {
+      read = [
+        text.slice(0, last),
+        String.fromCharCode(0xDC00 + bytes[byte]),
+        text.slice(last + 1),
+      ].join('')
+      at = -1
+    }
+  }
+  return read
 }
 
 /**
@@ -476,16 +576,12 @@ const declared = function(subset, from, charter, brought) {
  *  a complaint names it, `at` below zero where the text holds none
  */
 const contraband = function(text, charter, brought) {
-  const held = text.search(charter.held)
   const prolog = PROLOG.exec(text)
   const subset = prolog.groups.subset ?? ''
-  let found = declared(
-    subset, prolog[0].length - subset.length, charter, brought)
-  if (held >= 0) {
-    found = {
-      at: held, what: `character ${notated(text, held)}`,
-      why: `is one XML ${charter.version} forbids`,
-    }
+  let found = typed(text, charter)
+  if (found === CLEAN) {
+    found = declared(
+      subset, prolog[0].length - subset.length, charter, brought)
   }
   return found
 }
@@ -493,6 +589,7 @@ const contraband = function(text, charter, brought) {
 module.exports = {
   NAMED,
   chartered,
+  complaint,
   contraband,
   outlawed,
   parted,
@@ -502,4 +599,5 @@ module.exports = {
   parsedOf,
   skip,
   systemsIn,
+  textOf,
 }
