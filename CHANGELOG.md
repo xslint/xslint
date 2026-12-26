@@ -13,7 +13,11 @@ publication date only; detailed notes begin with the Unreleased section.
   entity file that a declaration inside a comment names. A subset declaring one
   parameter entity twice, inline first, or again in a comment had its entities
   expanded from the last file named, and drew a false `invalid-xpath-expression`
-  where xsltproc and Saxon read the first (#1559).
+  where xsltproc and Saxon read the first. A parameter entity reference whose
+  name goes past ASCII, such as `%été;` or `%db:x;`, no longer hides the
+  declarations after it, so the file a later one names is read, and a
+  forbidden character reference that file holds draws `malformed-stylesheet`
+  (#1559).
 - Judge each stylesheet a document embeds apart in `leaking-result-namespace`
   and `redundant-namespace-declarations`, with the declarations made on it and
   on every element holding it. A prefix an embedded `xsl:stylesheet` declares

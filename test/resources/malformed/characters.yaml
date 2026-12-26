@@ -142,6 +142,11 @@ refused:
     subsets:
       d.ent: "<?xml encoding=\"UTF-8\"?>\n<!-- &#2; -->\n<!ENTITY e \"x&#1;y\">"
     place: [ 3, 3 ]
+  - name: should report a reference a file brings past a parameter entity named beyond ASCII
+    content: "<!DOCTYPE a [\n  <!ENTITY % été \"<!ENTITY zero '0'>\">\n  %été;\n  <!ENTITY % d SYSTEM \"d.ent\">\n  %d;\n]>\n<a/>"
+    subsets:
+      d.ent: "<!ENTITY q \"x&#1;y\">"
+    place: [ 5, 3 ]
   - name: should report a reference a brought file declares past a parameter entity of its own
     content: "<!DOCTYPE a [<!ENTITY % d SYSTEM \"d.ent\"><!ELEMENT a ANY>%d;]>\n<a/>"
     subsets:
