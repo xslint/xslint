@@ -111,9 +111,11 @@
   <div class="check-content">
 <h1>Broken href</h1>
 <p>An <code>xsl:import</code> or <code>xsl:include</code> whose <code>href</code> names a missing file stops the
-whole stylesheet from compiling (static error XTSE0165). It usually means the
-module was renamed or moved. A relative <code>href</code> resolves against the directory
-of the stylesheet holding it.</p>
+whole stylesheet from compiling (XTSE0165), usually after the module was
+renamed or moved. A relative <code>href</code> resolves against its stylesheet&#39;s
+directory.</p>
+<p>A space, tab, or newline in an <code>href</code> is as fatal: xsltproc and Saxon 12
+refuse it as no URI, though Saxon 9.1 loads it. Spell a space <code>%20</code>.</p>
 <p>Incorrect, where the module has moved to <code>lib/</code>:</p>
 <pre><code class="language-xsl">&lt;xsl:stylesheet version=&quot;2.0&quot; xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot;&gt;
   &lt;xsl:import href=&quot;common.xsl&quot;/&gt;
@@ -124,8 +126,8 @@ of the stylesheet holding it.</p>
   &lt;xsl:import href=&quot;lib/common.xsl&quot;/&gt;
 &lt;/xsl:stylesheet&gt;
 </code></pre>
-<p>Only a relative <code>href</code> is checked, and not on an import under an <code>xml:base</code> or
-a <code>use-when</code>, which may move or skip the module.</p>
+<p>Only a relative <code>href</code> is looked up on disk, and none under an <code>xml:base</code> or a
+<code>use-when</code>, which may move or skip the module.</p>
 
   </div>
 </body>
