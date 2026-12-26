@@ -114,8 +114,9 @@
 whole stylesheet from compiling (XTSE0165), usually after the module was
 renamed or moved. A relative <code>href</code> resolves against its stylesheet&#39;s
 directory.</p>
-<p>A space, tab, or newline in an <code>href</code> is as fatal: xsltproc and Saxon 12
-refuse it as no URI, though Saxon 9.1 loads it. Spell a space <code>%20</code>.</p>
+<p>An <code>href</code> holding a space, tab, newline, no-break space, control character,
+or a <code>|</code>, <code>{</code> or <code>^</code> is no URI, and xsltproc and Saxon 12 refuse it.
+Percent-encode the character, a space as <code>%20</code>.</p>
 <p>Incorrect, where the module has moved to <code>lib/</code>:</p>
 <pre><code class="language-xsl">&lt;xsl:stylesheet version=&quot;2.0&quot; xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot;&gt;
   &lt;xsl:import href=&quot;common.xsl&quot;/&gt;
