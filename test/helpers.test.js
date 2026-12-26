@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-const {absentOf, subsetsOf, xml, yaml} = require('../src/helpers')
+const {subsetsOf, xml, yaml} = require('../src/helpers')
 const assert = require('assert')
 const fs = require('fs')
 const path = require('path')
@@ -68,6 +68,174 @@ const NESTED = [
 ]
 
 /**
+ * Stylesheets whose subset declares `sum`, or the parameter entity `chosen`,
+ * more than once, inside a comment, an instruction, a literal no reference
+ * expands, or a conditional section of the file `chosen` brings, each paired
+ * with the files `subsetsOf` reads and the `select` its `sum` expands to, as
+ * with xsltproc and Saxon (#1559, #1570).
+ * @type {Array.<{shape: string, file: string, read: Array.<string>,
+ *  select: string}>}
+ */
+const BOUND = [
+  {
+    shape: 'a parameter entity is declared twice',
+    file: 'declared-again.xsl',
+    read: ['chosen.ent'],
+    select: '7',
+  },
+  {
+    shape: 'a stylesheet opening with a byte order mark declares one twice',
+    file: 'declared-again-behind-a-mark.xsl',
+    read: ['chosen.ent'],
+    select: '7',
+  },
+  {
+    shape: 'a comment declares a parameter entity again',
+    file: 'declared-again-in-a-comment.xsl',
+    read: ['chosen.ent'],
+    select: '7',
+  },
+  {
+    shape: 'an inline declaration binds a parameter entity first',
+    file: 'declared-inline-first.xsl',
+    read: [],
+    select: '7',
+  },
+  {
+    shape: 'a reference to a name past ASCII stands before the binding',
+    file: 'bound-behind-a-wide-name.xsl',
+    read: ['chosen.ent'],
+    select: '7',
+  },
+  {
+    shape: 'a reference to a name holding a colon stands before the binding',
+    file: 'bound-behind-a-colon-name.xsl',
+    read: ['chosen.ent'],
+    select: '7',
+  },
+  {
+    shape: 'only a comment declares a parameter entity',
+    file: 'named-in-a-comment.xsl',
+    read: [],
+    select: '7',
+  },
+  {
+    shape: 'a literal declares a parameter entity again',
+    file: 'declared-again-as-a-literal.xsl',
+    read: ['chosen.ent'],
+    select: '7',
+  },
+  {
+    shape: 'a comment declares a general entity first',
+    file: 'declared-first-in-a-comment.xsl',
+    read: [],
+    select: '7',
+  },
+  {
+    shape: 'an instruction declares a general entity first',
+    file: 'declared-first-in-an-instruction.xsl',
+    read: [],
+    select: '7',
+  },
+  {
+    shape: 'a literal no reference expands declares a general entity first',
+    file: 'declared-first-in-an-idle-literal.xsl',
+    read: [],
+    select: '7',
+  },
+  {
+    shape: 'a literal a reference expands declares a general entity first',
+    file: 'declared-first-in-a-literal.xsl',
+    read: [],
+    select: '7',
+  },
+  {
+    shape: 'an included section declares a general entity',
+    file: 'declared-in-an-included-section.xsl',
+    read: ['included.ent'],
+    select: '7',
+  },
+  {
+    shape: 'an ignored section stands before the declaration',
+    file: 'declared-after-an-ignored-section.xsl',
+    read: ['ignored-before.ent'],
+    select: '7',
+  },
+  {
+    shape: 'a parameter entity switches a section on',
+    file: 'declared-in-a-switched-section.xsl',
+    read: ['switched.ent'],
+    select: '7',
+  },
+  {
+    shape: 'an included section declares a value XPath refuses',
+    file: 'declared-wrong-in-an-included-section.xsl',
+    read: ['included-wrong.ent'],
+    select: '7 +',
+  },
+  {
+    shape: 'nested ignored sections declare a general entity first',
+    file: 'declared-first-in-an-ignored-section.xsl',
+    read: ['ignored-first.ent'],
+    select: '7',
+  },
+]
+
+/**
+ * Entity files nesting twenty thousand levels deep, each generated whole and
+ * declaring `sum` as `7` at the bottom: included sections, and a chain of
+ * parameter entities each naming the next, declared from the bottom up or,
+ * as xsltproc and Saxon refuse, from the top down (#1570).
+ * @type {Array.<{shape: string, entities: function(): string}>}
+ */
+const DEEP = [
+  {
+    shape: 'included sections nest twenty thousand deep',
+    entities: () => [
+      '<![INCLUDE['.repeat(20000),
+      '<!ENTITY sum "7">',
+      ']]>'.repeat(20000),
+    ].join(''),
+  },
+  {
+    shape: 'a chain of twenty thousand parameter entities is declared up',
+    entities: () => [
+      `<!ENTITY % a20000 "<!ENTITY sum '7'>">`,
+      ...[...Array(19999).keys()].map(
+        (index) => `<!ENTITY % a${19999 - index} "%a${20000 - index};">`),
+      '%a1;',
+    ].join('\n'),
+  },
+  {
+    shape: 'a chain of twenty thousand parameter entities is declared down',
+    entities: () => [
+      ...[...Array(19999).keys()].map(
+        (index) => `<!ENTITY % a${index + 1} "%a${index + 2};">`),
+      `<!ENTITY % a20000 "<!ENTITY sum '7'>">`,
+      '%a1;',
+    ].join('\n'),
+  },
+]
+
+/**
+ * Stylesheets whose `sum` a declaration xslint cannot place gives: one in a
+ * file a nested system literal names relative to the file declaring it, which
+ * `subsetsOf` never reads, and one after a section no keyword switches, which
+ * xsltproc and Saxon refuse. Each leaves `&sum;` standing (#1570).
+ * @type {Array.<{shape: string, file: string}>}
+ */
+const LEFT = [
+  {
+    shape: 'a parameter entity file names another relative to itself',
+    file: 'brought-from-a-nested-file.xsl',
+  },
+  {
+    shape: 'a section opens with a keyword no entity declares',
+    file: 'declared-after-an-unswitched-section.xsl',
+  },
+]
+
+/**
  * Stylesheets referencing `lol9` of `laughing.xsl` more often than one value
  * or one document may grow by, each paired with what is read back once the
  * rest are left standing. Each resolves to sixty thousand characters, so
@@ -96,6 +264,49 @@ const GROWN = [
       Array.from(doc.getElementsByTagName('xsl:value-of')).filter(
         (one) => one.getAttribute('select') === 'count(&lol9;)').length),
     expected: '23',
+  },
+]
+
+/**
+ * Stylesheets spelling `&x;` behind `&amp;`, `&#38;` or `&#x26;`, each paired
+ * with what is read back: the text `&x;`, as xsltproc and Saxon-HE 12.5 read
+ * it, while a reference the source spells beside it still expands, or stands
+ * for the content of a subset nobody read (#1565).
+ * @type {Array.<{name: string, file: string, read: function(Document): string,
+ *  expected: string}>}
+ */
+const ESCAPED = [
+  {
+    name: 'reads an escaped reference in an attribute as the text it spells',
+    file: 'escaped-in-an-attribute.xsl',
+    read: (doc) => doc.getElementsByTagName('xsl:value-of')[0]
+      .getAttribute('select'),
+    expected: '&x;',
+  },
+  {
+    name: 'expands only the reference an attribute spells beside escaped ones',
+    file: 'escaped-beside-a-reference-in-an-attribute.xsl',
+    read: (doc) => doc.getElementsByTagName('xsl:value-of')[0]
+      .getAttribute('select'),
+    expected: 'concat(1, \'&x;\', \'&x;\', \'&x;\')',
+  },
+  {
+    name: 'reads an escaped reference in a text as the text it spells',
+    file: 'escaped-in-a-text.xsl',
+    read: (doc) => doc.getElementsByTagName('xsl:text')[0].textContent,
+    expected: '&x;',
+  },
+  {
+    name: 'expands only the reference a text spells beside escaped ones',
+    file: 'escaped-beside-a-reference-in-a-text.xsl',
+    read: (doc) => doc.getElementsByTagName('xsl:text')[0].textContent,
+    expected: '&x;|1|&x;|&x;',
+  },
+  {
+    name: 'keeps an escaped reference beside one to a subset nobody read',
+    file: 'escaped-beside-an-unread-reference.xsl',
+    read: (doc) => doc.getElementsByTagName('xsl:text')[0].textContent,
+    expected: '&y;|',
   },
 ]
 
@@ -176,34 +387,84 @@ describe('helpers', function() {
       ].join(' '),
     )
   })
-  it('names the relative hrefs that stand for no file beside the stylesheet',
+  it('refuses an external entity an inline declaration of its name follows',
     function() {
       const file = path.resolve(
-        __dirname, 'resources', 'hrefs', 'importing.xsl')
-      assert.deepEqual(
-        [...absentOf(file, fs.readFileSync(file, 'utf-8'))].sort(),
-        ['lost-w4.xsl', 'modules', 'modules/vanished-7q.xsl'],
-        [
-          'cannot tell the relative hrefs naming no file from the ones naming',
-          'a file, a URL, an absolute path, a plugin, a fragment or a',
-          'backslashed path, which a catalog or a processor may resolve',
-          'elsewhere (#209)',
-        ].join(' '),
+        __dirname, 'resources', 'entities', 'declared-first-as-external.xsl')
+      const content = fs.readFileSync(file, 'utf-8')
+      assert.throws(
+        () => xml.parsedFromString(content, subsetsOf(file, content)),
+        /Couldn't parse XML/,
+        'bound the inline declaration after the external one binding the name',
       )
     })
-  it('names the href a shadow quotes where no file stands behind it',
+  it('expands a parameter entity whose literal names itself only once',
     function() {
       const file = path.resolve(
-        __dirname, 'resources', 'hrefs', 'shadowed.xsl')
-      assert.deepEqual(
-        [...absentOf(file, fs.readFileSync(file, 'utf-8'))],
-        ['gone-m3.xsl'],
-        [
-          'cannot read a braced literal in a _href as the href it quotes,',
-          'so the module it names goes unreported or its braces are (#209)',
-        ].join(' '),
+        __dirname, 'resources', 'entities', 'expanding-itself.xsl')
+      const content = fs.readFileSync(file, 'utf-8')
+      assert.equal(
+        xml.parsedFromString(content, subsetsOf(file, content))
+          .getElementsByTagName('xsl:value-of')[0].getAttribute('select'),
+        '7',
+        'did not stop expanding a parameter entity that names itself',
       )
     })
+  DEEP.forEach(({shape, entities}) => {
+    it(`reads an entity file where ${shape}`, function() {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-'))
+      const file = path.join(dir, 'sheet.xsl')
+      fs.copyFileSync(
+        path.resolve(
+          __dirname, 'resources', 'entities',
+          'declared-in-an-included-section.xsl'),
+        file)
+      fs.writeFileSync(path.join(dir, 'included.ent'), entities())
+      const content = fs.readFileSync(file, 'utf-8')
+      assert.equal(
+        xml.parsedFromString(content, subsetsOf(file, content))
+          .getElementsByTagName('xsl:value-of')[0].getAttribute('select'),
+        '7',
+        'did not read an entity file whose declarations nest deep',
+      )
+    })
+  })
+  LEFT.forEach(({shape, file}) => {
+    it(`leaves the entity standing where ${shape}`, function() {
+      const where = path.resolve(__dirname, 'resources', 'entities', file)
+      const content = fs.readFileSync(where, 'utf-8')
+      assert.equal(
+        xml.parsedFromString(content, subsetsOf(where, content))
+          .getElementsByTagName('xsl:value-of')[0].getAttribute('select'),
+        '&sum;',
+        'bound an entity from a declaration the run cannot place',
+      )
+    })
+  })
+  BOUND.forEach(({shape, file, read}) => {
+    it(`reads only the file the first declaration names where ${shape}`,
+      function() {
+        const where = path.resolve(__dirname, 'resources', 'entities', file)
+        assert.deepEqual(
+          [...subsetsOf(where, fs.readFileSync(where, 'utf-8')).keys()],
+          read,
+          'read a file no declaration binding the parameter entity names',
+        )
+      })
+  })
+  BOUND.forEach(({shape, file, select}) => {
+    it(`expands the entity the first declaration brings where ${shape}`,
+      function() {
+        const where = path.resolve(__dirname, 'resources', 'entities', file)
+        const content = fs.readFileSync(where, 'utf-8')
+        assert.equal(
+          xml.parsedFromString(content, subsetsOf(where, content))
+            .getElementsByTagName('xsl:value-of')[0].getAttribute('select'),
+          select,
+          'expanded an entity no declaration binding its name gives',
+        )
+      })
+  })
   NESTED.forEach(({name, file, select}) => {
     it(name, function() {
       this.timeout(5000)
@@ -226,6 +487,17 @@ describe('helpers', function() {
         read(xml.parsedFromString(content, subsetsOf(where, content))),
         expected,
         'did not leave a reference standing where expanding it would outgrow the cap',
+      )
+    })
+  })
+  ESCAPED.forEach(({name, file, read, expected}) => {
+    it(name, function() {
+      const where = path.resolve(__dirname, 'resources', 'entities', file)
+      const content = fs.readFileSync(where, 'utf-8')
+      assert.equal(
+        read(xml.parsedFromString(content, subsetsOf(where, content))),
+        expected,
+        'read a reference the source escapes as the entity it names',
       )
     })
   })

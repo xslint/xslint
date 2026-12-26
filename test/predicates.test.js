@@ -11,7 +11,7 @@
  * the vocabulary's reach, 41 of 60, to `checks.json`; the `xpath` kind alone
  * answers 39 of 57, which no run sees. Whether an answer is correct is
  * `CANDIDATES` in `test/selectors.test.js` with `HEADED` beside it, the
- * oracle, 167 rows here, a row with a head of its own being how a predicate
+ * oracle, 170 rows here, a row with a head of its own being how a predicate
  * is handed an attribute when `AXIS` is one element step.
  */
 
@@ -163,6 +163,7 @@ const COMPILED = [
   'not(text())',
   'text()[xslint:normalize-space(.)]',
   'not(text()[xslint:normalize-space(.)])',
+  'text()[xslint:loose(.)]',
   'count(text()) = 1',
   'local-name() = "template"',
   'not(local-name() = (\'text\', \'param\'))',

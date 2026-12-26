@@ -4,29 +4,13 @@ anttools/xspec/coverage-report.xsl:14:3 leaking-result-namespace suggestion "xs 
 anttools/xspec/coverage-report.xsl:42:3 unused-variable
 anttools/xspec/coverage-report.xsl:80:3 unused-variable
 anttools/xspec/coverage-report.xsl:239:53 unabbreviated-axis fix ".."
-anttools/xspec/coverage-report.xsl:278:1 text-outside-xsl-text suggestion "<xsl:text>ignored</xsl:text>"
-anttools/xspec/coverage-report.xsl:280:1 text-outside-xsl-text suggestion "<xsl:text>ignored</xsl:text>"
-anttools/xspec/coverage-report.xsl:289:5 text-outside-xsl-text suggestion "<xsl:text>hit</xsl:text>"
-anttools/xspec/coverage-report.xsl:290:5 text-outside-xsl-text suggestion "<xsl:text>missed</xsl:text>"
-anttools/xspec/coverage-report.xsl:299:5 text-outside-xsl-text suggestion "<xsl:text>hit</xsl:text>"
-anttools/xspec/coverage-report.xsl:300:5 text-outside-xsl-text suggestion "<xsl:text>ignored</xsl:text>"
-anttools/xspec/coverage-report.xsl:307:5 text-outside-xsl-text suggestion "<xsl:text>ignored</xsl:text>"
-anttools/xspec/coverage-report.xsl:308:5 text-outside-xsl-text suggestion "<xsl:text>missed</xsl:text>"
-anttools/xspec/coverage-report.xsl:310:5 text-outside-xsl-text suggestion "<xsl:text>ignored</xsl:text>"
-anttools/xspec/coverage-report.xsl:314:5 text-outside-xsl-text suggestion "<xsl:text>missed</xsl:text>"
-anttools/xspec/coverage-report.xsl:318:1 text-outside-xsl-text suggestion "<xsl:text>ignored</xsl:text>"
 anttools/xspec/format-utils.xsl:11:1 missing-id-in-stylesheet
 anttools/xspec/format-utils.xsl:51:13 using-namespace-axis
 anttools/xspec/format-utils.xsl:51:90 using-namespace-axis
 anttools/xspec/format-utils.xsl:52:21 using-namespace-axis
 anttools/xspec/format-utils.xsl:52:55 using-namespace-axis
 anttools/xspec/format-utils.xsl:90:21 unabbreviated-axis fix ""
-anttools/xspec/format-utils.xsl:119:5 text-outside-xsl-text suggestion "<xsl:text> /></xsl:text>"
 anttools/xspec/format-utils.xsl:157:11 use-choose-without-otherwise
-anttools/xspec/format-utils.xsl:158:13 text-outside-xsl-text suggestion "<xsl:text>\\n</xsl:text>"
-anttools/xspec/format-utils.xsl:159:13 text-outside-xsl-text suggestion "<xsl:text>\\r</xsl:text>"
-anttools/xspec/format-utils.xsl:160:13 text-outside-xsl-text suggestion "<xsl:text>\\t</xsl:text>"
-anttools/xspec/format-utils.xsl:161:13 text-outside-xsl-text suggestion "<xsl:text>.</xsl:text>"
 anttools/xspec/format-xspec-report-folding.xsl:11:1 missing-id-in-stylesheet
 anttools/xspec/format-xspec-report-folding.xsl:11:1 not-using-output
 anttools/xspec/format-xspec-report.xsl:11:1 missing-id-in-stylesheet
@@ -35,12 +19,6 @@ anttools/xspec/format-xspec-report.xsl:130:50 scans-whole-document
 anttools/xspec/format-xspec-report.xsl:142:20 redundant-whitespace fix ""
 anttools/xspec/format-xspec-report.xsl:142:39 redundant-whitespace fix ""
 anttools/xspec/format-xspec-report.xsl:159:54 scans-whole-document
-anttools/xspec/format-xspec-report.xsl:245:13 text-outside-xsl-text suggestion "<xsl:text>Expecting</xsl:text>"
-anttools/xspec/format-xspec-report.xsl:246:13 text-outside-xsl-text suggestion "<xsl:text>Expected Result</xsl:text>"
-anttools/xspec/format-xspec-report.xsl:333:5 text-outside-xsl-text suggestion "<xsl:text>passed: </xsl:text>"
-anttools/xspec/format-xspec-report.xsl:337:5 text-outside-xsl-text suggestion "<xsl:text> pending: </xsl:text>"
-anttools/xspec/format-xspec-report.xsl:341:5 text-outside-xsl-text suggestion "<xsl:text> failed: </xsl:text>"
-anttools/xspec/format-xspec-report.xsl:345:5 text-outside-xsl-text suggestion "<xsl:text> total: </xsl:text>"
 anttools/xspec/generate-common-tests.xsl:11:1 missing-id-in-stylesheet
 anttools/xspec/generate-common-tests.xsl:11:1 too-many-templates
 anttools/xspec/generate-common-tests.xsl:45:7 short-names
@@ -60,10 +38,7 @@ anttools/xspec/generate-common-tests.xsl:421:25 redundant-whitespace fix ""
 anttools/xspec/generate-common-tests.xsl:421:31 redundant-whitespace fix ""
 anttools/xspec/generate-common-tests.xsl:498:4 unused-function
 anttools/xspec/generate-common-tests.xsl:499:7 short-names
-anttools/xspec/generate-common-tests.xsl:513:13 text-outside-xsl-text suggestion "<xsl:text>/@</xsl:text>"
 anttools/xspec/generate-query-helper.xsl:11:1 missing-id-in-stylesheet
-anttools/xspec/generate-query-helper.xsl:56:13 text-outside-xsl-text
-anttools/xspec/generate-query-helper.xsl:62:13 text-outside-xsl-text
 anttools/xspec/generate-query-helper.xsl:110:4 unused-function
 anttools/xspec/generate-query-tests.xsl:11:1 missing-id-in-stylesheet
 anttools/xspec/generate-query-tests.xsl:11:1 too-many-templates
@@ -72,7 +47,6 @@ anttools/xspec/generate-query-tests.xsl:25:7 short-names
 anttools/xspec/generate-query-tests.xsl:40:7 short-names
 anttools/xspec/generate-query-tests.xsl:87:27 redundant-whitespace fix ""
 anttools/xspec/generate-query-tests.xsl:87:41 redundant-whitespace fix ""
-anttools/xspec/generate-query-tests.xsl:196:19 text-outside-xsl-text suggestion "<xsl:text>, </xsl:text>"
 anttools/xspec/generate-tests-helper.xsl:11:1 missing-id-in-stylesheet
 anttools/xspec/generate-tests-helper.xsl:13:17 leaking-result-namespace
 anttools/xspec/generate-tests-helper.xsl:20:17 leaking-result-namespace
@@ -87,16 +61,6 @@ anttools/xspec/generate-tests-utils.xsl:69:1 unreachable-function
 anttools/xspec/generate-tests-utils.xsl:477:19 unabbreviated-axis fix ""
 anttools/xspec/generate-tests-utils.xsl:547:1 unused-named-template
 anttools/xspec/generate-tests-utils.xsl:560:9 use-choose-without-otherwise
-anttools/xspec/generate-tests-utils.xsl:584:13 text-outside-xsl-text suggestion "<xsl:text>()</xsl:text>"
-anttools/xspec/generate-tests-utils.xsl:592:17 text-outside-xsl-text suggestion "<xsl:text>, </xsl:text>"
-anttools/xspec/generate-tests-utils.xsl:654:5 text-outside-xsl-text suggestion "<xsl:text>xs:string</xsl:text>"
-anttools/xspec/generate-tests-utils.xsl:655:5 text-outside-xsl-text suggestion "<xsl:text>xs:boolean</xsl:text>"
-anttools/xspec/generate-tests-utils.xsl:656:5 text-outside-xsl-text suggestion "<xsl:text>xs:double</xsl:text>"
-anttools/xspec/generate-tests-utils.xsl:657:5 text-outside-xsl-text suggestion "<xsl:text>xs:anyURI</xsl:text>"
-anttools/xspec/generate-tests-utils.xsl:658:5 text-outside-xsl-text suggestion "<xsl:text>xs:dateTime</xsl:text>"
-anttools/xspec/generate-tests-utils.xsl:659:5 text-outside-xsl-text suggestion "<xsl:text>xs:date</xsl:text>"
-anttools/xspec/generate-tests-utils.xsl:660:5 text-outside-xsl-text suggestion "<xsl:text>xs:time</xsl:text>"
-anttools/xspec/generate-tests-utils.xsl:661:5 text-outside-xsl-text suggestion "<xsl:text>xs:anyAtomicType</xsl:text>"
 anttools/xspec/generate-tests-utils.xsl:665:1 unused-function
 anttools/xspec/generate-xspec-tests.xsl:11:1 missing-id-in-stylesheet
 anttools/xspec/generate-xspec-tests.xsl:11:1 too-many-templates
@@ -108,7 +72,6 @@ anttools/xspec/generate-xspec-tests.xsl:96:29 redundant-whitespace fix ""
 anttools/xspec/generate-xspec-tests.xsl:96:35 redundant-whitespace fix ""
 anttools/xspec/generate-xspec-tests.xsl:96:48 redundant-whitespace fix ""
 anttools/xspec/generate-xspec-tests.xsl:96:56 redundant-whitespace fix ""
-anttools/xspec/generate-xspec-tests.xsl:220:21 text-outside-xsl-text suggestion "<xsl:text>, </xsl:text>"
 anttools/xspec/generate-xspec-tests.xsl:237:41 redundant-whitespace fix ""
 anttools/xspec/generate-xspec-tests.xsl:237:47 redundant-whitespace fix ""
 anttools/xspec/generate-xspec-tests.xsl:237:61 redundant-whitespace fix ""
@@ -117,7 +80,6 @@ anttools/xspec/generate-xspec-tests.xsl:303:23 redundant-whitespace fix ""
 anttools/xspec/generate-xspec-tests.xsl:303:29 redundant-whitespace fix ""
 anttools/xspec/generate-xspec-tests.xsl:303:44 redundant-whitespace fix ""
 anttools/xspec/generate-xspec-tests.xsl:303:54 redundant-whitespace fix ""
-anttools/xspec/generate-xspec-tests.xsl:308:9 text-outside-xsl-text
 anttools/xspec/generate-xspec-tests.xsl:345:42 redundant-whitespace fix ""
 anttools/xspec/generate-xspec-tests.xsl:345:48 redundant-whitespace fix ""
 anttools/xspec/generate-xspec-tests.xsl:345:62 redundant-whitespace fix ""
@@ -150,8 +112,6 @@ contrib/samples/assembly/topic-maker-chunk.xsl:3:17 redundant-namespace-declarat
 contrib/samples/assembly/topic-maker-chunk.xsl:4:17 leaking-result-namespace suggestion "exsl d"
 contrib/samples/assembly/topic-maker-chunk.xsl:66:5 not-creating-attribute-correctly
 contrib/samples/assembly/topic-maker-chunk.xsl:69:5 not-creating-attribute-correctly
-contrib/samples/assembly/topic-maker-chunk.xsl:93:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-contrib/samples/assembly/topic-maker-chunk.xsl:94:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 contrib/samples/assembly/topic-maker-chunk.xsl:116:19 string-length-compared-to-zero suggestion "$base.dir != ''"
 contrib/samples/assembly/topic-maker-chunk.xsl:159:21 string-length-compared-to-zero suggestion "$title != ''"
 contrib/samples/assembly/topic-maker-chunk.xsl:183:5 not-creating-attribute-correctly
@@ -284,10 +244,6 @@ contrib/xsl/db2wiki/DocBook2Wiki.xsl:49:5 setting-value-of-variable-incorrectly
 contrib/xsl/db2wiki/DocBook2Wiki.xsl:55:5 setting-value-of-variable-incorrectly
 contrib/xsl/db2wiki/DocBook2Wiki.xsl:68:5 setting-value-of-variable-incorrectly
 contrib/xsl/db2wiki/DocBook2Wiki.xsl:74:5 setting-value-of-variable-incorrectly
-contrib/xsl/db2wiki/DocBook2Wiki.xsl:213:1 text-outside-xsl-text suggestion "<xsl:text>Tip: </xsl:text>"
-contrib/xsl/db2wiki/DocBook2Wiki.xsl:222:1 text-outside-xsl-text suggestion "<xsl:text>Výstraha: </xsl:text>"
-contrib/xsl/db2wiki/DocBook2Wiki.xsl:231:1 text-outside-xsl-text suggestion "<xsl:text>Poznámka: </xsl:text>"
-contrib/xsl/db2wiki/DocBook2Wiki.xsl:240:1 text-outside-xsl-text suggestion "<xsl:text>Důležité: </xsl:text>"
 contrib/xsl/db2wiki/DocBook2Wiki.xsl:287:21 unabbreviated-axis fix ""
 contrib/xsl/db2wiki/DocBook2Wiki.xsl:293:9 setting-value-of-variable-incorrectly
 contrib/xsl/db2wiki/DocBook2Wiki.xsl:315:9 setting-value-of-variable-incorrectly
@@ -299,13 +255,8 @@ contrib/xsl/resume/fo/resume.xsl:2:1 too-many-templates
 contrib/xsl/resume/fo/resume.xsl:50:3 unused-variable
 contrib/xsl/resume/fo/resume.xsl:82:3 unused-function-template-parameter
 contrib/xsl/resume/fo/resume.xsl:87:3 unused-function-template-parameter
-contrib/xsl/resume/fo/resume.xsl:117:15 text-outside-xsl-text
-contrib/xsl/resume/fo/resume.xsl:162:15 text-outside-xsl-text
 contrib/xsl/resume/html/resume.xsl:2:1 missing-id-in-stylesheet
 contrib/xsl/resume/html/resume.xsl:2:1 too-many-templates
-contrib/xsl/resume/html/resume.xsl:44:11 text-outside-xsl-text
-contrib/xsl/resume/html/resume.xsl:60:11 text-outside-xsl-text
-contrib/xsl/resume/html/resume.xsl:80:11 text-outside-xsl-text
 contrib/xsl/slides/s5/s5.xsl:2:1 missing-id-in-stylesheet
 contrib/xsl/tabular-toc/examples/book/xsl/custom.xsl:2:1 missing-id-in-stylesheet
 contrib/xsl/tabular-toc/examples/website/xsl/custom.xsl:2:1 missing-id-in-stylesheet
@@ -332,48 +283,23 @@ contrib/xsl/tabular-toc/xsl/html/website.xsl:35:1 malformed-stylesheet
 contrib/xsl/tabular-toc/xsl/html/xref.xsl:11:1 malformed-stylesheet
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:2:1 missing-id-in-stylesheet
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:2:1 too-many-templates
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:5:17 leaking-result-namespace suggestion "doc html suwl"
+contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:5:17 leaking-result-namespace
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:458:1 unused-variable
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:622:1 duplicate-param-name
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:623:1 duplicate-param-name
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:666:1 oversized-template
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:678:3 unused-variable
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:733:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:734:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:741:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:741:42 redundant-whitespace fix ""
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:742:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:743:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:746:11 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:749:15 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:750:15 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:750:31 redundant-whitespace fix ""
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:770:15 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:777:11 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:778:11 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:784:11 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:805:11 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:817:11 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:818:11 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:819:11 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:823:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:824:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:848:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:851:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:966:3 setting-value-of-variable-incorrectly
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:1056:71 redundant-whitespace fix ""
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:1514:15 text-outside-xsl-text
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:1562:19 text-outside-xsl-text
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:1595:19 text-outside-xsl-text
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:1660:63 redundant-whitespace fix ""
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:1729:3 text-outside-xsl-text suggestion "<xsl:text>, </xsl:text>"
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:1734:1 unused-named-template
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:1759:54 predicate-position-literal fix "last()"
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:1783:1 unused-named-template
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:1937:3 unused-function-template-parameter
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:2074:3 unused-variable
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:2093:1 mode-or-priority-without-match suggestion ""
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:2124:11 text-outside-xsl-text suggestion "<xsl:text>index.html</xsl:text>"
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:2149:9 not-creating-attribute-correctly
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:2152:9 not-creating-attribute-correctly
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:2222:3 unused-variable
@@ -383,8 +309,6 @@ contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:2288:9 not-creating-attribute-co
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:2306:9 not-creating-attribute-correctly
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:2324:9 not-creating-attribute-correctly
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:2342:9 not-creating-attribute-correctly
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:2453:7 text-outside-xsl-text suggestion "<xsl:text>JavaScript</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:2462:7 text-outside-xsl-text suggestion "<xsl:text>text/javascript</xsl:text>"
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:2604:36 unabbreviated-axis fix ""
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:2612:1 oversized-template
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:2642:3 setting-value-of-variable-incorrectly
@@ -395,47 +319,18 @@ contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:2785:31 not-creating-attribute-c
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:2804:33 not-creating-attribute-correctly
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:2820:33 not-creating-attribute-correctly
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:2833:53 redundant-whitespace fix ""
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:2883:21 text-outside-xsl-text
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:2919:23 count-compared-to-zero fix "not($autolayout//*[@id = $doc.root/@id])"
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:2971:67 predicate-position-literal fix "last()"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:2975:5 text-outside-xsl-text suggestion "<xsl:text>note</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:2976:5 text-outside-xsl-text suggestion "<xsl:text>warning</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:2977:5 text-outside-xsl-text suggestion "<xsl:text>caution</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:2978:5 text-outside-xsl-text suggestion "<xsl:text>tip</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:2979:5 text-outside-xsl-text suggestion "<xsl:text>important</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:2980:5 text-outside-xsl-text suggestion "<xsl:text>note</xsl:text>"
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3646:7 not-creating-attribute-correctly
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3653:15 text-outside-xsl-text suggestion "<xsl:text>ListofTables</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3654:15 text-outside-xsl-text suggestion "<xsl:text>ListofFigures</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3655:15 text-outside-xsl-text suggestion "<xsl:text>ListofEquations</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3656:15 text-outside-xsl-text suggestion "<xsl:text>ListofExamples</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3657:15 text-outside-xsl-text suggestion "<xsl:text>ListofProcedures</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3658:15 text-outside-xsl-text suggestion "<xsl:text>ListofUnknown</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3731:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3743:29 count-compared-to-zero fix "$node/preceding-sibling::sect1"
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3749:29 count-compared-to-zero fix "$node/preceding-sibling::sect2"
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3757:29 count-compared-to-zero fix "$node/preceding-sibling::sect3"
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3765:29 count-compared-to-zero fix "$node/preceding-sibling::sect4"
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3773:29 count-compared-to-zero fix "$node/preceding-sibling::sect5"
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3781:29 count-compared-to-zero fix "$node/preceding-sibling::section"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3787:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3788:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3789:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3790:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3791:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3792:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3793:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3794:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3795:26 redundant-whitespace fix " "
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3797:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3798:26 redundant-whitespace fix " "
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3801:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3802:26 redundant-whitespace fix " "
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3804:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3805:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3806:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3807:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3808:5 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3814:3 unused-function-template-parameter
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3819:27 scans-whole-document
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:3833:1 oversized-template
@@ -453,8 +348,6 @@ contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:4720:3 unused-function-template-
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:4721:3 unused-function-template-parameter
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:4761:3 setting-value-of-variable-incorrectly
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:4772:5 setting-value-of-variable-incorrectly
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:4779:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:4780:9 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 contrib/xsl/tabular-toc/xsl/tabular-docbook.xsl:4858:7 empty-content-in-instructions
 contrib/xsl/xmldepend/xmldepend.xsl:2:1 missing-id-in-stylesheet
 contrib/xsl/xsd2db/xsd2db.xsl:94:1 missing-id-in-stylesheet
@@ -488,8 +381,6 @@ contrib/xsl/xsd2db/xsd2db.xsl:2023:9 not-creating-attribute-correctly
 contrib/xsl/xsd2db/xsd2db.xsl:2131:7 use-choose-without-otherwise
 contrib/xsl/xsd2db/xsd2db.xsl:2212:7 use-choose-without-otherwise
 contrib/xsl/xsd2db/xsd2db.xsl:2531:7 unused-function-template-parameter
-contrib/xsl/xsd2db/xsd2db.xsl:2536:19 text-outside-xsl-text suggestion "<xsl:text>attribute</xsl:text>"
-contrib/xsl/xsd2db/xsd2db.xsl:2537:19 text-outside-xsl-text suggestion "<xsl:text>element</xsl:text>"
 contrib/xsl/xsd2db/xsd2db.xsl:2596:16 use-choose-without-otherwise
 contrib/xsl/xsd2db/xsd2db.xsl:2668:7 unused-function-template-parameter
 contrib/xsl/xsd2db/xsd2db.xsl:2689:16 use-choose-without-otherwise
@@ -640,21 +531,12 @@ releasetools/xslnsfiles/titlepage.xsl:2:1 missing-id-in-stylesheet
 releasetools/xslnsfiles/titlepage.xsl:2:1 not-using-output
 releasetools/xslnsfiles/titlepage.xsl:2:1 too-many-templates
 releasetools/xslnsfiles/titlepage.xsl:25:3 use-choose-without-otherwise
-releasetools/xslnsfiles/titlepage.xsl:26:5 text-outside-xsl-text suggestion "<xsl:text>http://www.w3.org/1999/XSL/Format</xsl:text>"
-releasetools/xslnsfiles/titlepage.xsl:27:5 text-outside-xsl-text suggestion "<xsl:text>http://www.w3.org/1999/xhtml</xsl:text>"
 releasetools/xslnsfiles/titlepage.xsl:192:1 oversized-template
 releasetools/xslnsfiles/titlepage.xsl:625:23 count-compared-to-zero fix "child::*"
 releasetools/xslnsfiles/titlepage.xsl:625:29 unabbreviated-axis fix ""
-releasetools/xslnsfiles/titlepage.xsl:781:7 text-outside-xsl-text suggestion "<xsl:text>d:docinfo</xsl:text>"
 releasetools/xslnsfiles/titlepage.xsl:796:3 unused-variable
 releasetools/xslnsfiles/titlepage.xsl:870:1 oversized-template
-releasetools/xslnsfiles/titlepage.xsl:895:7 text-outside-xsl-text suggestion "<xsl:text>d:docinfo</xsl:text>"
-releasetools/xslnsfiles/titlepage.xsl:904:7 text-outside-xsl-text suggestion "<xsl:text>recto</xsl:text>"
-releasetools/xslnsfiles/titlepage.xsl:1158:7 text-outside-xsl-text suggestion "<xsl:text>recto</xsl:text>"
 releasetools/xslnsfiles/titlepage.xsl:1170:21 name-compared-to-string suggestion "self::t:or"
-releasetools/xslnsfiles/titlepage.xsl:1211:7 text-outside-xsl-text suggestion "<xsl:text>recto</xsl:text>"
-releasetools/xslnsfiles/titlepage.xsl:1249:7 text-outside-xsl-text suggestion "<xsl:text>recto</xsl:text>"
-releasetools/xslnsfiles/titlepage.xsl:1317:11 text-outside-xsl-text suggestion "<xsl:text>|</xsl:text>"
 releasetools/xtangle.xsl:10:1 missing-id-in-stylesheet
 releasetools/xtangle.xsl:67:3 using-disable-output-escaping
 releasetools/xtangle.xsl:117:63 redundant-whitespace fix " "
@@ -669,7 +551,6 @@ testdocs/i18n/identity.xsl:2:1 missing-id-in-stylesheet
 testdocs/i18n/identity.xsl:3:17 redundant-namespace-declarations suggestion ""
 testdocs/i18n/localize.xsl:2:1 missing-id-in-stylesheet
 testdocs/i18n/localize.xsl:40:31 predicate-position-literal fix "1"
-testdocs/i18n/localize.xsl:50:2 text-outside-xsl-text suggestion "<xsl:text>[none credited]</xsl:text>"
 testdocs/i18n/localize.xsl:70:41 predicate-position-literal fix "1"
 testdocs/i18n/translators.xsl:2:1 missing-id-in-stylesheet
 testdocs/i18n/translators.xsl:25:31 scans-whole-document
@@ -739,8 +620,6 @@ xsl/assembly/topic-maker-chunk.xsl:14:1 broken-href
 xsl/assembly/topic-maker-chunk.xsl:69:9 not-creating-attribute-correctly
 xsl/assembly/topic-maker-chunk.xsl:72:9 not-creating-attribute-correctly
 xsl/assembly/topic-maker-chunk.xsl:85:9 not-creating-attribute-correctly
-xsl/assembly/topic-maker-chunk.xsl:109:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/assembly/topic-maker-chunk.xsl:110:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 xsl/assembly/topic-maker-chunk.xsl:132:19 string-length-compared-to-zero suggestion "$base.dir != ''"
 xsl/assembly/topic-maker-chunk.xsl:175:21 string-length-compared-to-zero suggestion "$title != ''"
 xsl/assembly/topic-maker.xsl:2:1 missing-id-in-stylesheet
@@ -749,128 +628,39 @@ xsl/common/addns.xsl:2:1 missing-id-in-stylesheet
 xsl/common/addns.xsl:4:17 redundant-namespace-declarations suggestion ""
 xsl/common/addns.xsl:5:17 redundant-namespace-declarations suggestion ""
 xsl/common/autoidx-kimber.xsl:10:1 missing-id-in-stylesheet
-xsl/common/autoidx-kimber.xsl:33:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/common/autoidx-kosek.xsl:6:1 missing-id-in-stylesheet
 xsl/common/autoidx-kosek.xsl:12:17 redundant-namespace-declarations suggestion ""
-xsl/common/autoidx-kosek.xsl:34:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/common/autoidx-kosek.xsl:55:18 count-compared-to-zero fix "$local.l10n.letters"
 xsl/common/autoidx-kosek.xsl:58:18 count-compared-to-zero fix "$l10n.letters"
-xsl/common/autoidx-kosek.xsl:94:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 xsl/common/autoidx-kosek.xsl:117:18 count-compared-to-zero fix "$local.l10n.letters"
 xsl/common/autoidx-kosek.xsl:120:18 count-compared-to-zero fix "$l10n.letters"
 xsl/common/charmap.xsl:2:1 missing-id-in-stylesheet
 xsl/common/common.xsl:6:1 missing-id-in-stylesheet
 xsl/common/common.xsl:6:1 too-many-templates
-xsl/common/common.xsl:151:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/common/common.xsl:158:5 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 xsl/common/common.xsl:188:1 unused-named-template
-xsl/common/common.xsl:191:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/common/common.xsl:201:5 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/common/common.xsl:238:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/common/common.xsl:239:5 text-outside-xsl-text suggestion "<xsl:text>2</xsl:text>"
-xsl/common/common.xsl:240:5 text-outside-xsl-text suggestion "<xsl:text>3</xsl:text>"
-xsl/common/common.xsl:241:5 text-outside-xsl-text suggestion "<xsl:text>4</xsl:text>"
-xsl/common/common.xsl:242:5 text-outside-xsl-text suggestion "<xsl:text>5</xsl:text>"
-xsl/common/common.xsl:245:9 text-outside-xsl-text suggestion "<xsl:text>6</xsl:text>"
-xsl/common/common.xsl:246:9 text-outside-xsl-text suggestion "<xsl:text>5</xsl:text>"
-xsl/common/common.xsl:247:9 text-outside-xsl-text suggestion "<xsl:text>4</xsl:text>"
-xsl/common/common.xsl:248:9 text-outside-xsl-text suggestion "<xsl:text>3</xsl:text>"
-xsl/common/common.xsl:249:9 text-outside-xsl-text suggestion "<xsl:text>2</xsl:text>"
-xsl/common/common.xsl:250:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/common/common.xsl:264:9 text-outside-xsl-text suggestion "<xsl:text>2</xsl:text>"
-xsl/common/common.xsl:265:9 text-outside-xsl-text suggestion "<xsl:text>3</xsl:text>"
-xsl/common/common.xsl:266:9 text-outside-xsl-text suggestion "<xsl:text>4</xsl:text>"
-xsl/common/common.xsl:267:9 text-outside-xsl-text suggestion "<xsl:text>5</xsl:text>"
-xsl/common/common.xsl:268:9 text-outside-xsl-text suggestion "<xsl:text>5</xsl:text>"
-xsl/common/common.xsl:271:13 text-outside-xsl-text suggestion "<xsl:text>5</xsl:text>"
-xsl/common/common.xsl:272:13 text-outside-xsl-text suggestion "<xsl:text>4</xsl:text>"
-xsl/common/common.xsl:273:13 text-outside-xsl-text suggestion "<xsl:text>3</xsl:text>"
-xsl/common/common.xsl:274:13 text-outside-xsl-text suggestion "<xsl:text>2</xsl:text>"
-xsl/common/common.xsl:277:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/common/common.xsl:280:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/common/common.xsl:312:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/common/common.xsl:335:5 use-choose-without-otherwise
-xsl/common/common.xsl:336:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/common/common.xsl:337:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/common/common.xsl:338:7 text-outside-xsl-text suggestion "<xsl:text>2</xsl:text>"
-xsl/common/common.xsl:339:7 text-outside-xsl-text suggestion "<xsl:text>3</xsl:text>"
-xsl/common/common.xsl:342:11 text-outside-xsl-text suggestion "<xsl:text>5</xsl:text>"
-xsl/common/common.xsl:343:11 text-outside-xsl-text suggestion "<xsl:text>4</xsl:text>"
-xsl/common/common.xsl:344:11 text-outside-xsl-text suggestion "<xsl:text>3</xsl:text>"
-xsl/common/common.xsl:345:11 text-outside-xsl-text suggestion "<xsl:text>2</xsl:text>"
-xsl/common/common.xsl:346:11 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/common/common.xsl:375:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/common/common.xsl:388:1 unused-named-template
-xsl/common/common.xsl:437:13 text-outside-xsl-text suggestion "<xsl:text>question</xsl:text>"
-xsl/common/common.xsl:438:13 text-outside-xsl-text suggestion "<xsl:text>answer</xsl:text>"
-xsl/common/common.xsl:439:13 text-outside-xsl-text suggestion "<xsl:text>qandadiv</xsl:text>"
-xsl/common/common.xsl:440:13 text-outside-xsl-text suggestion "<xsl:text>qandaset</xsl:text>"
 xsl/common/common.xsl:661:7 use-choose-without-otherwise
 xsl/common/common.xsl:812:3 unused-function-template-parameter
 xsl/common/common.xsl:1037:61 redundant-whitespace fix ""
-xsl/common/common.xsl:1156:5 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/common/common.xsl:1157:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/common/common.xsl:1159:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/common/common.xsl:1160:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/common/common.xsl:1161:5 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 xsl/common/common.xsl:1255:5 unused-variable
 xsl/common/common.xsl:1257:19 count-compared-to-zero fix "not($targets)"
 xsl/common/common.xsl:1298:5 blank-nested-if
 xsl/common/common.xsl:1298:19 count-compared-to-zero fix "$target"
-xsl/common/common.xsl:1386:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/common/common.xsl:1395:9 text-outside-xsl-text suggestion "<xsl:text>2</xsl:text>"
 xsl/common/common.xsl:1395:25 count-compared-to-zero fix "not($prevlist)"
-xsl/common/common.xsl:1437:5 text-outside-xsl-text suggestion "<xsl:text>loweralpha</xsl:text>"
-xsl/common/common.xsl:1438:5 text-outside-xsl-text suggestion "<xsl:text>lowerroman</xsl:text>"
-xsl/common/common.xsl:1439:5 text-outside-xsl-text suggestion "<xsl:text>upperalpha</xsl:text>"
-xsl/common/common.xsl:1440:5 text-outside-xsl-text suggestion "<xsl:text>upperroman</xsl:text>"
-xsl/common/common.xsl:1441:5 text-outside-xsl-text suggestion "<xsl:text>arabic</xsl:text>"
-xsl/common/common.xsl:1442:5 text-outside-xsl-text suggestion "<xsl:text>arabic</xsl:text>"
-xsl/common/common.xsl:1481:7 text-outside-xsl-text suggestion "<xsl:text>1.</xsl:text>"
-xsl/common/common.xsl:1482:7 text-outside-xsl-text suggestion "<xsl:text>a.</xsl:text>"
-xsl/common/common.xsl:1483:7 text-outside-xsl-text suggestion "<xsl:text>i.</xsl:text>"
-xsl/common/common.xsl:1484:7 text-outside-xsl-text suggestion "<xsl:text>A.</xsl:text>"
-xsl/common/common.xsl:1485:7 text-outside-xsl-text suggestion "<xsl:text>I.</xsl:text>"
-xsl/common/common.xsl:1517:5 text-outside-xsl-text suggestion "<xsl:text>circle</xsl:text>"
-xsl/common/common.xsl:1518:5 text-outside-xsl-text suggestion "<xsl:text>square</xsl:text>"
-xsl/common/common.xsl:1519:5 text-outside-xsl-text suggestion "<xsl:text>disc</xsl:text>"
 xsl/common/common.xsl:1634:43 count-compared-to-zero fix "$years"
 xsl/common/common.xsl:1652:21 count-compared-to-zero fix "not($years)"
 xsl/common/common.xsl:1681:21 count-compared-to-zero fix "$years"
 xsl/common/common.xsl:1778:3 use-choose-without-otherwise
 xsl/common/common.xsl:1967:1 unused-named-template
 xsl/common/common.xsl:2081:5 unused-function-template-parameter
-xsl/common/common.xsl:2118:5 text-outside-xsl-text suggestion "<xsl:text>application/postscript</xsl:text>"
-xsl/common/common.xsl:2119:5 text-outside-xsl-text suggestion "<xsl:text>application/pdf</xsl:text>"
-xsl/common/common.xsl:2120:5 text-outside-xsl-text suggestion "<xsl:text>image/png</xsl:text>"
-xsl/common/common.xsl:2121:5 text-outside-xsl-text suggestion "<xsl:text>image/svg+xml</xsl:text>"
-xsl/common/common.xsl:2122:5 text-outside-xsl-text suggestion "<xsl:text>image/jpeg</xsl:text>"
-xsl/common/common.xsl:2123:5 text-outside-xsl-text suggestion "<xsl:text>image/jpeg</xsl:text>"
-xsl/common/common.xsl:2124:5 text-outside-xsl-text suggestion "<xsl:text>image/gif</xsl:text>"
-xsl/common/common.xsl:2125:5 text-outside-xsl-text suggestion "<xsl:text>image/gif</xsl:text>"
-xsl/common/common.xsl:2126:5 text-outside-xsl-text suggestion "<xsl:text>image/gif</xsl:text>"
-xsl/common/common.xsl:2127:5 text-outside-xsl-text suggestion "<xsl:text>audio/acc</xsl:text>"
-xsl/common/common.xsl:2128:5 text-outside-xsl-text suggestion "<xsl:text>audio/mpeg</xsl:text>"
-xsl/common/common.xsl:2129:5 text-outside-xsl-text suggestion "<xsl:text>audio/mpeg</xsl:text>"
-xsl/common/common.xsl:2130:5 text-outside-xsl-text suggestion "<xsl:text>audio/mpeg</xsl:text>"
-xsl/common/common.xsl:2131:5 text-outside-xsl-text suggestion "<xsl:text>audio/mpeg</xsl:text>"
-xsl/common/common.xsl:2132:5 text-outside-xsl-text suggestion "<xsl:text>audio/mp4</xsl:text>"
-xsl/common/common.xsl:2133:5 text-outside-xsl-text suggestion "<xsl:text>audio/mpeg</xsl:text>"
-xsl/common/common.xsl:2134:5 text-outside-xsl-text suggestion "<xsl:text>audio/wav</xsl:text>"
-xsl/common/common.xsl:2135:5 text-outside-xsl-text suggestion "<xsl:text>video/mp4</xsl:text>"
-xsl/common/common.xsl:2136:5 text-outside-xsl-text suggestion "<xsl:text>video/mp4</xsl:text>"
-xsl/common/common.xsl:2137:5 text-outside-xsl-text suggestion "<xsl:text>video/ogg</xsl:text>"
-xsl/common/common.xsl:2138:5 text-outside-xsl-text suggestion "<xsl:text>video/ogg</xsl:text>"
-xsl/common/common.xsl:2139:5 text-outside-xsl-text suggestion "<xsl:text>video/webm</xsl:text>"
 xsl/common/common.xsl:2147:3 unused-function-template-parameter
 xsl/common/common.xsl:2148:3 unused-function-template-parameter
 xsl/common/common.xsl:2149:3 unused-function-template-parameter
 xsl/common/gentext.xsl:2:1 missing-id-in-stylesheet
 xsl/common/gentext.xsl:2:1 too-many-templates
 xsl/common/gentext.xsl:391:3 use-choose-without-otherwise
-xsl/common/gentext.xsl:431:7 text-outside-xsl-text suggestion "<xsl:text>%n</xsl:text>"
 xsl/common/gentext.xsl:452:1 oversized-template
-xsl/common/gentext.xsl:572:23 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/common/gentext.xsl:595:41 redundant-whitespace fix ""
 xsl/common/gentext.xsl:628:1 oversized-template
 xsl/common/gentext.xsl:632:3 unused-function-template-parameter
@@ -928,17 +718,8 @@ xsl/common/labels.xsl:714:19 count-compared-to-zero fix "$pchap"
 xsl/common/labels.xsl:728:25 count-compared-to-zero fix "$pchap"
 xsl/common/labels.xsl:754:19 count-compared-to-zero fix "$pchap"
 xsl/common/labels.xsl:765:25 count-compared-to-zero fix "$pchap"
-xsl/common/labels.xsl:793:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/common/labels.xsl:794:7 text-outside-xsl-text suggestion "<xsl:text>a</xsl:text>"
-xsl/common/labels.xsl:795:7 text-outside-xsl-text suggestion "<xsl:text>i</xsl:text>"
-xsl/common/labels.xsl:796:7 text-outside-xsl-text suggestion "<xsl:text>A</xsl:text>"
-xsl/common/labels.xsl:797:7 text-outside-xsl-text suggestion "<xsl:text>I</xsl:text>"
-xsl/common/labels.xsl:847:5 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/common/labels.xsl:851:5 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/common/labels.xsl:879:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/common/labels.xsl:884:3 unused-function-template-parameter
 xsl/common/labels.xsl:887:3 use-single-option-for-choose
-xsl/common/labels.xsl:890:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/common/olink.xsl:2:1 missing-id-in-stylesheet
 xsl/common/olink.xsl:2:1 too-many-templates
 xsl/common/olink.xsl:148:1 oversized-template
@@ -956,20 +737,11 @@ xsl/common/olink.xsl:357:9 use-choose-without-otherwise
 xsl/common/olink.xsl:445:21 string-length-compared-to-zero suggestion "string($selected.key) = ''"
 xsl/common/olink.xsl:446:21 string-length-compared-to-zero suggestion "string($target.lang) = ''"
 xsl/common/olink.xsl:510:5 setting-value-of-variable-incorrectly
-xsl/common/olink.xsl:517:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/common/olink.xsl:518:9 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/common/olink.xsl:599:13 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/common/olink.xsl:600:13 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/common/olink.xsl:601:13 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/common/olink.xsl:602:13 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/common/olink.xsl:605:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/common/olink.xsl:613:9 empty-content-in-instructions
 xsl/common/olink.xsl:680:1 oversized-template
 xsl/common/olink.xsl:694:21 unabbreviated-axis fix ""
 xsl/common/olink.xsl:694:38 unabbreviated-axis fix ""
 xsl/common/olink.xsl:737:7 setting-value-of-variable-incorrectly
-xsl/common/olink.xsl:979:15 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/common/olink.xsl:980:15 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 xsl/common/olink.xsl:1094:30 unabbreviated-axis fix ""
 xsl/common/olink.xsl:1109:50 unabbreviated-axis fix ""
 xsl/common/olink.xsl:1146:3 setting-value-of-variable-incorrectly
@@ -978,14 +750,8 @@ xsl/common/olink.xsl:1164:54 redundant-whitespace fix ""
 xsl/common/olink.xsl:1209:3 setting-value-of-variable-incorrectly
 xsl/common/olink.xsl:1213:3 setting-value-of-variable-incorrectly
 xsl/common/pi.xsl:2:1 missing-id-in-stylesheet
-xsl/common/pi.xsl:150:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/common/pi.xsl:154:5 use-choose-without-otherwise
 xsl/common/pi.xsl:253:11 setting-value-of-variable-incorrectly
-xsl/common/pi.xsl:289:17 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/common/pi.xsl:294:17 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/common/pi.xsl:301:17 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/common/pi.xsl:305:17 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/common/pi.xsl:309:17 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 xsl/common/refentry.xsl:2:1 missing-id-in-stylesheet
 xsl/common/refentry.xsl:2:1 too-many-templates
 xsl/common/refentry.xsl:256:7 blank-nested-if
@@ -1017,24 +783,15 @@ xsl/common/refentry.xsl:1321:3 unused-function-template-parameter
 xsl/common/stripns.xsl:2:1 missing-id-in-stylesheet
 xsl/common/stripns.xsl:2:1 not-using-output
 xsl/common/stripns.xsl:2:1 too-many-templates
-xsl/common/stripns.xsl:126:7 text-outside-xsl-text suggestion "<xsl:text>blockinfo</xsl:text>"
 xsl/common/stripns.xsl:251:5 use-single-option-for-choose
-xsl/common/stripns.xsl:341:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/common/stripns.xsl:345:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 xsl/common/subtitles.xsl:2:1 missing-id-in-stylesheet
 xsl/common/subtitles.xsl:2:1 too-many-templates
 xsl/common/subtitles.xsl:42:3 unused-function-template-parameter
 xsl/common/subtitles.xsl:43:3 unused-function-template-parameter
 xsl/common/table.xsl:2:1 missing-id-in-stylesheet
 xsl/common/table.xsl:2:1 too-many-templates
-xsl/common/table.xsl:71:7 text-outside-xsl-text suggestion "<xsl:text>0:</xsl:text>"
-xsl/common/table.xsl:119:5 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/common/table.xsl:163:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/common/table.xsl:223:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/common/table.xsl:227:1 unused-named-template
 xsl/common/table.xsl:238:1 unused-named-template
-xsl/common/table.xsl:362:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/common/table.xsl:363:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/common/table.xsl:413:23 predicate-position-literal fix "last()"
 xsl/common/table.xsl:487:1 unused-named-template
 xsl/common/targets.xsl:2:1 missing-id-in-stylesheet
@@ -1045,13 +802,7 @@ xsl/common/targets.xsl:310:74 scans-whole-document
 xsl/common/titles.xsl:2:1 missing-id-in-stylesheet
 xsl/common/titles.xsl:2:1 too-many-templates
 xsl/common/titles.xsl:222:3 unused-function-template-parameter
-xsl/common/titles.xsl:240:7 text-outside-xsl-text suggestion "<xsl:text>REFENTRY WITHOUT TITLE???</xsl:text>"
 xsl/common/titles.xsl:471:11 use-choose-without-otherwise
-xsl/common/titles.xsl:472:13 text-outside-xsl-text suggestion "<xsl:text>Note</xsl:text>"
-xsl/common/titles.xsl:473:13 text-outside-xsl-text suggestion "<xsl:text>Important</xsl:text>"
-xsl/common/titles.xsl:474:13 text-outside-xsl-text suggestion "<xsl:text>Caution</xsl:text>"
-xsl/common/titles.xsl:475:13 text-outside-xsl-text suggestion "<xsl:text>Warning</xsl:text>"
-xsl/common/titles.xsl:476:13 text-outside-xsl-text suggestion "<xsl:text>Tip</xsl:text>"
 xsl/common/titles.xsl:706:21 count-compared-to-zero fix "not(child::node())"
 xsl/common/titles.xsl:706:27 unabbreviated-axis fix ""
 xsl/common/titles.xsl:717:21 count-compared-to-zero fix "child::node()"
@@ -1068,7 +819,6 @@ xsl/common/utility.xsl:218:29 scans-whole-document
 xsl/eclipse/eclipse.xsl:2:1 missing-id-in-stylesheet
 xsl/eclipse/eclipse.xsl:70:29 count-compared-to-zero fix "not(key('id',$rootid))"
 xsl/eclipse/eclipse.xsl:263:34 scans-whole-document
-xsl/eclipse/eclipse.xsl:285:4 text-outside-xsl-text suggestion "<xsl:text>)</xsl:text>"
 xsl/eclipse/eclipse3.xsl:2:1 missing-id-in-stylesheet
 xsl/epub/bin/spec/files/test_cust.xsl:2:1 missing-id-in-stylesheet
 xsl/epub/bin/spec/tools/obfuscate_regression_submission.xsl:2:1 missing-id-in-stylesheet
@@ -1100,7 +850,6 @@ xsl/epub/docbook.xsl:693:5 not-creating-element-correctly
 xsl/epub/docbook.xsl:707:7 not-creating-element-correctly
 xsl/epub/docbook.xsl:715:5 not-creating-element-correctly
 xsl/epub/docbook.xsl:761:5 unused-variable
-xsl/epub/docbook.xsl:803:13 text-outside-xsl-text suggestion "<xsl:text>no</xsl:text>"
 xsl/epub/docbook.xsl:864:7 use-choose-without-otherwise
 xsl/epub/docbook.xsl:882:36 scans-whole-document
 xsl/epub/docbook.xsl:883:36 scans-whole-document
@@ -1145,8 +894,6 @@ xsl/epub/docbook.xsl:1258:5 use-choose-without-otherwise
 xsl/epub/docbook.xsl:1282:9 use-choose-without-otherwise
 xsl/epub/docbook.xsl:1303:75 redundant-whitespace fix " "
 xsl/epub/docbook.xsl:1307:72 redundant-whitespace fix " "
-xsl/epub/docbook.xsl:1362:11 text-outside-xsl-text suggestion "<xsl:text>middle</xsl:text>"
-xsl/epub/docbook.xsl:1419:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/epub/docbook.xsl:1421:50 redundant-whitespace fix " "
 xsl/epub/docbook.xsl:1421:103 redundant-whitespace fix " "
 xsl/epub/docbook.xsl:1421:155 redundant-whitespace fix " "
@@ -1171,39 +918,21 @@ xsl/epub/docbook.xsl:1444:52 redundant-whitespace fix " "
 xsl/epub/docbook.xsl:1444:138 redundant-whitespace fix " "
 xsl/epub/docbook.xsl:1444:190 redundant-whitespace fix " "
 xsl/epub/docbook.xsl:1444:219 count-compared-to-zero fix "$node/preceding-sibling::d:section"
-xsl/epub/docbook.xsl:1450:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/epub/docbook.xsl:1451:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/epub/docbook.xsl:1452:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/epub/docbook.xsl:1453:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/epub/docbook.xsl:1454:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/epub/docbook.xsl:1455:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/epub/docbook.xsl:1456:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/epub/docbook.xsl:1457:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/epub/docbook.xsl:1457:78 count-compared-to-zero fix "$node/*"
 xsl/epub/docbook.xsl:1457:100 redundant-whitespace fix " "
 xsl/epub/docbook.xsl:1457:165 redundant-whitespace fix " "
 xsl/epub/docbook.xsl:1457:225 redundant-whitespace fix " "
 xsl/epub/docbook.xsl:1457:285 redundant-whitespace fix " "
-xsl/epub/docbook.xsl:1459:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/epub/docbook.xsl:1461:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/epub/docbook.xsl:1461:51 redundant-whitespace fix " "
 xsl/epub/docbook.xsl:1461:116 redundant-whitespace fix " "
 xsl/epub/docbook.xsl:1461:176 redundant-whitespace fix " "
 xsl/epub/docbook.xsl:1461:236 redundant-whitespace fix " "
-xsl/epub/docbook.xsl:1462:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/epub/docbook.xsl:1463:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/epub/docbook.xsl:1464:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/epub/docbook.xsl:1465:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/epub/docbook.xsl:1466:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/epub/docbook.xsl:1466:54 redundant-whitespace fix " "
-xsl/epub/docbook.xsl:1467:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 xsl/epub/docbook.xsl:1520:49 redundant-whitespace fix " "
 xsl/epub/docbook.xsl:1554:66 use-double-slash
 xsl/epub/docbook.xsl:1556:7 setting-value-of-variable-incorrectly
-xsl/epub/docbook.xsl:1566:13 text-outside-xsl-text suggestion "<xsl:text>Cover</xsl:text>"
 xsl/epub/docbook.xsl:1598:3 unused-named-template
 xsl/epub/docbook.xsl:1599:5 unused-function-template-parameter
-xsl/epub/docbook.xsl:1685:7 text-outside-xsl-text suggestion "<xsl:text>6</xsl:text>"
 xsl/epub/docbook.xsl:1693:5 blank-nested-if
 xsl/epub/docbook.xsl:1714:63 redundant-whitespace fix " "
 xsl/epub/docbook.xsl:1714:108 redundant-whitespace fix " "
@@ -1224,7 +953,6 @@ xsl/epub/docbook.xsl:1714:740 redundant-whitespace fix " "
 xsl/epub/docbook.xsl:1714:783 redundant-whitespace fix " "
 xsl/epub/docbook.xsl:1714:828 redundant-whitespace fix " "
 xsl/epub/docbook.xsl:1714:874 redundant-whitespace fix " "
-xsl/epub/docbook.xsl:1718:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/epub/docbook.xsl:1718:58 redundant-whitespace fix " "
 xsl/epub/docbook.xsl:1718:118 redundant-whitespace fix " "
 xsl/epub/docbook.xsl:1718:178 redundant-whitespace fix " "
@@ -1242,18 +970,6 @@ xsl/epub/docbook.xsl:1722:348 redundant-whitespace fix " "
 xsl/epub/docbook.xsl:1722:409 redundant-whitespace fix " "
 xsl/epub/docbook.xsl:1722:470 redundant-whitespace fix " "
 xsl/epub/docbook.xsl:1722:530 redundant-whitespace fix " "
-xsl/epub/docbook.xsl:1730:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/epub/docbook.xsl:1737:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/epub/docbook.xsl:1738:7 text-outside-xsl-text suggestion "<xsl:text>2</xsl:text>"
-xsl/epub/docbook.xsl:1739:7 text-outside-xsl-text suggestion "<xsl:text>3</xsl:text>"
-xsl/epub/docbook.xsl:1740:7 text-outside-xsl-text suggestion "<xsl:text>4</xsl:text>"
-xsl/epub/docbook.xsl:1741:7 text-outside-xsl-text suggestion "<xsl:text>5</xsl:text>"
-xsl/epub/docbook.xsl:1765:7 text-outside-xsl-text suggestion "<xsl:text>6</xsl:text>"
-xsl/epub/docbook.xsl:1766:7 text-outside-xsl-text suggestion "<xsl:text>5</xsl:text>"
-xsl/epub/docbook.xsl:1767:7 text-outside-xsl-text suggestion "<xsl:text>4</xsl:text>"
-xsl/epub/docbook.xsl:1768:7 text-outside-xsl-text suggestion "<xsl:text>3</xsl:text>"
-xsl/epub/docbook.xsl:1769:7 text-outside-xsl-text suggestion "<xsl:text>2</xsl:text>"
-xsl/epub/docbook.xsl:1770:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/epub3/chunk.xsl:2:1 missing-id-in-stylesheet
 xsl/epub3/chunk.xsl:6:3 redundant-namespace-declarations suggestion ""
 xsl/epub3/chunk.xsl:17:1 broken-href
@@ -1278,11 +994,6 @@ xsl/epub3/epub3-element-mods.xsl:537:3 short-names
 xsl/epub3/epub3-element-mods.xsl:552:23 string-length-compared-to-zero suggestion "$editor.property != ''"
 xsl/epub3/epub3-element-mods.xsl:645:3 blank-nested-if
 xsl/epub3/epub3-element-mods.xsl:645:17 string-length-compared-to-zero suggestion "$date != ''"
-xsl/epub3/epub3-element-mods.xsl:676:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:678:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:680:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:682:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:684:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 xsl/epub3/epub3-element-mods.xsl:961:7 use-choose-without-otherwise
 xsl/epub3/epub3-element-mods.xsl:1146:17 string-length-compared-to-zero suggestion "$docbook.css.source != ''"
 xsl/epub3/epub3-element-mods.xsl:1160:17 string-length-compared-to-zero suggestion "$custom.css.source != ''"
@@ -1296,40 +1007,8 @@ xsl/epub3/epub3-element-mods.xsl:1894:13 unused-variable
 xsl/epub3/epub3-element-mods.xsl:1918:13 unused-variable
 xsl/epub3/epub3-element-mods.xsl:1990:3 setting-value-of-variable-incorrectly
 xsl/epub3/epub3-element-mods.xsl:1993:3 setting-value-of-variable-incorrectly
-xsl/epub3/epub3-element-mods.xsl:2109:9 text-outside-xsl-text suggestion "<xsl:text>no</xsl:text>"
 xsl/epub3/epub3-element-mods.xsl:2145:5 setting-value-of-variable-incorrectly
 xsl/epub3/epub3-element-mods.xsl:2183:5 setting-value-of-variable-incorrectly
-xsl/epub3/epub3-element-mods.xsl:2193:11 text-outside-xsl-text suggestion "<xsl:text>Cover</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:2319:7 text-outside-xsl-text suggestion "<xsl:text>lot</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:2320:7 text-outside-xsl-text suggestion "<xsl:text>loi</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:2321:7 text-outside-xsl-text suggestion "<xsl:text>loi</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:2322:7 text-outside-xsl-text suggestion "<xsl:text>loi</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:2323:7 text-outside-xsl-text suggestion "<xsl:text>loi</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:2324:7 text-outside-xsl-text suggestion "<xsl:text>loi</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:2335:17 text-outside-xsl-text suggestion "<xsl:text>ListofTables</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:2336:17 text-outside-xsl-text suggestion "<xsl:text>ListofFigures</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:2337:17 text-outside-xsl-text suggestion "<xsl:text>ListofEquations</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:2338:17 text-outside-xsl-text suggestion "<xsl:text>ListofExamples</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:2339:17 text-outside-xsl-text suggestion "<xsl:text>ListofProcedures</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:2340:17 text-outside-xsl-text suggestion "<xsl:text>ListofUnknown</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:2368:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:2369:7 text-outside-xsl-text suggestion "<xsl:text>2</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:2370:7 text-outside-xsl-text suggestion "<xsl:text>3</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:2371:7 text-outside-xsl-text suggestion "<xsl:text>4</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:2372:7 text-outside-xsl-text suggestion "<xsl:text>5</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:2373:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:2374:7 text-outside-xsl-text suggestion "<xsl:text>2</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:2375:7 text-outside-xsl-text suggestion "<xsl:text>3</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:2382:11 text-outside-xsl-text suggestion "<xsl:text>2</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:2383:11 text-outside-xsl-text suggestion "<xsl:text>3</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:2384:11 text-outside-xsl-text suggestion "<xsl:text>4</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:2385:11 text-outside-xsl-text suggestion "<xsl:text>5</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:2386:11 text-outside-xsl-text suggestion "<xsl:text>6</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:2387:11 text-outside-xsl-text suggestion "<xsl:text>2</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:2388:11 text-outside-xsl-text suggestion "<xsl:text>3</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:2389:11 text-outside-xsl-text suggestion "<xsl:text>4</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:2390:11 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/epub3/epub3-element-mods.xsl:2393:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 xsl/epub3/epub3-element-mods.xsl:2404:44 count-compared-to-zero fix "$nodes"
 xsl/epub3/epub3-element-mods.xsl:2405:45 count-compared-to-zero fix "$nodes.plus"
 xsl/epub3/epub3-element-mods.xsl:2449:44 count-compared-to-zero fix "$nodes"
@@ -1419,12 +1098,6 @@ xsl/epub3/profile-docbook.xsl:412:3 unused-function-template-parameter
 xsl/fo/admon.xsl:2:1 missing-id-in-stylesheet
 xsl/fo/admon.xsl:2:1 too-many-templates
 xsl/fo/admon.xsl:28:3 unused-function-template-parameter
-xsl/fo/admon.xsl:38:7 text-outside-xsl-text suggestion "<xsl:text>note</xsl:text>"
-xsl/fo/admon.xsl:39:7 text-outside-xsl-text suggestion "<xsl:text>warning</xsl:text>"
-xsl/fo/admon.xsl:40:7 text-outside-xsl-text suggestion "<xsl:text>caution</xsl:text>"
-xsl/fo/admon.xsl:41:7 text-outside-xsl-text suggestion "<xsl:text>tip</xsl:text>"
-xsl/fo/admon.xsl:42:7 text-outside-xsl-text suggestion "<xsl:text>important</xsl:text>"
-xsl/fo/admon.xsl:43:7 text-outside-xsl-text suggestion "<xsl:text>note</xsl:text>"
 xsl/fo/admon.xsl:86:42 unabbreviated-axis fix ""
 xsl/fo/annotations.xsl:2:1 missing-id-in-stylesheet
 xsl/fo/annotations.xsl:5:3 redundant-namespace-declarations suggestion ""
@@ -1532,7 +1205,6 @@ xsl/fo/autoidx.xsl:1029:95 string-length-compared-to-zero
 xsl/fo/autoidx.xsl:1029:95 string-length-compared-to-zero
 xsl/fo/autoidx.xsl:1043:58 string-length-compared-to-zero
 xsl/fo/autoidx.xsl:1043:58 string-length-compared-to-zero
-xsl/fo/autoidx.xsl:1053:3 text-outside-xsl-text suggestion "<xsl:text>,</xsl:text>"
 xsl/fo/autoidx.xsl:1067:126 string-length-compared-to-zero
 xsl/fo/autoidx.xsl:1067:126 string-length-compared-to-zero
 xsl/fo/autoidx.xsl:1075:135 string-length-compared-to-zero
@@ -1541,7 +1213,6 @@ xsl/fo/autoidx.xsl:1083:115 string-length-compared-to-zero
 xsl/fo/autoidx.xsl:1083:115 string-length-compared-to-zero
 xsl/fo/autoidx.xsl:1099:60 string-length-compared-to-zero
 xsl/fo/autoidx.xsl:1099:60 string-length-compared-to-zero
-xsl/fo/autoidx.xsl:1108:3 text-outside-xsl-text suggestion "<xsl:text>,</xsl:text>"
 xsl/fo/autoidx.xsl:1122:139 string-length-compared-to-zero
 xsl/fo/autoidx.xsl:1122:139 string-length-compared-to-zero
 xsl/fo/autoidx.xsl:1129:148 string-length-compared-to-zero
@@ -1550,7 +1221,6 @@ xsl/fo/autoidx.xsl:1136:112 string-length-compared-to-zero
 xsl/fo/autoidx.xsl:1136:112 string-length-compared-to-zero
 xsl/fo/autoidx.xsl:1151:59 string-length-compared-to-zero
 xsl/fo/autoidx.xsl:1151:59 string-length-compared-to-zero
-xsl/fo/autoidx.xsl:1160:3 text-outside-xsl-text suggestion "<xsl:text>,</xsl:text>"
 xsl/fo/autoidx.xsl:1175:151 string-length-compared-to-zero
 xsl/fo/autoidx.xsl:1175:151 string-length-compared-to-zero
 xsl/fo/autoidx.xsl:1182:160 string-length-compared-to-zero
@@ -1612,77 +1282,18 @@ xsl/fo/block.xsl:2:1 missing-id-in-stylesheet
 xsl/fo/block.xsl:2:1 too-many-templates
 xsl/fo/block.xsl:91:23 unabbreviated-axis fix ""
 xsl/fo/block.xsl:165:34 unabbreviated-axis fix ""
-xsl/fo/block.xsl:248:19 text-outside-xsl-text suggestion "<xsl:text>0pt</xsl:text>"
-xsl/fo/block.xsl:351:13 text-outside-xsl-text suggestion "<xsl:text>0pt</xsl:text>"
-xsl/fo/block.xsl:353:13 text-outside-xsl-text suggestion "<xsl:text>0.5em</xsl:text>"
-xsl/fo/block.xsl:355:13 text-outside-xsl-text suggestion "<xsl:text>0pt</xsl:text>"
-xsl/fo/block.xsl:360:13 text-outside-xsl-text suggestion "<xsl:text>0.5em</xsl:text>"
-xsl/fo/block.xsl:362:13 text-outside-xsl-text suggestion "<xsl:text>0pt</xsl:text>"
-xsl/fo/block.xsl:364:13 text-outside-xsl-text suggestion "<xsl:text>0pt</xsl:text>"
 xsl/fo/block.xsl:388:5 not-creating-attribute-correctly
 xsl/fo/block.xsl:389:5 not-creating-attribute-correctly
 xsl/fo/block.xsl:390:5 not-creating-attribute-correctly
-xsl/fo/block.xsl:434:9 text-outside-xsl-text suggestion "<xsl:text>0pt</xsl:text>"
-xsl/fo/block.xsl:436:9 text-outside-xsl-text suggestion "<xsl:text>0.5em</xsl:text>"
-xsl/fo/block.xsl:438:9 text-outside-xsl-text suggestion "<xsl:text>0pt</xsl:text>"
-xsl/fo/block.xsl:443:9 text-outside-xsl-text suggestion "<xsl:text>0.5em</xsl:text>"
-xsl/fo/block.xsl:445:9 text-outside-xsl-text suggestion "<xsl:text>0pt</xsl:text>"
-xsl/fo/block.xsl:447:9 text-outside-xsl-text suggestion "<xsl:text>0pt</xsl:text>"
 xsl/fo/callout.xsl:2:1 missing-id-in-stylesheet
 xsl/fo/callout.xsl:94:23 string-length-compared-to-zero suggestion "normalize-space(@linkends) != ''"
 xsl/fo/callout.xsl:103:21 string-length-compared-to-zero suggestion "$linkend != ''"
 xsl/fo/callout.xsl:214:13 use-choose-without-otherwise
-xsl/fo/callout.xsl:215:15 text-outside-xsl-text suggestion "<xsl:text>❶</xsl:text>"
-xsl/fo/callout.xsl:216:15 text-outside-xsl-text suggestion "<xsl:text>❷</xsl:text>"
-xsl/fo/callout.xsl:217:15 text-outside-xsl-text suggestion "<xsl:text>❸</xsl:text>"
-xsl/fo/callout.xsl:218:15 text-outside-xsl-text suggestion "<xsl:text>❹</xsl:text>"
-xsl/fo/callout.xsl:219:15 text-outside-xsl-text suggestion "<xsl:text>❺</xsl:text>"
-xsl/fo/callout.xsl:220:15 text-outside-xsl-text suggestion "<xsl:text>❻</xsl:text>"
-xsl/fo/callout.xsl:221:15 text-outside-xsl-text suggestion "<xsl:text>❼</xsl:text>"
-xsl/fo/callout.xsl:222:15 text-outside-xsl-text suggestion "<xsl:text>❽</xsl:text>"
-xsl/fo/callout.xsl:223:15 text-outside-xsl-text suggestion "<xsl:text>❾</xsl:text>"
-xsl/fo/callout.xsl:224:15 text-outside-xsl-text suggestion "<xsl:text>❿</xsl:text>"
-xsl/fo/callout.xsl:225:15 text-outside-xsl-text suggestion "<xsl:text>⓫</xsl:text>"
-xsl/fo/callout.xsl:226:15 text-outside-xsl-text suggestion "<xsl:text>⓬</xsl:text>"
-xsl/fo/callout.xsl:227:15 text-outside-xsl-text suggestion "<xsl:text>⓭</xsl:text>"
-xsl/fo/callout.xsl:228:15 text-outside-xsl-text suggestion "<xsl:text>⓮</xsl:text>"
-xsl/fo/callout.xsl:229:15 text-outside-xsl-text suggestion "<xsl:text>⓯</xsl:text>"
-xsl/fo/callout.xsl:230:15 text-outside-xsl-text suggestion "<xsl:text>⓰</xsl:text>"
-xsl/fo/callout.xsl:231:15 text-outside-xsl-text suggestion "<xsl:text>⓱</xsl:text>"
-xsl/fo/callout.xsl:232:15 text-outside-xsl-text suggestion "<xsl:text>⓲</xsl:text>"
-xsl/fo/callout.xsl:233:15 text-outside-xsl-text suggestion "<xsl:text>⓳</xsl:text>"
-xsl/fo/callout.xsl:234:15 text-outside-xsl-text suggestion "<xsl:text>⓴</xsl:text>"
 xsl/fo/callout.xsl:238:13 use-choose-without-otherwise
-xsl/fo/callout.xsl:239:15 text-outside-xsl-text suggestion "<xsl:text>①</xsl:text>"
-xsl/fo/callout.xsl:240:15 text-outside-xsl-text suggestion "<xsl:text>②</xsl:text>"
-xsl/fo/callout.xsl:241:15 text-outside-xsl-text suggestion "<xsl:text>③</xsl:text>"
-xsl/fo/callout.xsl:242:15 text-outside-xsl-text suggestion "<xsl:text>④</xsl:text>"
-xsl/fo/callout.xsl:243:15 text-outside-xsl-text suggestion "<xsl:text>⑤</xsl:text>"
-xsl/fo/callout.xsl:244:15 text-outside-xsl-text suggestion "<xsl:text>⑥</xsl:text>"
-xsl/fo/callout.xsl:245:15 text-outside-xsl-text suggestion "<xsl:text>⑦</xsl:text>"
-xsl/fo/callout.xsl:246:15 text-outside-xsl-text suggestion "<xsl:text>⑧</xsl:text>"
-xsl/fo/callout.xsl:247:15 text-outside-xsl-text suggestion "<xsl:text>⑨</xsl:text>"
-xsl/fo/callout.xsl:248:15 text-outside-xsl-text suggestion "<xsl:text>⑩</xsl:text>"
-xsl/fo/callout.xsl:249:15 text-outside-xsl-text suggestion "<xsl:text>⑪</xsl:text>"
-xsl/fo/callout.xsl:250:15 text-outside-xsl-text suggestion "<xsl:text>⑫</xsl:text>"
-xsl/fo/callout.xsl:251:15 text-outside-xsl-text suggestion "<xsl:text>⑬</xsl:text>"
-xsl/fo/callout.xsl:252:15 text-outside-xsl-text suggestion "<xsl:text>⑭</xsl:text>"
-xsl/fo/callout.xsl:253:15 text-outside-xsl-text suggestion "<xsl:text>⑮</xsl:text>"
-xsl/fo/callout.xsl:254:15 text-outside-xsl-text suggestion "<xsl:text>⑯</xsl:text>"
-xsl/fo/callout.xsl:255:15 text-outside-xsl-text suggestion "<xsl:text>⑰</xsl:text>"
-xsl/fo/callout.xsl:256:15 text-outside-xsl-text suggestion "<xsl:text>⑱</xsl:text>"
-xsl/fo/callout.xsl:257:15 text-outside-xsl-text suggestion "<xsl:text>⑲</xsl:text>"
-xsl/fo/callout.xsl:258:15 text-outside-xsl-text suggestion "<xsl:text>⑳</xsl:text>"
 xsl/fo/component.xsl:2:1 missing-id-in-stylesheet
 xsl/fo/component.xsl:2:1 too-many-templates
 xsl/fo/component.xsl:24:3 unused-variable
 xsl/fo/component.xsl:36:3 unused-variable
-xsl/fo/component.xsl:45:7 text-outside-xsl-text suggestion "<xsl:text>6</xsl:text>"
-xsl/fo/component.xsl:46:7 text-outside-xsl-text suggestion "<xsl:text>5</xsl:text>"
-xsl/fo/component.xsl:47:7 text-outside-xsl-text suggestion "<xsl:text>4</xsl:text>"
-xsl/fo/component.xsl:48:7 text-outside-xsl-text suggestion "<xsl:text>3</xsl:text>"
-xsl/fo/component.xsl:49:7 text-outside-xsl-text suggestion "<xsl:text>2</xsl:text>"
-xsl/fo/component.xsl:50:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/fo/component.xsl:778:21 string-length-compared-to-zero suggestion "$content != ''"
 xsl/fo/component.xsl:781:9 not-creating-attribute-correctly
 xsl/fo/component.xsl:784:9 not-creating-attribute-correctly
@@ -1692,7 +1303,6 @@ xsl/fo/division.xsl:2:1 missing-id-in-stylesheet
 xsl/fo/division.xsl:2:1 too-many-templates
 xsl/fo/division.xsl:21:3 unused-variable
 xsl/fo/division.xsl:39:27 count-compared-to-zero fix "$node/ancestor::*"
-xsl/fo/division.xsl:42:11 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/fo/division.xsl:409:17 count-compared-to-zero fix "$nodes"
 xsl/fo/docbook.xsl:2:1 missing-id-in-stylesheet
 xsl/fo/docbook.xsl:28:1 broken-href
@@ -1700,10 +1310,7 @@ xsl/fo/docbook.xsl:29:1 broken-href
 xsl/fo/docbook.xsl:72:1 broken-href
 xsl/fo/docbook.xsl:176:29 count-compared-to-zero fix "not($root.element)"
 xsl/fo/docbook.xsl:242:3 unused-variable
-xsl/fo/docbook.xsl:248:7 text-outside-xsl-text suggestion "<xsl:text>[could not find document title]</xsl:text>"
 xsl/fo/docbook.xsl:306:7 use-choose-without-otherwise
-xsl/fo/docbook.xsl:356:5 text-outside-xsl-text suggestion "<xsl:text>hide</xsl:text>"
-xsl/fo/docbook.xsl:357:5 text-outside-xsl-text suggestion "<xsl:text>show</xsl:text>"
 xsl/fo/docbook.xsl:408:9 not-creating-attribute-correctly
 xsl/fo/docbook.xsl:419:9 not-creating-attribute-correctly
 xsl/fo/ebnf.xsl:2:1 missing-id-in-stylesheet
@@ -1715,35 +1322,6 @@ xsl/fo/fo-rtf.xsl:70:3 unused-function-template-parameter
 xsl/fo/fo-rtf.xsl:110:3 unused-function-template-parameter
 xsl/fo/fo-rtf.xsl:147:3 unused-function-template-parameter
 xsl/fo/fo.xsl:2:1 missing-id-in-stylesheet
-xsl/fo/fo.xsl:22:5 text-outside-xsl-text suggestion "<xsl:text>left</xsl:text>"
-xsl/fo/fo.xsl:23:5 text-outside-xsl-text suggestion "<xsl:text>left</xsl:text>"
-xsl/fo/fo.xsl:24:5 text-outside-xsl-text suggestion "<xsl:text>left</xsl:text>"
-xsl/fo/fo.xsl:25:5 text-outside-xsl-text suggestion "<xsl:text>right</xsl:text>"
-xsl/fo/fo.xsl:26:5 text-outside-xsl-text suggestion "<xsl:text>top</xsl:text>"
-xsl/fo/fo.xsl:27:5 text-outside-xsl-text suggestion "<xsl:text>left</xsl:text>"
-xsl/fo/fo.xsl:33:5 text-outside-xsl-text suggestion "<xsl:text>right</xsl:text>"
-xsl/fo/fo.xsl:34:5 text-outside-xsl-text suggestion "<xsl:text>right</xsl:text>"
-xsl/fo/fo.xsl:35:5 text-outside-xsl-text suggestion "<xsl:text>right</xsl:text>"
-xsl/fo/fo.xsl:36:5 text-outside-xsl-text suggestion "<xsl:text>left</xsl:text>"
-xsl/fo/fo.xsl:37:5 text-outside-xsl-text suggestion "<xsl:text>bottom</xsl:text>"
-xsl/fo/fo.xsl:38:5 text-outside-xsl-text suggestion "<xsl:text>right</xsl:text>"
-xsl/fo/fo.xsl:57:5 text-outside-xsl-text suggestion "<xsl:text>lr-tb</xsl:text>"
-xsl/fo/fo.xsl:58:5 text-outside-xsl-text suggestion "<xsl:text>rl-tb</xsl:text>"
-xsl/fo/fo.xsl:59:5 text-outside-xsl-text suggestion "<xsl:text>tb-rl</xsl:text>"
-xsl/fo/fo.xsl:60:5 text-outside-xsl-text suggestion "<xsl:text>lr-tb</xsl:text>"
-xsl/fo/fo.xsl:82:7 text-outside-xsl-text suggestion "<xsl:text>o</xsl:text>"
-xsl/fo/fo.xsl:83:7 text-outside-xsl-text suggestion "<xsl:text>©</xsl:text>"
-xsl/fo/fo.xsl:84:7 text-outside-xsl-text suggestion "<xsl:text>™</xsl:text>"
-xsl/fo/fo.xsl:85:7 text-outside-xsl-text suggestion "<xsl:text>™</xsl:text>"
-xsl/fo/fo.xsl:86:7 text-outside-xsl-text suggestion "<xsl:text>®</xsl:text>"
-xsl/fo/fo.xsl:87:7 text-outside-xsl-text suggestion "<xsl:text>(SM)</xsl:text>"
-xsl/fo/fo.xsl:88:7 text-outside-xsl-text suggestion "<xsl:text>\"</xsl:text>"
-xsl/fo/fo.xsl:89:7 text-outside-xsl-text suggestion "<xsl:text>\"</xsl:text>"
-xsl/fo/fo.xsl:90:7 text-outside-xsl-text suggestion "<xsl:text>'</xsl:text>"
-xsl/fo/fo.xsl:91:7 text-outside-xsl-text suggestion "<xsl:text>'</xsl:text>"
-xsl/fo/fo.xsl:92:7 text-outside-xsl-text suggestion "<xsl:text>—</xsl:text>"
-xsl/fo/fo.xsl:93:7 text-outside-xsl-text suggestion "<xsl:text>-</xsl:text>"
-xsl/fo/fo.xsl:94:7 text-outside-xsl-text suggestion "<xsl:text>o</xsl:text>"
 xsl/fo/fo.xsl:111:3 unused-function-template-parameter
 xsl/fo/footnote.xsl:2:1 missing-id-in-stylesheet
 xsl/fo/footnote.xsl:80:21 string-length-compared-to-zero suggestion "@label != ''"
@@ -1764,10 +1342,7 @@ xsl/fo/fop1.xsl:203:25 scans-whole-document
 xsl/fo/fop1.xsl:206:27 scans-whole-document
 xsl/fo/formal.xsl:2:1 missing-id-in-stylesheet
 xsl/fo/formal.xsl:2:1 too-many-templates
-xsl/fo/formal.xsl:309:7 text-outside-xsl-text suggestion "<xsl:text>before</xsl:text>"
-xsl/fo/formal.xsl:360:7 text-outside-xsl-text suggestion "<xsl:text>before</xsl:text>"
 xsl/fo/formal.xsl:373:5 use-choose-without-otherwise
-xsl/fo/formal.xsl:538:7 text-outside-xsl-text suggestion "<xsl:text>before</xsl:text>"
 xsl/fo/formal.xsl:607:5 use-choose-without-otherwise
 xsl/fo/glossary.xsl:6:1 missing-id-in-stylesheet
 xsl/fo/glossary.xsl:6:1 too-many-templates
@@ -1776,49 +1351,11 @@ xsl/fo/glossary.xsl:336:35 scans-whole-document
 xsl/fo/glossary.xsl:336:74 scans-whole-document
 xsl/fo/glossary.xsl:512:3 unused-variable
 xsl/fo/glossary.xsl:728:3 unused-variable
-xsl/fo/glossary.xsl:736:11 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/fo/glossary.xsl:738:11 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/glossary.xsl:801:3 text-outside-xsl-text suggestion "<xsl:text>, </xsl:text>"
-xsl/fo/glossary.xsl:806:3 text-outside-xsl-text suggestion "<xsl:text>, </xsl:text>"
-xsl/fo/glossary.xsl:811:3 text-outside-xsl-text suggestion "<xsl:text>, </xsl:text>"
 xsl/fo/glossary.xsl:979:3 unused-variable
-xsl/fo/glossary.xsl:987:11 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/fo/glossary.xsl:989:11 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/glossary.xsl:1039:3 text-outside-xsl-text suggestion "<xsl:text>, </xsl:text>"
-xsl/fo/glossary.xsl:1044:3 text-outside-xsl-text suggestion "<xsl:text>, </xsl:text>"
-xsl/fo/glossary.xsl:1049:3 text-outside-xsl-text suggestion "<xsl:text>, </xsl:text>"
 xsl/fo/graphics.xsl:6:1 missing-id-in-stylesheet
 xsl/fo/graphics.xsl:6:1 too-many-templates
-xsl/fo/graphics.xsl:57:3 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/graphics.xsl:87:3 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/graphics.xsl:116:5 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/fo/graphics.xsl:117:5 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/fo/graphics.xsl:118:5 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/fo/graphics.xsl:120:5 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/fo/graphics.xsl:122:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/graphics.xsl:123:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/graphics.xsl:124:5 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/fo/graphics.xsl:130:5 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/fo/graphics.xsl:131:5 text-outside-xsl-text suggestion "<xsl:text>1.0</xsl:text>"
-xsl/fo/graphics.xsl:135:5 text-outside-xsl-text suggestion "<xsl:text>1.0</xsl:text>"
-xsl/fo/graphics.xsl:205:5 text-outside-xsl-text suggestion "<xsl:text>auto</xsl:text>"
-xsl/fo/graphics.xsl:221:5 text-outside-xsl-text suggestion "<xsl:text>auto</xsl:text>"
-xsl/fo/graphics.xsl:227:5 text-outside-xsl-text suggestion "<xsl:text>auto</xsl:text>"
-xsl/fo/graphics.xsl:237:5 text-outside-xsl-text suggestion "<xsl:text>auto</xsl:text>"
-xsl/fo/graphics.xsl:246:5 text-outside-xsl-text suggestion "<xsl:text>auto</xsl:text>"
-xsl/fo/graphics.xsl:260:5 text-outside-xsl-text suggestion "<xsl:text>scale-to-fit</xsl:text>"
-xsl/fo/graphics.xsl:261:5 text-outside-xsl-text suggestion "<xsl:text>auto</xsl:text>"
-xsl/fo/graphics.xsl:270:5 text-outside-xsl-text suggestion "<xsl:text>auto</xsl:text>"
-xsl/fo/graphics.xsl:284:5 text-outside-xsl-text suggestion "<xsl:text>scale-to-fit</xsl:text>"
-xsl/fo/graphics.xsl:285:5 text-outside-xsl-text suggestion "<xsl:text>auto</xsl:text>"
 xsl/fo/graphics.xsl:297:9 use-choose-without-otherwise
-xsl/fo/graphics.xsl:298:11 text-outside-xsl-text suggestion "<xsl:text>baseline</xsl:text>"
-xsl/fo/graphics.xsl:299:11 text-outside-xsl-text suggestion "<xsl:text>central</xsl:text>"
-xsl/fo/graphics.xsl:300:11 text-outside-xsl-text suggestion "<xsl:text>text-before-edge</xsl:text>"
 xsl/fo/graphics.xsl:304:9 use-choose-without-otherwise
-xsl/fo/graphics.xsl:305:11 text-outside-xsl-text suggestion "<xsl:text>before</xsl:text>"
-xsl/fo/graphics.xsl:306:11 text-outside-xsl-text suggestion "<xsl:text>center</xsl:text>"
-xsl/fo/graphics.xsl:307:11 text-outside-xsl-text suggestion "<xsl:text>after</xsl:text>"
 xsl/fo/graphics.xsl:420:7 use-choose-without-otherwise
 xsl/fo/graphics.xsl:589:3 setting-value-of-variable-incorrectly
 xsl/fo/graphics.xsl:598:31 redundant-whitespace fix ""
@@ -1828,31 +1365,8 @@ xsl/fo/htmltbl.xsl:2:1 missing-id-in-stylesheet
 xsl/fo/htmltbl.xsl:2:1 too-many-templates
 xsl/fo/htmltbl.xsl:27:3 unused-variable
 xsl/fo/htmltbl.xsl:36:5 use-single-option-for-choose
-xsl/fo/htmltbl.xsl:51:9 text-outside-xsl-text suggestion "<xsl:text>100%</xsl:text>"
-xsl/fo/htmltbl.xsl:58:11 text-outside-xsl-text suggestion "<xsl:text>all</xsl:text>"
-xsl/fo/htmltbl.xsl:59:11 text-outside-xsl-text suggestion "<xsl:text>all</xsl:text>"
-xsl/fo/htmltbl.xsl:60:11 text-outside-xsl-text suggestion "<xsl:text>bottom</xsl:text>"
-xsl/fo/htmltbl.xsl:61:11 text-outside-xsl-text suggestion "<xsl:text>top</xsl:text>"
-xsl/fo/htmltbl.xsl:62:11 text-outside-xsl-text suggestion "<xsl:text>topbot</xsl:text>"
-xsl/fo/htmltbl.xsl:63:11 text-outside-xsl-text suggestion "<xsl:text>sides</xsl:text>"
-xsl/fo/htmltbl.xsl:64:11 text-outside-xsl-text suggestion "<xsl:text>lhs</xsl:text>"
-xsl/fo/htmltbl.xsl:65:11 text-outside-xsl-text suggestion "<xsl:text>rhs</xsl:text>"
-xsl/fo/htmltbl.xsl:66:11 text-outside-xsl-text suggestion "<xsl:text>none</xsl:text>"
-xsl/fo/htmltbl.xsl:67:11 text-outside-xsl-text suggestion "<xsl:text>all</xsl:text>"
-xsl/fo/htmltbl.xsl:68:11 text-outside-xsl-text suggestion "<xsl:text>none</xsl:text>"
-xsl/fo/htmltbl.xsl:75:11 text-outside-xsl-text suggestion "<xsl:text>all</xsl:text>"
 xsl/fo/htmltbl.xsl:110:5 use-choose-without-otherwise
 xsl/fo/htmltbl.xsl:120:3 use-choose-without-otherwise
-xsl/fo/htmltbl.xsl:157:11 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/htmltbl.xsl:160:11 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/htmltbl.xsl:162:11 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/htmltbl.xsl:165:11 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/htmltbl.xsl:167:11 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/fo/htmltbl.xsl:193:11 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/htmltbl.xsl:196:11 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/htmltbl.xsl:198:11 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/htmltbl.xsl:201:11 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/htmltbl.xsl:203:11 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 xsl/fo/htmltbl.xsl:273:21 count-compared-to-zero fix "not($rows)"
 xsl/fo/htmltbl.xsl:299:3 use-choose-without-otherwise
 xsl/fo/htmltbl.xsl:357:5 use-choose-without-otherwise
@@ -1861,58 +1375,20 @@ xsl/fo/index.xsl:6:1 missing-id-in-stylesheet
 xsl/fo/index.xsl:6:1 too-many-templates
 xsl/fo/index.xsl:42:21 count-compared-to-zero fix "not(d:indexentry)"
 xsl/fo/index.xsl:42:49 count-compared-to-zero fix "not(d:indexdiv)"
-xsl/fo/index.xsl:60:9 text-outside-xsl-text suggestion "<xsl:text>body</xsl:text>"
 xsl/fo/index.xsl:122:21 count-compared-to-zero fix "not(d:indexentry)"
 xsl/fo/index.xsl:122:49 count-compared-to-zero fix "not(d:indexdiv)"
-xsl/fo/index.xsl:159:11 text-outside-xsl-text suggestion "<xsl:text>body</xsl:text>"
-xsl/fo/index.xsl:160:11 text-outside-xsl-text suggestion "<xsl:text>index</xsl:text>"
 xsl/fo/index.xsl:222:21 count-compared-to-zero fix "not(d:indexentry)"
 xsl/fo/index.xsl:222:49 count-compared-to-zero fix "not(d:indexdiv)"
-xsl/fo/index.xsl:298:7 text-outside-xsl-text suggestion "<xsl:text>fo:wrapper</xsl:text>"
 xsl/fo/index.xsl:371:9 not-creating-attribute-correctly
-xsl/fo/index.xsl:446:9 text-outside-xsl-text suggestion "<xsl:text>3pc</xsl:text>"
-xsl/fo/index.xsl:449:9 text-outside-xsl-text suggestion "<xsl:text>2pc</xsl:text>"
-xsl/fo/index.xsl:452:9 text-outside-xsl-text suggestion "<xsl:text>1pc</xsl:text>"
-xsl/fo/index.xsl:475:5 text-outside-xsl-text suggestion "<xsl:text>fo:block</xsl:text>"
-xsl/fo/index.xsl:476:5 text-outside-xsl-text suggestion "<xsl:text>fo:wrapper</xsl:text>"
-xsl/fo/index.xsl:477:5 text-outside-xsl-text suggestion "<xsl:text>fo:inline</xsl:text>"
 xsl/fo/info.xsl:2:1 missing-id-in-stylesheet
 xsl/fo/inline.xsl:6:1 missing-id-in-stylesheet
 xsl/fo/inline.xsl:6:1 too-many-templates
 xsl/fo/inline.xsl:39:7 use-choose-without-otherwise
-xsl/fo/inline.xsl:66:11 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/inline.xsl:70:11 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/fo/inline.xsl:79:11 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/inline.xsl:81:11 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 xsl/fo/inline.xsl:108:29 count-compared-to-zero fix "not($target)"
 xsl/fo/inline.xsl:150:25 count-compared-to-zero fix "not($target)"
 xsl/fo/inline.xsl:173:1 unused-named-template
-xsl/fo/inline.xsl:191:15 text-outside-xsl-text suggestion "<xsl:text>ltr</xsl:text>"
-xsl/fo/inline.xsl:192:15 text-outside-xsl-text suggestion "<xsl:text>rtl</xsl:text>"
-xsl/fo/inline.xsl:223:15 text-outside-xsl-text suggestion "<xsl:text>ltr</xsl:text>"
-xsl/fo/inline.xsl:224:15 text-outside-xsl-text suggestion "<xsl:text>rtl</xsl:text>"
-xsl/fo/inline.xsl:254:11 text-outside-xsl-text suggestion "<xsl:text>ltr</xsl:text>"
-xsl/fo/inline.xsl:255:11 text-outside-xsl-text suggestion "<xsl:text>rtl</xsl:text>"
-xsl/fo/inline.xsl:279:11 text-outside-xsl-text suggestion "<xsl:text>ltr</xsl:text>"
-xsl/fo/inline.xsl:280:11 text-outside-xsl-text suggestion "<xsl:text>rtl</xsl:text>"
-xsl/fo/inline.xsl:304:11 text-outside-xsl-text suggestion "<xsl:text>ltr</xsl:text>"
-xsl/fo/inline.xsl:305:11 text-outside-xsl-text suggestion "<xsl:text>rtl</xsl:text>"
-xsl/fo/inline.xsl:329:11 text-outside-xsl-text suggestion "<xsl:text>ltr</xsl:text>"
-xsl/fo/inline.xsl:330:11 text-outside-xsl-text suggestion "<xsl:text>rtl</xsl:text>"
-xsl/fo/inline.xsl:354:11 text-outside-xsl-text suggestion "<xsl:text>ltr</xsl:text>"
-xsl/fo/inline.xsl:355:11 text-outside-xsl-text suggestion "<xsl:text>rtl</xsl:text>"
-xsl/fo/inline.xsl:379:11 text-outside-xsl-text suggestion "<xsl:text>ltr</xsl:text>"
-xsl/fo/inline.xsl:380:11 text-outside-xsl-text suggestion "<xsl:text>rtl</xsl:text>"
-xsl/fo/inline.xsl:412:11 text-outside-xsl-text suggestion "<xsl:text>ltr</xsl:text>"
-xsl/fo/inline.xsl:413:11 text-outside-xsl-text suggestion "<xsl:text>rtl</xsl:text>"
 xsl/fo/inline.xsl:952:25 count-compared-to-zero fix "not($targets)"
-xsl/fo/inline.xsl:1001:7 text-outside-xsl-text suggestion "<xsl:text>element</xsl:text>"
 xsl/fo/inline.xsl:1113:15 not-creating-attribute-correctly
-xsl/fo/inline.xsl:1136:7 text-outside-xsl-text suggestion "<xsl:text>+</xsl:text>"
-xsl/fo/inline.xsl:1137:7 text-outside-xsl-text suggestion "<xsl:text>-</xsl:text>"
-xsl/fo/inline.xsl:1138:7 text-outside-xsl-text suggestion "<xsl:text>-</xsl:text>"
-xsl/fo/inline.xsl:1139:7 text-outside-xsl-text suggestion "<xsl:text>-</xsl:text>"
-xsl/fo/inline.xsl:1141:7 text-outside-xsl-text suggestion "<xsl:text>+</xsl:text>"
 xsl/fo/inline.xsl:1230:41 scans-whole-document
 xsl/fo/inline.xsl:1230:59 scans-whole-document
 xsl/fo/inline.xsl:1267:40 scans-whole-document
@@ -1923,21 +1399,11 @@ xsl/fo/lists.xsl:2:1 too-many-templates
 xsl/fo/lists.xsl:65:9 not-creating-attribute-correctly
 xsl/fo/lists.xsl:77:9 not-creating-attribute-correctly
 xsl/fo/lists.xsl:140:36 unabbreviated-axis fix ""
-xsl/fo/lists.xsl:183:5 text-outside-xsl-text suggestion "<xsl:text>•</xsl:text>"
-xsl/fo/lists.xsl:184:5 text-outside-xsl-text suggestion "<xsl:text>•</xsl:text>"
-xsl/fo/lists.xsl:185:5 text-outside-xsl-text suggestion "<xsl:text>–</xsl:text>"
-xsl/fo/lists.xsl:186:5 text-outside-xsl-text suggestion "<xsl:text>—</xsl:text>"
-xsl/fo/lists.xsl:204:5 text-outside-xsl-text suggestion "<xsl:text>•</xsl:text>"
 xsl/fo/lists.xsl:255:9 not-creating-attribute-correctly
 xsl/fo/lists.xsl:267:9 not-creating-attribute-correctly
 xsl/fo/lists.xsl:295:36 unabbreviated-axis fix ""
 xsl/fo/lists.xsl:385:9 setting-value-of-variable-incorrectly
-xsl/fo/lists.xsl:713:11 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/lists.xsl:724:13 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/fo/lists.xsl:757:9 blank-nested-if
-xsl/fo/lists.xsl:813:11 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/lists.xsl:824:13 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/lists.xsl:963:7 text-outside-xsl-text suggestion "<xsl:text>before</xsl:text>"
 xsl/fo/lists.xsl:1038:11 text-outside-xsl-text suggestion "<xsl:text>.\n          </xsl:text>"
 xsl/fo/lists.xsl:1048:36 unabbreviated-axis fix ""
 xsl/fo/lists.xsl:1086:36 unabbreviated-axis fix ""
@@ -1947,56 +1413,12 @@ xsl/fo/math.xsl:2:1 missing-id-in-stylesheet
 xsl/fo/math.xsl:62:3 unused-function-template-parameter
 xsl/fo/math.xsl:65:1 template-writes-nothing
 xsl/fo/math.xsl:68:3 unused-variable
-xsl/fo/math.xsl:82:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/fo/math.xsl:83:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/fo/math.xsl:84:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/fo/pagesetup.xsl:2:1 missing-id-in-stylesheet
 xsl/fo/pagesetup.xsl:2:1 too-many-templates
-xsl/fo/pagesetup.xsl:20:3 text-outside-xsl-text suggestion "<xsl:text>,</xsl:text>"
 xsl/fo/pagesetup.xsl:21:40 redundant-whitespace fix " "
-xsl/fo/pagesetup.xsl:27:3 text-outside-xsl-text suggestion "<xsl:text>,</xsl:text>"
 xsl/fo/pagesetup.xsl:28:40 redundant-whitespace fix " "
-xsl/fo/pagesetup.xsl:34:3 text-outside-xsl-text suggestion "<xsl:text>,</xsl:text>"
 xsl/fo/pagesetup.xsl:35:40 redundant-whitespace fix " "
-xsl/fo/pagesetup.xsl:41:5 text-outside-xsl-text suggestion "<xsl:text>false</xsl:text>"
-xsl/fo/pagesetup.xsl:42:5 text-outside-xsl-text suggestion "<xsl:text>true</xsl:text>"
-xsl/fo/pagesetup.xsl:48:5 text-outside-xsl-text suggestion "<xsl:text>false</xsl:text>"
-xsl/fo/pagesetup.xsl:49:5 text-outside-xsl-text suggestion "<xsl:text>true</xsl:text>"
 xsl/fo/pagesetup.xsl:53:1 oversized-template
-xsl/fo/pagesetup.xsl:2122:15 text-outside-xsl-text suggestion "<xsl:text>titlepage-even</xsl:text>"
-xsl/fo/pagesetup.xsl:2123:15 text-outside-xsl-text suggestion "<xsl:text>titlepage-odd</xsl:text>"
-xsl/fo/pagesetup.xsl:2145:15 text-outside-xsl-text suggestion "<xsl:text>lot-even</xsl:text>"
-xsl/fo/pagesetup.xsl:2146:15 text-outside-xsl-text suggestion "<xsl:text>lot-odd</xsl:text>"
-xsl/fo/pagesetup.xsl:2168:15 text-outside-xsl-text suggestion "<xsl:text>front-even</xsl:text>"
-xsl/fo/pagesetup.xsl:2169:15 text-outside-xsl-text suggestion "<xsl:text>front-odd</xsl:text>"
-xsl/fo/pagesetup.xsl:2191:15 text-outside-xsl-text suggestion "<xsl:text>body-even</xsl:text>"
-xsl/fo/pagesetup.xsl:2192:15 text-outside-xsl-text suggestion "<xsl:text>body-odd</xsl:text>"
-xsl/fo/pagesetup.xsl:2214:15 text-outside-xsl-text suggestion "<xsl:text>back-even</xsl:text>"
-xsl/fo/pagesetup.xsl:2215:15 text-outside-xsl-text suggestion "<xsl:text>back-odd</xsl:text>"
-xsl/fo/pagesetup.xsl:2237:15 text-outside-xsl-text suggestion "<xsl:text>index-even</xsl:text>"
-xsl/fo/pagesetup.xsl:2238:15 text-outside-xsl-text suggestion "<xsl:text>index-odd</xsl:text>"
-xsl/fo/pagesetup.xsl:2261:17 text-outside-xsl-text suggestion "<xsl:text>titlepage-even-draft</xsl:text>"
-xsl/fo/pagesetup.xsl:2262:17 text-outside-xsl-text suggestion "<xsl:text>titlepage-odd-draft</xsl:text>"
-xsl/fo/pagesetup.xsl:2284:17 text-outside-xsl-text suggestion "<xsl:text>lot-even-draft</xsl:text>"
-xsl/fo/pagesetup.xsl:2285:17 text-outside-xsl-text suggestion "<xsl:text>lot-odd-draft</xsl:text>"
-xsl/fo/pagesetup.xsl:2307:17 text-outside-xsl-text suggestion "<xsl:text>front-even-draft</xsl:text>"
-xsl/fo/pagesetup.xsl:2308:17 text-outside-xsl-text suggestion "<xsl:text>front-odd-draft</xsl:text>"
-xsl/fo/pagesetup.xsl:2330:17 text-outside-xsl-text suggestion "<xsl:text>body-even-draft</xsl:text>"
-xsl/fo/pagesetup.xsl:2331:17 text-outside-xsl-text suggestion "<xsl:text>body-odd-draft</xsl:text>"
-xsl/fo/pagesetup.xsl:2353:17 text-outside-xsl-text suggestion "<xsl:text>back-even-draft</xsl:text>"
-xsl/fo/pagesetup.xsl:2354:17 text-outside-xsl-text suggestion "<xsl:text>back-odd-draft</xsl:text>"
-xsl/fo/pagesetup.xsl:2376:17 text-outside-xsl-text suggestion "<xsl:text>index-even-draft</xsl:text>"
-xsl/fo/pagesetup.xsl:2377:17 text-outside-xsl-text suggestion "<xsl:text>index-odd-draft</xsl:text>"
-xsl/fo/pagesetup.xsl:2412:7 text-outside-xsl-text suggestion "<xsl:text>lot</xsl:text>"
-xsl/fo/pagesetup.xsl:2413:7 text-outside-xsl-text suggestion "<xsl:text>front</xsl:text>"
-xsl/fo/pagesetup.xsl:2414:7 text-outside-xsl-text suggestion "<xsl:text>front</xsl:text>"
-xsl/fo/pagesetup.xsl:2415:7 text-outside-xsl-text suggestion "<xsl:text>front</xsl:text>"
-xsl/fo/pagesetup.xsl:2416:7 text-outside-xsl-text suggestion "<xsl:text>back</xsl:text>"
-xsl/fo/pagesetup.xsl:2417:7 text-outside-xsl-text suggestion "<xsl:text>back</xsl:text>"
-xsl/fo/pagesetup.xsl:2418:7 text-outside-xsl-text suggestion "<xsl:text>back</xsl:text>"
-xsl/fo/pagesetup.xsl:2419:7 text-outside-xsl-text suggestion "<xsl:text>index</xsl:text>"
-xsl/fo/pagesetup.xsl:2420:7 text-outside-xsl-text suggestion "<xsl:text>back</xsl:text>"
-xsl/fo/pagesetup.xsl:2421:7 text-outside-xsl-text suggestion "<xsl:text>body</xsl:text>"
 xsl/fo/pagesetup.xsl:2448:3 unused-function-template-parameter
 xsl/fo/pagesetup.xsl:2449:3 unused-function-template-parameter
 xsl/fo/pagesetup.xsl:2460:3 unused-function-template-parameter
@@ -2006,12 +1428,6 @@ xsl/fo/pagesetup.xsl:2472:3 unused-function-template-parameter
 xsl/fo/pagesetup.xsl:2473:3 unused-function-template-parameter
 xsl/fo/pagesetup.xsl:2474:3 unused-function-template-parameter
 xsl/fo/pagesetup.xsl:2573:1 unused-named-template
-xsl/fo/pagesetup.xsl:2587:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/pagesetup.xsl:2588:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/pagesetup.xsl:2589:7 text-outside-xsl-text suggestion "<xsl:text>3</xsl:text>"
-xsl/fo/pagesetup.xsl:2595:7 text-outside-xsl-text suggestion "<xsl:text>3</xsl:text>"
-xsl/fo/pagesetup.xsl:2596:7 text-outside-xsl-text suggestion "<xsl:text>3</xsl:text>"
-xsl/fo/pagesetup.xsl:2597:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/fo/pagesetup.xsl:2651:11 not-creating-attribute-correctly
 xsl/fo/pagesetup.xsl:2718:3 unused-function-template-parameter
 xsl/fo/pagesetup.xsl:2719:3 unused-function-template-parameter
@@ -2023,12 +1439,6 @@ xsl/fo/pagesetup.xsl:2791:5 use-choose-without-otherwise
 xsl/fo/pagesetup.xsl:2839:3 unused-function-template-parameter
 xsl/fo/pagesetup.xsl:2840:3 unused-function-template-parameter
 xsl/fo/pagesetup.xsl:2841:3 unused-function-template-parameter
-xsl/fo/pagesetup.xsl:2980:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/pagesetup.xsl:2981:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/pagesetup.xsl:2982:7 text-outside-xsl-text suggestion "<xsl:text>3</xsl:text>"
-xsl/fo/pagesetup.xsl:2988:7 text-outside-xsl-text suggestion "<xsl:text>3</xsl:text>"
-xsl/fo/pagesetup.xsl:2989:7 text-outside-xsl-text suggestion "<xsl:text>3</xsl:text>"
-xsl/fo/pagesetup.xsl:2990:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/fo/pagesetup.xsl:3043:11 not-creating-attribute-correctly
 xsl/fo/pagesetup.xsl:3110:3 unused-function-template-parameter
 xsl/fo/pagesetup.xsl:3111:3 unused-function-template-parameter
@@ -2045,29 +1455,9 @@ xsl/fo/pagesetup.xsl:3343:3 unused-function-template-parameter
 xsl/fo/pagesetup.xsl:3344:3 unused-function-template-parameter
 xsl/fo/pagesetup.xsl:3345:3 unused-function-template-parameter
 xsl/fo/pagesetup.xsl:3361:3 unused-function-template-parameter
-xsl/fo/pagesetup.xsl:3364:5 text-outside-xsl-text suggestion "<xsl:text>i</xsl:text>"
-xsl/fo/pagesetup.xsl:3365:5 text-outside-xsl-text suggestion "<xsl:text>i</xsl:text>"
-xsl/fo/pagesetup.xsl:3366:5 text-outside-xsl-text suggestion "<xsl:text>i</xsl:text>"
-xsl/fo/pagesetup.xsl:3367:5 text-outside-xsl-text suggestion "<xsl:text>i</xsl:text>"
-xsl/fo/pagesetup.xsl:3368:5 text-outside-xsl-text suggestion "<xsl:text>i</xsl:text>"
-xsl/fo/pagesetup.xsl:3369:5 text-outside-xsl-text suggestion "<xsl:text>i</xsl:text>"
-xsl/fo/pagesetup.xsl:3370:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/fo/pagesetup.xsl:3376:3 unused-function-template-parameter
-xsl/fo/pagesetup.xsl:3380:7 text-outside-xsl-text suggestion "<xsl:text>auto</xsl:text>"
-xsl/fo/pagesetup.xsl:3381:7 text-outside-xsl-text suggestion "<xsl:text>auto-odd</xsl:text>"
-xsl/fo/pagesetup.xsl:3407:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/pagesetup.xsl:3415:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/pagesetup.xsl:3424:9 text-outside-xsl-text suggestion "<xsl:text>auto</xsl:text>"
-xsl/fo/pagesetup.xsl:3425:9 text-outside-xsl-text suggestion "<xsl:text>auto</xsl:text>"
-xsl/fo/pagesetup.xsl:3426:9 text-outside-xsl-text suggestion "<xsl:text>auto</xsl:text>"
-xsl/fo/pagesetup.xsl:3427:8 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/pagesetup.xsl:3435:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/pagesetup.xsl:3437:9 text-outside-xsl-text suggestion "<xsl:text>auto</xsl:text>"
 xsl/fo/pagesetup.xsl:3444:3 unused-function-template-parameter
 xsl/fo/pagesetup.xsl:3445:3 unused-function-template-parameter
-xsl/fo/pagesetup.xsl:3449:5 text-outside-xsl-text suggestion "<xsl:text>no-force</xsl:text>"
-xsl/fo/pagesetup.xsl:3451:5 text-outside-xsl-text suggestion "<xsl:text>end-on-even</xsl:text>"
-xsl/fo/pagesetup.xsl:3453:5 text-outside-xsl-text suggestion "<xsl:text>no-force</xsl:text>"
 xsl/fo/pagesetup.xsl:3476:3 use-choose-without-otherwise
 xsl/fo/pagesetup.xsl:3501:3 unused-function-template-parameter
 xsl/fo/pagesetup.xsl:3510:9 not-creating-attribute-correctly
@@ -2080,15 +1470,11 @@ xsl/fo/passivetex.xsl:5:3 redundant-namespace-declarations suggestion ""
 xsl/fo/passivetex.xsl:14:1 unused-named-template
 xsl/fo/pi.xsl:2:1 missing-id-in-stylesheet
 xsl/fo/pi.xsl:2:1 too-many-templates
-xsl/fo/pi.xsl:976:7 text-outside-xsl-text suggestion "<xsl:text>0pt</xsl:text>"
 xsl/fo/ptc.xsl:1:1 missing-id-in-stylesheet
 xsl/fo/publishers.xsl:2:1 missing-id-in-stylesheet
 xsl/fo/publishers.xsl:2:1 too-many-templates
 xsl/fo/qandaset.xsl:2:1 missing-id-in-stylesheet
 xsl/fo/qandaset.xsl:2:1 too-many-templates
-xsl/fo/qandaset.xsl:76:15 text-outside-xsl-text suggestion "<xsl:text>2.5em</xsl:text>"
-xsl/fo/qandaset.xsl:133:5 text-outside-xsl-text suggestion "<xsl:text>2.5em</xsl:text>"
-xsl/fo/qandaset.xsl:193:15 text-outside-xsl-text suggestion "<xsl:text>2.5em</xsl:text>"
 xsl/fo/qandaset.xsl:263:25 string-length-compared-to-zero suggestion "$label.content != ''"
 xsl/fo/qandaset.xsl:275:36 unabbreviated-axis fix ""
 xsl/fo/qandaset.xsl:298:3 unused-variable
@@ -2100,50 +1486,21 @@ xsl/fo/refentry.xsl:2:1 too-many-templates
 xsl/fo/refentry.xsl:610:5 unused-variable
 xsl/fo/sections.xsl:2:1 missing-id-in-stylesheet
 xsl/fo/sections.xsl:2:1 too-many-templates
-xsl/fo/sections.xsl:31:11 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/sections.xsl:32:11 text-outside-xsl-text suggestion "<xsl:text>2</xsl:text>"
-xsl/fo/sections.xsl:33:11 text-outside-xsl-text suggestion "<xsl:text>3</xsl:text>"
-xsl/fo/sections.xsl:34:11 text-outside-xsl-text suggestion "<xsl:text>4</xsl:text>"
-xsl/fo/sections.xsl:35:11 text-outside-xsl-text suggestion "<xsl:text>5</xsl:text>"
 xsl/fo/sections.xsl:245:44 predicate-position-literal fix "last()"
 xsl/fo/sections.xsl:248:5 unused-variable
-xsl/fo/sections.xsl:256:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/sections.xsl:257:9 text-outside-xsl-text suggestion "<xsl:text>2</xsl:text>"
-xsl/fo/sections.xsl:258:9 text-outside-xsl-text suggestion "<xsl:text>3</xsl:text>"
-xsl/fo/sections.xsl:259:9 text-outside-xsl-text suggestion "<xsl:text>4</xsl:text>"
-xsl/fo/sections.xsl:260:9 text-outside-xsl-text suggestion "<xsl:text>5</xsl:text>"
-xsl/fo/sections.xsl:280:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/sections.xsl:281:9 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/fo/sections.xsl:684:7 text-outside-xsl-text suggestion "<xsl:text>2</xsl:text>"
-xsl/fo/sections.xsl:713:7 text-outside-xsl-text suggestion "<xsl:text>2</xsl:text>"
-xsl/fo/sections.xsl:719:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/sections.xsl:720:7 text-outside-xsl-text suggestion "<xsl:text>2</xsl:text>"
-xsl/fo/sections.xsl:721:7 text-outside-xsl-text suggestion "<xsl:text>3</xsl:text>"
-xsl/fo/sections.xsl:722:7 text-outside-xsl-text suggestion "<xsl:text>4</xsl:text>"
-xsl/fo/sections.xsl:723:7 text-outside-xsl-text suggestion "<xsl:text>5</xsl:text>"
-xsl/fo/sections.xsl:732:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/sections.xsl:733:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 xsl/fo/spaces.xsl:2:1 missing-id-in-stylesheet
 xsl/fo/spaces.xsl:2:1 too-many-templates
 xsl/fo/synop.xsl:6:1 missing-id-in-stylesheet
 xsl/fo/synop.xsl:6:1 too-many-templates
 xsl/fo/synop.xsl:101:3 unused-variable
 xsl/fo/synop.xsl:102:3 unused-variable
-xsl/fo/synop.xsl:236:3 text-outside-xsl-text suggestion "<xsl:text>(</xsl:text>"
 xsl/fo/synop.xsl:961:3 unused-variable
 xsl/fo/synop.xsl:962:3 unused-variable
 xsl/fo/synop.xsl:963:3 unused-variable
 xsl/fo/table.xsl:2:1 missing-id-in-stylesheet
 xsl/fo/table.xsl:2:1 too-many-templates
-xsl/fo/table.xsl:133:7 text-outside-xsl-text suggestion "<xsl:text>before</xsl:text>"
-xsl/fo/table.xsl:251:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 xsl/fo/table.xsl:288:1 oversized-template
-xsl/fo/table.xsl:297:7 text-outside-xsl-text suggestion "<xsl:text>all</xsl:text>"
 xsl/fo/table.xsl:507:17 count-compared-to-zero fix "$prop-columns"
-xsl/fo/table.xsl:591:17 text-outside-xsl-text suggestion "<xsl:text>NOWIDTH</xsl:text>"
-xsl/fo/table.xsl:592:17 text-outside-xsl-text suggestion "<xsl:text>NOWIDTH</xsl:text>"
-xsl/fo/table.xsl:609:15 text-outside-xsl-text suggestion "<xsl:text>NOWIDTH</xsl:text>"
-xsl/fo/table.xsl:610:15 text-outside-xsl-text suggestion "<xsl:text>NOWIDTH</xsl:text>"
 xsl/fo/table.xsl:646:27 count-compared-to-zero fix "$prop-columns"
 xsl/fo/table.xsl:666:3 unused-variable
 xsl/fo/table.xsl:696:3 unused-variable
@@ -2153,31 +1510,15 @@ xsl/fo/table.xsl:862:1 oversized-template
 xsl/fo/table.xsl:867:3 unused-variable
 xsl/fo/table.xsl:868:3 unused-variable
 xsl/fo/table.xsl:870:43 count-compared-to-zero fix "not(node())"
-xsl/fo/table.xsl:892:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/table.xsl:939:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 xsl/fo/table.xsl:974:3 unused-variable
 xsl/fo/table.xsl:1006:11 blank-nested-if
 xsl/fo/table.xsl:1033:31 count-compared-to-zero fix "$prop-columns"
-xsl/fo/table.xsl:1202:13 text-outside-xsl-text suggestion "<xsl:text>before</xsl:text>"
-xsl/fo/table.xsl:1203:13 text-outside-xsl-text suggestion "<xsl:text>center</xsl:text>"
-xsl/fo/table.xsl:1204:13 text-outside-xsl-text suggestion "<xsl:text>after</xsl:text>"
 xsl/fo/table.xsl:1217:7 use-choose-without-otherwise
-xsl/fo/table.xsl:1248:13 text-outside-xsl-text suggestion "<xsl:text>before</xsl:text>"
-xsl/fo/table.xsl:1249:13 text-outside-xsl-text suggestion "<xsl:text>center</xsl:text>"
-xsl/fo/table.xsl:1250:13 text-outside-xsl-text suggestion "<xsl:text>after</xsl:text>"
 xsl/fo/table.xsl:1273:3 use-choose-without-otherwise
 xsl/fo/table.xsl:1281:50 count-compared-to-zero fix "not(preceding-sibling::d:entry)"
-xsl/fo/table.xsl:1300:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/fo/table.xsl:1337:13 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/fo/table.xsl:1425:11 text-outside-xsl-text suggestion "<xsl:text>1*</xsl:text>"
-xsl/fo/table.xsl:1429:11 text-outside-xsl-text suggestion "<xsl:text>1*</xsl:text>"
 xsl/fo/table.xsl:1436:13 not-creating-attribute-correctly
-xsl/fo/table.xsl:1500:11 text-outside-xsl-text suggestion "<xsl:text>1*</xsl:text>"
 xsl/fo/table.xsl:1509:17 setting-value-of-variable-incorrectly
-xsl/fo/table.xsl:1674:5 text-outside-xsl-text suggestion "<xsl:text>pc</xsl:text>"
-xsl/fo/table.xsl:1675:5 text-outside-xsl-text suggestion "<xsl:text>pt</xsl:text>"
 xsl/fo/task.xsl:2:1 missing-id-in-stylesheet
-xsl/fo/task.xsl:32:7 text-outside-xsl-text suggestion "<xsl:text>before</xsl:text>"
 xsl/fo/titlepage.xsl:2:1 missing-id-in-stylesheet
 xsl/fo/titlepage.xsl:2:1 too-many-templates
 xsl/fo/titlepage.xsl:733:1 unused-named-template
@@ -2203,7 +1544,6 @@ xsl/fo/toc.xsl:289:25 unabbreviated-axis fix ""
 xsl/fo/verbatim.xsl:2:1 missing-id-in-stylesheet
 xsl/fo/verbatim.xsl:2:1 too-many-templates
 xsl/fo/verbatim.xsl:321:3 unused-variable
-xsl/fo/verbatim.xsl:371:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/fo/xep.xsl:2:1 missing-id-in-stylesheet
 xsl/fo/xep.xsl:5:3 redundant-namespace-declarations
 xsl/fo/xep.xsl:22:28 scans-whole-document
@@ -2302,18 +1642,6 @@ xsl/highlighting/common.xsl:37:3 use-choose-without-otherwise
 xsl/html/admon.xsl:2:1 missing-id-in-stylesheet
 xsl/html/admon.xsl:2:1 too-many-templates
 xsl/html/admon.xsl:16:3 unused-function-template-parameter
-xsl/html/admon.xsl:35:5 text-outside-xsl-text suggestion "<xsl:text>note</xsl:text>"
-xsl/html/admon.xsl:36:5 text-outside-xsl-text suggestion "<xsl:text>warning</xsl:text>"
-xsl/html/admon.xsl:37:5 text-outside-xsl-text suggestion "<xsl:text>caution</xsl:text>"
-xsl/html/admon.xsl:38:5 text-outside-xsl-text suggestion "<xsl:text>tip</xsl:text>"
-xsl/html/admon.xsl:39:5 text-outside-xsl-text suggestion "<xsl:text>important</xsl:text>"
-xsl/html/admon.xsl:40:5 text-outside-xsl-text suggestion "<xsl:text>note</xsl:text>"
-xsl/html/admon.xsl:48:7 text-outside-xsl-text suggestion "<xsl:text>Note</xsl:text>"
-xsl/html/admon.xsl:49:7 text-outside-xsl-text suggestion "<xsl:text>Warning</xsl:text>"
-xsl/html/admon.xsl:50:7 text-outside-xsl-text suggestion "<xsl:text>Caution</xsl:text>"
-xsl/html/admon.xsl:51:7 text-outside-xsl-text suggestion "<xsl:text>Tip</xsl:text>"
-xsl/html/admon.xsl:52:7 text-outside-xsl-text suggestion "<xsl:text>Important</xsl:text>"
-xsl/html/admon.xsl:53:7 text-outside-xsl-text suggestion "<xsl:text>Note</xsl:text>"
 xsl/html/annotations.xsl:2:1 missing-id-in-stylesheet
 xsl/html/annotations.xsl:30:27 scans-whole-document
 xsl/html/annotations.xsl:60:7 short-names
@@ -2429,32 +1757,9 @@ xsl/html/autoidx.xsl:781:3 unused-function-template-parameter
 xsl/html/autoidx.xsl:861:3 use-choose-without-otherwise
 xsl/html/autotoc.xsl:2:1 missing-id-in-stylesheet
 xsl/html/autotoc.xsl:2:1 too-many-templates
-xsl/html/autotoc.xsl:17:5 text-outside-xsl-text suggestion "<xsl:text>dt</xsl:text>"
-xsl/html/autotoc.xsl:18:5 text-outside-xsl-text suggestion "<xsl:text>li</xsl:text>"
-xsl/html/autotoc.xsl:25:5 text-outside-xsl-text suggestion "<xsl:text>dd</xsl:text>"
 xsl/html/autotoc.xsl:126:3 unused-function-template-parameter
 xsl/html/autotoc.xsl:127:3 unused-function-template-parameter
 xsl/html/autotoc.xsl:128:3 unused-function-template-parameter
-xsl/html/autotoc.xsl:281:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/autotoc.xsl:282:7 text-outside-xsl-text suggestion "<xsl:text>2</xsl:text>"
-xsl/html/autotoc.xsl:283:7 text-outside-xsl-text suggestion "<xsl:text>3</xsl:text>"
-xsl/html/autotoc.xsl:284:7 text-outside-xsl-text suggestion "<xsl:text>4</xsl:text>"
-xsl/html/autotoc.xsl:285:7 text-outside-xsl-text suggestion "<xsl:text>5</xsl:text>"
-xsl/html/autotoc.xsl:286:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/autotoc.xsl:287:7 text-outside-xsl-text suggestion "<xsl:text>2</xsl:text>"
-xsl/html/autotoc.xsl:288:7 text-outside-xsl-text suggestion "<xsl:text>3</xsl:text>"
-xsl/html/autotoc.xsl:289:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/autotoc.xsl:296:11 text-outside-xsl-text suggestion "<xsl:text>2</xsl:text>"
-xsl/html/autotoc.xsl:297:11 text-outside-xsl-text suggestion "<xsl:text>3</xsl:text>"
-xsl/html/autotoc.xsl:298:11 text-outside-xsl-text suggestion "<xsl:text>4</xsl:text>"
-xsl/html/autotoc.xsl:299:11 text-outside-xsl-text suggestion "<xsl:text>5</xsl:text>"
-xsl/html/autotoc.xsl:300:11 text-outside-xsl-text suggestion "<xsl:text>6</xsl:text>"
-xsl/html/autotoc.xsl:301:11 text-outside-xsl-text suggestion "<xsl:text>2</xsl:text>"
-xsl/html/autotoc.xsl:302:11 text-outside-xsl-text suggestion "<xsl:text>2</xsl:text>"
-xsl/html/autotoc.xsl:303:11 text-outside-xsl-text suggestion "<xsl:text>3</xsl:text>"
-xsl/html/autotoc.xsl:304:11 text-outside-xsl-text suggestion "<xsl:text>4</xsl:text>"
-xsl/html/autotoc.xsl:305:11 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/autotoc.xsl:308:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 xsl/html/autotoc.xsl:334:44 count-compared-to-zero fix "$nodes"
 xsl/html/autotoc.xsl:335:45 count-compared-to-zero fix "$nodes.plus"
 xsl/html/autotoc.xsl:343:42 count-compared-to-zero fix "$nodes"
@@ -2463,18 +1768,6 @@ xsl/html/autotoc.xsl:352:3 unused-function-template-parameter
 xsl/html/autotoc.xsl:353:3 unused-function-template-parameter
 xsl/html/autotoc.xsl:356:3 not-creating-attribute-correctly
 xsl/html/autotoc.xsl:571:5 use-choose-without-otherwise
-xsl/html/autotoc.xsl:689:19 text-outside-xsl-text suggestion "<xsl:text>ListofTables</xsl:text>"
-xsl/html/autotoc.xsl:690:19 text-outside-xsl-text suggestion "<xsl:text>ListofFigures</xsl:text>"
-xsl/html/autotoc.xsl:691:19 text-outside-xsl-text suggestion "<xsl:text>ListofEquations</xsl:text>"
-xsl/html/autotoc.xsl:692:19 text-outside-xsl-text suggestion "<xsl:text>ListofExamples</xsl:text>"
-xsl/html/autotoc.xsl:693:19 text-outside-xsl-text suggestion "<xsl:text>ListofProcedures</xsl:text>"
-xsl/html/autotoc.xsl:694:19 text-outside-xsl-text suggestion "<xsl:text>ListofUnknown</xsl:text>"
-xsl/html/autotoc.xsl:706:21 text-outside-xsl-text suggestion "<xsl:text>ListofTables</xsl:text>"
-xsl/html/autotoc.xsl:707:21 text-outside-xsl-text suggestion "<xsl:text>ListofFigures</xsl:text>"
-xsl/html/autotoc.xsl:708:21 text-outside-xsl-text suggestion "<xsl:text>ListofEquations</xsl:text>"
-xsl/html/autotoc.xsl:709:21 text-outside-xsl-text suggestion "<xsl:text>ListofExamples</xsl:text>"
-xsl/html/autotoc.xsl:710:21 text-outside-xsl-text suggestion "<xsl:text>ListofProcedures</xsl:text>"
-xsl/html/autotoc.xsl:711:21 text-outside-xsl-text suggestion "<xsl:text>ListofUnknown</xsl:text>"
 xsl/html/biblio-iso690.xsl:2:1 missing-id-in-stylesheet
 xsl/html/biblio-iso690.xsl:2:1 too-many-templates
 xsl/html/biblio-iso690.xsl:336:11 use-choose-without-otherwise
@@ -2504,16 +1797,6 @@ xsl/html/callout.xsl:2:1 missing-id-in-stylesheet
 xsl/html/callout.xsl:124:7 blank-nested-if
 xsl/html/callout.xsl:127:14 not-creating-attribute-correctly
 xsl/html/callout.xsl:188:11 use-choose-without-otherwise
-xsl/html/callout.xsl:189:13 text-outside-xsl-text suggestion "<xsl:text>❶</xsl:text>"
-xsl/html/callout.xsl:190:13 text-outside-xsl-text suggestion "<xsl:text>❷</xsl:text>"
-xsl/html/callout.xsl:191:13 text-outside-xsl-text suggestion "<xsl:text>❸</xsl:text>"
-xsl/html/callout.xsl:192:13 text-outside-xsl-text suggestion "<xsl:text>❹</xsl:text>"
-xsl/html/callout.xsl:193:13 text-outside-xsl-text suggestion "<xsl:text>❺</xsl:text>"
-xsl/html/callout.xsl:194:13 text-outside-xsl-text suggestion "<xsl:text>❻</xsl:text>"
-xsl/html/callout.xsl:195:13 text-outside-xsl-text suggestion "<xsl:text>❼</xsl:text>"
-xsl/html/callout.xsl:196:13 text-outside-xsl-text suggestion "<xsl:text>❽</xsl:text>"
-xsl/html/callout.xsl:197:13 text-outside-xsl-text suggestion "<xsl:text>❾</xsl:text>"
-xsl/html/callout.xsl:198:13 text-outside-xsl-text suggestion "<xsl:text>❿</xsl:text>"
 xsl/html/changebars.xsl:2:1 missing-id-in-stylesheet
 xsl/html/changebars.xsl:21:1 unused-function-template-parameter
 xsl/html/chunk-changebars.xsl:1:1 missing-id-in-stylesheet
@@ -2530,54 +1813,19 @@ xsl/html/chunk-code.xsl:691:3 unused-variable
 xsl/html/chunk-common.xsl:1:1 missing-id-in-stylesheet
 xsl/html/chunk-common.xsl:1:1 too-many-templates
 xsl/html/chunk-common.xsl:706:7 not-creating-attribute-correctly
-xsl/html/chunk-common.xsl:713:15 text-outside-xsl-text suggestion "<xsl:text>ListofTables</xsl:text>"
-xsl/html/chunk-common.xsl:714:15 text-outside-xsl-text suggestion "<xsl:text>ListofFigures</xsl:text>"
-xsl/html/chunk-common.xsl:715:15 text-outside-xsl-text suggestion "<xsl:text>ListofEquations</xsl:text>"
-xsl/html/chunk-common.xsl:716:15 text-outside-xsl-text suggestion "<xsl:text>ListofExamples</xsl:text>"
-xsl/html/chunk-common.xsl:717:15 text-outside-xsl-text suggestion "<xsl:text>ListofProcedures</xsl:text>"
-xsl/html/chunk-common.xsl:718:15 text-outside-xsl-text suggestion "<xsl:text>ListofUnknown</xsl:text>"
-xsl/html/chunk-common.xsl:753:5 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/html/chunk-common.xsl:754:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/chunk-common.xsl:755:5 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 xsl/html/chunk-common.xsl:755:21 count-compared-to-zero fix "not($node)"
 xsl/html/chunk-common.xsl:785:21 count-compared-to-zero fix "not($footnotes)"
 xsl/html/chunk-common.xsl:836:21 count-compared-to-zero fix "not($footnotes)"
 xsl/html/chunk-common.xsl:923:46 scans-whole-document
 xsl/html/chunk-common.xsl:931:36 scans-whole-document
-xsl/html/chunk-common.xsl:995:4 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/html/chunk-common.xsl:996:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/html/chunk-common.xsl:1001:29 count-compared-to-zero fix "$node/preceding-sibling::d:sect1"
 xsl/html/chunk-common.xsl:1007:29 count-compared-to-zero fix "$node/preceding-sibling::d:sect2"
 xsl/html/chunk-common.xsl:1015:29 count-compared-to-zero fix "$node/preceding-sibling::d:sect3"
 xsl/html/chunk-common.xsl:1023:29 count-compared-to-zero fix "$node/preceding-sibling::d:sect4"
 xsl/html/chunk-common.xsl:1031:29 count-compared-to-zero fix "$node/preceding-sibling::d:sect5"
 xsl/html/chunk-common.xsl:1039:29 count-compared-to-zero fix "$node/preceding-sibling::d:section"
-xsl/html/chunk-common.xsl:1045:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/chunk-common.xsl:1046:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/chunk-common.xsl:1047:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/chunk-common.xsl:1048:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/chunk-common.xsl:1049:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/chunk-common.xsl:1050:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/chunk-common.xsl:1051:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/chunk-common.xsl:1052:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/chunk-common.xsl:1053:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/html/chunk-common.xsl:1053:76 count-compared-to-zero fix "$node/*"
-xsl/html/chunk-common.xsl:1058:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/chunk-common.xsl:1063:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/chunk-common.xsl:1068:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/chunk-common.xsl:1069:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/chunk-common.xsl:1070:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/chunk-common.xsl:1071:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/chunk-common.xsl:1072:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/chunk-common.xsl:1074:5 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 xsl/html/chunk-common.xsl:1271:5 setting-value-of-variable-incorrectly
-xsl/html/chunk-common.xsl:1278:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/chunk-common.xsl:1279:9 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/html/chunk-common.xsl:1360:13 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/chunk-common.xsl:1361:13 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/chunk-common.xsl:1362:13 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/chunk-common.xsl:1363:13 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/html/chunk-common.xsl:1366:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/html/chunk-common.xsl:1379:9 empty-content-in-instructions
 xsl/html/chunk-common.xsl:1397:3 use-choose-without-otherwise
 xsl/html/chunk-common.xsl:1480:29 scans-whole-document
@@ -2596,16 +1844,13 @@ xsl/html/chunk-common.xsl:1568:41 count-compared-to-zero fix "$up"
 xsl/html/chunk-common.xsl:1571:40 count-compared-to-zero fix "$next"
 xsl/html/chunk-common.xsl:1588:31 count-compared-to-zero fix "$prev"
 xsl/html/chunk-common.xsl:1604:35 count-compared-to-zero fix "$up"
-xsl/html/chunk-common.xsl:1609:19 text-outside-xsl-text
 xsl/html/chunk-common.xsl:1614:31 count-compared-to-zero fix "$next"
 xsl/html/chunk-common.xsl:1648:37 count-compared-to-zero fix "$prev"
 xsl/html/chunk-common.xsl:1649:40 count-compared-to-zero fix "$up"
 xsl/html/chunk-common.xsl:1650:40 count-compared-to-zero fix "$next"
 xsl/html/chunk-common.xsl:1670:31 count-compared-to-zero fix "$prev"
 xsl/html/chunk-common.xsl:1686:35 count-compared-to-zero fix "$up"
-xsl/html/chunk-common.xsl:1699:19 text-outside-xsl-text
 xsl/html/chunk-common.xsl:1704:31 count-compared-to-zero fix "$next"
-xsl/html/chunk-common.xsl:1745:19 text-outside-xsl-text
 xsl/html/chunk-common.xsl:1811:17 not-creating-attribute-correctly
 xsl/html/chunk-common.xsl:1840:38 scans-whole-document
 xsl/html/chunk-common.xsl:1869:7 not-creating-attribute-correctly
@@ -2617,27 +1862,12 @@ xsl/html/chunker.xsl:68:25 count-compared-to-zero fix "not(parent::*)"
 xsl/html/chunkfast.xsl:1:1 missing-id-in-stylesheet
 xsl/html/chunktoc.xsl:1:1 missing-id-in-stylesheet
 xsl/html/chunktoc.xsl:1:1 too-many-templates
-xsl/html/chunktoc.xsl:34:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/chunktoc.xsl:35:5 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 xsl/html/chunktoc.xsl:82:34 unabbreviated-axis fix ""
 xsl/html/chunktoc.xsl:207:17 count-compared-to-zero fix "*"
 xsl/html/chunktoc.xsl:251:29 count-compared-to-zero fix "not(key('id',$rootid))"
 xsl/html/chunktoc.xsl:512:7 not-creating-attribute-correctly
-xsl/html/chunktoc.xsl:519:15 text-outside-xsl-text suggestion "<xsl:text>ListofTables</xsl:text>"
-xsl/html/chunktoc.xsl:520:15 text-outside-xsl-text suggestion "<xsl:text>ListofFigures</xsl:text>"
-xsl/html/chunktoc.xsl:521:15 text-outside-xsl-text suggestion "<xsl:text>ListofEquations</xsl:text>"
-xsl/html/chunktoc.xsl:522:15 text-outside-xsl-text suggestion "<xsl:text>ListofExamples</xsl:text>"
-xsl/html/chunktoc.xsl:523:15 text-outside-xsl-text suggestion "<xsl:text>ListofProcedures</xsl:text>"
-xsl/html/chunktoc.xsl:524:15 text-outside-xsl-text suggestion "<xsl:text>ListofUnknown</xsl:text>"
 xsl/html/component.xsl:2:1 missing-id-in-stylesheet
 xsl/html/component.xsl:2:1 too-many-templates
-xsl/html/component.xsl:30:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/html/component.xsl:34:7 text-outside-xsl-text suggestion "<xsl:text>6</xsl:text>"
-xsl/html/component.xsl:35:7 text-outside-xsl-text suggestion "<xsl:text>5</xsl:text>"
-xsl/html/component.xsl:36:7 text-outside-xsl-text suggestion "<xsl:text>4</xsl:text>"
-xsl/html/component.xsl:37:7 text-outside-xsl-text suggestion "<xsl:text>3</xsl:text>"
-xsl/html/component.xsl:38:7 text-outside-xsl-text suggestion "<xsl:text>2</xsl:text>"
-xsl/html/component.xsl:39:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/html/component.xsl:438:5 unused-variable
 xsl/html/division.xsl:2:1 missing-id-in-stylesheet
 xsl/html/division.xsl:2:1 too-many-templates
@@ -2683,62 +1913,24 @@ xsl/html/footnote.xsl:348:29 use-double-slash
 xsl/html/footnote.xsl:348:59 use-double-slash
 xsl/html/formal.xsl:2:1 missing-id-in-stylesheet
 xsl/html/formal.xsl:2:1 too-many-templates
-xsl/html/formal.xsl:186:7 text-outside-xsl-text suggestion "<xsl:text>before</xsl:text>"
-xsl/html/formal.xsl:237:7 text-outside-xsl-text suggestion "<xsl:text>before</xsl:text>"
-xsl/html/formal.xsl:322:7 text-outside-xsl-text suggestion "<xsl:text>before</xsl:text>"
-xsl/html/formal.xsl:375:7 text-outside-xsl-text suggestion "<xsl:text>before</xsl:text>"
-xsl/html/formal.xsl:398:7 text-outside-xsl-text suggestion "<xsl:text>before</xsl:text>"
 xsl/html/formal.xsl:459:3 unused-variable
 xsl/html/glossary.xsl:6:1 missing-id-in-stylesheet
 xsl/html/glossary.xsl:6:1 too-many-templates
-xsl/html/glossary.xsl:163:15 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/html/glossary.xsl:164:15 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/glossary.xsl:171:15 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/html/glossary.xsl:172:15 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/glossary.xsl:195:15 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/html/glossary.xsl:196:15 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/glossary.xsl:203:15 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/html/glossary.xsl:204:15 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/glossary.xsl:224:15 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/html/glossary.xsl:225:15 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/glossary.xsl:232:15 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/html/glossary.xsl:233:15 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/glossary.xsl:254:3 text-outside-xsl-text suggestion "<xsl:text>, </xsl:text>"
-xsl/html/glossary.xsl:259:3 text-outside-xsl-text suggestion "<xsl:text>, </xsl:text>"
-xsl/html/glossary.xsl:264:3 text-outside-xsl-text suggestion "<xsl:text>, </xsl:text>"
 xsl/html/glossary.xsl:409:25 scans-whole-document
 xsl/html/glossary.xsl:409:64 scans-whole-document
 xsl/html/graphics.xsl:2:1 missing-id-in-stylesheet
 xsl/html/graphics.xsl:2:1 too-many-templates
-xsl/html/graphics.xsl:33:3 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/graphics.xsl:49:3 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/html/graphics.xsl:96:1 oversized-template
 xsl/html/graphics.xsl:179:5 use-choose-without-otherwise
 xsl/html/graphics.xsl:195:5 use-choose-without-otherwise
-xsl/html/graphics.xsl:217:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/html/graphics.xsl:218:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/html/graphics.xsl:219:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/html/graphics.xsl:221:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/graphics.xsl:222:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/html/graphics.xsl:228:7 text-outside-xsl-text suggestion "<xsl:text>1.0</xsl:text>"
-xsl/html/graphics.xsl:229:7 text-outside-xsl-text suggestion "<xsl:text>1.0</xsl:text>"
-xsl/html/graphics.xsl:233:7 text-outside-xsl-text suggestion "<xsl:text>1.0</xsl:text>"
-xsl/html/graphics.xsl:264:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/graphics.xsl:269:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/html/graphics.xsl:508:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/html/graphics.xsl:509:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 xsl/html/graphics.xsl:546:6 use-single-option-for-choose
-xsl/html/graphics.xsl:567:19 text-outside-xsl-text suggestion "<xsl:text>middle</xsl:text>"
 xsl/html/graphics.xsl:577:3 use-single-option-for-choose
 xsl/html/graphics.xsl:601:11 use-single-option-for-choose
-xsl/html/graphics.xsl:641:17 text-outside-xsl-text suggestion "<xsl:text>middle</xsl:text>"
 xsl/html/graphics.xsl:651:15 use-choose-without-otherwise
-xsl/html/graphics.xsl:803:13 text-outside-xsl-text suggestion "<xsl:text>calspair</xsl:text>"
 xsl/html/graphics.xsl:835:15 use-choose-without-otherwise
 xsl/html/graphics.xsl:961:3 unused-function-template-parameter
 xsl/html/graphics.xsl:968:3 use-choose-without-otherwise
 xsl/html/graphics.xsl:992:7 use-choose-without-otherwise
-xsl/html/graphics.xsl:1064:9 text-outside-xsl-text suggestion "<xsl:text>middle</xsl:text>"
 xsl/html/graphics.xsl:1167:3 setting-value-of-variable-incorrectly
 xsl/html/graphics.xsl:1173:31 redundant-whitespace fix ""
 xsl/html/graphics.xsl:1327:3 blank-nested-if
@@ -2752,16 +1944,7 @@ xsl/html/html-rtf.xsl:107:3 short-names
 xsl/html/html-rtf.xsl:299:1 unused-named-template
 xsl/html/html.xsl:2:1 missing-id-in-stylesheet
 xsl/html/html.xsl:2:1 too-many-templates
-xsl/html/html.xsl:20:5 text-outside-xsl-text suggestion "<xsl:text>left</xsl:text>"
-xsl/html/html.xsl:21:5 text-outside-xsl-text suggestion "<xsl:text>right</xsl:text>"
-xsl/html/html.xsl:22:5 text-outside-xsl-text suggestion "<xsl:text>left</xsl:text>"
-xsl/html/html.xsl:28:5 text-outside-xsl-text suggestion "<xsl:text>right</xsl:text>"
-xsl/html/html.xsl:29:5 text-outside-xsl-text suggestion "<xsl:text>left</xsl:text>"
-xsl/html/html.xsl:30:5 text-outside-xsl-text suggestion "<xsl:text>right</xsl:text>"
 xsl/html/html.xsl:34:1 unused-variable
-xsl/html/html.xsl:36:5 text-outside-xsl-text suggestion "<xsl:text>ltr</xsl:text>"
-xsl/html/html.xsl:37:5 text-outside-xsl-text suggestion "<xsl:text>rtl</xsl:text>"
-xsl/html/html.xsl:38:5 text-outside-xsl-text suggestion "<xsl:text>ltr</xsl:text>"
 xsl/html/html.xsl:118:3 use-choose-without-otherwise
 xsl/html/html.xsl:119:21 string-length-compared-to-zero suggestion "$gentext.title != ''"
 xsl/html/html.xsl:142:3 use-choose-without-otherwise
@@ -2770,21 +1953,6 @@ xsl/html/html.xsl:161:5 use-choose-without-otherwise
 xsl/html/html.xsl:182:3 use-choose-without-otherwise
 xsl/html/html.xsl:201:3 use-choose-without-otherwise
 xsl/html/html.xsl:216:3 unused-function-template-parameter
-xsl/html/html.xsl:257:5 text-outside-xsl-text suggestion "<xsl:text>•</xsl:text>"
-xsl/html/html.xsl:258:5 text-outside-xsl-text suggestion "<xsl:text>©</xsl:text>"
-xsl/html/html.xsl:259:5 text-outside-xsl-text suggestion "<xsl:text>™</xsl:text>"
-xsl/html/html.xsl:260:5 text-outside-xsl-text suggestion "<xsl:text>™</xsl:text>"
-xsl/html/html.xsl:261:5 text-outside-xsl-text suggestion "<xsl:text>®</xsl:text>"
-xsl/html/html.xsl:262:5 text-outside-xsl-text suggestion "<xsl:text>(SM)</xsl:text>"
-xsl/html/html.xsl:263:5 text-outside-xsl-text
-xsl/html/html.xsl:264:5 text-outside-xsl-text suggestion "<xsl:text>“</xsl:text>"
-xsl/html/html.xsl:265:5 text-outside-xsl-text suggestion "<xsl:text>”</xsl:text>"
-xsl/html/html.xsl:266:5 text-outside-xsl-text suggestion "<xsl:text>‘</xsl:text>"
-xsl/html/html.xsl:267:5 text-outside-xsl-text suggestion "<xsl:text>’</xsl:text>"
-xsl/html/html.xsl:268:5 text-outside-xsl-text suggestion "<xsl:text>—</xsl:text>"
-xsl/html/html.xsl:269:5 text-outside-xsl-text suggestion "<xsl:text>—</xsl:text>"
-xsl/html/html.xsl:270:5 text-outside-xsl-text suggestion "<xsl:text>–</xsl:text>"
-xsl/html/html.xsl:271:5 text-outside-xsl-text suggestion "<xsl:text>–</xsl:text>"
 xsl/html/html.xsl:281:7 use-choose-without-otherwise
 xsl/html/html.xsl:335:17 string-length-compared-to-zero suggestion "normalize-space($class.value) != ''"
 xsl/html/html.xsl:404:3 use-choose-without-otherwise
@@ -2800,10 +1968,6 @@ xsl/html/html.xsl:681:23 string-length-compared-to-zero suggestion "string($src)
 xsl/html/htmltbl.xsl:2:1 missing-id-in-stylesheet
 xsl/html/htmltbl.xsl:2:1 too-many-templates
 xsl/html/htmltbl.xsl:113:5 use-choose-without-otherwise
-xsl/html/htmltbl.xsl:114:7 text-outside-xsl-text suggestion "<xsl:text>left</xsl:text>"
-xsl/html/htmltbl.xsl:115:7 text-outside-xsl-text suggestion "<xsl:text>right</xsl:text>"
-xsl/html/htmltbl.xsl:128:7 text-outside-xsl-text suggestion "<xsl:text>none</xsl:text>"
-xsl/html/htmltbl.xsl:129:7 text-outside-xsl-text suggestion "<xsl:text>none</xsl:text>"
 xsl/html/index.xsl:2:1 missing-id-in-stylesheet
 xsl/html/index.xsl:2:1 too-many-templates
 xsl/html/index.xsl:26:17 count-compared-to-zero fix "*"
@@ -2825,62 +1989,30 @@ xsl/html/inline.xsl:6:1 missing-id-in-stylesheet
 xsl/html/inline.xsl:6:1 too-many-templates
 xsl/html/inline.xsl:24:1 oversized-template
 xsl/html/inline.xsl:39:7 use-choose-without-otherwise
-xsl/html/inline.xsl:59:7 text-outside-xsl-text suggestion "<xsl:text>_blank</xsl:text>"
-xsl/html/inline.xsl:60:7 text-outside-xsl-text suggestion "<xsl:text>_top</xsl:text>"
-xsl/html/inline.xsl:76:13 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/inline.xsl:80:13 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/html/inline.xsl:89:13 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/inline.xsl:91:13 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 xsl/html/inline.xsl:118:31 count-compared-to-zero fix "not($target)"
 xsl/html/inline.xsl:181:15 use-choose-without-otherwise
 xsl/html/inline.xsl:797:1 unused-named-template
 xsl/html/inline.xsl:823:28 redundant-whitespace fix " "
 xsl/html/inline.xsl:1037:45 scans-whole-document
 xsl/html/inline.xsl:1108:25 count-compared-to-zero fix "not($targets)"
-xsl/html/inline.xsl:1170:7 text-outside-xsl-text suggestion "<xsl:text>element</xsl:text>"
-xsl/html/inline.xsl:1273:7 text-outside-xsl-text suggestion "<xsl:text>+</xsl:text>"
-xsl/html/inline.xsl:1274:7 text-outside-xsl-text suggestion "<xsl:text>-</xsl:text>"
-xsl/html/inline.xsl:1275:7 text-outside-xsl-text suggestion "<xsl:text>-</xsl:text>"
-xsl/html/inline.xsl:1276:7 text-outside-xsl-text suggestion "<xsl:text>-</xsl:text>"
-xsl/html/inline.xsl:1278:7 text-outside-xsl-text suggestion "<xsl:text>+</xsl:text>"
 xsl/html/inline.xsl:1346:41 scans-whole-document
 xsl/html/inline.xsl:1346:59 scans-whole-document
 xsl/html/inline.xsl:1384:40 scans-whole-document
 xsl/html/its.xsl:2:1 missing-id-in-stylesheet
 xsl/html/keywords.xsl:2:1 missing-id-in-stylesheet
-xsl/html/keywords.xsl:30:3 text-outside-xsl-text suggestion "<xsl:text>, </xsl:text>"
 xsl/html/lists.xsl:2:1 missing-id-in-stylesheet
 xsl/html/lists.xsl:2:1 too-many-templates
-xsl/html/lists.xsl:103:7 text-outside-xsl-text suggestion "<xsl:text>circle</xsl:text>"
-xsl/html/lists.xsl:104:7 text-outside-xsl-text suggestion "<xsl:text>disc</xsl:text>"
-xsl/html/lists.xsl:105:7 text-outside-xsl-text suggestion "<xsl:text>square</xsl:text>"
 xsl/html/lists.xsl:126:30 unabbreviated-axis fix ""
-xsl/html/lists.xsl:163:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/lists.xsl:164:7 text-outside-xsl-text suggestion "<xsl:text>a</xsl:text>"
-xsl/html/lists.xsl:165:7 text-outside-xsl-text suggestion "<xsl:text>i</xsl:text>"
-xsl/html/lists.xsl:166:7 text-outside-xsl-text suggestion "<xsl:text>A</xsl:text>"
-xsl/html/lists.xsl:167:7 text-outside-xsl-text suggestion "<xsl:text>I</xsl:text>"
 xsl/html/lists.xsl:258:30 unabbreviated-axis fix ""
 xsl/html/lists.xsl:281:32 unabbreviated-axis fix ""
 xsl/html/lists.xsl:556:28 unabbreviated-axis fix ""
-xsl/html/lists.xsl:589:11 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/html/lists.xsl:624:11 blank-nested-if
-xsl/html/lists.xsl:650:11 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/lists.xsl:671:11 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/lists.xsl:809:7 text-outside-xsl-text suggestion "<xsl:text>before</xsl:text>"
-xsl/html/lists.xsl:829:11 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/html/lists.xsl:830:11 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/lists.xsl:837:11 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/html/lists.xsl:838:11 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/html/lists.xsl:1236:21 count-compared-to-zero fix "not($target)"
 xsl/html/maketoc.xsl:1:1 missing-id-in-stylesheet
 xsl/html/manifest.xsl:1:1 missing-id-in-stylesheet
 xsl/html/manifest.xsl:1:1 stylesheet-has-no-templates
 xsl/html/math.xsl:2:1 missing-id-in-stylesheet
 xsl/html/math.xsl:2:1 too-many-templates
-xsl/html/math.xsl:262:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/html/math.xsl:263:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/html/math.xsl:264:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/html/oldchunker.xsl:1:1 missing-id-in-stylesheet
 xsl/html/oldchunker.xsl:102:7 element-newer-than-xslt-version
 xsl/html/oldchunker.xsl:161:7 element-newer-than-xslt-version
@@ -2908,25 +2040,10 @@ xsl/html/refentry.xsl:2:1 missing-id-in-stylesheet
 xsl/html/refentry.xsl:2:1 too-many-templates
 xsl/html/refentry.xsl:57:1 unused-named-template
 xsl/html/refentry.xsl:141:5 use-choose-without-otherwise
-xsl/html/refentry.xsl:275:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/refentry.xsl:279:7 text-outside-xsl-text suggestion "<xsl:text>6</xsl:text>"
 xsl/html/sections.xsl:2:1 missing-id-in-stylesheet
 xsl/html/sections.xsl:2:1 too-many-templates
-xsl/html/sections.xsl:61:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/sections.xsl:62:7 text-outside-xsl-text suggestion "<xsl:text>2</xsl:text>"
-xsl/html/sections.xsl:63:7 text-outside-xsl-text suggestion "<xsl:text>3</xsl:text>"
-xsl/html/sections.xsl:64:7 text-outside-xsl-text suggestion "<xsl:text>4</xsl:text>"
-xsl/html/sections.xsl:65:7 text-outside-xsl-text suggestion "<xsl:text>5</xsl:text>"
 xsl/html/sections.xsl:442:3 unused-variable
-xsl/html/sections.xsl:469:7 text-outside-xsl-text suggestion "<xsl:text>6</xsl:text>"
 xsl/html/sections.xsl:477:5 blank-nested-if
-xsl/html/sections.xsl:519:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/sections.xsl:548:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/sections.xsl:555:7 text-outside-xsl-text suggestion "<xsl:text>2</xsl:text>"
-xsl/html/sections.xsl:556:7 text-outside-xsl-text suggestion "<xsl:text>3</xsl:text>"
-xsl/html/sections.xsl:557:7 text-outside-xsl-text suggestion "<xsl:text>4</xsl:text>"
-xsl/html/sections.xsl:558:7 text-outside-xsl-text suggestion "<xsl:text>5</xsl:text>"
-xsl/html/sections.xsl:559:7 text-outside-xsl-text suggestion "<xsl:text>6</xsl:text>"
 xsl/html/synop.xsl:5:1 missing-id-in-stylesheet
 xsl/html/synop.xsl:5:1 too-many-templates
 xsl/html/synop.xsl:125:3 unused-variable
@@ -2937,35 +2054,23 @@ xsl/html/synop.xsl:1600:3 unused-variable
 xsl/html/synop.xsl:1601:3 unused-variable
 xsl/html/table.xsl:2:1 missing-id-in-stylesheet
 xsl/html/table.xsl:2:1 too-many-templates
-xsl/html/table.xsl:50:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 xsl/html/table.xsl:85:3 unused-function-template-parameter
 xsl/html/table.xsl:142:1 oversized-template
 xsl/html/table.xsl:638:5 blank-nested-if
 xsl/html/table.xsl:674:3 blank-nested-if
 xsl/html/table.xsl:690:1 oversized-template
-xsl/html/table.xsl:696:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/html/table.xsl:702:43 count-compared-to-zero fix "not(node())"
-xsl/html/table.xsl:724:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/table.xsl:737:7 text-outside-xsl-text suggestion "<xsl:text>th</xsl:text>"
-xsl/html/table.xsl:738:7 text-outside-xsl-text suggestion "<xsl:text>th</xsl:text>"
-xsl/html/table.xsl:745:7 text-outside-xsl-text suggestion "<xsl:text>td</xsl:text>"
-xsl/html/table.xsl:781:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/html/table.xsl:980:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/html/table.xsl:1017:13 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 xsl/html/table.xsl:1085:13 use-choose-without-otherwise
 xsl/html/table.xsl:1116:13 use-choose-without-otherwise
 xsl/html/table.xsl:1171:1 unused-named-template
 xsl/html/table.xsl:1200:3 unused-function-template-parameter
 xsl/html/table.xsl:1201:3 unused-function-template-parameter
 xsl/html/task.xsl:2:1 missing-id-in-stylesheet
-xsl/html/task.xsl:27:7 text-outside-xsl-text suggestion "<xsl:text>before</xsl:text>"
 xsl/html/titlepage.xsl:2:1 missing-id-in-stylesheet
 xsl/html/titlepage.xsl:2:1 too-many-templates
 xsl/html/titlepage.xsl:233:19 count-compared-to-zero fix "not(preceding-sibling::d:editor)"
 xsl/html/titlepage.xsl:401:45 scans-whole-document
 xsl/html/titlepage.xsl:593:3 unused-variable
-xsl/html/titlepage.xsl:829:7 text-outside-xsl-text suggestion "<xsl:text>3</xsl:text>"
-xsl/html/titlepage.xsl:830:7 text-outside-xsl-text suggestion "<xsl:text>2</xsl:text>"
 xsl/html/titlepage.xsl:834:3 unused-variable
 xsl/html/titlepage.xsl:1100:3 use-choose-without-otherwise
 xsl/html/titlepage.xsl:1116:7 setting-value-of-variable-incorrectly
@@ -2991,7 +2096,6 @@ xsl/html/toc.xsl:311:3 use-choose-without-otherwise
 xsl/html/toc.xsl:319:25 unabbreviated-axis fix ""
 xsl/html/verbatim.xsl:2:1 missing-id-in-stylesheet
 xsl/html/verbatim.xsl:273:3 unused-variable
-xsl/html/verbatim.xsl:323:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/html/xref.xsl:2:1 missing-id-in-stylesheet
 xsl/html/xref.xsl:2:1 too-many-templates
 xsl/html/xref.xsl:72:27 count-compared-to-zero fix "not($etarget)"
@@ -3106,26 +2210,10 @@ xsl/javahelp/javahelp.xsl:440:40 scans-whole-document
 xsl/javahelp/javahelp.xsl:441:12 scans-whole-document
 xsl/javahelp/javahelp.xsl:553:38 scans-whole-document
 xsl/javahelp/javahelp.xsl:584:7 setting-value-of-variable-incorrectly
-xsl/javahelp/javahelp.xsl:601:5 text-outside-xsl-text suggestion "<xsl:text>•</xsl:text>"
-xsl/javahelp/javahelp.xsl:602:5 text-outside-xsl-text suggestion "<xsl:text>©</xsl:text>"
-xsl/javahelp/javahelp.xsl:609:9 text-outside-xsl-text suggestion "<xsl:text>™</xsl:text>"
-xsl/javahelp/javahelp.xsl:612:5 text-outside-xsl-text suggestion "<xsl:text>®</xsl:text>"
-xsl/javahelp/javahelp.xsl:613:5 text-outside-xsl-text suggestion "<xsl:text>(SM)</xsl:text>"
-xsl/javahelp/javahelp.xsl:614:5 text-outside-xsl-text
-xsl/javahelp/javahelp.xsl:615:5 text-outside-xsl-text suggestion "<xsl:text>“</xsl:text>"
-xsl/javahelp/javahelp.xsl:616:5 text-outside-xsl-text suggestion "<xsl:text>”</xsl:text>"
-xsl/javahelp/javahelp.xsl:617:5 text-outside-xsl-text suggestion "<xsl:text>‘</xsl:text>"
-xsl/javahelp/javahelp.xsl:618:5 text-outside-xsl-text suggestion "<xsl:text>’</xsl:text>"
-xsl/javahelp/javahelp.xsl:619:5 text-outside-xsl-text suggestion "<xsl:text>—</xsl:text>"
-xsl/javahelp/javahelp.xsl:620:5 text-outside-xsl-text suggestion "<xsl:text>—</xsl:text>"
-xsl/javahelp/javahelp.xsl:621:5 text-outside-xsl-text suggestion "<xsl:text>–</xsl:text>"
-xsl/javahelp/javahelp.xsl:622:5 text-outside-xsl-text suggestion "<xsl:text>–</xsl:text>"
 xsl/manpages/block.xsl:2:1 missing-id-in-stylesheet
 xsl/manpages/block.xsl:2:1 too-many-templates
 xsl/manpages/block.xsl:42:3 setting-value-of-variable-incorrectly
 xsl/manpages/block.xsl:89:5 blank-nested-if
-xsl/manpages/block.xsl:155:5 text-outside-xsl-text suggestion "<xsl:text>Yes</xsl:text>"
-xsl/manpages/block.xsl:329:7 text-outside-xsl-text suggestion "<xsl:text>before</xsl:text>"
 xsl/manpages/charmap.groff.xsl:2:1 missing-id-in-stylesheet
 xsl/manpages/docbook.xsl:2:1 missing-id-in-stylesheet
 xsl/manpages/docbook.xsl:5:17 redundant-namespace-declarations suggestion ""
@@ -3224,12 +2312,9 @@ xsl/profiling/profile-mode.xsl:1:1 missing-id-in-stylesheet
 xsl/profiling/profile-mode.xsl:16:1 oversized-template
 xsl/profiling/profile-mode.xsl:237:3 short-names
 xsl/profiling/profile-mode.xsl:238:3 short-names
-xsl/profiling/profile-mode.xsl:248:3 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/profiling/profile-mode.xsl:248:104 redundant-whitespace fix ""
 xsl/profiling/profile.xsl:1:1 missing-id-in-stylesheet
 xsl/profiling/profile.xsl:1:1 not-using-output
-xsl/profiling/profile.xsl:48:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/profiling/profile.xsl:49:5 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 xsl/profiling/strip-attributes.xsl:2:1 missing-id-in-stylesheet
 xsl/profiling/xsl2profile.xsl:2:1 missing-id-in-stylesheet
 xsl/profiling/xsl2profile.xsl:2:1 too-many-templates
@@ -3240,8 +2325,6 @@ xsl/roundtrip/blocks2dbk.xsl:13:1 missing-id-in-stylesheet
 xsl/roundtrip/blocks2dbk.xsl:13:1 too-many-templates
 xsl/roundtrip/blocks2dbk.xsl:94:3 oversized-template
 xsl/roundtrip/blocks2dbk.xsl:407:11 use-single-option-for-choose
-xsl/roundtrip/blocks2dbk.xsl:646:17 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/roundtrip/blocks2dbk.xsl:649:17 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 xsl/roundtrip/blocks2dbk.xsl:766:5 use-single-option-for-choose
 xsl/roundtrip/blocks2dbk.xsl:779:5 use-single-option-for-choose
 xsl/roundtrip/blocks2dbk.xsl:833:4 use-choose-without-otherwise
@@ -3288,7 +2371,6 @@ xsl/roundtrip/dbk2ooo.xsl:162:5 unused-function-template-parameter
 xsl/roundtrip/dbk2ooo.xsl:173:5 unused-function-template-parameter
 xsl/roundtrip/dbk2pages.xsl:1:1 missing-id-in-stylesheet
 xsl/roundtrip/dbk2pages.xsl:1:1 too-many-templates
-xsl/roundtrip/dbk2pages.xsl:3:3 leaking-result-namespace suggestion "doc rnd xi d"
 xsl/roundtrip/dbk2pages.xsl:6:3 redundant-namespace-declarations
 xsl/roundtrip/dbk2pages.xsl:26:3 broken-href
 xsl/roundtrip/dbk2pages.xsl:269:5 unused-function-template-parameter
@@ -3304,29 +2386,17 @@ xsl/roundtrip/dbk2pages.xsl:378:5 unused-function-template-parameter
 xsl/roundtrip/dbk2pages.xsl:379:5 unused-function-template-parameter
 xsl/roundtrip/dbk2pages.xsl:380:5 unused-function-template-parameter
 xsl/roundtrip/dbk2pages.xsl:381:5 unused-function-template-parameter
-xsl/roundtrip/dbk2pages.xsl:418:9 text-outside-xsl-text suggestion "<xsl:text>para</xsl:text>"
 xsl/roundtrip/dbk2wordml.xsl:1:1 missing-id-in-stylesheet
 xsl/roundtrip/dbk2wordml.xsl:1:1 too-many-templates
-xsl/roundtrip/dbk2wordml.xsl:3:3 leaking-result-namespace suggestion "doc d"
 xsl/roundtrip/dbk2wordml.xsl:5:3 redundant-namespace-declarations
 xsl/roundtrip/dbk2wordml.xsl:6:3 redundant-namespace-declarations
 xsl/roundtrip/dbk2wordml.xsl:10:3 redundant-namespace-declarations
 xsl/roundtrip/dbk2wordml.xsl:11:3 redundant-namespace-declarations
 xsl/roundtrip/dbk2wordml.xsl:28:3 broken-href
 xsl/roundtrip/dbk2wordml.xsl:57:7 not-creating-attribute-correctly
-xsl/roundtrip/dbk2wordml.xsl:68:13 text-outside-xsl-text suggestion "<xsl:text>Unknown</xsl:text>"
-xsl/roundtrip/dbk2wordml.xsl:80:15 text-outside-xsl-text suggestion "<xsl:text>Unknown</xsl:text>"
 xsl/roundtrip/dbk2wp.xsl:1:1 missing-id-in-stylesheet
 xsl/roundtrip/dbk2wp.xsl:1:1 too-many-templates
 xsl/roundtrip/dbk2wp.xsl:245:11 use-choose-without-otherwise
-xsl/roundtrip/dbk2wp.xsl:319:15 text-outside-xsl-text suggestion "<xsl:text>para</xsl:text>"
-xsl/roundtrip/dbk2wp.xsl:335:3 text-outside-xsl-text suggestion "<xsl:text>Normal</xsl:text>"
-xsl/roundtrip/dbk2wp.xsl:350:8 text-outside-xsl-text suggestion "<xsl:text>Normal</xsl:text>"
-xsl/roundtrip/dbk2wp.xsl:367:4 text-outside-xsl-text suggestion "<xsl:text>simpara</xsl:text>"
-xsl/roundtrip/dbk2wp.xsl:378:4 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/roundtrip/dbk2wp.xsl:379:4 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/roundtrip/dbk2wp.xsl:384:4 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/roundtrip/dbk2wp.xsl:385:4 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 xsl/roundtrip/dbk2wp.xsl:435:5 use-choose-without-otherwise
 xsl/roundtrip/dbk2wp.xsl:473:21 redundant-whitespace fix " "
 xsl/roundtrip/dbk2wp.xsl:479:23 redundant-whitespace fix " "
@@ -3344,14 +2414,13 @@ xsl/roundtrip/dbk2wp.xsl:980:2 undefined-named-template
 xsl/roundtrip/dbk2wp.xsl:983:2 undefined-named-template
 xsl/roundtrip/dbk2wp.xsl:1365:3 unused-named-template
 xsl/roundtrip/normalise-common.xsl:1:1 missing-id-in-stylesheet
-xsl/roundtrip/normalise-common.xsl:25:7 text-outside-xsl-text suggestion "<xsl:text>caption</xsl:text>"
 xsl/roundtrip/normalise2sections.xsl:2:1 missing-id-in-stylesheet
 xsl/roundtrip/normalise2sections.xsl:2:1 too-many-templates
 xsl/roundtrip/normalise2sections.xsl:3:4 leaking-result-namespace
 xsl/roundtrip/normalise2sections.xsl:4:4 leaking-result-namespace
 xsl/roundtrip/pages2normalise.xsl:1:1 missing-id-in-stylesheet
 xsl/roundtrip/pages2normalise.xsl:1:1 too-many-templates
-xsl/roundtrip/pages2normalise.xsl:3:3 leaking-result-namespace suggestion "sfa sf xsi appsl d"
+xsl/roundtrip/pages2normalise.xsl:3:3 leaking-result-namespace
 xsl/roundtrip/pages2normalise.xsl:98:11 use-choose-without-otherwise
 xsl/roundtrip/pages2normalise.xsl:153:15 count-compared-to-zero fix "not($model/sf:grid/sf:horizontal-gridline-styles/*)"
 xsl/roundtrip/pages2normalise.xsl:156:15 count-compared-to-zero fix "not($model/sf:grid/sf:horizontal-gridline-styles/*)"
@@ -3359,8 +2428,6 @@ xsl/roundtrip/pages2normalise.xsl:159:15 count-compared-to-zero fix "not($model/
 xsl/roundtrip/pages2normalise.xsl:162:15 count-compared-to-zero fix "not($model/sf:grid/sf:vertical-gridline-styles/*)"
 xsl/roundtrip/pages2normalise.xsl:177:11 use-choose-without-otherwise
 xsl/roundtrip/pages2normalise.xsl:335:5 use-choose-without-otherwise
-xsl/roundtrip/pages2normalise.xsl:340:7 text-outside-xsl-text suggestion "<xsl:text>superscript</xsl:text>"
-xsl/roundtrip/pages2normalise.xsl:341:7 text-outside-xsl-text suggestion "<xsl:text>subscript</xsl:text>"
 xsl/roundtrip/sections2blocks.xsl:2:1 missing-id-in-stylesheet
 xsl/roundtrip/sections2blocks.xsl:2:1 too-many-templates
 xsl/roundtrip/sections2blocks.xsl:3:4 leaking-result-namespace
@@ -3378,29 +2445,12 @@ xsl/roundtrip/sections2blocks.xsl:201:47 redundant-whitespace fix " "
 xsl/roundtrip/sections2blocks.xsl:201:70 redundant-whitespace fix " "
 xsl/roundtrip/wordml2normalise.xsl:1:1 missing-id-in-stylesheet
 xsl/roundtrip/wordml2normalise.xsl:1:1 too-many-templates
-xsl/roundtrip/wordml2normalise.xsl:3:3 leaking-result-namespace suggestion "w v w10 sl aml wx o dt d"
+xsl/roundtrip/wordml2normalise.xsl:3:3 leaking-result-namespace
 xsl/roundtrip/wordml2normalise.xsl:66:11 not-creating-attribute-correctly
 xsl/roundtrip/wordml2normalise.xsl:99:7 use-choose-without-otherwise
 xsl/roundtrip/wordml2normalise.xsl:232:5 unused-function-template-parameter
 xsl/roundtrip/wordml2normalise.xsl:245:5 unused-function-template-parameter
-xsl/roundtrip/wordml2normalise.xsl:273:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/roundtrip/wordml2normalise.xsl:274:9 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/roundtrip/wordml2normalise.xsl:275:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/roundtrip/wordml2normalise.xsl:276:9 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/roundtrip/wordml2normalise.xsl:281:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/roundtrip/wordml2normalise.xsl:282:9 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/roundtrip/wordml2normalise.xsl:283:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/roundtrip/wordml2normalise.xsl:284:9 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/roundtrip/wordml2normalise.xsl:289:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/roundtrip/wordml2normalise.xsl:290:9 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/roundtrip/wordml2normalise.xsl:291:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/roundtrip/wordml2normalise.xsl:292:9 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/roundtrip/wordml2normalise.xsl:297:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/roundtrip/wordml2normalise.xsl:298:9 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/roundtrip/wordml2normalise.xsl:299:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/roundtrip/wordml2normalise.xsl:300:9 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 xsl/roundtrip/wordml2normalise.xsl:305:7 use-choose-without-otherwise
-xsl/roundtrip/wordml2normalise.xsl:429:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 xsl/slides/common/common.xsl:2:1 missing-id-in-stylesheet
 xsl/slides/fo/plain.xsl:2:1 missing-id-in-stylesheet
 xsl/slides/fo/plain.xsl:2:1 too-many-templates
@@ -3419,15 +2469,9 @@ xsl/slides/xhtml/plain.xsl:2:1 too-many-templates
 xsl/slides/xhtml/plain.xsl:12:1 broken-href
 xsl/slides/xhtml/plain.xsl:14:1 broken-href
 xsl/slides/xhtml/plain.xsl:15:1 broken-href
-xsl/slides/xhtml/plain.xsl:222:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/slides/xhtml/plain.xsl:226:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/slides/xhtml/plain.xsl:230:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/slides/xhtml/plain.xsl:234:5 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/slides/xhtml/plain.xsl:238:5 use-choose-without-otherwise
 xsl/slides/xhtml/plain.xsl:450:7 setting-value-of-variable-incorrectly
 xsl/slides/xhtml/s5.xsl:2:1 missing-id-in-stylesheet
-xsl/slides/xhtml/s5.xsl:20:7 text-outside-xsl-text suggestion "<xsl:text>visible</xsl:text>"
-xsl/slides/xhtml/s5.xsl:22:7 text-outside-xsl-text suggestion "<xsl:text>hidden</xsl:text>"
 xsl/slides/xhtml/s5.xsl:58:7 unused-variable
 xsl/slides/xhtml/slidy.xsl:2:1 missing-id-in-stylesheet
 xsl/slides/xhtml/slidy.xsl:67:38 scans-whole-document
@@ -3436,21 +2480,12 @@ xsl/template/titlepage.xsl:2:1 missing-id-in-stylesheet
 xsl/template/titlepage.xsl:2:1 not-using-output
 xsl/template/titlepage.xsl:2:1 too-many-templates
 xsl/template/titlepage.xsl:95:3 use-choose-without-otherwise
-xsl/template/titlepage.xsl:194:9 text-outside-xsl-text suggestion "<xsl:text>exsl d</xsl:text>"
-xsl/template/titlepage.xsl:195:9 text-outside-xsl-text suggestion "<xsl:text>exsl</xsl:text>"
 xsl/template/titlepage.xsl:288:1 oversized-template
 xsl/template/titlepage.xsl:699:23 count-compared-to-zero fix "child::*"
 xsl/template/titlepage.xsl:699:29 unabbreviated-axis fix ""
-xsl/template/titlepage.xsl:872:7 text-outside-xsl-text suggestion "<xsl:text>docinfo</xsl:text>"
 xsl/template/titlepage.xsl:887:3 unused-variable
 xsl/template/titlepage.xsl:965:1 oversized-template
-xsl/template/titlepage.xsl:988:7 text-outside-xsl-text suggestion "<xsl:text>docinfo</xsl:text>"
-xsl/template/titlepage.xsl:997:7 text-outside-xsl-text suggestion "<xsl:text>recto</xsl:text>"
-xsl/template/titlepage.xsl:1254:7 text-outside-xsl-text suggestion "<xsl:text>recto</xsl:text>"
 xsl/template/titlepage.xsl:1266:21 name-compared-to-string suggestion "self::t:or"
-xsl/template/titlepage.xsl:1306:7 text-outside-xsl-text suggestion "<xsl:text>recto</xsl:text>"
-xsl/template/titlepage.xsl:1343:7 text-outside-xsl-text suggestion "<xsl:text>recto</xsl:text>"
-xsl/template/titlepage.xsl:1411:11 text-outside-xsl-text suggestion "<xsl:text>|</xsl:text>"
 xsl/tools/xsl/build/addnewline.xsl:1:1 missing-id-in-stylesheet
 xsl/tools/xsl/build/burst.xsl:1:1 missing-id-in-stylesheet
 xsl/tools/xsl/build/burst.xsl:2:17 redundant-namespace-declarations suggestion ""
@@ -3458,7 +2493,6 @@ xsl/tools/xsl/build/db4-upgrade.xsl:2:1 missing-id-in-stylesheet
 xsl/tools/xsl/build/db4-upgrade.xsl:2:1 too-many-templates
 xsl/tools/xsl/build/db4-upgrade.xsl:719:1 oversized-template
 xsl/tools/xsl/build/db4-upgrade.xsl:1053:48 redundant-whitespace fix " "
-xsl/tools/xsl/build/db4-upgrade.xsl:1071:2 text-outside-xsl-text suggestion "<xsl:text>significance</xsl:text>"
 xsl/tools/xsl/build/dblatex-release-notes.xsl:1:1 missing-id-in-stylesheet
 xsl/tools/xsl/build/doc-link-docbook.xsl:2:1 missing-id-in-stylesheet
 xsl/tools/xsl/build/doc-link-docbook.xsl:5:1 broken-href
@@ -3504,12 +2538,6 @@ xsl/tools/xsl/build/xsl-pi-link.xsl:18:5 setting-value-of-variable-incorrectly
 xsl/tools/xsl/build/xsl2jref.xsl:2:1 missing-id-in-stylesheet
 xsl/tools/xsl/build/xsl2jref.xsl:2:1 too-many-templates
 xsl/tools/xsl/build/xsl2jref.xsl:10:1 broken-href
-xsl/tools/xsl/build/xsl2jref.xsl:20:5 text-outside-xsl-text suggestion "<xsl:text>left</xsl:text>"
-xsl/tools/xsl/build/xsl2jref.xsl:21:5 text-outside-xsl-text suggestion "<xsl:text>right</xsl:text>"
-xsl/tools/xsl/build/xsl2jref.xsl:22:5 text-outside-xsl-text suggestion "<xsl:text>left</xsl:text>"
-xsl/tools/xsl/build/xsl2jref.xsl:28:5 text-outside-xsl-text suggestion "<xsl:text>right</xsl:text>"
-xsl/tools/xsl/build/xsl2jref.xsl:29:5 text-outside-xsl-text suggestion "<xsl:text>left</xsl:text>"
-xsl/tools/xsl/build/xsl2jref.xsl:30:5 text-outside-xsl-text suggestion "<xsl:text>right</xsl:text>"
 xsl/tools/xsl/build/xsl2jref.xsl:83:46 name-compared-to-string
 xsl/tools/xsl/build/xsl2jref.xsl:84:49 name-compared-to-string
 xsl/tools/xsl/build/xsl2jref.xsl:85:49 name-compared-to-string
@@ -3526,114 +2554,59 @@ xsl/webhelp/xsl/titlepage.templates.xsl:3:1 missing-id-in-stylesheet
 xsl/webhelp/xsl/titlepage.templates.xsl:3:1 too-many-templates
 xsl/webhelp/xsl/titlepage.templates.xsl:13:3 use-choose-without-otherwise
 xsl/webhelp/xsl/titlepage.templates.xsl:28:3 use-choose-without-otherwise
-xsl/webhelp/xsl/titlepage.templates.xsl:98:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/webhelp/xsl/titlepage.templates.xsl:113:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/webhelp/xsl/titlepage.templates.xsl:208:3 use-choose-without-otherwise
 xsl/webhelp/xsl/titlepage.templates.xsl:220:3 use-choose-without-otherwise
-xsl/webhelp/xsl/titlepage.templates.xsl:277:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/webhelp/xsl/titlepage.templates.xsl:292:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/webhelp/xsl/titlepage.templates.xsl:387:3 use-choose-without-otherwise
 xsl/webhelp/xsl/titlepage.templates.xsl:399:3 use-choose-without-otherwise
-xsl/webhelp/xsl/titlepage.templates.xsl:456:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/webhelp/xsl/titlepage.templates.xsl:471:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/webhelp/xsl/titlepage.templates.xsl:570:3 use-choose-without-otherwise
-xsl/webhelp/xsl/titlepage.templates.xsl:640:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/webhelp/xsl/titlepage.templates.xsl:655:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/webhelp/xsl/titlepage.templates.xsl:744:3 use-choose-without-otherwise
 xsl/webhelp/xsl/titlepage.templates.xsl:759:3 use-choose-without-otherwise
-xsl/webhelp/xsl/titlepage.templates.xsl:829:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/webhelp/xsl/titlepage.templates.xsl:844:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/webhelp/xsl/titlepage.templates.xsl:939:3 use-choose-without-otherwise
 xsl/webhelp/xsl/titlepage.templates.xsl:954:3 use-choose-without-otherwise
-xsl/webhelp/xsl/titlepage.templates.xsl:1024:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/webhelp/xsl/titlepage.templates.xsl:1039:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/webhelp/xsl/titlepage.templates.xsl:1159:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/webhelp/xsl/titlepage.templates.xsl:1174:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/webhelp/xsl/titlepage.templates.xsl:1201:3 use-choose-without-otherwise
-xsl/webhelp/xsl/titlepage.templates.xsl:1241:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/webhelp/xsl/titlepage.templates.xsl:1256:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/webhelp/xsl/titlepage.templates.xsl:1289:3 use-choose-without-otherwise
-xsl/webhelp/xsl/titlepage.templates.xsl:1329:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/webhelp/xsl/titlepage.templates.xsl:1344:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/webhelp/xsl/titlepage.templates.xsl:1373:3 use-choose-without-otherwise
 xsl/webhelp/xsl/titlepage.templates.xsl:1388:3 use-choose-without-otherwise
-xsl/webhelp/xsl/titlepage.templates.xsl:1458:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/webhelp/xsl/titlepage.templates.xsl:1473:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/webhelp/xsl/titlepage.templates.xsl:1568:3 use-choose-without-otherwise
 xsl/webhelp/xsl/titlepage.templates.xsl:1583:3 use-choose-without-otherwise
-xsl/webhelp/xsl/titlepage.templates.xsl:1653:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/webhelp/xsl/titlepage.templates.xsl:1668:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/webhelp/xsl/titlepage.templates.xsl:1763:3 use-choose-without-otherwise
 xsl/webhelp/xsl/titlepage.templates.xsl:1775:3 use-choose-without-otherwise
-xsl/webhelp/xsl/titlepage.templates.xsl:1832:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/webhelp/xsl/titlepage.templates.xsl:1847:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/webhelp/xsl/titlepage.templates.xsl:1942:3 use-choose-without-otherwise
 xsl/webhelp/xsl/titlepage.templates.xsl:1957:3 use-choose-without-otherwise
-xsl/webhelp/xsl/titlepage.templates.xsl:2027:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/webhelp/xsl/titlepage.templates.xsl:2042:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/webhelp/xsl/titlepage.templates.xsl:2137:3 use-choose-without-otherwise
 xsl/webhelp/xsl/titlepage.templates.xsl:2149:3 use-choose-without-otherwise
-xsl/webhelp/xsl/titlepage.templates.xsl:2206:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/webhelp/xsl/titlepage.templates.xsl:2221:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/webhelp/xsl/titlepage.templates.xsl:2316:3 use-choose-without-otherwise
 xsl/webhelp/xsl/titlepage.templates.xsl:2328:3 use-choose-without-otherwise
-xsl/webhelp/xsl/titlepage.templates.xsl:2385:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/webhelp/xsl/titlepage.templates.xsl:2400:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/webhelp/xsl/titlepage.templates.xsl:2495:3 use-choose-without-otherwise
 xsl/webhelp/xsl/titlepage.templates.xsl:2507:3 use-choose-without-otherwise
-xsl/webhelp/xsl/titlepage.templates.xsl:2564:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/webhelp/xsl/titlepage.templates.xsl:2579:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/webhelp/xsl/titlepage.templates.xsl:2674:3 use-choose-without-otherwise
 xsl/webhelp/xsl/titlepage.templates.xsl:2686:3 use-choose-without-otherwise
-xsl/webhelp/xsl/titlepage.templates.xsl:2743:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/webhelp/xsl/titlepage.templates.xsl:2758:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/webhelp/xsl/titlepage.templates.xsl:2853:3 use-choose-without-otherwise
 xsl/webhelp/xsl/titlepage.templates.xsl:2865:3 use-choose-without-otherwise
-xsl/webhelp/xsl/titlepage.templates.xsl:2922:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/webhelp/xsl/titlepage.templates.xsl:2937:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/webhelp/xsl/titlepage.templates.xsl:3032:3 use-choose-without-otherwise
 xsl/webhelp/xsl/titlepage.templates.xsl:3044:3 use-choose-without-otherwise
-xsl/webhelp/xsl/titlepage.templates.xsl:3101:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/webhelp/xsl/titlepage.templates.xsl:3116:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/webhelp/xsl/titlepage.templates.xsl:3211:3 use-choose-without-otherwise
 xsl/webhelp/xsl/titlepage.templates.xsl:3226:3 use-choose-without-otherwise
-xsl/webhelp/xsl/titlepage.templates.xsl:3296:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/webhelp/xsl/titlepage.templates.xsl:3311:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/webhelp/xsl/titlepage.templates.xsl:3410:3 use-choose-without-otherwise
-xsl/webhelp/xsl/titlepage.templates.xsl:3450:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/webhelp/xsl/titlepage.templates.xsl:3465:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/webhelp/xsl/titlepage.templates.xsl:3498:3 use-choose-without-otherwise
-xsl/webhelp/xsl/titlepage.templates.xsl:3538:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/webhelp/xsl/titlepage.templates.xsl:3553:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/webhelp/xsl/titlepage.templates.xsl:3586:3 use-choose-without-otherwise
-xsl/webhelp/xsl/titlepage.templates.xsl:3626:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/webhelp/xsl/titlepage.templates.xsl:3641:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/webhelp/xsl/titlepage.templates.xsl:3674:3 use-choose-without-otherwise
-xsl/webhelp/xsl/titlepage.templates.xsl:3714:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/webhelp/xsl/titlepage.templates.xsl:3729:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/webhelp/xsl/titlepage.templates.xsl:3758:3 use-choose-without-otherwise
 xsl/webhelp/xsl/titlepage.templates.xsl:3773:3 use-choose-without-otherwise
-xsl/webhelp/xsl/titlepage.templates.xsl:3813:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/webhelp/xsl/titlepage.templates.xsl:3828:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/webhelp/xsl/webhelp-common.xsl:1:1 missing-id-in-stylesheet
 xsl/webhelp/xsl/webhelp-common.xsl:1:1 too-many-templates
-xsl/webhelp/xsl/webhelp-common.xsl:19:13 text-outside-xsl-text suggestion "<xsl:text>saxon:xhtml</xsl:text>"
-xsl/webhelp/xsl/webhelp-common.xsl:20:13 text-outside-xsl-text suggestion "<xsl:text>html</xsl:text>"
-xsl/webhelp/xsl/webhelp-common.xsl:97:43 text-outside-xsl-text suggestion "<xsl:text> - </xsl:text>"
 xsl/webhelp/xsl/webhelp-common.xsl:103:3 unused-function-template-parameter
 xsl/webhelp/xsl/webhelp-common.xsl:427:22 count-compared-to-zero fix "not(key('id',$rootid))"
 xsl/webhelp/xsl/webhelp-common.xsl:435:51 redundant-whitespace fix " "
 xsl/webhelp/xsl/webhelp-common.xsl:448:50 redundant-whitespace fix " "
 xsl/webhelp/xsl/webhelp-common.xsl:551:9 unused-function-template-parameter
 xsl/webhelp/xsl/webhelp-common.xsl:564:10 count-compared-to-zero fix "$up"
-xsl/webhelp/xsl/webhelp-common.xsl:570:21 text-outside-xsl-text
 xsl/webhelp/xsl/webhelp-common.xsl:590:39 count-compared-to-zero fix "$prev"
 xsl/webhelp/xsl/webhelp-common.xsl:591:33 count-compared-to-zero fix "$up"
 xsl/webhelp/xsl/webhelp-common.xsl:594:32 count-compared-to-zero fix "$next"
 xsl/webhelp/xsl/webhelp-common.xsl:596:47 count-compared-to-zero fix "$prev"
 xsl/webhelp/xsl/webhelp-common.xsl:611:37 text-outside-xsl-text suggestion "<xsl:text>\n                                        |\n                                        </xsl:text>"
 xsl/webhelp/xsl/webhelp-common.xsl:611:53 count-compared-to-zero fix "$up"
-xsl/webhelp/xsl/webhelp-common.xsl:625:37 text-outside-xsl-text
 xsl/webhelp/xsl/webhelp-common.xsl:628:33 text-outside-xsl-text suggestion "<xsl:text>\n                                    |\n                                    </xsl:text>"
 xsl/webhelp/xsl/webhelp-common.xsl:628:47 count-compared-to-zero fix "$next"
 xsl/webhelp/xsl/webhelp-common.xsl:662:17 unused-variable
@@ -3649,13 +2622,7 @@ xsl/webhelp/xsl/webhelp.xsl:17:1 broken-href
 xsl/website/autolayout.xsl:2:1 missing-id-in-stylesheet
 xsl/website/autolayout.xsl:2:1 too-many-templates
 xsl/website/autolayout.xsl:38:3 unused-variable
-xsl/website/autolayout.xsl:144:7 text-outside-xsl-text suggestion "<xsl:text>index.html</xsl:text>"
 xsl/website/chunk-common.xsl:2:1 missing-id-in-stylesheet
-xsl/website/chunk-common.xsl:45:7 text-outside-xsl-text suggestion "<xsl:text>index.html</xsl:text>"
-xsl/website/chunk-common.xsl:109:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/website/chunk-common.xsl:117:11 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/website/chunk-common.xsl:127:11 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/website/chunk-common.xsl:130:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/website/chunk-tabular.xsl:2:1 missing-id-in-stylesheet
 xsl/website/chunk-website.xsl:2:1 missing-id-in-stylesheet
 xsl/website/head.xsl:2:1 missing-id-in-stylesheet
@@ -3667,15 +2634,11 @@ xsl/website/head.xsl:72:9 not-creating-attribute-correctly
 xsl/website/head.xsl:90:9 not-creating-attribute-correctly
 xsl/website/head.xsl:108:9 not-creating-attribute-correctly
 xsl/website/head.xsl:126:9 not-creating-attribute-correctly
-xsl/website/head.xsl:238:7 text-outside-xsl-text suggestion "<xsl:text>JavaScript</xsl:text>"
-xsl/website/head.xsl:247:7 text-outside-xsl-text suggestion "<xsl:text>text/javascript</xsl:text>"
 xsl/website/makefile-dep.xsl:2:1 missing-id-in-stylesheet
 xsl/website/olink.xsl:2:1 missing-id-in-stylesheet
 xsl/website/olink.xsl:90:27 count-compared-to-zero fix "not(node())"
 xsl/website/olink.xsl:156:5 setting-value-of-variable-incorrectly
 xsl/website/olink.xsl:160:5 setting-value-of-variable-incorrectly
-xsl/website/olink.xsl:185:9 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/website/olink.xsl:186:9 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 xsl/website/olink.xsl:277:7 empty-content-in-instructions
 xsl/website/rss.xsl:2:1 missing-id-in-stylesheet
 xsl/website/rss.xsl:36:38 scans-whole-document
@@ -3683,20 +2646,11 @@ xsl/website/rss.xsl:112:41 scans-whole-document
 xsl/website/tabular.xsl:2:1 missing-id-in-stylesheet
 xsl/website/tabular.xsl:2:1 too-many-templates
 xsl/website/tabular.xsl:156:44 unabbreviated-axis fix ""
-xsl/website/tabular.xsl:186:17 text-outside-xsl-text
 xsl/website/tabular.xsl:202:3 unused-function-template-parameter
 xsl/website/toc-tabular.xsl:2:1 missing-id-in-stylesheet
 xsl/website/toc-tabular.xsl:63:9 not-creating-attribute-correctly
 xsl/website/toc-tabular.xsl:77:11 not-creating-attribute-correctly
 xsl/website/toc-tabular.xsl:96:1 oversized-template
-xsl/website/toc-tabular.xsl:111:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/website/toc-tabular.xsl:112:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/website/toc-tabular.xsl:118:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/website/toc-tabular.xsl:119:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/website/toc-tabular.xsl:125:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/website/toc-tabular.xsl:126:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
-xsl/website/toc-tabular.xsl:148:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
-xsl/website/toc-tabular.xsl:151:7 text-outside-xsl-text suggestion "<xsl:text>0</xsl:text>"
 xsl/website/toc-tabular.xsl:233:3 setting-value-of-variable-incorrectly
 xsl/website/toc.xsl:2:1 missing-id-in-stylesheet
 xsl/website/toc.xsl:43:13 not-creating-attribute-correctly
@@ -3705,20 +2659,9 @@ xsl/website/toc.xsl:260:7 unused-variable
 xsl/website/website-common.xsl:2:1 missing-id-in-stylesheet
 xsl/website/website-common.xsl:2:1 too-many-templates
 xsl/website/website-common.xsl:21:1 broken-href
-xsl/website/website-common.xsl:39:5 text-outside-xsl-text suggestion "<xsl:text>note</xsl:text>"
-xsl/website/website-common.xsl:40:5 text-outside-xsl-text suggestion "<xsl:text>warning</xsl:text>"
-xsl/website/website-common.xsl:41:5 text-outside-xsl-text suggestion "<xsl:text>caution</xsl:text>"
-xsl/website/website-common.xsl:42:5 text-outside-xsl-text suggestion "<xsl:text>tip</xsl:text>"
-xsl/website/website-common.xsl:43:5 text-outside-xsl-text suggestion "<xsl:text>important</xsl:text>"
-xsl/website/website-common.xsl:44:5 text-outside-xsl-text suggestion "<xsl:text>note</xsl:text>"
-xsl/website/website-common.xsl:175:15 text-outside-xsl-text
-xsl/website/website-common.xsl:216:15 text-outside-xsl-text
-xsl/website/website-common.xsl:229:15 text-outside-xsl-text
 xsl/website/website-common.xsl:350:27 predicate-position-literal fix "last()"
-xsl/website/website-common.xsl:356:3 text-outside-xsl-text suggestion "<xsl:text>, </xsl:text>"
 xsl/website/website-common.xsl:379:1 unused-named-template
 xsl/website/website-common.xsl:665:3 unused-variable
-xsl/website/website-common.xsl:717:11 text-outside-xsl-text suggestion "<xsl:text>index.html</xsl:text>"
 xsl/website/website-common.xsl:742:9 not-creating-attribute-correctly
 xsl/website/website-common.xsl:745:9 not-creating-attribute-correctly
 xsl/website/website-targets.xsl:2:1 missing-id-in-stylesheet
@@ -3731,8 +2674,6 @@ xsl/xhtml-1_1/html2xhtml.xsl:2:1 missing-id-in-stylesheet
 xsl/xhtml-1_1/html2xhtml.xsl:2:1 too-many-templates
 xsl/xhtml-1_1/html2xhtml.xsl:9:1 broken-href
 xsl/xhtml-1_1/html2xhtml.xsl:25:3 short-names
-xsl/xhtml-1_1/html2xhtml.xsl:157:5 text-outside-xsl-text suggestion "<xsl:text>background-color: </xsl:text>"
-xsl/xhtml-1_1/html2xhtml.xsl:165:5 text-outside-xsl-text suggestion "<xsl:text>text-align: </xsl:text>"
 xsl/xhtml-1_1/html2xhtml.xsl:215:5 not-creating-attribute-correctly
 xsl/xhtml/html2xhtml.xsl:2:1 missing-id-in-stylesheet
 xsl/xhtml/html2xhtml.xsl:2:1 too-many-templates
@@ -3757,7 +2698,6 @@ xsl/xhtml5/html5-element-mods.xsl:345:7 use-choose-without-otherwise
 xsl/xhtml5/html5-element-mods.xsl:411:3 setting-value-of-variable-incorrectly
 xsl/xhtml5/html5-element-mods.xsl:416:3 setting-value-of-variable-incorrectly
 xsl/xhtml5/html5-element-mods.xsl:421:19 string-length-compared-to-zero suggestion "$style != ''"
-xsl/xhtml5/html5-element-mods.xsl:455:7 text-outside-xsl-text suggestion "<xsl:text>1</xsl:text>"
 xsl/xhtml5/onechunk.xsl:4:1 missing-id-in-stylesheet
 xsl/xhtml5/profile-chunk.xsl:2:1 missing-id-in-stylesheet
 xsl/xhtml5/profile-chunk.xsl:33:1 broken-href

@@ -98,7 +98,7 @@ in a module their stylesheet does not pull in, and 16 stylesheet functions
 nothing calls. Another 141 are imports and includes naming a file the checkout
 does not hold. Most of those are modules a build generates first, so they are
 worth a look but usually need no patch. Run with `--preset all`, the same
-stylesheets draw **11,083 findings across 47 different checks in 867
+stylesheets draw **7,936 findings across 47 different checks in 867
 stylesheets**, most of them style.
 
 Every figure above comes from the reports committed under
@@ -190,7 +190,8 @@ xslint --only=short-names,unused path/to/dir
 xslint --only=short-names --only=unused path/to/dir
 ```
 
-The [usage guide][usage] covers how a directory is walked, what
+The [usage guide][usage] covers how a directory is walked, what happens to
+one the run may not list or to a `.gitignore` it may not read, what
 `.gitignore` keeps out, and how the flags combine.
 
 ## Configuration
@@ -291,8 +292,9 @@ expression parses, then linters run over what passed, one file at a time or
 across every stylesheet you lint together. They read a stylesheet as a
 processor compiles it, so XSLT inside top-level data, such as an `xd:doc`
 example, or inside the inline schema of an `xsl:import-schema` draws no
-report. The [check catalog][checks] lists every check with its motive and
-examples, and the [guide to how xslint checks][stages] describes the stages.
+report, in a stylesheet standing alone or embedded in another document. The
+[check catalog][checks] lists every check with its motive and examples, and
+the [guide to how xslint checks][stages] describes the stages.
 
 ## Programmatic use
 

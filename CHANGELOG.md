@@ -9,6 +9,167 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Read the text an `xsl:if`, `xsl:when`, `xsl:otherwise`, `xsl:for-each`, a
+  named template or a written variable holds as written in
+  `leaking-result-namespace`, as `redundant-namespace-declarations` already
+  does. A declaration whose prefix such text spells, as `e:x` in an `xsl:if`
+  filling an attribute, is no longer reported, since the suggested exclusion
+  left `e:x` unbound in the output. Text in a message, a comment, or a
+  variable no expression writes still leaves the prefix leaking, but where
+  any text or string literal in the stylesheet spells a prefix bound to the
+  leaking namespace, the check offers no exclusion, since a variable may carry
+  that text out through another variable or a loop, and a select may write
+  the literal, as `select="'e:x'"` (#1577).
+- Read a general entity only from a declaration the internal subset makes, or
+  one a parameter entity reference brings in from the file or literal its
+  first declaration binds it to. A declaration inside a comment, a processing
+  instruction, or the literal of a parameter entity no reference expands, or
+  an earlier declaration binds, no longer gives `&sum;` its value. Each drew a
+  false `invalid-xpath-expression` where xsltproc and Saxon read the first live
+  declaration. A file a parameter entity brings is read through its
+  conditional sections, an `INCLUDE` one read and an `IGNORE` one skipped,
+  whether a keyword or a parameter entity names it, so a declaration an ignored
+  section holds no longer draws a false `invalid-xpath-expression`. A system
+  literal inside that file names no file the run reads, since it is relative to
+  the file. An external entity declared before an inline one of the same name
+  now keeps it, so `&sum;` draws `malformed-stylesheet` in an attribute, as both
+  processors refuse it, and in content too, where they read the file, as issue
+  #1578 tracks (#1570).
+- Expand a declared entity only where the source spells its reference, never
+  behind an escaped `&`. An href such as `&amp;lost;`, `&#38;lost;` or
+  `&#x26;lost;` names a file called `&lost;`, as xsltproc and Saxon read it,
+  so a missing one draws `broken-href` where xslint used to look up what
+  `lost` stands for. An expression or a text holding `&amp;x;` reads the
+  text `&x;`, and an escaped reference beside one to an external subset
+  nobody read is no longer dropped with it (#1565).
+- Match exclusions by namespace URI in `leaking-result-namespace`, as XSLT
+  does. A prefix list, or `#default`, naming another prefix bound to the same
+  URI now counts as excluding a declaration, so it no longer draws the check.
+  A declaration whose URI the output writes under another prefix, as
+  `type="g:x"` with `e` and `g` bound to one URI, is no longer reported, since
+  excluding `e` withholds `g` too and the suggested fix left `g:x` unbound
+  (#1569).
+- Bind a parameter entity to its first declaration, as XML does, and read no
+  entity file that a declaration inside a comment names. A subset declaring one
+  parameter entity twice, inline first, or again in a comment had its entities
+  expanded from the last file named, and drew a false `invalid-xpath-expression`
+  where xsltproc and Saxon read the first. A parameter entity reference whose
+  name goes past ASCII, such as `%été;` or `%db:x;`, no longer hides the
+  declarations after it, so the file a later one names is read, and a
+  forbidden character reference that file holds draws `malformed-stylesheet`
+  (#1559).
+- Count a qualified name like `p:Server` as a use of its prefix in
+  `redundant-namespace-declarations` where it stands in text: in a literal
+  result element, an instruction such as `xsl:when`, `xsl:if` or
+  `xsl:variable`, a template, top-level data or the host of an embedded
+  stylesheet. Text in `xsl:message`, `xsl:assert`, `xsl:comment` and
+  `xsl:processing-instruction` still counts for nothing. A SOAP fault code no
+  longer draws advice to delete the namespace it needs, and a `doc:doc` block
+  no longer has its prefix deleted. A colon no name follows, as in `Note: see`
+  or `http://x`, still spells no prefix (#1562).
+- Read `xsl:exclude-result-prefixes` on a literal result element, and the plain
+  attribute on an XSLT element below the root, in `leaking-result-namespace`
+  from 2.0 on, since xsltproc reads neither in a 1.0 stylesheet. A prefix now
+  leaks only through a literal result element that copies it, one that neither
+  it nor an ancestor up to the root excludes, so an exclusion written on the
+  element that needs it no longer draws the check. From 3.0 on, a list a
+  shadow attribute hides counts as excluding every prefix, since no scan knows
+  what the shadow holds (#1561).
+- Look up an `xsl:import` or `xsl:include` href spelled with an entity, such
+  as `href="&lost;"`, by what the entity stands for, whether the internal
+  subset declares it or a file a parameter entity brings in does. A missing
+  module spelled that way now draws `broken-href`, as xsltproc and Saxon
+  refuse to load it, and a present one stays silent (#1554).
+- Stop reporting a stylesheet that holds a literal U+FFFD REPLACEMENT
+  CHARACTER as `malformed-stylesheet` at 1:1. XML admits the character, and
+  xsltproc and Saxon load such a file. A byte that is not UTF-8, such as a
+  Latin-1 `é` in a file declaring UTF-8, used to fall under the same refusal at
+  1:1; it is now reported as `malformed-stylesheet` where the byte stands.
+  Such a byte, or a control character such as U+0001, in a file a parameter
+  entity brings in is reported at the `%name;` that brings the file in, where
+  it used to lint clean or stand at the entity reference. A file in UTF-16,
+  or one declaring an encoding other than UTF-8, is left unchecked there
+  (#1547).
+- Judge each stylesheet a document embeds apart in `leaking-result-namespace`
+  and `redundant-namespace-declarations`, with the declarations made on it and
+  on every element holding it. A prefix an embedded `xsl:stylesheet` declares
+  now draws either check. A prefix list a host spells in the XSLT namespace no
+  longer hides a leak, nor makes deleting a namespace the output carries look
+  safe, and a host prefix leaking into one of two embedded roots gets the
+  exclusion on that root (#1537).
+- Stop a run from dying with a stack trace on a `.gitignore` it may not read,
+  such as one whose mode is `000`. The run warns and names the file, reads its
+  directory as though that file named nothing, and lints every stylesheet under
+  it, as git itself does with an ignore file it cannot open. That warning and
+  the one for a directory the run may not list each print once, however many
+  named paths reach the file or directory (#1536).
+- Read top-level data by the nearest XSLT root, so a stylesheet embedded in
+  another document, as `<?xml-stylesheet href="#s"?>` names one, has data of
+  its own. A data element there, and what its host holds outside the
+  stylesheet, no longer draws `unknown-xslt-attribute`,
+  `undefined-named-template`, `undefined-template-parameter`,
+  `missing-template-parameter`, `undefined-key`, `undefined-attribute-set`,
+  `undefined-variable`, `unimported-function-call`, or a declarative check on
+  the XSLT it holds. `leaking-result-namespace` reads `exclude-result-prefixes`
+  off the embedded root too, and suggests adding a prefix there (#1531).
+- Report as `malformed-stylesheet` a reference to a character XML forbids,
+  such as `&#1;`, in an entity value or an attribute default of the internal
+  DTD subset, at its `&`, or at the parameter entity that brings in the file
+  declaring it. xsltproc and Saxon refuse such a file whether the entity is
+  used or not, and xslint linted it clean (#1540).
+- Report a stylesheet holding a character XML forbids as
+  `malformed-stylesheet`, at that character: a NUL or another control
+  character below U+0020 other than a tab or a line break, a noncharacter
+  such as U+FFFE, or a reference such as `&#0;` or `&#1;` naming one. xsltproc
+  and Saxon refuse to load such a file, and xslint linted it clean. A
+  stylesheet declaring XML 1.1 is held to that version, which admits a
+  reference to every control character but NUL and forbids the C1 controls
+  typed as themselves (#1524).
+- Download actionlint in CI from its `v1.7.12` tag with `curl -fsSL` into a
+  file, in place of piping the `main` branch's installer into bash through a
+  process substitution. An HTTP error page used to run as a script and turn the
+  job red on an unrelated pull request. `test/workflows.test.js` now refuses a
+  `curl` without `--fail`, one inside `<(...)`, `$(...)` or backticks or piped
+  into another command, and a URL naming no release or commit (#1523).
+- Report as `broken-href` an `xsl:import` or `xsl:include` whose `href` holds
+  a no-break space or another Unicode space, a control character, or a
+  delimiter such as `|`, `{` or `^`, none of which a URI reference holds.
+  xsltproc, Saxon 9.1 and Saxon 12 all refuse such an `href` whether or not a
+  file stands behind it. A character such as `é`, which both Saxons load,
+  stays silent. An `href` spelled with a character reference, such as
+  `href="gone&#46;xsl"`, is looked up on disk by the value it parses to
+  (#1545).
+- Report as `broken-href` an `xsl:import` or `xsl:include` whose `href` holds
+  a space, tab or newline beside a path, such as `href=" mod.xsl "` or
+  `href="my lib.xsl"`. xsltproc and Saxon 12 refuse it as an invalid URI
+  where Saxon 9.1 loads it, so the check reports it without reading the disk.
+  A file name holding a space is spelled `%20`, and an `href` of whitespace
+  alone stays with `missing-or-empty-href` (#1544).
+- Narrow `text-outside-xsl-text` to text that holds something besides
+  whitespace and has a line break in the whitespace before or after it, the
+  one shape that leaks a line break and indentation into the output. Tight
+  text such as `<xsl:when test="$l = 'ar'">rtl</xsl:when>`, the parentheses
+  of `(<xsl:value-of select="x"/>)` or the deliberate trailing space of
+  `<xsl:if test="x">, </xsl:if>` is written exactly as typed and draws
+  nothing. Text that a CDATA section, comment or processing instruction
+  splits is judged as one run (#1452).
+- Stop a run from dying with a stack trace on a directory it may not list, such
+  as one whose mode is `000` or one another user owns. The run warns and names
+  the directory, whether it was named on the command line or met on the walk,
+  skips it, and lints the rest of the tree (#1525).
+- Read the `regex` of `xsl:analyze-string` as the attribute value template
+  XSLT 2.0 and 3.0 declare it, as `flags` beside it already was. A lone `}`
+  there, which Saxon refuses with XTSE0370, and an undoubled quantifier such
+  as `[0-9]{2,}`, which it refuses with XPST0003, now draw
+  `invalid-xpath-expression`, and every check reading expressions sees what
+  its braces enclose, so `undefined-variable` reports a variable no binding
+  declares there (#1530).
+- Stop `unused-variable`, `unused-function` and `unreachable-function` from
+  counting a reference in a plain attribute that a shadow beside it overrules,
+  such as the `$dead` of `<xsl:value-of select="$dead" _select="$live"/>`.
+  Saxon reads only the shadow and never parses the plain attribute, at every
+  version it runs, so a variable or function used nowhere else is dead and is
+  now reported (#1526).
 - Report an `xsl:import` or `xsl:include` whose `href` or shadow `_href`
   holds only whitespace under `missing-or-empty-href`, as an empty one is.
   Saxon-HE 12 refuses it as an invalid URI, Saxon 9.1 at 2.0 reads it as the
@@ -28,6 +189,17 @@ publication date only; detailed notes begin with the Unreleased section.
   not write, such as one whose mode is `0444`. The run warns and names the
   file, writes the rest, and reports the defects the unwritten file still
   holds instead of counting them as fixed (#1502).
+- Stop `--fix-suggestions` from prepending `$` to a bare name under
+  `confusing-variable-and-node` where a local `xsl:variable` whose `_name`
+  shadow computes its name stands nearer than the variable the name collides
+  with. That local may take the same name, and the rewritten `$rows` then read
+  it instead of the global. The defect is still reported (#1528).
+- Stop `confusing-variable-and-node` from reporting a bare name against a
+  variable that a nearer local `xsl:param`, or a local `xsl:variable` bound by
+  content, hides by taking the same name, where `--fix-suggestions` rewrote
+  the name to read that local. A local `xsl:param` whose `_name` shadow
+  computes its name now costs the names behind it their fix, as such an
+  `xsl:variable` does (#1529).
 - Add `unknown-xslt-attribute`, an error on an attribute in the XSLT namespace
   that no version defines on a literal result element, such as
   `xsl:inherit-namespace` or `xsl:_use-when`. An XSLT 2.0 or 3.0 processor

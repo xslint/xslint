@@ -34,16 +34,18 @@ const available = cmdAvailable('xcop', ['--version'], false)
 
 /**
  * Packs whose fixture must carry what xcop rejects: an unused namespace, a
- * prefix named only by a list, an alias, a script or a text value template,
- * the no-break space of #643, the wider gaps of #881, the indentation a nearer
- * `xml:space` frees, an entity's internal subset. Each is the path a pack
- * stands at, and each is asserted (#553, #693, #984, #999).
+ * prefix named only by a list, an alias, a script, a text value template or
+ * text, the no-break space of #643, the wider gaps of #881, the indentation a
+ * nearer `xml:space` frees, an entity's internal subset. Each is the path a
+ * pack stands at, and each is asserted (#553, #693, #984, #999, #1562).
  * @type {Array.<string>}
  */
 const UNFORMATTED = [
   'count-packs/count-inside-an-entity.yaml',
   'count-packs/no-break-space-before-the-bracket.yaml',
   'double-slash-packs/double-slash-inside-an-entity.yaml',
+  'import-packs/broken-href-holding-a-character-no-uri-holds.yaml',
+  'import-packs/broken-href-holding-whitespace.yaml',
   'name-packs/no-break-space-before-the-bracket.yaml',
   'namespace-packs/all-prefixes-excluded-at-once.yaml',
   'namespace-packs/excluded-result-prefixes.yaml',
@@ -51,6 +53,7 @@ const UNFORMATTED = [
   'namespace-packs/namespace-a-cast-to-a-qname-by-its-uri.yaml',
   'namespace-packs/namespace-a-cast-to-a-qname-by-the-default-namespace.yaml',
   'namespace-packs/namespace-a-castable-resolves-a-computed-name.yaml',
+  'namespace-packs/namespace-a-choice-writes-qualified-text.yaml',
   'namespace-packs/namespace-a-computed-assert-error-code.yaml',
   'namespace-packs/namespace-a-computed-attribute-name.yaml',
   'namespace-packs/namespace-a-computed-cdata-section-element.yaml',
@@ -69,6 +72,7 @@ const UNFORMATTED = [
   'namespace-packs/namespace-a-computed-shadow-name.yaml',
   'namespace-packs/namespace-a-computed-suppressed-element.yaml',
   'namespace-packs/namespace-a-computed-value-other-than-a-name.yaml',
+  'namespace-packs/namespace-a-condition-writes-qualified-text.yaml',
   'namespace-packs/namespace-a-dynamic-closure-reads-its-scope.yaml',
   'namespace-packs/namespace-a-dynamic-evaluate-behind-an-arrow.yaml',
   'namespace-packs/namespace-a-dynamic-evaluate-in-a-pattern.yaml',
@@ -85,7 +89,10 @@ const UNFORMATTED = [
   'namespace-packs/namespace-a-function-lookup-names-a-resolving-function.yaml',
   'namespace-packs/namespace-a-function-lookup-of-a-built-name.yaml',
   'namespace-packs/namespace-a-function-lookup-of-a-name-short-of-an-argument.yaml',
+  'namespace-packs/namespace-a-host-holds-qualified-text.yaml',
+  'namespace-packs/namespace-a-literal-result-element-writes-qualified-text.yaml',
   'namespace-packs/namespace-a-name-resolving-function-reference.yaml',
+  'namespace-packs/namespace-a-named-template-writes-qualified-text.yaml',
   'namespace-packs/namespace-a-qname-constructor-resolves-a-computed-name.yaml',
   'namespace-packs/namespace-a-saxon-6-script-implements-a-prefix.yaml',
   'namespace-packs/namespace-a-saxon-evaluate-reads-its-scope.yaml',
@@ -97,11 +104,17 @@ const UNFORMATTED = [
   'namespace-packs/namespace-a-shadow-exclusion.yaml',
   'namespace-packs/namespace-a-shadow-extension.yaml',
   'namespace-packs/namespace-a-simplified-stylesheet-carries.yaml',
+  'namespace-packs/namespace-a-variable-holds-qualified-text.yaml',
   'namespace-packs/namespace-a-xalan-component-names-a-prefix.yaml',
   'namespace-packs/namespace-a-xalan-evaluate-reads-its-scope.yaml',
   'namespace-packs/namespace-accumulator-after-resolves-a-computed-name.yaml',
   'namespace-packs/namespace-accumulator-before-resolves-a-computed-name.yaml',
   'namespace-packs/namespace-all-excluded-in-xslt-1.yaml',
+  'namespace-packs/namespace-an-element-holding-an-embedded-root-declares-unused.yaml',
+  'namespace-packs/namespace-an-element-holding-an-embedded-root-excludes-all.yaml',
+  'namespace-packs/namespace-an-embedded-root-declares-and-the-output-carries.yaml',
+  'namespace-packs/namespace-an-embedded-root-declares-beside-one-the-output-carries.yaml',
+  'namespace-packs/namespace-an-embedded-root-declares-unused.yaml',
   'namespace-packs/namespace-an-evaluate-of-another-namespace.yaml',
   'namespace-packs/namespace-an-exslt-function-carries-in-xslt-1.yaml',
   'namespace-packs/namespace-an-exslt-function-holds-in-xslt-2.yaml',
@@ -128,7 +141,9 @@ const UNFORMATTED = [
   'namespace-packs/namespace-function-available-resolves-a-computed-name.yaml',
   'namespace-packs/namespace-key-resolves-a-computed-name.yaml',
   'namespace-packs/namespace-no-literal-element-carries.yaml',
+  'namespace-packs/namespace-prose-and-unwritten-text-name-no-prefix.yaml',
   'namespace-packs/namespace-system-property-resolves-a-computed-name.yaml',
+  'namespace-packs/namespace-the-host-of-an-embedded-root-excludes-all.yaml',
   'namespace-packs/namespace-the-output-carries.yaml',
   'namespace-packs/namespace-the-stylesheet-lends-its-base.yaml',
   'namespace-packs/namespace-the-stylesheet-lists-its-prefixes.yaml',
@@ -138,6 +153,8 @@ const UNFORMATTED = [
   'namespace-packs/namespace-the-stylesheet-reads-itself.yaml',
   'namespace-packs/namespace-the-stylesheet-resolves-a-name-against-itself.yaml',
   'namespace-packs/namespace-the-stylesheet-resolves-a-prefix.yaml',
+  'namespace-packs/namespace-top-level-data-holds-qualified-text.yaml',
+  'namespace-packs/namespace-two-embedded-roots-declare-unused.yaml',
   'namespace-packs/namespace-type-available-resolves-a-computed-name.yaml',
   'namespace-packs/prefix-behind-a-minus.yaml',
   'namespace-packs/prefix-ending-another-prefix.yaml',
@@ -147,8 +164,14 @@ const UNFORMATTED = [
   'namespace-packs/spaced-namespace-declarations.yaml',
   'redundant-boolean-call-packs/no-break-space-before-the-bracket.yaml',
   'redundant-double-negation-packs/no-break-space-before-the-bracket.yaml',
+  'result-namespace-packs/prefix-an-alias-writes-in-a-named-template-in-xslt-1-stays.yaml',
+  'result-namespace-packs/prefix-an-alias-writes-in-an-xsl-otherwise-in-xslt-1-stays.yaml',
+  'result-namespace-packs/prefix-an-alias-writes-in-an-xsl-text-in-xslt-1-stays.yaml',
+  'result-namespace-packs/prefix-an-alias-writes-in-an-xsl-when-stays.yaml',
+  'result-namespace-packs/prefix-another-namespace-written-in-a-variable-leaks.yaml',
   'result-namespace-packs/prefix-ending-another-names-nothing.yaml',
   'result-namespace-packs/prefix-in-a-text-value-template-leaks.yaml',
+  'result-namespace-packs/prefix-written-in-a-variable-a-text-value-template-holds-stays.yaml',
   'string-length-packs/no-break-space-before-the-bracket.yaml',
   'template-packs/a-key-name-after-a-no-break-space.yaml',
   'translate-packs/no-break-space-before-the-bracket.yaml',
@@ -162,6 +185,8 @@ const UNFORMATTED = [
   'xpath-packs/setting-value-of-variable-cancelled-preserve.yaml',
   'xpath-packs/setting-value-of-variable-incorrectly-in-a-wider-gap.yaml',
   'xpath-packs/text-outside-an-entity-reference.yaml',
+  'xpath-packs/text-outside-xsl-text-beside-a-cdata-section.yaml',
+  'xpath-packs/text-outside-xsl-text-held-tight.yaml',
   'xpath-packs/text-outside-xsl-text-in-a-wider-gap.yaml',
   'xpath-packs/variable-or-param-preserved-inert-content.yaml',
   'xpath-packs/variable-or-param-with-select-and-content-in-a-wider-gap.yaml',

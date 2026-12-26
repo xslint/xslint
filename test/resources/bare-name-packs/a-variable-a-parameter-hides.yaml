@@ -1,0 +1,40 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+# A local parameter of a template, an iteration, or a function takes its name
+# from every variable behind it, a global or an outer local, so the bare rows
+# there collides with the parameter alone, which this check reads nothing of.
+# A variable bound past it, and the global where no parameter hides it, still
+# draw their fix (#1529).
+pack: confusing-variable-and-node
+found:
+  amount: 8
+  positions: [ [ 13, 32 ], [ 13, 39 ], [ 13, 65 ], [ 20, 28 ], [ 24, 26 ], [ 24, 33 ], [ 24, 44 ], [ 24, 52 ] ]
+  fixes: [ "$kids", "$kids", "$cells", "$kids", "$rows", "$rows", "$rows", "$cells" ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:f="urn:f" version="3.0" id="style1">
+    <xsl:output encoding="UTF-8" method="xml"/>
+    <xsl:variable name="rows" select="/objects/o"/>
+    <xsl:variable name="cells" select="/objects/o/*"/>
+    <xsl:function name="f:rows">
+      <xsl:param name="rows"/>
+      <xsl:copy-of select="rows"/>
+    </xsl:function>
+    <xsl:template match="/objects">
+      <xsl:param name="rows" select="'v'"/>
+      <xsl:variable name="kids" select="o"/>
+      <xsl:copy-of select="rows, kids | kids, (rows)[1], rows/o | cells[1]"/>
+      <xsl:iterate select="o">
+        <xsl:param name="kids" select="'w'"/>
+        <xsl:copy-of select="rows, kids"/>
+        <xsl:for-each select="kids[1]"/>
+      </xsl:iterate>
+      <xsl:for-each select="o">
+        <xsl:copy-of select="kids"/>
+      </xsl:for-each>
+    </xsl:template>
+    <xsl:template match="/objects/o">
+      <xsl:copy-of select="rows, (rows)[1] | rows/o, cells"/>
+    </xsl:template>
+  </xsl:stylesheet>

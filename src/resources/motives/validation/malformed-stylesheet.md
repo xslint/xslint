@@ -3,8 +3,10 @@
 A stylesheet that is not well-formed XML cannot be parsed, so no processor runs
 it and no other check reads it. Besides an unclosed element, the usual causes
 are a bare `&` (write `&amp;`, in a URL too), an unquoted attribute value, a
-`]]>` outside a CDATA section (write `]]&gt;`), and a prefix such as `xsl` with
-no `xmlns:xsl` declaration in scope.
+`]]>` outside a CDATA section (write `]]&gt;`), a prefix such as `xsl` with no
+`xmlns:xsl` declaration in scope, and a control character below U+0020 other
+than a tab or a line break, typed or written as `&#7;`, even in an entity
+declaration.
 
 Incorrect:
 
@@ -30,5 +32,5 @@ Correct:
 </xsl:stylesheet>
 ```
 
-The file is reported once and skipped, so the other stylesheets are still
+The file is reported once and skipped, so other stylesheets are still
 checked.

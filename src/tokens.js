@@ -134,6 +134,26 @@ const normalized = function(text) {
 }
 
 /**
+ * A line break in the gap that opens a text or the one that closes it, where
+ * a processor keeps the break and the indentation beside it. A carriage
+ * return the parser leaves standing came from a character reference, so it
+ * is spelled on purpose and counts for no break (#1452).
+ * @type {RegExp}
+ */
+const BROKEN = new RegExp(`^${GAP}*\n|\n${GAP}*$`)
+
+/**
+ * Whether a text written into an instruction leaks layout: it holds
+ * something besides whitespace, and a line break stands in its opening or
+ * closing gap. Text with none is written exactly as typed (#1452).
+ * @param {string} text - The text, merged across what parted it in the source
+ * @return {boolean} - Whether it carries a line break it never meant to write
+ */
+const loose = function(text) {
+  return normalized(text) !== '' && BROKEN.test(text)
+}
+
+/**
  * Quote characters that open a string literal.
  * @type {string}
  */
@@ -366,6 +386,14 @@ const NAMED = /[\p{L}\p{N}\p{M}_.:·‿⁀-]/u
  * @type {RegExp}
  */
 const STARTS = /[\p{L}_]/u
+
+/**
+ * An XML `Name` as a pattern to build a regular expression with the `u` flag:
+ * a letter, `_` or `:` to open it, then any character `NAMED` holds, so an
+ * entity called `été` or `db:x` is read as XML reads it (#1559).
+ * @type {string}
+ */
+const NAMING = `(?:${STARTS.source}|:)${NAMED.source}*`
 
 /**
  * Whether one part of a name is an NCName: it holds something, opens the way a
@@ -800,6 +828,7 @@ module.exports = {
   GLUES,
   TOKENS,
   NAMED,
+  NAMING,
   OPAQUE,
   TRIVIA,
   AXIS_KINDS,
@@ -807,5 +836,6 @@ module.exports = {
   GAP,
   GAPS,
   normalized,
+  loose,
   unquoted,
 }

@@ -1,9 +1,13 @@
 # Broken href
 
 An `xsl:import` or `xsl:include` whose `href` names a missing file stops the
-whole stylesheet from compiling (static error XTSE0165). It usually means the
-module was renamed or moved. A relative `href` resolves against the directory
-of the stylesheet holding it.
+whole stylesheet from compiling (XTSE0165), usually after the module was
+renamed or moved. A relative `href` resolves against its stylesheet's
+directory.
+
+An `href` holding a space, tab, newline, no-break space, control character,
+or a `|`, `{` or `^` is no URI, and xsltproc and Saxon 12 refuse it.
+Percent-encode the character, a space as `%20`.
 
 Incorrect, where the module has moved to `lib/`:
 
@@ -21,5 +25,5 @@ Correct:
 </xsl:stylesheet>
 ```
 
-Only a relative `href` is checked, and not on an import under an `xml:base` or
-a `use-when`, which may move or skip the module.
+Only a relative `href` is looked up on disk, and none under an `xml:base` or a
+`use-when`, which may move or skip the module.

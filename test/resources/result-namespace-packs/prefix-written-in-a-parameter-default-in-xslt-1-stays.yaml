@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: leaking-result-namespace
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:e="urn:e" version="1.0">
+    <xsl:template match="/">
+      <out>
+        <xsl:call-template name="t"/>
+        <xsl:value-of select="count(//e:x)"/>
+      </out>
+    </xsl:template>
+    <xsl:template name="t">
+      <xsl:param name="p">e:x</xsl:param>
+      <xsl:attribute name="type">
+        <xsl:value-of select="$p"/>
+      </xsl:attribute>
+    </xsl:template>
+  </xsl:stylesheet>

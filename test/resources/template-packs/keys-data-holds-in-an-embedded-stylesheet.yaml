@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: undefined-key
+found:
+  amount: 1
+  positions: [ [ 11, 28 ] ]
+  fixes: [ null ]
+input: |-
+  <?xml version="1.0"?>
+  <?xml-stylesheet type="text/xsl" href="#s"?>
+  <doc xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:mine">
+    <xsl:stylesheet xml:id="s" version="3.0">
+      <my:data>
+        <xsl:copy-of select="key('documented', 1)"/>
+      </my:data>
+      <xsl:key name="by-id" match="item" use="@id"/>
+      <xsl:template match="/">
+        <out/>
+        <xsl:copy-of select="key('missing', 1)"/>
+      </xsl:template>
+    </xsl:stylesheet>
+  </doc>

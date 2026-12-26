@@ -24,5 +24,6 @@ Correct:
 </xsl:template>
 ```
 
-Only a name opening a path is checked, against a variable in scope that binds
-its value with `select`.
+Only a name opening a path is checked, against the nearest declaration in
+scope taking that name, and only where that is a variable binding its value
+with `select`, never a parameter or a variable bound by content.

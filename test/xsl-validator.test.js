@@ -430,6 +430,20 @@ const GRAFTED = [
 ]
 
 /**
+ * Sources holding characters outside the Char production of the XML version
+ * they declare, as themselves or as a reference, in their text or in a literal
+ * of their document type declaration, each refused one beside the line and
+ * column of that character, and sources holding only their legal neighbours,
+ * each with the files its parameter entities name, if any (#1524, #1540).
+ * @type {{refused: Array.<{name: string, content: string, subsets: object,
+ *   place: Array.<number>}>, kept: Array.<{name: string, content: string,
+ *   subsets: object}>}}
+ */
+const CHARACTERS = yaml.parsedFromFile(
+  path.resolve(__dirname, 'resources', 'malformed', 'characters.yaml'),
+)
+
+/**
  * Top-level elements as the corpus holds them, each a fixture, the place of
  * the element among the root's, and what it keeps: of data, an inline schema
  * among it, what the static phase reads and the names binding a prefix, and
@@ -495,6 +509,28 @@ describe('xsl-validator', function() {
     it(name, function() {
       assert.equal(
         validate([{file, content}]).defects[0].name, 'malformed-stylesheet',
+      )
+    })
+  })
+  CHARACTERS.refused.forEach(({name, content, place, subsets = {}}) => {
+    it(name, function() {
+      assert.deepStrictEqual(
+        validate([{
+          file: 'c.xsl', content, subsets: new Map(Object.entries(subsets)),
+        }]).defects
+          .map((defect) => [defect.name, defect.line, defect.pos]),
+        [['malformed-stylesheet', ...place]],
+        'a character XML forbids is not reported where it stands',
+      )
+    })
+  })
+  CHARACTERS.kept.forEach(({name, content, subsets = {}}) => {
+    it(name, function() {
+      assert.deepStrictEqual(
+        validate([{
+          file: 'k.xsl', content, subsets: new Map(Object.entries(subsets)),
+        }]).defects, [],
+        'a character XML admits is reported as malformed',
       )
     })
   })
