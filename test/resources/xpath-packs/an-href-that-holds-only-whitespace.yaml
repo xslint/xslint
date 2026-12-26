@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: missing-or-empty-href
+found:
+  amount: 9
+  positions: [ [ 8, 3 ], [ 9, 3 ], [ 10, 3 ], [ 11, 3 ], [ 12, 3 ], [ 13, 3 ], [ 14, 3 ], [ 15, 3 ], [ 16, 3 ] ]
+input: |-
+  <?xml version="1.0"?>
+  <!DOCTYPE xsl:stylesheet [
+  <!ENTITY gap "   ">
+  ]>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0" id="style1">
+    <xsl:output encoding="UTF-8" method="xml"/>
+    <xsl:param name="base" select="'gauss.xsl'" static="yes"/>
+    <xsl:import href=" "/>
+    <xsl:include href="   "/>
+    <xsl:import href="&#9;&#9;"/>
+    <xsl:include href="&#10;"/>
+    <xsl:import href="&#13;&#10;"/>
+    <xsl:include href=" &#9;&#10;&#13; "/>
+    <xsl:import href="&gap;"/>
+    <xsl:include _href="  "/>
+    <xsl:import _href="{'  '}"/>
+    <xsl:include href="euler.xsl"/>
+    <xsl:import href="&#xA0;&#xA0;"/>
+    <xsl:include _href="{$base}"/>
+    <xsl:template match="/">
+      <out/>
+    </xsl:template>
+  </xsl:stylesheet>

@@ -1802,7 +1802,6 @@ html/html_core.xsl:1813:7 use-choose-without-otherwise
 html/html_core.xsl:1821:7 use-choose-without-otherwise
 html/html_core.xsl:1900:5 use-choose-without-otherwise
 html/html_corpus.xsl:2:1 missing-id-in-stylesheet
-html/html_corpus.xsl:5:17 redundant-namespace-declarations
 html/html_corpus.xsl:105:13 setting-value-of-variable-incorrectly
 html/html_dictionaries.xsl:2:1 missing-id-in-stylesheet
 html/html_dictionaries.xsl:2:1 stylesheet-has-no-templates
@@ -2640,10 +2639,6 @@ odds/table2list.xsl:86:135 redundant-whitespace fix " "
 odds/table2list.xsl:86:146 unimported-function-call
 odds/teiodds.xsl:2:1 missing-id-in-stylesheet
 odds/teiodds.xsl:2:1 too-many-templates
-odds/teiodds.xsl:5:5 redundant-namespace-declarations suggestion ""
-odds/teiodds.xsl:6:5 redundant-namespace-declarations suggestion ""
-odds/teiodds.xsl:10:5 redundant-namespace-declarations suggestion ""
-odds/teiodds.xsl:11:5 redundant-namespace-declarations suggestion ""
 odds/teiodds.xsl:98:41 use-double-slash
 odds/teiodds.xsl:102:39 use-double-slash
 odds/teiodds.xsl:106:39 use-double-slash
