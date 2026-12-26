@@ -18,6 +18,23 @@ publication date only; detailed notes begin with the Unreleased section.
   declarations after it, so the file a later one names is read, and a
   forbidden character reference that file holds draws `malformed-stylesheet`
   (#1559).
+- Count a qualified name like `p:Server` as a use of its prefix in
+  `redundant-namespace-declarations` where it stands in text: in a literal
+  result element, an instruction such as `xsl:when`, `xsl:if` or
+  `xsl:variable`, a template, top-level data or the host of an embedded
+  stylesheet. Text in `xsl:message`, `xsl:assert`, `xsl:comment` and
+  `xsl:processing-instruction` still counts for nothing. A SOAP fault code no
+  longer draws advice to delete the namespace it needs, and a `doc:doc` block
+  no longer has its prefix deleted. A colon no name follows, as in `Note: see`
+  or `http://x`, still spells no prefix (#1562).
+- Read `xsl:exclude-result-prefixes` on a literal result element, and the plain
+  attribute on an XSLT element below the root, in `leaking-result-namespace`
+  from 2.0 on, since xsltproc reads neither in a 1.0 stylesheet. A prefix now
+  leaks only through a literal result element that copies it, one that neither
+  it nor an ancestor up to the root excludes, so an exclusion written on the
+  element that needs it no longer draws the check. From 3.0 on, a list a
+  shadow attribute hides counts as excluding every prefix, since no scan knows
+  what the shadow holds (#1561).
 - Look up an `xsl:import` or `xsl:include` href spelled with an entity, such
   as `href="&lost;"`, by what the entity stands for, whether the internal
   subset declares it or a file a parameter entity brings in does. A missing

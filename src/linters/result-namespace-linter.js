@@ -7,11 +7,10 @@ const {expressionsOf} = require('../attributes')
 const {metaOf, suppressed} = require('../checks')
 const {standsAt, substitution} = require('../fixes')
 const {
-  blanked, extensionsOf, lineageOf, literal, qualifies, qualifying, readOf,
-  recordsOf, scopesOf, unfolded,
+  blanked, extensionsOf, lineageOf, literal, named, qualifies, qualifying,
+  readOf, recordsOf, scopesOf, unfolded, voiced, withheld,
 } = require('../literals')
 const {logger} = require('../logger')
-const {GAPS} = require('../tokens')
 
 /**
  * Name of the check this linter owns.
@@ -99,51 +98,6 @@ const outputs = function(elements) {
  * @type {Array.<number>}
  */
 const TEXTS = [3, 4]
-
-/**
- * The instructions whose own text the result receives as written, beside a
- * literal result element: an `xsl:text`, and the content of an `xsl:element`
- * or an `xsl:attribute`.
- * @type {Array.<string>}
- */
-const VOICED = ['text', 'element', 'attribute']
-
-/**
- * The instructions whose content never reaches the result as markup: a message
- * goes to the processor, an assertion's to the error it raises, and a comment
- * or a processing instruction holds text no namespace binds.
- * @type {Array.<string>}
- */
-const MUTED = ['message', 'assert', 'comment', 'processing-instruction']
-
-/**
- * Whether an element's own text and values reach the result as written: a
- * literal result element or an instruction `VOICED` names, inside no
- * instruction `MUTED` names.
- * @param {Element} element - Element to test
- * @return {boolean} - True when what it says reaches the result
- */
-const voiced = function(element) {
-  let heard = literal(element) ||
-    (element.namespaceURI === XSLT && VOICED.includes(element.localName))
-  for (let node = element; heard && node.nodeType === node.ELEMENT_NODE;
-    node = node.parentNode) {
-    heard = !(node.namespaceURI === XSLT && MUTED.includes(node.localName))
-  }
-  return heard
-}
-
-/**
- * What finds a prefix qualifying a name in a text the result receives: a use
- * `qualifying` finds, followed by the first character of a name or the `*` of
- * an aliased wildcard, so neither `{x: 0}` in a script nor `Form f: fill in`
- * spells a prefix.
- * @param {string} prefix - Prefix to look for
- * @return {RegExp} - The pattern of its use
- */
-const named = function(prefix) {
-  return new RegExp(`${qualifying(prefix).source}(?=[\\p{L}\\p{Nl}_*])`, 'u')
-}
 
 /**
  * What the result spells beyond the names `outputs` reads: the values of each
@@ -265,9 +219,9 @@ const exclusion = function(root, prefix, content) {
 /**
  * The declarations in scope at a root that leak into what it writes, made on
  * the root or an element holding it, the one nearest the root binding its
- * prefix (#1537). One leaks when it binds no XSLT URI (#1075), the root
- * excludes neither it nor `#all`, and it is no extension prefix, absent from
- * the result, yet used anywhere in the document.
+ * prefix (#1537). One leaks when it binds no XSLT URI (#1075), a literal
+ * result element copies it unexcluded (#1561), and it is no extension prefix,
+ * absent from the result, yet used anywhere in the document.
  * @param {Element} root - The stylesheet root
  * @param {Document} xsl - The document it stands in
  * @param {Array.<Element>} data - A copy of each top-level data element
@@ -275,12 +229,10 @@ const exclusion = function(root, prefix, content) {
  */
 const leakingAt = function(root, xsl, data) {
   const elements = unfolded([root])
-  const excluded = new Set(
-    (prefixes(root, 'exclude-result-prefixes')?.value ?? '').split(GAPS),
-  )
+  const copying = elements.filter((element) => literal(element) &&
+    !withheld(element, '#all'))
   let leaking = []
-  if (!excluded.has('#all') && !textual(elements) &&
-    elements.some((element) => literal(element))) {
+  if (!textual(elements) && copying.length > 0) {
     const extension = extensionsOf(elements)
     const output = outputs(elements)
     const founds = expressionsOf(xsl)
@@ -295,8 +247,8 @@ const leakingAt = function(root, xsl, data) {
       .filter((attribute) => {
         const prefix = declared(attribute.name)
         return prefix && prefix !== 'xml' && attribute.value !== XSLT &&
-          !excluded.has(prefix) && !extension.has(prefix) &&
-          !output.has(prefix) &&
+          !extension.has(prefix) && !output.has(prefix) &&
+          copying.some((element) => !withheld(element, prefix)) &&
           !texts.some((text) => named(prefix).test(text)) &&
           used(scanned, read, prefix)
       })

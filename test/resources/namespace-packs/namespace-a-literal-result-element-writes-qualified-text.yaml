@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: redundant-namespace-declarations
+# The text the output receives spells each prefix as a qualified name, which
+# a consumer resolves against the namespaces the output carries, so none of
+# them is reported (#1562).
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:p="urn:p" xmlns:q="urn:q" xmlns:r="urn:r" xmlns:s="urn:s" xmlns:t="urn:t" version="3.0">
+    <xsl:template match="/">
+      <fault>
+        <faultcode>p:Server</faultcode>
+        <detail>raised by (q:Client) after r:Retry, then p:Again</detail>
+        <xsl:element name="note">
+          <xsl:text>s:Other</xsl:text>
+        </xsl:element>
+        <code><![CDATA[t:Code]]></code>
+      </fault>
+    </xsl:template>
+  </xsl:stylesheet>
