@@ -4,7 +4,8 @@
  */
 
 const {
-  runXslint, xslintStatus, xslintStreams, xslintUnread, repository,
+  runXslint, spawnXslint, xslintStatus, xslintStreams, xslintUnread,
+  repository,
 } = require('./helpers')
 const {PRESETS, SUFFIXES, excluded, pruned} = require('../src/xslint')
 const assert = require('assert')
@@ -577,6 +578,120 @@ describe('xslint', function() {
         ].join(' '),
       )
     })
+  })
+  it('should refuse a byte UTF-8 cannot read and keep a replacement character', function() {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-'))
+    const read = (...parts) => fs.readFileSync(
+      path.join(__dirname, 'resources', ...parts), 'utf-8',
+    )
+    const latin = (text) => Buffer.from(
+      text.replace('\uFFFD', '\u00E9'), 'latin1',
+    )
+    const sheet = read('entities', 'behind-a-replacement-character.xsl')
+    const entity = read('entities', 'replacement.ent')
+    const files = [
+      ['replaced.xsl', read('encoding', 'replaced.xsl')],
+      ['undecodable.xsl', latin(read('encoding', 'replaced.xsl'))],
+      ['brought.xsl', sheet],
+      ['replacement.ent', entity],
+      ['undecodable-entity.xsl', sheet.replace('replacement', 'undecodable')],
+      ['undecodable.ent', latin(entity)],
+    ]
+    files.forEach(
+      ([name, held]) => fs.writeFileSync(path.join(dir, name), held),
+    )
+    const printed = runXslint(['--preset', 'all', dir])
+    fs.rmSync(dir, {recursive: true, force: true})
+    assert.deepStrictEqual(
+      printed.split('\n')
+        .filter((line) => line.endsWith('(malformed-stylesheet)'))
+        .map((line) => /[\w-]+\.xsl\(\d+:\d+\)/.exec(line)[0])
+        .sort(),
+      ['undecodable-entity.xsl(8:1)', 'undecodable.xsl(8:16)'],
+      [
+        'a written U+FFFD was refused as malformed, or a byte UTF-8 cannot',
+        'read, in a stylesheet or a file its parameter entity brings in, was',
+        'not refused where it stands (#1547)',
+      ].join(' '),
+    )
+  })
+  it('should report the stylesheets beside a directory the run may not list', function() {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-'))
+    const locked = ['named', 'tree/locked', 'tree/open/deeper'].map(
+      (sub) => path.join(dir, sub),
+    )
+    for (const sub of locked) {
+      fs.mkdirSync(sub, {recursive: true})
+      fs.copyFileSync(CLEAN, path.join(sub, 'buried.xsl'))
+    }
+    fs.copyFileSync(SPELLED.file, path.join(dir, 'tree', 'kept.xsl'))
+    locked.forEach((sub) => fs.chmodSync(sub, 0o000))
+    let refusal
+    try {
+      fs.readdirSync(locked[0])
+    } catch (error) {
+      refusal = error.code
+    }
+    let printed = ''
+    if (refusal !== undefined) {
+      printed = runXslint(['--preset', 'all', locked[0], path.join(dir, 'tree')])
+    }
+    locked.forEach((sub) => fs.chmodSync(sub, 0o755))
+    fs.rmSync(dir, {recursive: true, force: true})
+    if (refusal === undefined) {
+      this.skip()
+    }
+    assert.ok(
+      [
+        ...locked.map(
+          (sub) => `[WARNING] Directory ${sub} was not read, the system refusing it with ${refusal}`,
+        ),
+        'Processed files: 1',
+        '(short-names)',
+      ].every((line) => printed.includes(line)),
+      [
+        'one directory the run may not list threw out of the walk, so the',
+        'report of every stylesheet beside it was lost to a stack trace (#1525)',
+      ].join(' '),
+    )
+  })
+  it('should lint every stylesheet under a directory whose ignore file the run may not read', function() {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-'))
+    const ignore = path.join(dir, '.gitignore')
+    fs.mkdirSync(path.join(dir, 'reports'))
+    fs.copyFileSync(CLEAN, path.join(dir, 'reports', 'buried.xsl'))
+    fs.copyFileSync(CLEAN, path.join(dir, 'kept.xsl'))
+    fs.writeFileSync(ignore, 'reports/\n')
+    fs.chmodSync(ignore, 0o000)
+    let refusal
+    try {
+      fs.readFileSync(ignore)
+    } catch (error) {
+      refusal = error.code
+    }
+    let ran = {status: 0, stdout: '', stderr: ''}
+    if (refusal !== undefined) {
+      ran = spawnXslint([dir])
+    }
+    fs.chmodSync(ignore, 0o644)
+    fs.rmSync(dir, {recursive: true, force: true})
+    if (refusal === undefined) {
+      this.skip()
+    }
+    assert.deepEqual(
+      [
+        ran.status,
+        [
+          `[WARNING] File ${ignore} was not read, the system refusing it with ${refusal}`,
+          'Processed files: 2',
+        ].filter((line) => !`${ran.stdout}${ran.stderr}`.includes(line)),
+      ],
+      [0, []],
+      [
+        'an ignore file the run may not read threw out of the walk, so no',
+        'stylesheet under it was linted and the run died on a stack trace (#1536)',
+      ].join(' '),
+    )
   })
   it('should report the stylesheets beside one no decoder reads', function() {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-'))

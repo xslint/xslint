@@ -108,7 +108,23 @@ const logger = {
   },
 }
 
+/**
+ * The log level a quiet flag and an explicit level resolve to: quiet forces
+ * warnings-only, otherwise the explicit level, otherwise info.
+ * @param {boolean|null|undefined} quiet - Whether to drop informational logs
+ * @param {string|null|undefined} level - Explicit level, if any
+ * @return {string} - The level to set
+ */
+const leveled = function(quiet, level) {
+  let chosen = level ?? LOG_LEVELS.INFO
+  if (quiet) {
+    chosen = LOG_LEVELS.WARNING
+  }
+  return chosen
+}
+
 module.exports = {
   logger,
+  leveled,
   levels: LOG_LEVELS,
 }

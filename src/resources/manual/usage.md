@@ -18,12 +18,17 @@ command line under any other suffix earns a warning rather than being counted as
 clean. A walked entry named as a stylesheet that is no regular file, such as a
 link pointing at nothing or at a directory, earns a warning too, and so does a
 stylesheet the system refuses to open, such as one whose mode shuts the run out,
-and one declaring an encoding xslint cannot decode; the rest of the tree is still
+and one declaring an encoding xslint cannot decode. A directory the system
+refuses to list earns one as well, named on the command line or met on the
+walk, and nothing under it is read. Either way the rest of the tree is still
 read. A `.git` or a `node_modules` is never opened, wherever
 in the tree it stands, and neither is a directory the project's own `.gitignore`
 files name — a tree the project does not track is not its source. A file git
 tracks is read whatever a line says of it, the way git itself reads one, and a
-path given on the command line is read whatever those files say about it.
+path given on the command line is read whatever those files say about it. A
+`.gitignore` the system refuses to read earns a warning and keeps nothing out,
+as git itself treats one, so the run lints what that file may have named rather
+than drop a stylesheet unseen.
 
 A run reports the checks of one preset. `recommended`, the default, holds what
 a processor refuses and the dead code whose report is almost never wrong;

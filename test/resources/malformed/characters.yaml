@@ -1,0 +1,290 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+refused:
+  - name: should report a NUL standing in text at the character
+    content: "<a>x\0y</a>"
+    place: [ 1, 5 ]
+  - name: should report a control character standing in an attribute value
+    content: "<a>\n  <b c=\"x\x01y\"/>\n</a>"
+    place: [ 2, 10 ]
+  - name: should report the control character just below the tab
+    content: "<a>x\by</a>"
+    place: [ 1, 5 ]
+  - name: should report the vertical tab between the line feed and the carriage return
+    content: "<a>x\vy</a>"
+    place: [ 1, 5 ]
+  - name: should report the form feed between the line feed and the carriage return
+    content: "<a>x\fy</a>"
+    place: [ 1, 5 ]
+  - name: should report the control character just above the carriage return
+    content: "<a>x\x0Ey</a>"
+    place: [ 1, 5 ]
+  - name: should report the last control character below the space
+    content: "<a>x\x1Fy</a>"
+    place: [ 1, 5 ]
+  - name: should report a control character standing in a comment
+    content: "<a><!-- x\x01y --></a>"
+    place: [ 1, 10 ]
+  - name: should report a control character standing in a processing instruction
+    content: "<a><?pi x\x01y?></a>"
+    place: [ 1, 10 ]
+  - name: should report a control character standing in a CDATA section
+    content: "<a><![CDATA[x\x01y]]></a>"
+    place: [ 1, 14 ]
+  - name: should report a control character standing between two attributes
+    content: "<a b=\"c\"\x01d=\"e\"/>"
+    place: [ 1, 9 ]
+  - name: should report the first of three control characters in one run
+    content: "<a>x\x02y\x03z\x04</a>"
+    place: [ 1, 5 ]
+  - name: should report a noncharacter U+FFFE standing in text
+    content: "<a>x\uFFFEy</a>"
+    place: [ 1, 5 ]
+  - name: should report a noncharacter U+FFFF standing in text
+    content: "<a>x\uFFFFy</a>"
+    place: [ 1, 5 ]
+  - name: should report a lone surrogate standing in text
+    content: "<a>x\uD800y</a>"
+    place: [ 1, 5 ]
+  - name: should report a reference to NUL at its ampersand
+    content: "<a>\n  x&#0;y\n</a>"
+    place: [ 2, 4 ]
+  - name: should report a reference to a control character in an attribute value
+    content: "<a b=\"x&#1;y\"/>"
+    place: [ 1, 8 ]
+  - name: should report a hexadecimal reference to a control character
+    content: "<a>x&#x1F;y</a>"
+    place: [ 1, 5 ]
+  - name: should report a reference to the vertical tab
+    content: "<a>x&#xB;y</a>"
+    place: [ 1, 5 ]
+  - name: should report a reference spelled with leading zeros
+    content: "<a>x&#0008;y</a>"
+    place: [ 1, 5 ]
+  - name: should report the first of three forbidden references in one value
+    content: "<a b=\"&#x41;&#2;&#3;&#4;\"/>"
+    place: [ 1, 13 ]
+  - name: should report a reference to a noncharacter
+    content: "<a>x&#xFFFE;y</a>"
+    place: [ 1, 5 ]
+  - name: should report a reference to a surrogate
+    content: "<a>x&#xD800;y</a>"
+    place: [ 1, 5 ]
+  - name: should report a reference past the highest code point
+    content: "<a>x&#x110000;y</a>"
+    place: [ 1, 5 ]
+  - name: should report a reference to a control character deep in the tree
+    content: "<a><b/><c><d e=\"f\">x&#1;</d></c></a>"
+    place: [ 1, 21 ]
+  - name: should report a reference to a control character under a 1.0 declaration
+    content: "<?xml version=\"1.0\"?>\n<a>x&#1;y</a>"
+    place: [ 2, 5 ]
+  - name: should report a reference to NUL under a 1.1 declaration
+    content: "<?xml version=\"1.1\"?>\n<a>x&#0;y</a>"
+    place: [ 2, 5 ]
+  - name: should report a control character standing as itself under a 1.1 declaration
+    content: "<?xml version=\"1.1\"?>\n<a>x\x01y</a>"
+    place: [ 2, 5 ]
+  - name: should report a delete character standing as itself under a 1.1 declaration
+    content: "<?xml version=\"1.1\"?>\n<a>x\x7Fy</a>"
+    place: [ 2, 5 ]
+  - name: should report a C1 control character standing as itself under a 1.1 declaration
+    content: "<?xml version=\"1.1\"?>\n<a>x\x80y</a>"
+    place: [ 2, 5 ]
+  - name: should report the last C1 control character under a 1.1 declaration
+    content: "<?xml version=\"1.1\"?>\n<a>x\x9Fy</a>"
+    place: [ 2, 5 ]
+  - name: should read a 1.1 declaration spelled with single quotes and wide gaps
+    content: "<?xml  version = '1.1' encoding='UTF-8'?>\n<a>x\x86y</a>"
+    place: [ 2, 5 ]
+  - name: should report a control character a parameter entity brings in at its percent sign
+    content: "<!DOCTYPE a [\n<!ENTITY % ents SYSTEM \"e.ent\">\n%ents;\n]>\n<a>&e;</a>"
+    subsets: {e.ent: "<!ENTITY e \"x\x01y\">"}
+    place: [ 3, 1 ]
+  - name: should report a byte UTF-8 cannot read that a parameter entity brings in into markup
+    content: "<!DOCTYPE a [\n  <!ENTITY % ents SYSTEM 'e.ent'> %ents;\n]>\n<a>&e;</a>"
+    subsets: {e.ent: "<!ENTITY e \"<b>x\uDCE9y</b>\">"}
+    place: [ 2, 35 ]
+  - name: should report the second of two parameter entities when only its file holds a forbidden character
+    content: "<!DOCTYPE a [\n<!ENTITY % one SYSTEM \"a.ent\">\n<!ENTITY % two SYSTEM \"b.ent\">\n%one;%two;\n]>\n<a>&e;&f;</a>"
+    subsets: {a.ent: "<!ENTITY e \"x\">", b.ent: "<!-- \x02 -->\n<!ENTITY f \"y\">"}
+    place: [ 4, 6 ]
+  - name: should report a control character the first of two declarations of a parameter entity brings in
+    content: "<!DOCTYPE a [\n<!ENTITY % ents SYSTEM \"a.ent\">\n<!ENTITY % ents SYSTEM \"b.ent\">\n%ents;\n]>\n<a/>"
+    subsets: {a.ent: "<!ENTITY e \"x\x01y\">", b.ent: "<!ENTITY e \"x\">"}
+    place: [ 4, 1 ]
+  - name: should report a control character a parameter entity brings in from a file declaring UTF-8
+    content: "<!DOCTYPE a [\n<!ENTITY % ents SYSTEM \"e.ent\">\n%ents;\n]>\n<a/>"
+    subsets: {e.ent: "\uFEFF<?xml version='1.0' encoding='utf-8'?>\n<!ENTITY e \"x\x01y\">"}
+    place: [ 3, 1 ]
+  - name: should report a control character a parameter entity brings in from a file declaring UTF8
+    content: "<!DOCTYPE a [\n<!ENTITY % ents SYSTEM \"e.ent\">\n%ents;\n]>\n<a/>"
+    subsets: {e.ent: "<?xml encoding=\"UTF8\"?>\n<!ENTITY e \"x\x01y\">"}
+    place: [ 3, 1 ]
+  - name: should report a reference in an entity value once where the entity is used
+    content: "<!DOCTYPE a [<!ENTITY e \"x&#1;y\">]>\n<a>&e;</a>"
+    place: [ 1, 27 ]
+  - name: should report a reference in the value of an entity nothing uses
+    content: "<!DOCTYPE a [<!ENTITY e \"x&#1;y\">]>\n<a/>"
+    place: [ 1, 27 ]
+  - name: should report a hexadecimal reference in an entity value in single quotes
+    content: "<!DOCTYPE a [<!ENTITY e 'x&#x1F;y'>]>\n<a/>"
+    place: [ 1, 27 ]
+  - name: should report a reference in a parameter entity value
+    content: "<!DOCTYPE a [<!ENTITY % p \"x&#1;y\">]>\n<a/>"
+    place: [ 1, 29 ]
+  - name: should report a reference in an attribute default value
+    content: "<!DOCTYPE a [<!ATTLIST a b CDATA \"x&#1;y\">]>\n<a/>"
+    place: [ 1, 36 ]
+  - name: should report a reference in a fixed default behind an enumerated one
+    content: "<!DOCTYPE a [<!ATTLIST a b (p|q) \"p\" c CDATA #FIXED \"&#x1F;\">]>\n<a/>"
+    place: [ 1, 54 ]
+  - name: should report the first of three forbidden references in one entity value
+    content: "<!DOCTYPE a [<!ENTITY e \"&#x41;&#2;&#3;&#4;\">]>\n<a>&e;</a>"
+    place: [ 1, 32 ]
+  - name: should report the first of two declarations holding forbidden references
+    content: "<!DOCTYPE a [<!ATTLIST a b CDATA \"&#1;\"><!ENTITY e \"&#2;\">]>\n<a/>"
+    place: [ 1, 35 ]
+  - name: should report a reference to a code point past the highest in an entity value
+    content: "<!DOCTYPE a [<!ENTITY e \"&#x110000;\">]>\n<a/>"
+    place: [ 1, 26 ]
+  - name: should report a reference in an entity value behind a comment, an instruction and a value holding a bracket
+    content: "<?xml version=\"1.0\"?>\n<!-- c -->\n<!DOCTYPE a [\n  <!-- &#1; -->\n  <?pi &#1;?>\n  <!ENTITY f \"x>y\">\n  <!ENTITY e \"&#2;\">\n]>\n<a>&e;&f;</a>"
+    place: [ 7, 15 ]
+  - name: should report a reference in an entity value behind a system identifier
+    content: "<!DOCTYPE a SYSTEM \"a.dtd\" [<!ENTITY e \"&#1;\">]>\n<a/>"
+    place: [ 1, 41 ]
+  - name: should report a reference in an entity value behind a public identifier holding a bracket
+    content: "<!DOCTYPE a PUBLIC \"-//x//a\" \"a[1].dtd\" [<!ENTITY e \"&#1;\">]>\n<a/>"
+    place: [ 1, 54 ]
+  - name: should report a reference to NUL in an entity value under a 1.1 declaration
+    content: "<?xml version=\"1.1\"?>\n<!DOCTYPE a [<!ENTITY e \"x&#0;y\">]>\n<a/>"
+    place: [ 2, 27 ]
+  - name: should report a reference in an entity value at the parameter entity bringing it
+    content: "<!DOCTYPE a [\n  <!ENTITY % d SYSTEM \"d.ent\">\n  %d;\n]>\n<a>&e;</a>"
+    subsets:
+      d.ent: "<?xml encoding=\"UTF-8\"?>\n<!-- &#2; -->\n<!ENTITY e \"x&#1;y\">"
+    place: [ 3, 3 ]
+  - name: should report a reference a brought file declares past a parameter entity of its own
+    content: "<!DOCTYPE a [<!ENTITY % d SYSTEM \"d.ent\"><!ELEMENT a ANY>%d;]>\n<a/>"
+    subsets:
+      d.ent: "<!ENTITY % x SYSTEM \"x.ent\">\n%x;\n<!ENTITY e \"&#xFFFE;\">"
+    place: [ 1, 58 ]
+kept:
+  - name: should keep a tab, a line feed and a carriage return standing as themselves
+    content: "<a b=\"\t\">x\ty\nz\r\nw</a>"
+  - name: should keep a reference to a tab, a line feed, a carriage return and a space
+    content: "<a b=\"&#9;&#xA;&#xD;\">&#9;&#xA;&#xD;&#x20;</a>"
+  - name: should keep a reference to each edge of the ranges XML admits
+    content: "<a>&#xD7FF;&#xE000;&#xFFFD;&#x10000;&#x10FFFF;</a>"
+  - name: should keep a delete and a C1 control character under no declaration
+    content: "<a>x\x7F\x80\x85\x9Fy</a>"
+  - name: should keep a character past the basic plane
+    content: "<a>x\U0001F600y</a>"
+  - name: should keep a reference that stands in a CDATA section as text
+    content: "<a><![CDATA[&#0;]]></a>"
+  - name: should keep a reference that stands in a comment as text
+    content: "<a><!-- &#1; --></a>"
+  - name: should keep a reference to a control character under a 1.1 declaration
+    content: "<?xml version=\"1.1\"?>\n<a b=\"&#1;\">x&#x1F;&#x7F;&#x80;y</a>"
+  - name: should keep a next line character standing as itself under a 1.1 declaration
+    content: "<?xml version=\"1.1\"?>\n<a>x\x85y</a>"
+  - name: should keep a replacement character standing as itself in text
+    content: "<a>x\uFFFDy</a>"
+  - name: should keep a replacement character standing in an attribute value
+    content: "<a>\n  <b c=\"x\uFFFDy\"/>\n</a>"
+  - name: should keep three replacement characters standing in a comment
+    content: "<a><!-- \uFFFD\uFFFD\uFFFD --></a>"
+  - name: should keep a replacement character standing as itself under a 1.1 declaration
+    content: "<?xml version=\"1.1\"?>\n<a>x\uFFFDy</a>"
+  - name: should keep a replacement character an internal entity brings
+    content: "<!DOCTYPE a [<!ENTITY e \"x\uFFFDy\">]>\n<a>&e;</a>"
+  - name: should keep a replacement character a parameter entity brings in
+    content: "<!DOCTYPE a [\n<!ENTITY % ents SYSTEM \"e.ent\">\n%ents;\n]>\n<a>&e;</a>"
+    subsets: {e.ent: "<!ENTITY e \"x\uFFFDy\">"}
+  - name: should keep a control character in a file no parameter entity reference brings in
+    content: "<!DOCTYPE a [\n<!ENTITY % ents SYSTEM \"e.ent\">\n]>\n<a/>"
+    subsets: {e.ent: "<!ENTITY e \"x\x01y\">"}
+  - name: should keep a control character in a file a comment alone declares and references
+    content: "<!DOCTYPE a [\n<!-- <!ENTITY % ents SYSTEM \"e.ent\"> %ents; -->\n]>\n<a/>"
+    subsets: {e.ent: "<!ENTITY e \"x\x01y\">"}
+  - name: should keep a control character in the file of a second declaration of a parameter entity
+    content: "<!DOCTYPE a [\n<!ENTITY % ents SYSTEM \"a.ent\">\n<!ENTITY % ents SYSTEM \"b.ent\">\n%ents;\n]>\n<a/>"
+    subsets: {a.ent: "<!ENTITY e \"x\">", b.ent: "<!ENTITY f \"x\x01y\">"}
+  - name: should keep a control character in the file of a declaration an inline one comes before
+    content: "<!DOCTYPE a [\n<!ENTITY % ents '<!ENTITY e \"x\">'>\n<!ENTITY % ents SYSTEM \"b.ent\">\n%ents;\n]>\n<a/>"
+    subsets: {b.ent: "<!ENTITY f \"x\x01y\">"}
+  - name: should keep text spelling a parameter entity reference that nothing declares
+    content: "<a>%ents;</a>"
+    subsets: {e.ent: "<!ENTITY e \"x\x01y\">"}
+  - name: should keep a reference to a tab, a line feed, a carriage return and a space in an entity value
+    content: "<!DOCTYPE a [<!ENTITY e \"&#9;&#xA;&#xD;&#x20;\"><!ATTLIST a b CDATA \"&#9;\">]>\n<a>&e;</a>"
+  - name: should keep a reference that stands in a comment or an instruction of the subset
+    content: "<!DOCTYPE a [<!-- &#1; --><?pi &#1;?>]>\n<a/>"
+  - name: should keep a reference to a control character in an entity value under a 1.1 declaration
+    content: "<?xml version=\"1.1\"?>\n<!DOCTYPE a [<!ENTITY e \"&#1;\"><!ATTLIST a b CDATA \"&#x1F;\">]>\n<a>&e;</a>"
+  - name: should keep an entity declaration written in a comment of the element tree
+    content: "<a><!-- <!DOCTYPE a [<!ENTITY e \"&#1;\">]> --></a>"
+  - name: should keep a forbidden reference in a file a parameter entity names but never brings
+    content: "<!DOCTYPE a [<!ENTITY % d SYSTEM \"d.ent\">]>\n<a/>"
+    subsets:
+      d.ent: "<!ENTITY e \"x&#1;y\">"
+  - name: should keep a document type declaration written in a CDATA section behind an instruction
+    content: "<?xml version=\"1.0\"?>\n<a><![CDATA[<?x?><!DOCTYPE a [<!ENTITY e \"&#1;\">]>]]></a>"
+  - name: should keep a forbidden reference in an ignored section behind a closed declaration of a brought file
+    content: "<!DOCTYPE a [<!ENTITY % d SYSTEM \"d.ent\">%d;]>\n<a/>"
+    subsets:
+      d.ent: "<![IGNORE[<!ELEMENT x ANY><!ENTITY e \"&#1;\">]]>"
+  - name: should keep a forbidden reference in an ignored section behind a comment of a brought file
+    content: "<!DOCTYPE a [<!ENTITY % d SYSTEM \"d.ent\">%d;]>\n<a/>"
+    subsets:
+      d.ent: "<![IGNORE[ <!-- c --> <!ENTITY e \"&#1;\"> ]]>"
+  - name: should keep a forbidden reference in a file a commented declaration of the parameter entity names
+    content: "<!DOCTYPE a [<!ENTITY % d SYSTEM \"new.ent\"><!-- <!ENTITY % d SYSTEM \"old.ent\"> -->%d;]>\n<a/>"
+    subsets:
+      new.ent: "<!ENTITY e \"ok\">"
+      old.ent: "<!ENTITY e \"&#1;\">"
+  - name: should keep a forbidden reference in a file the second declaration of the parameter entity names
+    content: "<!DOCTYPE a [<!ENTITY % d SYSTEM \"new.ent\"><!ENTITY % d PUBLIC \"-//x//d\" \"old.ent\">%d;]>\n<a/>"
+    subsets:
+      new.ent: "<!ENTITY e \"ok\">"
+      old.ent: "<!ENTITY e \"&#1;\">"
+  - name: should keep a reference to a parameter entity whose value is written inline
+    content: "<!DOCTYPE a [<!ENTITY % p \"<!ENTITY e &#34;x&#34;>\">%p;]>\n<a/>"
+  - name: should keep a forbidden reference in a file a parameter entity declared inline first names later
+    content: "<!DOCTYPE a [<!ENTITY % d \"<!ENTITY z 'ok'>\"><!ENTITY % d SYSTEM \"bad.ent\">%d;]>\n<a/>"
+    subsets:
+      bad.ent: "<!ENTITY e \"&#1;\">"
+  - name: should keep a reference to a parameter entity a brought file declares
+    content: "<!DOCTYPE a [<!ENTITY % d SYSTEM \"d.ent\">%d;%x;]>\n<a/>"
+    subsets:
+      d.ent: "<!ENTITY % x \"<!ENTITY y 'ok'>\">"
+  - name: should keep a control character in a file a CDATA section alone declares and references
+    content: "<a><![CDATA[<!ENTITY % p SYSTEM \"bad.ent\"> %p;]]></a>"
+    subsets: {bad.ent: "<!ENTITY e \"x\x01y\">"}
+  - name: should keep a control character in a file declared and only referenced in body text
+    content: "<!DOCTYPE a [\n<!ENTITY % p SYSTEM \"bad.ent\">\n]>\n<a>use %p; here</a>"
+    subsets: {bad.ent: "<!ENTITY e \"x\x01y\">"}
+  - name: should keep a control character in a file a processing instruction in the subset declares and references
+    content: "<!DOCTYPE a [\n<?pi <!ENTITY % p SYSTEM \"bad.ent\"> %p;?>\n]>\n<a/>"
+    subsets: {bad.ent: "<!ENTITY e \"x\x01y\">"}
+  - name: should keep a file a parameter entity brings in that declares Latin-1 and holds a byte past ASCII
+    content: "<!DOCTYPE a [\n<!ENTITY % ents SYSTEM \"e.ent\">\n%ents;\n]>\n<a/>"
+    subsets: {e.ent: "<?xml encoding=\"ISO-8859-1\"?>\n<!ENTITY e \"\uDCE9t\uFFFD\">"}
+  - name: should keep a file a parameter entity brings in that opens with a UTF-16 byte order mark
+    content: "<!DOCTYPE a [\n<!ENTITY % ents SYSTEM \"e.ent\">\n%ents;\n]>\n<a/>"
+    subsets:
+      e.ent: "\uDCFF\uFFFD<\0?\0x\0m\0l\0 \0e\0n\0c\0o\0d\0i\0n\0g\0=\0\"\0U\0T\0F\0-\01\06\0\"\0?\0>\0\n\0<\0!\0E\0N\0T\0I\0T\0Y\0 \0e\0 \0\"\0x\0\"\0>\0"
+  - name: should keep a file a parameter entity brings in that opens with a big-endian UTF-16 byte order mark
+    content: "<!DOCTYPE a [\n<!ENTITY % ents SYSTEM \"e.ent\">\n%ents;\n]>\n<a/>"
+    subsets:
+      e.ent: "\uDCFE\uFFFD\0<\0?\0x\0m\0l\0 \0e\0n\0c\0o\0d\0i\0n\0g\0=\0\"\0U\0T\0F\0-\01\06\0\"\0?\0>\0\n\0<\0!\0E\0N\0T\0I\0T\0Y\0 \0e\0 \0\"\0x\0\"\0>"
+  - name: should keep a file a parameter entity brings in that is UTF-16 little-endian with no byte order mark
+    content: "<!DOCTYPE a [\n<!ENTITY % ents SYSTEM \"e.ent\">\n%ents;\n]>\n<a/>"
+    subsets:
+      e.ent: "<\0?\0x\0m\0l\0 \0e\0n\0c\0o\0d\0i\0n\0g\0=\0\"\0U\0T\0F\0-\01\06\0\"\0?\0>\0\n\0<\0!\0E\0N\0T\0I\0T\0Y\0 \0e\0 \0\"\0x\0\"\0>\0"
+  - name: should keep a file a parameter entity brings in that is UTF-16 big-endian with no byte order mark
+    content: "<!DOCTYPE a [\n<!ENTITY % ents SYSTEM \"e.ent\">\n%ents;\n]>\n<a/>"
+    subsets:
+      e.ent: "\0<\0?\0x\0m\0l\0 \0e\0n\0c\0o\0d\0i\0n\0g\0=\0\"\0U\0T\0F\0-\01\06\0\"\0?\0>\0\n\0<\0!\0E\0N\0T\0I\0T\0Y\0 \0e\0 \0\"\0x\0\"\0>"

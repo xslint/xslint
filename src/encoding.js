@@ -11,6 +11,8 @@
 
 const fs = require('fs')
 const {GAP} = require('./tokens')
+const {logger} = require('./logger')
+const {textOf} = require('./source')
 
 /**
  * An XML declaration, or the text declaration of an external entity, naming
@@ -56,6 +58,13 @@ const labelOf = function(bytes) {
   }
   return label
 }
+
+/**
+ * The encodings read without a `TextDecoder`: UTF-8, through `textOf`, which
+ * reads a byte UTF-8 cannot as a character no document may hold (#1547).
+ * @type {{[name: string]: function(Buffer): string}}
+ */
+const READINGS = {'utf-8': textOf}
 
 /**
  * The encodings a `Buffer` writes itself, each with how it spells a text.
@@ -172,7 +181,7 @@ const decoding = function(file, label) {
     encoding = restored(decoder)
   } else {
     encoding = {
-      text: (bytes) => decoder.decode(bytes),
+      text: READINGS[decoder.encoding] ?? ((bytes) => decoder.decode(bytes)),
       bytes: SPELLINGS[decoder.encoding] ?? bytewise(charactersOf(decoder)),
     }
   }
@@ -202,6 +211,22 @@ const decoded = function(file, bytes = fs.readFileSync(file)) {
 }
 
 /**
+ * What a file holds, or nothing with a warning where its read throws: a file
+ * whose mode shuts the run out, or one in an encoding no decoder knows.
+ * @param {string} file - Path of the file
+ * @return {Array.<string>} - Its content, or no entry where it was not read
+ */
+const contentsOf = function(file) {
+  let contents = []
+  try {
+    contents = [decoded(file)]
+  } catch (error) {
+    logger.warn(`File ${file} was not read, ${error.reason ?? `the system refusing it with ${error.code}`}`)
+  }
+  return contents
+}
+
+/**
  * The bytes a text takes in the encoding a file is in, so a fix is written
  * back in it and never as UTF-8 under a declaration naming another.
  * @param {string} file - Path of the file
@@ -223,4 +248,4 @@ const holds = function(file, text) {
   return decoded(file, encoded(file, text)) === text
 }
 
-module.exports = {decoded, encoded, holds}
+module.exports = {contentsOf, decoded, encoded, holds}

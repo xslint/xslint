@@ -18,9 +18,9 @@
 const path = require('path')
 const fs = require('fs')
 const {
-  absentOf, allFilesFrom, compared, contentsOf, slashed, subsetsOf,
+  absentOf, allFilesFrom, compared, slashed, subsetsOf,
 } = require('./helpers')
-const {decoded, holds} = require('./encoding')
+const {contentsOf, decoded, holds} = require('./encoding')
 const {ignoring} = require('./gitignore')
 const {parted} = require('./source')
 const {SUGGESTION, suppressed} = require('./checks')
@@ -91,7 +91,7 @@ const {lintByBareName, names: bareNameChecks} =
 const {lintByFormat, names: formatChecks} =
   require('./linters/xpath-format-linter')
 const {fixed, settled, written} = require('./fixer')
-const {logger, levels} = require('./logger')
+const {logger, leveled} = require('./logger')
 const {reporterOf} = require('./reporters')
 const {configFrom, optioned} = require('./config')
 const {directivesFrom, suppresses, unused} = require('./directives')
@@ -498,33 +498,22 @@ const reaching = function(patterns, base) {
  * either says.
  * @param {string} pth - Path to a stylesheet or a directory holding some
  * @param {object} reach - What the exclusions have reached, from `reaching`
+ * @param {function(string, Error)} shut - Told of each directory the system
+ *  refuses to list, which the walk then passes over (#1525)
+ * @param {function(string, Error)} refused - Told of each ignore file the
+ *  system refuses to read, whose rules the walk then goes without (#1536)
  * @return {Array.<string>} - Paths of the stylesheets found
  */
-const sheets = function(pth, reach) {
+const sheets = function(pth, reach, shut, refused) {
   let files = [pth].filter((file) => suffixed(file))
   if (fs.statSync(pth).isDirectory()) {
     reach.walking()
-    const ignored = ignoring(pth)
+    const ignored = ignoring(pth, refused)
     files = allFilesFrom(
-      pth, (dir) => reach.directory(dir) || ignored.directory(dir),
+      pth, (dir) => reach.directory(dir) || ignored.directory(dir), shut,
     ).filter((file) => suffixed(file) && !ignored.file(file))
   }
   return files
-}
-
-/**
- * The log level a quiet flag and an explicit level resolve to: quiet forces
- * warnings-only, otherwise the explicit level, otherwise info.
- * @param {boolean|null|undefined} quiet - Whether to drop informational logs
- * @param {string|null|undefined} level - Explicit level, if any
- * @return {string} - The level to set
- */
-const leveled = function(quiet, level) {
-  let chosen = level ?? levels.INFO
-  if (quiet) {
-    chosen = levels.WARNING
-  }
-  return chosen
 }
 
 /**
@@ -761,6 +750,12 @@ const settingsOf = function(from, flags = {}) {
 const stylesheetsOf = function(pths, settings) {
   const reach = reaching(settings.exclude, settings.base)
   const problems = []
+  const shut = (dir, error) => problems.push(
+    `Directory ${dir} was not read, the system refusing it with ${error.code}`,
+  )
+  const refused = (file, error) => problems.push(
+    `File ${file} was not read, the system refusing it with ${error.code}`,
+  )
   let stylesheets = []
   for (const pth of pths.map((named) => path.resolve(process.cwd(), named))) {
     if (!fs.existsSync(pth)) {
@@ -773,7 +768,7 @@ const stylesheetsOf = function(pths, settings) {
         ].join(' '),
       )
     } else {
-      stylesheets = [...stylesheets, ...sheets(pth, reach)]
+      stylesheets = [...stylesheets, ...sheets(pth, reach, shut, refused)]
     }
   }
   const kept = [...new Set(stylesheets)].filter((file) => !reach.file(file))
@@ -786,7 +781,7 @@ const stylesheetsOf = function(pths, settings) {
   return {
     stylesheets: stylesheets,
     problems: [
-      ...problems,
+      ...new Set(problems),
       ...[...unread].map(
         (file) => `File ${file} was not read, a stylesheet being a regular file`,
       ),

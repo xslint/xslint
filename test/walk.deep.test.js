@@ -161,6 +161,37 @@ describe('walk', function() {
       ].join(' '),
     )
   })
+  it('cannot pass over a directory it may not list unless told to', function() {
+    const yard = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-locked-'))
+    const locked = path.join(yard, 'locked')
+    fs.mkdirSync(locked)
+    fs.chmodSync(locked, 0o000)
+    let refusal
+    try {
+      fs.readdirSync(locked)
+    } catch (error) {
+      refusal = error.code
+    }
+    let thrown
+    try {
+      allFilesFrom(yard)
+    } catch (error) {
+      thrown = error.code
+    }
+    fs.chmodSync(locked, 0o755)
+    if (refusal === undefined) {
+      this.skip()
+    }
+    assert.equal(
+      thrown,
+      refusal,
+      [
+        'a walk asked by no caller what to do with a directory it may not',
+        'list went past it in silence, so a script over the source tree',
+        'would build from part of it (#1525)',
+      ].join(' '),
+    )
+  })
   it('cannot let a second walk stand beside it', function() {
     assert.deepEqual(
       allFilesFrom(path.resolve(__dirname, '..', 'src'))

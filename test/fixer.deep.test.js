@@ -113,6 +113,15 @@ const APPLIED = [
   },
   {
     name: [
+      'should delete a redundant namespace declaration of an embedded',
+      'stylesheet with --fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'redundant-namespace-declarations-embedded.xsl',
+    after: 'redundant-namespace-declarations-embedded.fixed.xsl',
+  },
+  {
+    name: [
       'should drop the redundant leading slashes of a match with',
       '--fix-suggestions',
     ].join(' '),
@@ -413,6 +422,33 @@ const APPLIED = [
   },
   {
     name: [
+      'should exclude a leaking prefix on the embedded stylesheet with',
+      '--fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'leaking-result-namespace-embedded.xsl',
+    after: 'leaking-result-namespace-embedded.fixed.xsl',
+  },
+  {
+    name: [
+      'should exclude each leaking prefix on the embedded stylesheet it leaks',
+      'from with --fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'leaking-result-namespace-embedded-roots.xsl',
+    after: 'leaking-result-namespace-embedded-roots.fixed.xsl',
+  },
+  {
+    name: [
+      'should exclude a prefix leaking past an extension list on a host with',
+      '--fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'leaking-result-namespace-a-host-extension-list.xsl',
+    after: 'leaking-result-namespace-a-host-extension-list.fixed.xsl',
+  },
+  {
+    name: [
       'should rewrite a boolean-constant test to true()/false() with',
       '--fix-suggestions',
     ].join(' '),
@@ -434,6 +470,42 @@ const APPLIED = [
     flag: '--fix-suggestions',
     before: 'confusing-variable-and-node.xsl',
     after: 'confusing-variable-and-node.fixed.xsl',
+  },
+  {
+    name: [
+      'cannot prepend $ to a bare name a computed local name may veil with',
+      '--fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'a-computed-name-veiling-a-global.xsl',
+    after: 'a-computed-name-veiling-a-global.fixed.xsl',
+  },
+  {
+    name: [
+      'cannot prepend $ to a bare name a local parameter hides a variable',
+      'from with --fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'a-local-parameter-hiding-a-global.xsl',
+    after: 'a-local-parameter-hiding-a-global.fixed.xsl',
+  },
+  {
+    name: [
+      'cannot prepend $ to a bare name a variable bound by content hides a',
+      'variable from with --fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'a-content-bound-variable-hiding-a-global.xsl',
+    after: 'a-content-bound-variable-hiding-a-global.fixed.xsl',
+  },
+  {
+    name: [
+      'cannot prepend $ to a bare name a computed parameter name may veil',
+      'with --fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'a-computed-name-parameter-veiling-a-global.xsl',
+    after: 'a-computed-name-parameter-veiling-a-global.fixed.xsl',
   },
   {
     name: [
@@ -637,6 +709,14 @@ const UNCHANGED = [
     name: 'cannot trust #all to keep a namespace out of a 1.0 output',
     flag: '--fix-suggestions',
     sheet: 'redundant-namespace-declarations-all-in-xslt-1.xsl',
+  },
+  {
+    name: [
+      'cannot trust #all on a host to keep a namespace out of the output of',
+      'the stylesheet it holds',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    sheet: 'redundant-namespace-declarations-a-host-excludes-all.xsl',
   },
   {
     name: 'cannot rewrite a literal a run behind an entity walks onto',

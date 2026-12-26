@@ -20,10 +20,12 @@ const fs = require('fs')
 const path = require('path')
 const {DOMParser} = require('@xmldom/xmldom')
 const {GAP, WHITESPACE} = require('./tokens')
-const {decoded} = require('./encoding')
-const {logger} = require('./logger')
+const {contentsOf, decoded} = require('./encoding')
 const {staticOf} = require('./expressions')
-const {NAMED, parted, offsetAt, placeAt} = require('./source')
+const {
+  NAMED, chartered, complaint, contraband, outlawed, parsedOf, parted,
+  offsetAt,
+} = require('./source')
 const {delimited, escaped} = require('./fixes')
 
 /**
@@ -177,22 +179,6 @@ const parametersOf = function(str) {
 }
 
 /**
- * What a file holds, or nothing with a warning where its read throws: a file
- * whose mode shuts the run out, or one in an encoding no decoder knows.
- * @param {string} file - Path of the file
- * @return {Array.<string>} - Its content, or no entry where it was not read
- */
-const contentsOf = function(file) {
-  let contents = []
-  try {
-    contents = [decoded(file)]
-  } catch (error) {
-    logger.warn(`File ${file} was not read, ${error.reason ?? `the system refusing it with ${error.code}`}`)
-  }
-  return contents
-}
-
-/**
  * The files the external parameter entities of a stylesheet name, read
  * relative to it by the system literal naming each, which DocBook-XSL needs
  * (#1010). A file that is not there is left out, and so is one the run cannot
@@ -235,10 +221,9 @@ const RELATIVE = new RegExp(
 
 /**
  * The relative hrefs a stylesheet writes that no file stands behind, read
- * relative to it, by the value as written, or the literal a shadow quotes. A
- * URL, an absolute path and a `plugin:` URI are a catalog's to resolve and
- * never named here, and a value spelled otherwise than it parses matches no
- * href a check reads (#209).
+ * relative to it, by the value it parses to, or the literal a shadow quotes,
+ * so `gone&#46;xsl` names `gone.xsl` (#1545). A URL, an absolute path and a
+ * `plugin:` URI are a catalog's to resolve and never named here (#209).
  * @param {string} file - Path of the stylesheet
  * @param {string} str - XML source
  * @return {Set.<string>} - The hrefs naming no file
@@ -246,13 +231,13 @@ const RELATIVE = new RegExp(
 const absentOf = function(file, str) {
   return new Set(
     [...str.matchAll(HREF)]
-      .map((match) => {
-        let href = match[2] ?? match[3]
+      .flatMap((match) => parsedOf(match[2] ?? match[3]).map((value) => {
+        let href = value
         if (match[1]) {
-          href = staticOf(href)
+          href = staticOf(value)
         }
         return href
-      })
+      }))
       .filter((href) => RELATIVE.test(href))
       .filter((href) => {
         const whole = path.resolve(path.dirname(file), href)
@@ -312,6 +297,16 @@ const ENTITIES = [
 const UNBOUND = 'NamespaceError: prefix is non-null and namespace is null'
 
 /**
+ * The one warning `@xmldom/xmldom` raises over a text XML allows: a U+FFFD in
+ * it, which stands only where the file writes one, `textOf` reading a byte
+ * UTF-8 cannot as a surrogate instead. Its other warnings are attribute faults
+ * it repairs (#574), so the level alone cannot pass this one, and only its
+ * message, matched whole, tells it apart (#1547).
+ * @type {string}
+ */
+const REPLACED = 'Unicode replacement character detected, source encoding issues?'
+
+/**
  * What a document nothing is wrong with earns: no reason at all.
  * @type {{reason: string, line: number, pos: number, namespace: boolean}}
  */
@@ -342,8 +337,8 @@ const located = function(locator) {
 
 /**
  * The document XML text spells, refusing it on any complaint the parser makes,
- * the recoverable ones included and the level not consulted (#574), an entity
- * complaint excepted as `ENTITIES` says. The parser rethrows what its handler
+ * the recoverable ones included (#574), but an entity complaint `ENTITIES`
+ * names and the warning `REPLACED` names. The parser rethrows what its handler
  * raises as a message of its own, so the first complaint is kept aside and
  * thrown once the parse gives up, where it stood (#1019).
  * @param {string} text - XML as string
@@ -358,7 +353,8 @@ const documentOf = function(text, where = located) {
     doc = new DOMParser({
       onError: (level, message, context) => {
         const reason = message.trim()
-        if (!ENTITIES.some((one) => reason.startsWith(one))) {
+        if (!ENTITIES.some((one) => reason.startsWith(one)) &&
+          !(level === 'warning' && reason === REPLACED)) {
           fault = {
             reason: reason, ...where(context.locator),
             namespace: reason.includes(UNBOUND),
@@ -699,6 +695,16 @@ const sealed = function(dir, refuses) {
 }
 
 /**
+ * What a walk does with a directory it may not list when its caller names
+ * nothing: it gives up, so no script over the source tree builds from a part.
+ * @param {string} dir - Absolute path of the directory
+ * @param {Error} error - What listing it threw
+ */
+const thrown = function(dir, error) {
+  throw error
+}
+
+/**
  * Every file under a directory, recursively, in the order the entries are read
  * and with each directory's own files standing where the directory does. The
  * subtree is joined on with `flatMap` rather than spread into a `push`, which
@@ -707,16 +713,24 @@ const sealed = function(dir, refuses) {
  * @param {string} dir - Directory path
  * @param {function(string): boolean} refuses - Whether a directory is one this
  *  caller wants left shut, asked of its absolute path before it is opened
+ * @param {function(string, Error)} shut - What is done with a directory the
+ *  system refuses to list, which then holds no file (#1525)
  * @return {Array.<string>} - Every file it holds, at any depth
  */
-const allFilesFrom = function(dir, refuses = none) {
-  return fs.readdirSync(dir, {withFileTypes: true}).flatMap((entry) => {
+const allFilesFrom = function(dir, refuses = none, shut = thrown) {
+  let entries = []
+  try {
+    entries = fs.readdirSync(dir, {withFileTypes: true})
+  } catch (error) {
+    shut(dir, error)
+  }
+  return entries.flatMap((entry) => {
     const whole = path.resolve(dir, entry.name)
     let found = [whole]
     if (entry.isDirectory() && sealed(whole, refuses)) {
       found = []
     } else if (entry.isDirectory()) {
-      found = allFilesFrom(whole, refuses)
+      found = allFilesFrom(whole, refuses, shut)
     }
     return found
   })
@@ -742,13 +756,13 @@ const fromFile = function(type, fromString) {
 
 /**
  * A reference as it must be spelled where one opens: a named entity, whose
- * name is captured, a decimal character reference, or a hexadecimal one. An
- * `&` may stand nowhere else, so one this does not match at is a well-
- * formedness error, and a name it captures is one the document must reach an
- * entity by.
+ * name is captured first, or a decimal or hexadecimal character reference,
+ * captured second. An `&` may stand nowhere else, so one this does not match
+ * at is a well-formedness error, and a name it captures is one the document
+ * must reach an entity by.
  * @type {RegExp}
  */
-const OPENS = /^&(?:#[0-9]+|#x[0-9A-Fa-f]+|([A-Za-z_][\w.-]*));/
+const OPENS = /^&(?:([A-Za-z_][\w.-]*)|(#[0-9]+|#x[0-9A-Fa-f]+));/
 
 /**
  * The one string XML reserves outright: `]]>` marks the end of a CDATA section
@@ -756,24 +770,6 @@ const OPENS = /^&(?:#[0-9]+|#x[0-9A-Fa-f]+|([A-Za-z_][\w.-]*));/
  * @type {string}
  */
 const CLOSE = ']]>'
-
-/**
- * The complaint a forbidden sequence earns, saying where in the source it
- * stands.
- * @param {string} str - XML source
- * @param {number} at - Offset the sequence begins at
- * @param {string} what - How the message should name the sequence
- * @param {string} why - What is wrong with it standing there
- * @return {{reason: string, line: number, pos: number, namespace: boolean}} -
- *  The one-sentence complaint, and where it stands
- */
-const complaint = function(str, at, what, why) {
-  const {line, pos} = placeAt(str, at)
-  return {
-    reason: `the ${what} at ${line}:${pos} ${why}`,
-    line: line, pos: pos, namespace: false,
-  }
-}
 
 /**
  * Whether the document reaches an entity of that name: one of XML's five
@@ -790,17 +786,19 @@ const entitled = function(name, entities, loose) {
 
 /**
  * The complaint the sequence standing at that offset earns, or `SOUND`
- * when it earns none. `@xmldom/xmldom` lets three stand: a bare `&`, which it
- * rewrites to `&amp;` (#574), a reference to an entity nothing declares, and a
- * `]]>` closing no section (#691) — that last one content's alone, an
- * attribute value holding one legally, not being character data.
+ * when it earns none. `@xmldom/xmldom` lets four stand: a bare `&`, which it
+ * rewrites to `&amp;` (#574), a reference to an entity nothing declares, one
+ * to a character the document's XML version forbids (#1524), and a `]]>`
+ * closing no section (#691), that last one content's alone.
  * @param {string} str - XML source
  * @param {number} at - Offset to weigh
  * @param {boolean} data - Whether the run is character data
  * @param {function(string): boolean} reaches - Whether a name resolves
+ * @param {{version: string, referenced: RegExp}} charter - What the
+ *  document's XML version keeps out behind a reference
  * @return {object} - The complaint, or `SOUND` when there is none
  */
-const amiss = function(str, at, data, reaches) {
+const amiss = function(str, at, data, reaches, charter) {
   let found = SOUND
   if (str[at] === '&') {
     const opens = OPENS.exec(str.slice(at))
@@ -811,6 +809,10 @@ const amiss = function(str, at, data, reaches) {
       found = complaint(
         str, at, `entity "${opens[1]}"`,
         'is declared nowhere this document reaches')
+    } else if (opens[2] && outlawed(opens[2], charter)) {
+      found = complaint(
+        str, at, `reference "${opens[0]}"`,
+        `names a character XML ${charter.version} forbids`)
     }
   } else if (data && str.startsWith(CLOSE, at)) {
     found = complaint(
@@ -828,9 +830,10 @@ const amiss = function(str, at, data, reaches) {
  * @param {Node} node - The attribute or text node spanning the run
  * @param {boolean} data - Whether the run is character data
  * @param {function(string): boolean} reaches - Whether a name resolves
+ * @param {object} charter - What the document's XML version keeps out
  * @return {object} - The complaint, or `SOUND` when there is none
  */
-const strayed = function(str, node, data, reaches) {
+const strayed = function(str, node, data, reaches, charter) {
   const opening = offsetAt(str, node.lineNumber, node.columnNumber)
   let stop = '<'
   let at = opening
@@ -840,7 +843,7 @@ const strayed = function(str, node, data, reaches) {
   }
   let found = SOUND
   while (!found.reason && at < str.length && str[at] !== stop) {
-    found = amiss(str, at, data, reaches)
+    found = amiss(str, at, data, reaches, charter)
     at += 1
   }
   return found
@@ -854,21 +857,23 @@ const strayed = function(str, node, data, reaches) {
  * @param {string} str - XML source
  * @param {Node} node - The document, or a node within it
  * @param {function(string): boolean} reaches - Whether a name resolves
+ * @param {object} charter - What the document's XML version keeps out
  * @return {object} - The complaint, or `SOUND` when there is none
  */
-const forbidden = function(str, node, reaches) {
+const forbidden = function(str, node, reaches, charter) {
   let found = SOUND
   if (node.attributes) {
     for (let index = 0; !found.reason && index < node.attributes.length;
       index++) {
-      found = strayed(str, node.attributes.item(index), false, reaches)
+      found = strayed(
+        str, node.attributes.item(index), false, reaches, charter)
     }
   }
   for (let kid = node.firstChild; !found.reason && kid; kid = kid.nextSibling) {
     if (kid.nodeType === 3) {
-      found = strayed(str, kid, true, reaches)
+      found = strayed(str, kid, true, reaches, charter)
     } else if (kid.nodeType === 1) {
-      found = forbidden(str, kid, reaches)
+      found = forbidden(str, kid, reaches, charter)
     }
   }
   return found
@@ -887,10 +892,16 @@ const xmlFromString = function(str, subsets = new Map()) {
   const {text} = parted(str)
   const entities = declaredEntities(inlined(text, subsets))
   const loose = external(text)
+  const charter = chartered(text)
   try {
+    const found = contraband(
+      text, charter, (literal) => subsets.get(literal) ?? '')
+    if (found.at >= 0) {
+      throw refusal(complaint(text, found.at, found.what, found.why))
+    }
     const doc = documentOf(text)
     const refused = forbidden(
-      text, doc, (name) => entitled(name, entities, loose))
+      text, doc, (name) => entitled(name, entities, loose), charter)
     if (refused.reason) {
       throw refusal(refused)
     }
@@ -954,7 +965,6 @@ const compared = function(one, two) {
 module.exports = {
   absentOf,
   compared,
-  contentsOf,
   allFilesFrom,
   brought,
   SEALED,

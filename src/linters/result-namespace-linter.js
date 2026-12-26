@@ -7,8 +7,8 @@ const {expressionsOf} = require('../attributes')
 const {metaOf, suppressed} = require('../checks')
 const {standsAt, substitution} = require('../fixes')
 const {
-  blanked, extensionsOf, literal, qualifies, qualifying, readOf, recordsOf,
-  unfolded,
+  blanked, extensionsOf, lineageOf, literal, qualifies, qualifying, readOf,
+  recordsOf, scopesOf, unfolded,
 } = require('../literals')
 const {logger} = require('../logger')
 const {GAPS} = require('../tokens')
@@ -263,11 +263,53 @@ const exclusion = function(root, prefix, content) {
 }
 
 /**
- * Lint the corpus for prefixes declared on the stylesheet, used only in its
- * logic, and copied into the output by a literal result element. A prefix
- * leaks when it binds no XSLT URI (#1075), is not excluded (nor `#all`), is no
- * extension prefix, is absent from the result, yet is used somewhere.
- * Where it stands is asked of the source, by `standsAt` (#681).
+ * The declarations in scope at a root that leak into what it writes, made on
+ * the root or an element holding it, the one nearest the root binding its
+ * prefix (#1537). One leaks when it binds no XSLT URI (#1075), the root
+ * excludes neither it nor `#all`, and it is no extension prefix, absent from
+ * the result, yet used anywhere in the document.
+ * @param {Element} root - The stylesheet root
+ * @param {Document} xsl - The document it stands in
+ * @param {Array.<Element>} data - A copy of each top-level data element
+ * @return {Array.<Node>} - Each leaking declaration
+ */
+const leakingAt = function(root, xsl, data) {
+  const elements = unfolded([root])
+  const excluded = new Set(
+    (prefixes(root, 'exclude-result-prefixes')?.value ?? '').split(GAPS),
+  )
+  let leaking = []
+  if (!excluded.has('#all') && !textual(elements) &&
+    elements.some((element) => literal(element))) {
+    const extension = extensionsOf(elements)
+    const output = outputs(elements)
+    const founds = expressionsOf(xsl)
+    const texts = written(recordsOf(founds), elements)
+    const scanned = Array.from(xsl.getElementsByTagName('*'))
+      .concat(unfolded(data))
+    const read = readOf(founds, scanned)
+    const lineage = lineageOf(root)
+    leaking = lineage.flatMap((node, index) => Array.from(node.attributes)
+      .filter((attribute) => lineage.slice(index + 1)
+        .every((inner) => !inner.hasAttribute(attribute.name))))
+      .filter((attribute) => {
+        const prefix = declared(attribute.name)
+        return prefix && prefix !== 'xml' && attribute.value !== XSLT &&
+          !excluded.has(prefix) && !extension.has(prefix) &&
+          !output.has(prefix) &&
+          !texts.some((text) => named(prefix).test(text)) &&
+          used(scanned, read, prefix)
+      })
+  }
+  return leaking
+}
+
+/**
+ * Lint the corpus for prefixes declared on a stylesheet, used only in its
+ * logic, and copied into the output by a literal result element, each root
+ * `scopesOf` gives judged apart (#1531, #1537). The fix excludes a prefix on
+ * the one root it leaks into, where no other leaks, both editing one
+ * attribute. Where it stands is asked of the source, by `standsAt` (#681).
  * @param {Array.<{file: string, content: string, xsl: Document,
  *  data: Array.<Element>}>} corpus - Parsed stylesheets
  * @param {Array.<string>} suppressions - Array of suppressed checks
@@ -276,47 +318,31 @@ const exclusion = function(root, prefix, content) {
  */
 const lintByResultNamespace = function(corpus, suppressions = []) {
   logger.debug(`Result-namespace linting started`)
-  const defects = []
+  let defects = []
   if (!suppressed(CHECK, suppressions)) {
     for (const {file, content, xsl, data} of corpus) {
-      const root = xsl.documentElement
-      const elements = Array.from(xsl.getElementsByTagName('*'))
-      const extension = extensionsOf(elements)
-      const excluded = new Set(
-        (prefixes(root, 'exclude-result-prefixes')?.value ?? '').split(GAPS),
-      )
-      const leaks = !excluded.has('#all') &&
-        !textual(elements) &&
-        elements.some((element) => literal(element))
-      let leaking = []
-      if (leaks) {
-        const output = outputs(elements)
-        const founds = expressionsOf(xsl)
-        const texts = written(recordsOf(founds), elements)
-        const scanned = elements.concat(unfolded(data))
-        const read = readOf(founds, scanned)
-        leaking = Array.from(root.attributes).filter((attribute) => {
-          const prefix = declared(attribute.name)
-          return prefix && prefix !== 'xml' && attribute.value !== XSLT &&
-            !excluded.has(prefix) && !extension.has(prefix) &&
-            !output.has(prefix) &&
-            !texts.some((text) => named(prefix).test(text)) &&
-            used(scanned, read, prefix)
-        })
+      const into = new Map()
+      for (const root of scopesOf(xsl)) {
+        for (const attribute of leakingAt(root, xsl, data)) {
+          into.set(attribute, (into.get(attribute) ?? []).concat([root]))
+        }
       }
-      for (const attribute of leaking) {
+      const leaked = Array.from(into.values())
+      defects = defects.concat(Array.from(into).map(([attribute, roots]) => {
         const where = standsAt(attribute, content)
-        defects.push({
+        const alone = roots.length === 1 &&
+          leaked.filter((held) => held.includes(roots[0])).length === 1
+        return {
           name: CHECK,
           severity: META.severity,
           message: META.message,
           file: file,
           line: where.line,
           pos: where.pos,
-          ...(leaking.length === 1 && spelling(root) &&
-            {fix: exclusion(root, declared(attribute.name), content)}),
-        })
-      }
+          ...(alone && spelling(roots[0]) &&
+            {fix: exclusion(roots[0], declared(attribute.name), content)}),
+        }
+      }).sort((one, other) => one.line - other.line || one.pos - other.pos))
     }
   }
   logger.debug(`Found ${defects.length} leaking result namespaces`)

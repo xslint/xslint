@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: undefined-variable
+found:
+  amount: 3
+  positions: [ [ 5, 60 ], [ 5, 78 ], [ 5, 91 ] ]
+  fixes: [ null, null, null ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="2.0">
+    <xsl:template match="/">
+      <xsl:variable name="digits" select="'[0-9]'"/>
+      <xsl:analyze-string select="'a123'" regex="{$digits}+|{$letters}|{concat($digit, '-', $letters)}">
+        <xsl:matching-substring/>
+      </xsl:analyze-string>
+    </xsl:template>
+  </xsl:stylesheet>
