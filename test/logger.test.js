@@ -103,6 +103,49 @@ describe('logger', function() {
   it('should hand back what a muted action returns', function() {
     assert.equal(logger.muted(() => 'quiet'), 'quiet')
   })
+  it('should say a warning once inside a distinct action', function() {
+    assert.equal(
+      captured(levels.INFO, () => logger.distinct(() => {
+        logger.warn('twice')
+        logger.warn('twice')
+      })).split('\n').filter((line) => line.includes('twice')).length,
+      1,
+      'says one warning twice inside a distinct action',
+    )
+  })
+  it('should say a warning again once a distinct action ends', function() {
+    assert.equal(
+      captured(levels.INFO, () => {
+        logger.distinct(() => logger.warn('again'))
+        logger.distinct(() => logger.warn('again'))
+      }).split('\n').filter((line) => line.includes('again')).length,
+      2,
+      'carries what one distinct action said into the next',
+    )
+  })
+  it('should say a template again with other arguments', function() {
+    assert.equal(
+      captured(levels.INFO, () => logger.distinct(() => {
+        logger.warn('File %s was not read', 'qx7.ent')
+        logger.warn('File %s was not read', 'zr2.ent')
+      })).split('\n').filter((line) => line.includes('was not read')).length,
+      2,
+      'drops a warning whose template another warning shared',
+    )
+  })
+  it('should say a warning once across nested distinct actions', function() {
+    assert.equal(
+      captured(levels.INFO, () => logger.distinct(() => {
+        logger.warn('nested')
+        logger.distinct(() => logger.warn('nested'))
+      })).split('\n').filter((line) => line.includes('nested')).length,
+      1,
+      'says again inside a nested action what the outer one said',
+    )
+  })
+  it('should hand back what a distinct action returns', function() {
+    assert.equal(logger.distinct(() => 'once'), 'once', 'loses the result')
+  })
   it('warns about an unknown level', function() {
     assert.ok(
       captured(levels.DEBUG, () => logger.setLevel('nonsense'))

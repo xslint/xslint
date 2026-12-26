@@ -693,6 +693,167 @@ describe('xslint', function() {
       ].join(' '),
     )
   })
+  it('should report the stylesheets beside one no decoder reads', function() {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-'))
+    const odd = path.join(dir, 'odd.xsl')
+    fs.copyFileSync(SPELLED.file, path.join(dir, 'kept.xsl'))
+    fs.writeFileSync(
+      odd,
+      fs.readFileSync(
+        path.join(__dirname, 'resources', 'encoding', 'cafe.xsl'), 'utf-8',
+      ).replace('"UTF-8"', '"UTF-32"'),
+    )
+    const printed = runXslint(['--preset', 'all', dir])
+    fs.rmSync(dir, {recursive: true, force: true})
+    assert.ok(
+      [
+        `[WARNING] File ${odd} was not read, its encoding UTF-32 being one xslint cannot decode`,
+        'Processed files: 1',
+        '(short-names)',
+      ].every((line) => printed.includes(line)),
+      [
+        'a stylesheet declaring an encoding no decoder knows threw out of the',
+        'read, so the report of every stylesheet beside it was lost (#1445)',
+      ].join(' '),
+    )
+  })
+  it('should report a stylesheet whose entity file no decoder reads', function() {
+    const sheet = path.resolve(
+      __dirname, 'resources', 'entities', 'behind-an-undecodable-entity.xsl',
+    )
+    const printed = runXslint(['--preset', 'all', sheet, SPELLED.file])
+    assert.ok(
+      [
+        `[WARNING] File ${path.join(path.dirname(sheet), 'undecodable.ent')} was not read, its encoding UTF-32 being one xslint cannot decode`,
+        'Processed files: 2',
+        '(unabbreviated-axis)',
+        '(short-names)',
+      ].every((line) => printed.includes(line)),
+      [
+        'an entity file declaring an encoding no decoder knows threw out of',
+        'the read of the sheet naming it, so no report came out at all (#1445)',
+      ].join(' '),
+    )
+  })
+  it('should warn once of an entity file several sheets share', function() {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-'))
+    const entities = path.join(__dirname, 'resources', 'entities')
+    fs.copyFileSync(
+      path.join(entities, 'undecodable.ent'), path.join(dir, 'undecodable.ent'),
+    )
+    for (const name of ['a.xsl', 'b.xsl', 'c.xsl']) {
+      fs.copyFileSync(
+        path.join(entities, 'behind-an-undecodable-entity.xsl'),
+        path.join(dir, name),
+      )
+    }
+    const printed = runXslint(['--preset', 'all', dir])
+    fs.rmSync(dir, {recursive: true, force: true})
+    assert.equal(
+      printed.split('\n').filter(
+        (line) => line.includes('undecodable.ent was not read'),
+      ).length,
+      1,
+      'warns of one entity file once for every sheet naming it (#1445)',
+    )
+  })
+  it('should refuse a byte past 0x7F in a US-ASCII stylesheet and leave it unfixed', function() {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-'))
+    const file = path.join(dir, 'ascii.xsl')
+    const bytes = Buffer.from(
+      fs.readFileSync(
+        path.join(__dirname, 'resources', 'encoding', 'cafe.xsl'), 'utf-8',
+      ).replace('"UTF-8"', '"US-ASCII"'),
+      'latin1',
+    )
+    fs.writeFileSync(file, bytes)
+    const printed = runXslint(['--preset', 'all', '--fix', dir])
+    const after = fs.readFileSync(file)
+    fs.rmSync(dir, {recursive: true, force: true})
+    assert.ok(
+      printed.includes(`${file}(8:18)`) &&
+        printed.includes('(malformed-stylesheet)') && after.equals(bytes),
+      [
+        'a byte past 0x7F in a US-ASCII stylesheet read as a replacement',
+        'character the parse accepts, so it linted clean and a fix wrote 0xFD',
+        'over it (#1445)',
+      ].join(' '),
+    )
+  })
+  it('should refuse a byte its encoding cannot read where it stands', function() {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-'))
+    const cafe = fs.readFileSync(
+      path.join(__dirname, 'resources', 'encoding', 'cafe.xsl'), 'utf-8',
+    )
+    const spellings = [
+      ['sjis.xsl', 'Shift_JIS', '\u0081', 'latin1', ''],
+      ['iso3.xsl', 'ISO-8859-3', '\u00A5', 'latin1', ''],
+      ['utf16.xsl', 'UTF-16', '\uD800', 'utf16le', '\uFEFF'],
+    ]
+    for (const [name, label, flaw, spelling, mark] of spellings) {
+      fs.writeFileSync(
+        path.join(dir, name),
+        Buffer.from(
+          `${mark}${cafe.replace('"UTF-8"', `"${label}"`).replace('é', flaw)}`,
+          spelling,
+        ),
+      )
+    }
+    const ran = spawnXslint(['--preset', 'all', dir])
+    fs.rmSync(dir, {recursive: true, force: true})
+    assert.deepStrictEqual(
+      {
+        status: ran.status,
+        places: `${ran.stdout}${ran.stderr}`.split('\n')
+          .filter((line) => line.endsWith('(malformed-stylesheet)'))
+          .map((line) => /[\w-]+\.xsl\(\d+:\d+\)/.exec(line)[0])
+          .sort(),
+      },
+      {
+        status: 1,
+        places: ['iso3.xsl(8:18)', 'sjis.xsl(8:18)', 'utf16.xsl(8:18)'],
+      },
+      [
+        'a stylesheet holding a byte its encoding cannot read was left unread',
+        'with a warning, so the run passed it clean (#1445)',
+      ].join(' '),
+    )
+  })
+  it('should read an entity file in the encoding it declares', function() {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-'))
+    const entities = path.join(__dirname, 'resources', 'entities')
+    const sheet = fs.readFileSync(
+      path.join(entities, 'behind-a-replacement-character.xsl'), 'utf-8',
+    )
+    const entity = fs.readFileSync(path.join(entities, 'declared.ent'), 'utf-8')
+    const sixteen = entity.replace('"UTF-8"', '"UTF-16"')
+    const spellings = [
+      ['latin', Buffer.from(entity.replace('"UTF-8"', '"ISO-8859-1"'), 'latin1')],
+      ['little', Buffer.from(`\uFEFF${sixteen}`, 'utf16le')],
+      ['big', Buffer.from(`\uFEFF${sixteen}`, 'utf16le').swap16()],
+      ['unmarked-little', Buffer.from(sixteen, 'utf16le')],
+      ['unmarked-big', Buffer.from(sixteen, 'utf16le').swap16()],
+    ]
+    for (const [name, bytes] of spellings) {
+      fs.writeFileSync(path.join(dir, `${name}.ent`), bytes)
+      fs.writeFileSync(
+        path.join(dir, `${name}.xsl`), sheet.replace('replacement', name),
+      )
+    }
+    const printed = runXslint(['--preset', 'all', dir])
+    fs.rmSync(dir, {recursive: true, force: true})
+    assert.deepStrictEqual(
+      printed.split('\n').filter(
+        (line) => line.includes('malformed-stylesheet') ||
+          line.includes('Processed files'),
+      ),
+      ['[INFO] Processed files: 5'],
+      [
+        'an entity file in Latin-1 or UTF-16 was read as UTF-8, so the sheet',
+        'bringing it in was refused as malformed (#1445)',
+      ].join(' '),
+    )
+  })
   it('should report the defects of a stylesheet a fix may not write', function() {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-'))
     const shut = path.join(dir, 'shut.xsl')

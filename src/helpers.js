@@ -20,9 +20,10 @@ const fs = require('fs')
 const path = require('path')
 const {DOMParser} = require('@xmldom/xmldom')
 const {GAP} = require('./tokens')
+const {contentsOf, decoded} = require('./encoding')
 const {
   NAMED, chartered, complaint, contraband, generalsIn, genuine, outlawed,
-  parted, stretch, systemsIn, textOf,
+  parted, stretch, systemsIn,
 } = require('./source')
 const {delimited, escaped} = require('./fixes')
 
@@ -146,25 +147,22 @@ const declaredEntities = function(str, subsets) {
 /**
  * The files the external parameter entities of a stylesheet name, read
  * relative to it by the system literal of the declaration binding each, which
- * DocBook-XSL needs (#1010, #1559). A file that is not there, or that the run
- * cannot open, is left out (#1503).
+ * DocBook-XSL needs (#1010, #1559). A file that is not there is left out, and
+ * so is one the run cannot open (#1503) or decode (#1445), with a warning.
  * @param {string} file - Path of the stylesheet
  * @param {string} str - XML source
  * @return {Map.<string, string>} - System literals to the text they name
  */
 const subsetsOf = function(file, str) {
-  const subsets = new Map()
-  for (const literal of systemsIn(str).values()) {
-    const whole = path.resolve(path.dirname(file), literal)
-    if (fs.existsSync(whole) && fs.statSync(whole).isFile()) {
-      try {
-        subsets.set(literal, textOf(fs.readFileSync(whole)))
-      } catch {
-        // a file the run cannot open stays out, like one that is not there
-      }
-    }
-  }
-  return subsets
+  return new Map(
+    [...systemsIn(str).values()]
+      .map((literal) => [literal, path.resolve(path.dirname(file), literal)])
+      .filter(([, whole]) => fs.existsSync(whole) &&
+        fs.statSync(whole).isFile())
+      .flatMap(([literal, whole]) => contentsOf(whole).map(
+        (text) => [literal, text],
+      )),
+  )
 }
 
 /**
@@ -205,10 +203,10 @@ const UNBOUND = 'NamespaceError: prefix is non-null and namespace is null'
 
 /**
  * The one warning `@xmldom/xmldom` raises over a text XML allows: a U+FFFD in
- * it, which stands only where the file writes one, `textOf` reading a byte
- * UTF-8 cannot as a surrogate instead. Its other warnings are attribute faults
- * it repairs (#574), so the level alone cannot pass this one, and only its
- * message, matched whole, tells it apart (#1547).
+ * it, which stands only where the file writes one, a byte its encoding cannot
+ * read being a surrogate or a refusal instead. Its other warnings are
+ * attribute faults it repairs (#574), so the level alone cannot pass this
+ * one, and only its message, matched whole, tells it apart (#1547).
  * @type {string}
  */
 const REPLACED = 'Unicode replacement character detected, source encoding issues?'
@@ -663,7 +661,7 @@ const fromFile = function(type, fromString) {
     if (fs.statSync(path).isDirectory()) {
       throw new Error(`${type} file ${path} is directory, can't parse`)
     }
-    return fromString(fs.readFileSync(path, 'utf-8'))
+    return fromString(decoded(path))
   }
 }
 

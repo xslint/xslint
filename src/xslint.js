@@ -19,8 +19,9 @@ const path = require('path')
 const fs = require('fs')
 const {allFilesFrom, compared, slashed, subsetsOf} = require('./helpers')
 const {absentOf} = require('./import-graph')
+const {contentsOf, decoded, holds} = require('./encoding')
 const {ignoring} = require('./gitignore')
-const {parted, textOf} = require('./source')
+const {parted} = require('./source')
 const {SUGGESTION, suppressed} = require('./checks')
 const {
   recorded, matched, baselined, trimmed, lapsed, ledgerOf,
@@ -815,22 +816,6 @@ const sourceOf = function(file, content) {
 }
 
 /**
- * What a stylesheet holds, or nothing with a warning where its read throws, as
- * on a file whose mode shuts the run out, so it costs its own report alone.
- * @param {string} file - Path of the stylesheet
- * @return {Array.<string>} - Its content, or no entry where it was not read
- */
-const contentsOf = function(file) {
-  let contents = []
-  try {
-    contents = [textOf(fs.readFileSync(file))]
-  } catch (error) {
-    logger.warn(`File ${file} was not read, the system refusing it with ${error.code}`)
-  }
-  return contents
-}
-
-/**
  * The entries of a baseline whose file still stands beside it and whose check
  * xslint still has, so a prune or a rewrite drops the entries of a sheet
  * deleted since and of a check renamed or retired.
@@ -895,11 +880,11 @@ module.exports = function xslint(pths, options) {
   const found = stylesheetsOf(pths, settings)
   found.problems.forEach((problem) => logger.warn(problem))
   logger.debug(`Found ${found.stylesheets.length} stylesheets to process`)
-  const sources = found.stylesheets.flatMap(
+  const sources = logger.distinct(() => found.stylesheets.flatMap(
     (stylesheet) => contentsOf(stylesheet).map(
       (content) => sourceOf(stylesheet, content),
     ),
-  )
+  ))
   const staged = {...settings, walked: found.walked}
   const drawn = lint(sources, staged)
   let reported = drawn
@@ -908,7 +893,7 @@ module.exports = function xslint(pths, options) {
       current.map((source) => sourceOf(source.file, source.content)), staged,
     )
     const {contents, applied, remaining} = settled(
-      sources, drawn, linted, options.fixSuggestions,
+      sources, drawn, linted, options.fixSuggestions, holds,
     )
     let stood = contents
     if (!options.fixDryRun) {
@@ -986,6 +971,7 @@ module.exports.settingsOf = settingsOf
 module.exports.ranOf = ranOf
 module.exports.stylesheetsOf = stylesheetsOf
 module.exports.sourceOf = sourceOf
+module.exports.decoded = decoded
 module.exports.baselined = baselined
 module.exports.ledgerOf = ledgerOf
 module.exports.PRESETS = PRESETS

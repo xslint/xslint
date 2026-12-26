@@ -6,6 +6,7 @@
 const fs = require('fs')
 const {character, offsetAt, parted} = require('./source')
 const {logger} = require('./logger')
+const {encoded} = require('./encoding')
 
 /**
  * The raw offset just past the source that decodes to `value` starting at
@@ -149,11 +150,15 @@ const PASSES = 10
  * @param {function(Array.<{file: string, content: string}>): Array.<object>}
  *  linted - What linting a set of rewritten sources finds
  * @param {boolean} suggestions - Whether to also apply the suggestions
+ * @param {function(string, string): boolean} writable - Whether a file can
+ *  take a text, which its encoding may have no byte for
  * @return {{contents: Map.<string, string>, applied: Array.<object>,
  *  remaining: Array.<object>}} - The rewritten content by file, the defects
  *  every pass applied, and what linting the last content found
  */
-const settled = function(sources, defects, linted, suggestions) {
+const settled = function(
+  sources, defects, linted, suggestions, writable = () => true,
+) {
   const held = new Map(
     sources.map((source) => [source.file, new Set([source.content])]),
   )
@@ -183,6 +188,11 @@ const settled = function(sources, defects, linted, suggestions) {
             [...new Set(ours(file).map((defect) => defect.name))].join(', '),
             'would bring back text it held before',
           ].join(' '),
+        )
+      } else if (!writable(file, content)) {
+        stopped.add(file)
+        logger.warn(
+          `Left ${file} unfixed, as its encoding cannot spell the text a fix leaves`,
         )
       }
     }
@@ -218,7 +228,7 @@ const written = function(contents) {
     [...contents].filter(([file, content]) => {
       let wrote = true
       try {
-        fs.writeFileSync(file, content)
+        fs.writeFileSync(file, encoded(file, content))
       } catch (error) {
         logger.warn(`File ${file} was not written, the system refusing it with ${error.code}`)
         wrote = false

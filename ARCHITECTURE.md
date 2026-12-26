@@ -55,12 +55,11 @@ carries, one `found` record `{node, start, expression, pattern, version}`:
 - a shadow attribute (`_select` for `select`), which overrules the plain one.
 
 The namespace decides, never the name, so the `select` of a literal result
-element is text bound for the result tree and is left alone. `pattern` says
-which language the text is in: a rewrite legal in an expression can be a syntax
-error in a pattern. `version` is the version in force at the node, read from
-the element itself or its innermost ancestor declaring one: `version` (or
-`_version`) on an XSLT element other than `xsl:output`, `xsl:version` on any
-other element.
+element is text bound for the result tree, left alone. `pattern` says which
+language the text is in: a rewrite legal in an expression can be a syntax error
+in a pattern. `version` is the version in force at the node, read from the
+element or its innermost ancestor declaring one: `version` (or `_version`) on an
+XSLT element other than `xsl:output`, `xsl:version` on any other element.
 
 `src/xpath.js` registers eight selector functions: `xslint:normalize-space` (XML's whitespace),
 `xslint:loose` (a line break at a text edge), `xslint:version`, `xslint:origin`, `xslint:attribute`
@@ -231,7 +230,7 @@ then the wider, wins, and `settled` re-lints and fixes again, ten passes at most
 | File | Role |
 | --- | --- |
 | `src/index.mjs` | CLI entry (commander.js, ESM); imports the pipeline inside the command action |
-| `src/xslint.js` | Discovery, config, staging, output; exports `lint`, `fixed`, `settingsOf`, `ranOf`, `stylesheetsOf`, `sourceOf`, `ledgerOf`, `baselined` |
+| `src/xslint.js` | Discovery, config, staging, output; exports `lint`, `fixed`, `settingsOf`, `ranOf`, `stylesheetsOf`, `sourceOf`, `decoded`, `ledgerOf`, `baselined` |
 | `src/config.js` | Resolves `.xslint.yml` (severities, options, `off`, excludes, `max-warnings`); `optioned`: what of a rule's options its check declares |
 | `src/baseline.js` | `recorded`, `baselined`, `matched`, `lapsed`, `trimmed`, `counted` and `ledgerOf`: the defects a baseline file holds counted by file and check, a run's defects split into fresh and known, the stale entries that fail a run and the errors of the baseline file they are reported as, the file with them dropped, over the files read and the checks `ranOf` names, the refusal of a file in the old line-hash shape, and the file read |
 | `src/gitignore.js` | `ignoring(start, refused)`: what the project's `.gitignore` files refuse, handing one it may not read to its caller |
@@ -273,6 +272,7 @@ then the wider, wins, and `settled` re-lints and fixes again, ten passes at most
 | `src/fixer.js` | Applies fixes to source: decode-walk, verify, end to start, in passes until they settle; `written` lands them, warning of a file whose write the system refuses |
 | `src/xpath.js` | The fontoxpath environment: `PREFIXES`, the evaluator, `satisfies`, `compiles`, the `xslint:` functions |
 | `src/helpers.js` | XML and YAML parsing, `slashed`, `compared`, file recursion skipping `.git` and `node_modules` and handing a directory it may not list to its caller |
+| `src/encoding.js` | `decoded`, `encoded`, `holds` and `contentsOf`: a file read in the encoding its byte order mark or declaration names, and written back in it, or left unread with a warning |
 | `src/resources/checks.json` | Every check as a run reads it; generated, never edited |
 | `src/logger.js` | 4-level logger; `leveled`, the level the quiet flag and an explicit level resolve to |
 | `src/output.js` | `colorful(stream)` and the leveled `writer` |

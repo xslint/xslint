@@ -57,16 +57,19 @@ the process, not against `settings.base`, so pass absolute ones.
 `sourceOf(file, content)` answers the source `lint` takes for that content,
 reading the parameter entities it declares and the hrefs it writes that no file
 stands behind relative to `file`, so a buffer nobody saved lints as the file
-would:
+would. An entity file it cannot open, or one in an encoding no decoder knows,
+is left out of `subsets` with a warning on stderr, and nothing in the record
+shows it. `decoded(file)` answers the text of a file in the encoding its byte
+order mark or XML declaration names, as the command line reads a stylesheet,
+and throws on an encoding no decoder knows:
 
 ```js
-const fs = require('fs')
-const {lint, settingsOf, stylesheetsOf, sourceOf} = require('@maxonfjvipon/xslint')
+const {lint, settingsOf, stylesheetsOf, sourceOf, decoded} = require('@maxonfjvipon/xslint')
 
 const settings = settingsOf('/path/to/project')
 const {stylesheets} = stylesheetsOf(['/path/to/project'], settings)
 const defects = lint(
-  stylesheets.map((file) => sourceOf(file, fs.readFileSync(file, 'utf-8'))),
+  stylesheets.map((file) => sourceOf(file, decoded(file))),
   settings,
 )
 ```

@@ -274,22 +274,9 @@ kept:
   - name: should keep a control character in a file a processing instruction in the subset declares and references
     content: "<!DOCTYPE a [\n<?pi <!ENTITY % p SYSTEM \"bad.ent\"> %p;?>\n]>\n<a/>"
     subsets: {bad.ent: "<!ENTITY e \"x\x01y\">"}
-  - name: should keep a file a parameter entity brings in that declares Latin-1 and holds a byte past ASCII
-    content: "<!DOCTYPE a [\n<!ENTITY % ents SYSTEM \"e.ent\">\n%ents;\n]>\n<a/>"
-    subsets: {e.ent: "<?xml encoding=\"ISO-8859-1\"?>\n<!ENTITY e \"\uDCE9t\uFFFD\">"}
-  - name: should keep a file a parameter entity brings in that opens with a UTF-16 byte order mark
-    content: "<!DOCTYPE a [\n<!ENTITY % ents SYSTEM \"e.ent\">\n%ents;\n]>\n<a/>"
-    subsets:
-      e.ent: "\uDCFF\uFFFD<\0?\0x\0m\0l\0 \0e\0n\0c\0o\0d\0i\0n\0g\0=\0\"\0U\0T\0F\0-\01\06\0\"\0?\0>\0\n\0<\0!\0E\0N\0T\0I\0T\0Y\0 \0e\0 \0\"\0x\0\"\0>\0"
-  - name: should keep a file a parameter entity brings in that opens with a big-endian UTF-16 byte order mark
-    content: "<!DOCTYPE a [\n<!ENTITY % ents SYSTEM \"e.ent\">\n%ents;\n]>\n<a/>"
-    subsets:
-      e.ent: "\uDCFE\uFFFD\0<\0?\0x\0m\0l\0 \0e\0n\0c\0o\0d\0i\0n\0g\0=\0\"\0U\0T\0F\0-\01\06\0\"\0?\0>\0\n\0<\0!\0E\0N\0T\0I\0T\0Y\0 \0e\0 \0\"\0x\0\"\0>"
-  - name: should keep a file a parameter entity brings in that is UTF-16 little-endian with no byte order mark
-    content: "<!DOCTYPE a [\n<!ENTITY % ents SYSTEM \"e.ent\">\n%ents;\n]>\n<a/>"
-    subsets:
-      e.ent: "<\0?\0x\0m\0l\0 \0e\0n\0c\0o\0d\0i\0n\0g\0=\0\"\0U\0T\0F\0-\01\06\0\"\0?\0>\0\n\0<\0!\0E\0N\0T\0I\0T\0Y\0 \0e\0 \0\"\0x\0\"\0>\0"
-  - name: should keep a file a parameter entity brings in that is UTF-16 big-endian with no byte order mark
-    content: "<!DOCTYPE a [\n<!ENTITY % ents SYSTEM \"e.ent\">\n%ents;\n]>\n<a/>"
-    subsets:
-      e.ent: "\0<\0?\0x\0m\0l\0 \0e\0n\0c\0o\0d\0i\0n\0g\0=\0\"\0U\0T\0F\0-\01\06\0\"\0?\0>\0\n\0<\0!\0E\0N\0T\0I\0T\0Y\0 \0e\0 \0\"\0x\0\"\0>"
+  - name: should keep a file a parameter entity brings in that declares Latin-1 and holds a letter past ASCII
+    content: "<!DOCTYPE a [\n<!ENTITY % ents SYSTEM \"e.ent\">\n%ents;\n]>\n<a>&e;</a>"
+    subsets: {e.ent: "<?xml encoding=\"ISO-8859-1\"?>\n<!ENTITY e \"\u00E9t\u00E9\">"}
+  - name: should keep a file a parameter entity brings in that opens with a byte order mark and declares UTF-16
+    content: "<!DOCTYPE a [\n<!ENTITY % ents SYSTEM \"e.ent\">\n%ents;\n]>\n<a>&e;</a>"
+    subsets: {e.ent: "\uFEFF<?xml encoding=\"UTF-16\"?>\n<!ENTITY e \"x\">"}
