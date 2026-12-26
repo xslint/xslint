@@ -173,16 +173,6 @@ const listOf = function(element, name) {
 }
 
 /**
- * The extension-element prefixes any element of the sheet declares (#1086).
- * @param {Array.<Element>} elements - Every element of the document
- * @return {Set.<string>} - The prefixes of its extension instructions
- */
-const extensionsOf = function(elements) {
-  return new Set(elements.flatMap((element) =>
-    listOf(element, 'extension-element-prefixes')))
-}
-
-/**
  * Whether a test holds for the element or one of its ancestors up to the
  * nearest XSLT root, the scope a prefix list on an XSLT or literal element
  * governs: no processor reads one on a host holding the root (#1537).
@@ -273,6 +263,20 @@ const withheld = function(element, uri = undefined) {
         token === '#all' || resolved(node, token) === uri)) &&
     (xslt(node, ROOTS) || node === node.ownerDocument.documentElement ||
       since(versionOf(node), '2.0')))
+}
+
+/**
+ * Whether an `extension-element-prefixes` on the element or an ancestor up to
+ * the nearest XSLT root binds a token to the namespace URI, which keeps it out
+ * of what the element copies (#1086, #1566).
+ * @param {Element} element - Element to test
+ * @param {string} uri - Namespace URI to look for
+ * @return {boolean} - True when the element copies no namespace of the URI
+ */
+const extended = function(element, uri) {
+  return along(element, (node) =>
+    listOf(node, 'extension-element-prefixes').some((token) =>
+      resolved(node, token) === uri))
 }
 
 /**
@@ -467,7 +471,7 @@ module.exports = {
   blanked,
   carried,
   documentary,
-  extensionsOf,
+  extended,
   instructed,
   lineageOf,
   literal,

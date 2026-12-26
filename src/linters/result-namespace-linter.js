@@ -7,7 +7,7 @@ const {expressionsOf} = require('../attributes')
 const {metaOf, suppressed} = require('../checks')
 const {standsAt, substitution} = require('../fixes')
 const {
-  audible, blanked, extensionsOf, lineageOf, literal, named, qualifies,
+  audible, blanked, extended, lineageOf, literal, named, qualifies,
   qualifying, quoted, readOf, recordsOf, scopesOf, spoken, unfolded, withheld,
 } = require('../literals')
 const {logger} = require('../logger')
@@ -323,10 +323,10 @@ const exclusion = function(root, prefix, content) {
 
 /**
  * The declarations in scope at a root leaking into what it writes, on the root
- * or a host, the one nearest the root binding its prefix (#1537). One leaks
- * when it binds no XSLT URI (#1075), a literal result element copies its URI
- * unexcluded (#1561), no written text names a prefix bound to it (#1569), and
- * it is no extension prefix, absent from the result, yet used in the document.
+ * or a host, the one nearest the root binding its prefix (#1537): each binds
+ * no XSLT URI (#1075), a literal result element copies it past every exclusion
+ * (#1561) and extension list (#1566) over it, no written text names a prefix
+ * bound to it (#1569), and its prefix is used, though not in the result.
  * @param {Element} root - The stylesheet root
  * @param {Document} xsl - The document it stands in
  * @param {Array.<Element>} data - A copy of each top-level data element
@@ -338,7 +338,6 @@ const leakingAt = function(root, xsl, data) {
     !withheld(element))
   let leaking = []
   if (!textual(elements) && copying.length > 0) {
-    const extension = extensionsOf(elements)
     const output = outputs(elements)
     const founds = expressionsOf(xsl)
     const texts = written(founds, elements)
@@ -352,8 +351,9 @@ const leakingAt = function(root, xsl, data) {
       .filter((attribute) => {
         const prefix = declared(attribute.name)
         return prefix && prefix !== 'xml' && attribute.value !== XSLT &&
-          !extension.has(prefix) && !output.has(prefix) &&
-          copying.some((element) => !withheld(element, attribute.value)) &&
+          !output.has(prefix) &&
+          copying.some((element) => !withheld(element, attribute.value) &&
+            !extended(element, attribute.value)) &&
           !texts.has(attribute.value) &&
           used(scanned, read, prefix)
       })

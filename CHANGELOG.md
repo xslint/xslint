@@ -9,6 +9,12 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Scope extension lists in `leaking-result-namespace` to the element carrying
+  one and its content, as XSLT does. A namespace one literal result element
+  lists in `xsl:extension-element-prefixes` now draws the check where another
+  literal result element outside it copies the namespace, as Saxon writes it
+  there. A list naming another prefix bound to the same URI keeps the
+  namespace out too, so it no longer draws the check (#1566).
 - Read the text an `xsl:if`, `xsl:when`, `xsl:otherwise`, `xsl:for-each`, a
   named template or a written variable holds as written in
   `leaking-result-namespace`, as `redundant-namespace-declarations` already
