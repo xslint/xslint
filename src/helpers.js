@@ -22,7 +22,7 @@ const {DOMParser} = require('@xmldom/xmldom')
 const {GAP, WHITESPACE} = require('./tokens')
 const {staticOf} = require('./expressions')
 const {
-  NAMED, chartered, notated, outlawed, parted, offsetAt, placeAt,
+  NAMED, chartered, notated, outlawed, parsedOf, parted, offsetAt, placeAt,
 } = require('./source')
 const {delimited, escaped} = require('./fixes')
 
@@ -222,10 +222,9 @@ const RELATIVE = new RegExp(
 
 /**
  * The relative hrefs a stylesheet writes that no file stands behind, read
- * relative to it, by the value as written, or the literal a shadow quotes. A
- * URL, an absolute path and a `plugin:` URI are a catalog's to resolve and
- * never named here, and a value spelled otherwise than it parses matches no
- * href a check reads (#209).
+ * relative to it, by the value it parses to, or the literal a shadow quotes,
+ * so `gone&#46;xsl` names `gone.xsl` (#1545). A URL, an absolute path and a
+ * `plugin:` URI are a catalog's to resolve and never named here (#209).
  * @param {string} file - Path of the stylesheet
  * @param {string} str - XML source
  * @return {Set.<string>} - The hrefs naming no file
@@ -233,13 +232,13 @@ const RELATIVE = new RegExp(
 const absentOf = function(file, str) {
   return new Set(
     [...str.matchAll(HREF)]
-      .map((match) => {
-        let href = match[2] ?? match[3]
+      .flatMap((match) => parsedOf(match[2] ?? match[3]).map((value) => {
+        let href = value
         if (match[1]) {
-          href = staticOf(href)
+          href = staticOf(value)
         }
         return href
-      })
+      }))
       .filter((href) => RELATIVE.test(href))
       .filter((href) => {
         const whole = path.resolve(path.dirname(file), href)

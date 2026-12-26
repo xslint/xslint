@@ -16,6 +16,12 @@ publication date only; detailed notes begin with the Unreleased section.
   longer hides a leak, nor makes deleting a namespace the output carries look
   safe, and a host prefix leaking into one of two embedded roots gets the
   exclusion on that root (#1537).
+- Stop a run from dying with a stack trace on a `.gitignore` it may not read,
+  such as one whose mode is `000`. The run warns and names the file, reads its
+  directory as though that file named nothing, and lints every stylesheet under
+  it, as git itself does with an ignore file it cannot open. That warning and
+  the one for a directory the run may not list each print once, however many
+  named paths reach the file or directory (#1536).
 - Read top-level data by the nearest XSLT root, so a stylesheet embedded in
   another document, as `<?xml-stylesheet href="#s"?>` names one, has data of
   its own. A data element there, and what its host holds outside the
@@ -39,6 +45,14 @@ publication date only; detailed notes begin with the Unreleased section.
   job red on an unrelated pull request. `test/workflows.test.js` now refuses a
   `curl` without `--fail`, one inside `<(...)`, `$(...)` or backticks or piped
   into another command, and a URL naming no release or commit (#1523).
+- Report as `broken-href` an `xsl:import` or `xsl:include` whose `href` holds
+  a no-break space or another Unicode space, a control character, or a
+  delimiter such as `|`, `{` or `^`, none of which a URI reference holds.
+  xsltproc, Saxon 9.1 and Saxon 12 all refuse such an `href` whether or not a
+  file stands behind it. A character such as `é`, which both Saxons load,
+  stays silent. An `href` spelled with a character reference, such as
+  `href="gone&#46;xsl"`, is looked up on disk by the value it parses to
+  (#1545).
 - Report as `broken-href` an `xsl:import` or `xsl:include` whose `href` holds
   a space, tab or newline beside a path, such as `href=" mod.xsl "` or
   `href="my lib.xsl"`. xsltproc and Saxon 12 refuse it as an invalid URI
@@ -94,6 +108,12 @@ publication date only; detailed notes begin with the Unreleased section.
   shadow computes its name stands nearer than the variable the name collides
   with. That local may take the same name, and the rewritten `$rows` then read
   it instead of the global. The defect is still reported (#1528).
+- Stop `confusing-variable-and-node` from reporting a bare name against a
+  variable that a nearer local `xsl:param`, or a local `xsl:variable` bound by
+  content, hides by taking the same name, where `--fix-suggestions` rewrote
+  the name to read that local. A local `xsl:param` whose `_name` shadow
+  computes its name now costs the names behind it their fix, as such an
+  `xsl:variable` does (#1529).
 - Add `unknown-xslt-attribute`, an error on an attribute in the XSLT namespace
   that no version defines on a literal result element, such as
   `xsl:inherit-namespace` or `xsl:_use-when`. An XSLT 2.0 or 3.0 processor

@@ -1,0 +1,64 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: broken-href
+found:
+  amount: 18
+  positions:
+    - [ 0, 3, 3 ]
+    - [ 0, 4, 3 ]
+    - [ 0, 5, 3 ]
+    - [ 0, 6, 3 ]
+    - [ 0, 7, 3 ]
+    - [ 0, 8, 3 ]
+    - [ 0, 9, 3 ]
+    - [ 0, 10, 3 ]
+    - [ 0, 11, 3 ]
+    - [ 0, 12, 3 ]
+    - [ 0, 13, 3 ]
+    - [ 0, 14, 3 ]
+    - [ 0, 15, 3 ]
+    - [ 0, 16, 3 ]
+    - [ 0, 17, 3 ]
+    - [ 0, 18, 3 ]
+    - [ 0, 19, 3 ]
+    - [ 0, 20, 3 ]
+  fixes: [ null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:import href="mod&#160;a1.xsl"/>
+      <xsl:import href="mod b2.xsl"/>
+      <xsl:include href="trail-c3.xsl&#xA0;"/>
+      <xsl:include href="&#xA0;&#xA0;"/>
+      <xsl:include href="ideo&#x3000;d4.xsl"/>
+      <xsl:include href="em&#x2003;e5.xsl"/>
+      <xsl:include href="line&#x2028;f6.xsl"/>
+      <xsl:include href="next&#x85;g7.xsl"/>
+      <xsl:include href="del&#x7F;h8.xsl"/>
+      <xsl:include href="pipe|j9.xsl"/>
+      <xsl:include href="brace{k1}.xsl"/>
+      <xsl:include href="quote&quot;n3.xsl"/>
+      <xsl:include href="angle&lt;p4&gt;.xsl"/>
+      <xsl:include href="caret^q5`.xsl"/>
+      <xsl:include href="a&#xA0;b&#x3000;c|r6.xsl"/>
+      <xsl:include href=" both&#xA0;s7.xsl "/>
+      <xsl:include _href="{'shadow&#xA0;t8.xsl'}"/>
+      <xsl:include xml:base="lib/" href="based&#xA0;u9.xsl"/>
+      <xsl:include href="acute&#xE9;v1.xsl"/>
+      <xsl:include href="zero&#x200B;w2.xsl"/>
+      <xsl:include href="mark&#xFEFF;x3.xsl"/>
+      <xsl:include href="face&#x1F600;y4.xsl"/>
+      <xsl:include href="private&#xE000;z5.xsl"/>
+      <xsl:include href="my%20lib-a6.xsl"/>
+      <xsl:include href="tilde~b7&amp;'.xsl"/>
+      <xsl:include href="back\c8.xsl"/>
+      <xsl:include href="http://[::1]/v6-m2.xsl"/>
+      <xsl:include href="dropped&#xA0;d9.xsl" use-when="false()"/>
+      <xsl:include _href="{$root}&#xA0;/e1.xsl"/>
+      <xsl:param name="root" static="yes" select="'lib'"/>
+      <xsl:template match="/">
+        <xsl:value-of select="."/>
+      </xsl:template>
+    </xsl:stylesheet>
