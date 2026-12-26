@@ -106,18 +106,19 @@
   <a class="back" href="../index.html">← all checks</a>
   <div class="meta">
     <span class="severity-warning">warning</span> <span class="fix-suggestion">suggested fix</span>
-    <code class="xpath">//xsl:*[text()[xslint:normalize-space(.)] and not(local-name() = ('text','attribute','comment','processing-instruction','message','variable','param','with-param','namespace','value-of','sequence','assert'))]</code>
+    <code class="xpath">//xsl:*[text()[xslint:loose(.)] and not(local-name() = ('text','attribute','comment','processing-instruction','message','variable','param','with-param','namespace','value-of','sequence','assert'))]</code>
   </div>
   <p class="fix-note"><code>--fix-suggestions</code> rewrites this one, and a plain
   <code>--fix</code> leaves it alone: the correction changes what the
   stylesheet does, or is one of several the check would accept.</p>
   <div class="check-content">
 <h1>Literal text outside <code>xsl:text</code></h1>
-<p>Text typed straight into an instruction comes out with the line breaks and
-indentation around it, since a stylesheet drops a text node only when it is
-whitespace alone: the incorrect example below writes <code>By</code> indented on a line
-of its own, ahead of the name. <code>xsl:text</code> writes exactly what it holds. Text
-inside <code>xsl:variable</code>, <code>xsl:param</code>, <code>xsl:with-param</code>, <code>xsl:value-of</code>,
+<p>Text typed into an instruction on a line of its own comes out with the line
+break and indentation around it, since a stylesheet drops a text node only
+when it is whitespace alone: the incorrect example below writes <code>By</code>
+indented, ahead of the name. <code>xsl:text</code> writes exactly what it holds, and so
+does text with no line break before or after it, like the parentheses below.
+Text inside <code>xsl:variable</code>, <code>xsl:param</code>, <code>xsl:with-param</code>, <code>xsl:value-of</code>,
 <code>xsl:sequence</code>, <code>xsl:attribute</code>, <code>xsl:namespace</code>, <code>xsl:comment</code>,
 <code>xsl:processing-instruction</code>, <code>xsl:message</code>, <code>xsl:assert</code>, or an element
 outside the XSLT namespace is left alone.</p>
@@ -132,6 +133,7 @@ outside the XSLT namespace is left alone.</p>
   &lt;xsl:text&gt;By &lt;/xsl:text&gt;
   &lt;xsl:value-of select=&quot;@author&quot;/&gt;
 &lt;/xsl:if&gt;
+&lt;xsl:if test=&quot;@year&quot;&gt;(&lt;xsl:value-of select=&quot;@year&quot;/&gt;)&lt;/xsl:if&gt;
 </code></pre>
 
   </div>
