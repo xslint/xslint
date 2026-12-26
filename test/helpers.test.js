@@ -231,6 +231,49 @@ const GROWN = [
   },
 ]
 
+/**
+ * Stylesheets spelling `&x;` behind `&amp;`, `&#38;` or `&#x26;`, each paired
+ * with what is read back: the text `&x;`, as xsltproc and Saxon-HE 12.5 read
+ * it, while a reference the source spells beside it still expands, or stands
+ * for the content of a subset nobody read (#1565).
+ * @type {Array.<{name: string, file: string, read: function(Document): string,
+ *  expected: string}>}
+ */
+const ESCAPED = [
+  {
+    name: 'reads an escaped reference in an attribute as the text it spells',
+    file: 'escaped-in-an-attribute.xsl',
+    read: (doc) => doc.getElementsByTagName('xsl:value-of')[0]
+      .getAttribute('select'),
+    expected: '&x;',
+  },
+  {
+    name: 'expands only the reference an attribute spells beside escaped ones',
+    file: 'escaped-beside-a-reference-in-an-attribute.xsl',
+    read: (doc) => doc.getElementsByTagName('xsl:value-of')[0]
+      .getAttribute('select'),
+    expected: 'concat(1, \'&x;\', \'&x;\', \'&x;\')',
+  },
+  {
+    name: 'reads an escaped reference in a text as the text it spells',
+    file: 'escaped-in-a-text.xsl',
+    read: (doc) => doc.getElementsByTagName('xsl:text')[0].textContent,
+    expected: '&x;',
+  },
+  {
+    name: 'expands only the reference a text spells beside escaped ones',
+    file: 'escaped-beside-a-reference-in-a-text.xsl',
+    read: (doc) => doc.getElementsByTagName('xsl:text')[0].textContent,
+    expected: '&x;|1|&x;|&x;',
+  },
+  {
+    name: 'keeps an escaped reference beside one to a subset nobody read',
+    file: 'escaped-beside-an-unread-reference.xsl',
+    read: (doc) => doc.getElementsByTagName('xsl:text')[0].textContent,
+    expected: '&y;|',
+  },
+]
+
 describe('helpers', function() {
   it('refuses to parse a file that does not exist', function() {
     assert.throws(() => xml.parsedFromFile(path.join(os.tmpdir(), 'no.xml')))
@@ -412,6 +455,17 @@ describe('helpers', function() {
         read(xml.parsedFromString(content, subsetsOf(where, content))),
         expected,
         'did not leave a reference standing where expanding it would outgrow the cap',
+      )
+    })
+  })
+  ESCAPED.forEach(({name, file, read, expected}) => {
+    it(name, function() {
+      const where = path.resolve(__dirname, 'resources', 'entities', file)
+      const content = fs.readFileSync(where, 'utf-8')
+      assert.equal(
+        read(xml.parsedFromString(content, subsetsOf(where, content))),
+        expected,
+        'read a reference the source escapes as the entity it names',
       )
     })
   })

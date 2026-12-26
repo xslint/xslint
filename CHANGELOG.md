@@ -24,6 +24,13 @@ publication date only; detailed notes begin with the Unreleased section.
   now keeps it, so `&sum;` draws `malformed-stylesheet` in an attribute, as both
   processors refuse it, and in content too, where they read the file, as issue
   #1578 tracks (#1570).
+- Expand a declared entity only where the source spells its reference, never
+  behind an escaped `&`. An href such as `&amp;lost;`, `&#38;lost;` or
+  `&#x26;lost;` names a file called `&lost;`, as xsltproc and Saxon read it,
+  so a missing one draws `broken-href` where xslint used to look up what
+  `lost` stands for. An expression or a text holding `&amp;x;` reads the
+  text `&x;`, and an escaped reference beside one to an external subset
+  nobody read is no longer dropped with it (#1565).
 - Match exclusions by namespace URI in `leaking-result-namespace`, as XSLT
   does. A prefix list, or `#default`, naming another prefix bound to the same
   URI now counts as excluding a declaration, so it no longer draws the check.

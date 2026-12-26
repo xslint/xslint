@@ -208,6 +208,59 @@ const skip = function(content, at, count) {
 }
 
 /**
+ * An `&` standing in a parsed value, whichever reference the source spelled it
+ * with.
+ * @type {RegExp}
+ */
+const AMPERSAND = /&/g
+
+/**
+ * The run of source one node spans: an attribute value from past the quote
+ * opening it up to the one closing it, or a text node up to the `<` ending it.
+ * @param {string} str - XML source
+ * @param {Node} node - The attribute or text node spanning the run
+ * @param {boolean} data - Whether the run is character data
+ * @return {{at: number, stop: string}} - Its first offset, and what ends it
+ */
+const stretch = function(str, node, data) {
+  const opening = offsetAt(str, node.lineNumber, node.columnNumber)
+  let run = {at: opening, stop: '<'}
+  if (!data) {
+    run = {at: opening + 1, stop: str[opening]}
+  }
+  return run
+}
+
+/**
+ * The offsets into a node's value where a reference the source spells opens.
+ * `&amp;`, `&#38;` and `&#x26;` parse to an `&` opening none, so `&amp;x;` is
+ * the text `&x;` and never the entity `x` (#1565). The `&`s of the value come
+ * in the order of the references in its run that read as one, so each answers
+ * for its own.
+ * @param {string} str - XML source
+ * @param {Node} node - The attribute or text node spanning the run
+ * @param {boolean} data - Whether the run is character data
+ * @return {Set.<number>} - Offsets into the value of each `&` the source spells
+ */
+const genuine = function(str, node, data) {
+  const run = stretch(str, node, data)
+  const spelt = []
+  let at = run.at
+  while (at < str.length && str[at] !== run.stop) {
+    const [char, next] = character(str, at)
+    if (char === undefined || char === '&') {
+      spelt.push(char === undefined)
+    }
+    at = next
+  }
+  return new Set(
+    [...node.nodeValue.matchAll(AMPERSAND)]
+      .filter((match, index) => spelt[index])
+      .map((match) => match.index),
+  )
+}
+
+/**
  * A character outside the Char production of XML 1.0.
  * @type {RegExp}
  */
@@ -773,7 +826,9 @@ module.exports = {
   offsetAt,
   placeAt,
   character,
+  genuine,
   parsedOf,
+  stretch,
   skip,
   systemsIn,
   textOf,
