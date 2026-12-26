@@ -8,7 +8,7 @@
  * one candidate off the walk, or `undefined` where the engine must answer it,
  * a fontoxpath call costing about 7 us for what a property read answers in
  * nanoseconds once #811 made the tail the whole cost. Off the parse, each of
- * the 60 distinct predicates in the tree is compiled once a run; 42 of them
+ * the 60 distinct predicates in the tree is compiled once a run; 41 of them
  * answer off the walk. Over-acceptance is a wrong report where
  * under-acceptance is only the engine call it was, so a regex, a bare
  * `normalize-space` (#881), an absolute path and an element's string value
@@ -16,7 +16,8 @@
  */
 
 const {PREFIXES} = require('./xpath')
-const {TOKENS, TRIVIA, normalized, unquoted} = require('./tokens')
+const {TOKENS, TRIVIA, loose, normalized, unquoted} = require('./tokens')
+const {runOf} = require('./tree')
 const {parsed} = require('./grammar')
 const {ASSUMED} = require('./syntax')
 const {saidOf} = require('./expressions')
@@ -735,6 +736,9 @@ const tested = function(tokens, node, kinds = ELEMENTS) {
     if (carries !== undefined) {
       answer = (context) => carries(context)[0] !== ''
     }
+  } else if (calling(tokens, node, 'xslint:loose') &&
+    node.children.length === 1 && node.children[0].kind === 'context') {
+    answer = (context) => loose(runOf(context))
   }
   return answer
 }

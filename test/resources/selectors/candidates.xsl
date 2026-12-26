@@ -56,4 +56,12 @@
   <xsl:variable _name="{$twenty}"/>
   <xsl:variable name="" _name="one"/>
   <xsl:variable _name=""/>
+  <xsl:variable name="twenty-one">
+    theta
+  </xsl:variable>
+  <xsl:variable name="twenty-two">iota<!-- kappa -->
+  </xsl:variable>
+  <xsl:variable name="twenty-three"><![CDATA[lambda]]>nu
+  </xsl:variable>
+  <xsl:variable name="twenty-four">mu&#13;</xsl:variable>
 </xsl:stylesheet>

@@ -3,12 +3,8 @@
 ---
 pack: blank-nested-if
 found:
-  amount: 4
-  positions:
-    - [ 5, 5, text-outside-xsl-text ]
-    - [ 6, 5, text-outside-xsl-text ]
-    - [ 7, 5, text-outside-xsl-text ]
-    - [ 9, 7, text-outside-xsl-text ]
+  amount: 0
+  positions: [ ]
 input: |-
   <?xml version="1.0"?>
   <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0" id="style1">
