@@ -117,7 +117,12 @@ xslint --fix-suggestions path/to/dir
 </code></pre>
 <p>Only the exact span that was flagged is rewritten — the rest of the file is
 left byte-for-byte intact — and a fix is skipped rather than applied when the
-source no longer matches what it expects. Where two corrections cover the same
+source no longer matches what it expects. The file is written back in the
+encoding it was read in, which its byte order mark or XML declaration names.
+When that encoding cannot spell the fixed text, as with a two-byte character
+in an EUC-JP file, or the <code>中</code> a fix writes for a <code>&amp;#x4E2D;</code> in an ISO-8859-1
+one, xslint leaves the file unfixed and warns, naming it. Where two
+corrections cover the same
 piece of an expression — the redundant whitespace in <code>d[position()  =  1]</code> sits
 inside the predicate that becomes <code>d[1]</code> — the wider one is applied first. The
 run then lints the rewritten text and fixes what is still there, pass after
