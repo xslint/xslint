@@ -193,9 +193,10 @@ const UNCHARTED = /[^\t\n\r\x20-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/u
 
 /**
  * What the Char production of each XML version keeps out of a document, as
- * itself and behind a character reference. XML 1.0 keeps both out alike; XML
- * 1.1 admits a reference to every control character but NUL and holds the C0
- * and C1 controls out as themselves, next line aside (#1524).
+ * itself anywhere in the text and behind a character reference. XML 1.0 keeps
+ * both out alike; XML 1.1 admits a reference to every control character but
+ * NUL and holds the C0 and C1 controls out as themselves, next line aside
+ * (#1524).
  * @type {{[version: string]: {held: RegExp, referenced: RegExp}}}
  */
 const CHARTERS = {
@@ -241,9 +242,22 @@ const outlawed = function(name, charter) {
   return read === undefined || charter.referenced.test(read)
 }
 
+/**
+ * The code point at an offset as Unicode spells it, `U+` and four hexadecimal
+ * digits or more, so a complaint names a character no terminal shows.
+ * @param {string} text - Source text
+ * @param {number} at - Zero-based offset of the character
+ * @return {string} - Its notation, such as `U+0000`
+ */
+const notated = function(text, at) {
+  const code = text.codePointAt(at).toString(16).toUpperCase()
+  return `U+${code.padStart(4, '0')}`
+}
+
 module.exports = {
   NAMED,
   chartered,
+  notated,
   outlawed,
   parted,
   offsetAt,

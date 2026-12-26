@@ -22,7 +22,7 @@ const {DOMParser} = require('@xmldom/xmldom')
 const {GAP, WHITESPACE} = require('./tokens')
 const {staticOf} = require('./expressions')
 const {
-  NAMED, chartered, outlawed, parted, offsetAt, placeAt,
+  NAMED, chartered, notated, outlawed, parted, offsetAt, placeAt,
 } = require('./source')
 const {delimited, escaped} = require('./fixes')
 
@@ -889,27 +889,6 @@ const forbidden = function(str, node, reaches, charter) {
 }
 
 /**
- * The complaint the first character the source may not hold as itself earns,
- * or `SOUND` when it holds none. It is sought over the whole text, since XML
- * keeps it out of markup, comments and CDATA sections alike (#1524).
- * @param {string} str - XML source
- * @param {{version: string, held: RegExp}} charter - What the document's XML
- *  version keeps out as itself
- * @return {object} - The complaint, or `SOUND` when there is none
- */
-const uncharted = function(str, charter) {
-  const at = str.search(charter.held)
-  let found = SOUND
-  if (at >= 0) {
-    const code = str.codePointAt(at).toString(16).toUpperCase()
-    found = complaint(
-      str, at, `character U+${code.padStart(4, '0')}`,
-      `is one XML ${charter.version} forbids`)
-  }
-  return found
-}
-
-/**
  * Parse XML from string. A byte order mark the text opens with is held aside
  * rather than parsed, `parted` saying why. The entities it declares are the
  * inline ones and those the files its external parameter entities name hold,
@@ -924,9 +903,11 @@ const xmlFromString = function(str, subsets = new Map()) {
   const loose = external(text)
   const charter = chartered(text)
   try {
-    const held = uncharted(text, charter)
-    if (held.reason) {
-      throw refusal(held)
+    const held = text.search(charter.held)
+    if (held >= 0) {
+      throw refusal(complaint(
+        text, held, `character ${notated(text, held)}`,
+        `is one XML ${charter.version} forbids`))
     }
     const doc = documentOf(text)
     const refused = forbidden(
