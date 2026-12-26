@@ -69,10 +69,10 @@ const NESTED = [
 
 /**
  * Stylesheets whose subset declares `sum`, or the parameter entity `chosen`,
- * more than once, or inside a comment, an instruction, or a literal no
- * reference expands, each paired with the files `subsetsOf` reads for it and
- * the `select` its `sum` expands to: the first live declaration binds each
- * name, as with xsltproc and Saxon (#1559, #1570).
+ * more than once, inside a comment, an instruction, a literal no reference
+ * expands, or a conditional section of the file `chosen` brings, each paired
+ * with the files `subsetsOf` reads and the `select` its `sum` expands to, as
+ * with xsltproc and Saxon (#1559, #1570).
  * @type {Array.<{shape: string, file: string, read: Array.<string>,
  *  select: string}>}
  */
@@ -148,6 +148,54 @@ const BOUND = [
     file: 'declared-first-in-a-literal.xsl',
     read: [],
     select: '7',
+  },
+  {
+    shape: 'an included section declares a general entity',
+    file: 'declared-in-an-included-section.xsl',
+    read: ['included.ent'],
+    select: '7',
+  },
+  {
+    shape: 'an ignored section stands before the declaration',
+    file: 'declared-after-an-ignored-section.xsl',
+    read: ['ignored-before.ent'],
+    select: '7',
+  },
+  {
+    shape: 'a parameter entity switches a section on',
+    file: 'declared-in-a-switched-section.xsl',
+    read: ['switched.ent'],
+    select: '7',
+  },
+  {
+    shape: 'an included section declares a value XPath refuses',
+    file: 'declared-wrong-in-an-included-section.xsl',
+    read: ['included-wrong.ent'],
+    select: '7 +',
+  },
+  {
+    shape: 'nested ignored sections declare a general entity first',
+    file: 'declared-first-in-an-ignored-section.xsl',
+    read: ['ignored-first.ent'],
+    select: '7',
+  },
+]
+
+/**
+ * Stylesheets whose `sum` a declaration xslint cannot place gives: one in a
+ * file a nested system literal names relative to the file declaring it, which
+ * `subsetsOf` never reads, and one after a section no keyword switches, which
+ * xsltproc and Saxon refuse. Each leaves `&sum;` standing (#1570).
+ * @type {Array.<{shape: string, file: string}>}
+ */
+const LEFT = [
+  {
+    shape: 'a parameter entity file names another relative to itself',
+    file: 'brought-from-a-nested-file.xsl',
+  },
+  {
+    shape: 'a section opens with a keyword no entity declares',
+    file: 'declared-after-an-unswitched-section.xsl',
   },
 ]
 
@@ -283,6 +331,18 @@ describe('helpers', function() {
         'did not stop expanding a parameter entity that names itself',
       )
     })
+  LEFT.forEach(({shape, file}) => {
+    it(`leaves the entity standing where ${shape}`, function() {
+      const where = path.resolve(__dirname, 'resources', 'entities', file)
+      const content = fs.readFileSync(where, 'utf-8')
+      assert.equal(
+        xml.parsedFromString(content, subsetsOf(where, content))
+          .getElementsByTagName('xsl:value-of')[0].getAttribute('select'),
+        '&sum;',
+        'bound an entity from a declaration the run cannot place',
+      )
+    })
+  })
   BOUND.forEach(({shape, file, read}) => {
     it(`reads only the file the first declaration names where ${shape}`,
       function() {

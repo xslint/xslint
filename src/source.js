@@ -394,19 +394,76 @@ const GENERAL = new RegExp([
 ].join(''), 'u')
 
 /**
- * Binds each entity a run of subset pieces declares that no declaration
- * before it bound, a parameter entity reference binding those declared by the
- * file its first declaration names, or its literal. A comment, an instruction,
- * or a literal no reference expands declares nothing, and a parameter entity
- * expands once, every name it declares being bound by then (#1570).
- * @param {string} subset - The run of pieces
- * @param {{parameters: Map.<string, string>, generals: Map.<string, object>,
- *  expanded: Set.<string>}} bound - What is bound so far, filled in place
- * @param {function(string): string} brought - The text of the file a system
- *  literal names, empty where none was read
+ * A run of subset pieces, read from where its `lastIndex` stands.
+ * @type {RegExp}
  */
-const bind = function(subset, bound, brought) {
-  for (const piece of subset.matchAll(PIECES)) {
+const RUN = new RegExp(`(?:${MARKUP})*`, 'suy')
+
+/**
+ * The opening of a conditional section, read from where its `lastIndex`
+ * stands, its keyword captured, or the parameter entity standing for it.
+ * @type {RegExp}
+ */
+const SECTION = new RegExp([
+  `<!\\[${GAP}*(?:(?<keyword>INCLUDE|IGNORE)|%(?<parameter>${NAMING});)`,
+  `${GAP}*\\[`,
+].join(''), 'suy')
+
+/**
+ * The opening or the close of a conditional section.
+ * @type {RegExp}
+ */
+const FENCE = /<!\[|\]\]>/g
+
+/**
+ * How deep each fence of `FENCE` takes a section skipped.
+ * @type {Map.<string, number>}
+ */
+const DEPTH = new Map([['<![', 1], [']]>', -1]])
+
+/**
+ * The keywords of a conditional section, as a parameter entity may pad them.
+ * @type {{included: RegExp, ignored: RegExp}}
+ */
+const KEYWORDS = {
+  included: new RegExp(`^${GAP}*INCLUDE${GAP}*$`, 'u'),
+  ignored: new RegExp(`^${GAP}*IGNORE${GAP}*$`, 'u'),
+}
+
+/**
+ * Where an ignored section a text opens before an offset closes, past the
+ * sections it nests, or below zero where it never does.
+ * @param {string} text - The text holding the section
+ * @param {number} from - Offset just past the section's opening
+ * @return {number} - Offset just past its close
+ */
+const skipped = function(text, from) {
+  let depth = 1
+  let end = -1
+  for (const fence of text.slice(from).matchAll(FENCE)) {
+    if (depth > 0) {
+      depth += DEPTH.get(fence[0])
+    }
+    if (depth === 0 && end < 0) {
+      end = from + fence.index + fence[0].length
+    }
+  }
+  return end
+}
+
+/**
+ * Binds each entity a run of pieces declares that no declaration before it
+ * bound, a parameter entity reference binding those the file or literal its
+ * first declaration binds it to declares. A comment, an instruction, or a
+ * literal no reference expands declares nothing, and a parameter entity
+ * expands once, every name it declares being bound by then (#1570).
+ * @param {string} run - The run of pieces
+ * @param {{parameters: Map.<string, object>, generals: Map.<string, object>,
+ *  expanded: Set.<string>}} bound - What is bound so far, filled in place
+ * @param {function(string): string} brought - The text of a system literal
+ */
+const declare = function(run, bound, brought) {
+  for (const piece of run.matchAll(PIECES)) {
     const {kind, body, parameter} = piece.groups
     if (kind === 'ENTITY') {
       const general = GENERAL.exec(body)
@@ -419,18 +476,65 @@ const bind = function(subset, bound, brought) {
           text = brought(text)
         }
         if (!bound.parameters.has(groups.name)) {
-          bound.parameters.set(groups.name, text)
+          bound.parameters.set(
+            groups.name, {text: text, external: Boolean(groups.external)})
         }
       }
     }
     if (bound.parameters.has(parameter) && !bound.expanded.has(parameter)) {
       bound.expanded.add(parameter)
-      bind(
-        EXTERNAL.exec(parted(bound.parameters.get(parameter)).text)
-          .groups.subset,
-        bound, brought)
+      const {text, external} = bound.parameters.get(parameter)
+      let nested = brought
+      if (external) {
+        nested = () => ''
+      }
+      bind(parted(text).text, 0, bound, nested)
     }
   }
+}
+
+/**
+ * Binds what a text declares from an offset on, as `declare` binds a run, an
+ * included section read as its own text and an ignored one skipped, until a
+ * piece that is neither. A file a nested system literal names is read relative
+ * to the file declaring it, so it brings nothing here (#1570).
+ * @param {string} text - The subset, or a text a parameter entity brings
+ * @param {number} from - Offset to read from
+ * @param {object} bound - What is bound so far, as `declare` fills it
+ * @param {function(string): string} brought - The text of a system literal
+ * @return {number} - Offset reading stopped at
+ */
+const bind = function(text, from, bound, brought) {
+  let at = from
+  let reading = true
+  while (reading) {
+    RUN.lastIndex = at
+    const run = RUN.exec(text)[0]
+    declare(run, bound, brought)
+    at += run.length
+    SECTION.lastIndex = at
+    const section = SECTION.exec(text)
+    let end = -1
+    if (section) {
+      const word = section.groups.keyword ??
+        bound.parameters.get(section.groups.parameter)?.text ?? ''
+      const inside = at + section[0].length
+      if (KEYWORDS.included.test(word)) {
+        const close = bind(text, inside, bound, brought)
+        if (text.startsWith(']]>', close)) {
+          end = close + ']]>'.length
+        }
+      }
+      if (KEYWORDS.ignored.test(word)) {
+        end = skipped(text, inside)
+      }
+    }
+    reading = end >= 0
+    if (reading) {
+      at = end
+    }
+  }
+  return at
 }
 
 /**
@@ -447,7 +551,7 @@ const generalsIn = function(text, brought) {
   const bound = {
     parameters: new Map(), generals: new Map(), expanded: new Set(),
   }
-  bind(PROLOG.exec(parted(text).text).groups.subset ?? '', bound, brought)
+  bind(PROLOG.exec(parted(text).text).groups.subset ?? '', 0, bound, brought)
   return new Map([...bound.generals]
     .map(([name, {double, single}]) => [name, double ?? single])
     .filter(([, value]) => value !== undefined))
