@@ -13,8 +13,10 @@ publication date only; detailed notes begin with the Unreleased section.
   CHARACTER as `malformed-stylesheet` at 1:1. XML admits the character, and
   xsltproc and Saxon load such a file. A byte that is not UTF-8, such as a
   Latin-1 `é` in a file declaring UTF-8, used to fall under the same refusal at
-  1:1; it is now reported as `malformed-stylesheet` where the byte stands
-  (#1547).
+  1:1; it is now reported as `malformed-stylesheet` where the byte stands.
+  Such a byte, or a control character such as U+0001, in a file a parameter
+  entity brings in is reported at the `%name;` that brings the file in, where
+  it used to lint clean or stand at the entity reference (#1547).
 - Report a stylesheet holding a character XML forbids as
   `malformed-stylesheet`, at that character: a NUL or another control
   character below U+0020 other than a tab or a line break, a noncharacter

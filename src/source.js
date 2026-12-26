@@ -255,6 +255,47 @@ const notated = function(text, at) {
 }
 
 /**
+ * A reference to a parameter entity, capturing its name.
+ * @type {RegExp}
+ */
+const PARAMETERIZED = /%([A-Za-z_][\w.-]*);/g
+
+/**
+ * The first character the charter keeps out that a text holds as itself, or
+ * failing that, one the file a parameter entity reference brings in holds,
+ * which stands at the reference's `%`, the file not being the source the
+ * complaint places it in (#1524, #1547).
+ * @param {string} text - Source text, its byte order mark held aside
+ * @param {{version: string, held: RegExp}} charter - What its version keeps out
+ * @param {function(string): string} brought - The text of the file a parameter
+ *  entity names, empty where none was read
+ * @return {{at: number, what: string, why: string}} - Where it stands and how
+ *  a complaint names it, `at` below zero where the text holds none
+ */
+const contraband = function(text, charter, brought) {
+  const held = text.search(charter.held)
+  const why = `is one XML ${charter.version} forbids`
+  let found = {at: held, what: '', why: why}
+  if (held >= 0) {
+    found = {at: held, what: `character ${notated(text, held)}`, why: why}
+  } else {
+    const reference = [...text.matchAll(PARAMETERIZED)]
+      .find((one) => brought(one[1]).search(charter.held) >= 0)
+    if (reference) {
+      const inside = brought(reference[1])
+      found = {
+        at: reference.index, what: `parameter entity "${reference[1]}"`,
+        why: [
+          'brings in the character',
+          notated(inside, inside.search(charter.held)), `that ${why}`,
+        ].join(' '),
+      }
+    }
+  }
+  return found
+}
+
+/**
  * The complaint a forbidden sequence earns, saying where in the source it
  * stands.
  * @param {string} str - XML source
@@ -316,8 +357,10 @@ const textOf = function(bytes) {
 
 module.exports = {
   NAMED,
+  PARAMETERIZED,
   chartered,
   complaint,
+  contraband,
   notated,
   outlawed,
   parted,

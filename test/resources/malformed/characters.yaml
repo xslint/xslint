@@ -98,6 +98,18 @@ refused:
   - name: should read a 1.1 declaration spelled with single quotes and wide gaps
     content: "<?xml  version = '1.1' encoding='UTF-8'?>\n<a>x\x86y</a>"
     place: [ 2, 5 ]
+  - name: should report a control character a parameter entity brings in at its percent sign
+    content: "<!DOCTYPE a [\n<!ENTITY % ents SYSTEM \"e.ent\">\n%ents;\n]>\n<a>&e;</a>"
+    subsets: {e.ent: "<!ENTITY e \"x\x01y\">"}
+    place: [ 3, 1 ]
+  - name: should report a byte UTF-8 cannot read that a parameter entity brings in into markup
+    content: "<!DOCTYPE a [\n  <!ENTITY % ents SYSTEM 'e.ent'> %ents;\n]>\n<a>&e;</a>"
+    subsets: {e.ent: "<!ENTITY e \"<b>x\uDCE9y</b>\">"}
+    place: [ 2, 35 ]
+  - name: should report the second of two parameter entities when only its file holds a forbidden character
+    content: "<!DOCTYPE a [\n<!ENTITY % one SYSTEM \"a.ent\">\n<!ENTITY % two SYSTEM \"b.ent\">\n%one;%two;\n]>\n<a>&e;&f;</a>"
+    subsets: {a.ent: "<!ENTITY e \"x\">", b.ent: "<!-- \x02 -->\n<!ENTITY f \"y\">"}
+    place: [ 4, 6 ]
 kept:
   - name: should keep a tab, a line feed and a carriage return standing as themselves
     content: "<a b=\"\t\">x\ty\nz\r\nw</a>"
@@ -127,3 +139,9 @@ kept:
     content: "<?xml version=\"1.1\"?>\n<a>x\uFFFDy</a>"
   - name: should keep a replacement character an internal entity brings
     content: "<!DOCTYPE a [<!ENTITY e \"x\uFFFDy\">]>\n<a>&e;</a>"
+  - name: should keep a replacement character a parameter entity brings in
+    content: "<!DOCTYPE a [\n<!ENTITY % ents SYSTEM \"e.ent\">\n%ents;\n]>\n<a>&e;</a>"
+    subsets: {e.ent: "<!ENTITY e \"x\uFFFDy\">"}
+  - name: should keep a control character in a file no parameter entity reference brings in
+    content: "<!DOCTYPE a [\n<!ENTITY % ents SYSTEM \"e.ent\">\n]>\n<a/>"
+    subsets: {e.ent: "<!ENTITY e \"x\x01y\">"}

@@ -431,11 +431,12 @@ const GRAFTED = [
 
 /**
  * Sources holding characters outside the Char production of the XML version
- * they declare, as themselves or as a reference, each refused one beside the
- * line and column of that character, and sources holding only their legal
- * neighbours (#1524).
- * @type {{refused: Array.<{name: string, content: string,
- *   place: Array.<number>}>, kept: Array.<{name: string, content: string}>}}
+ * they declare, as themselves, as a reference, or in a file a parameter entity
+ * brings in, each refused one beside the line and column of that character or
+ * reference, and sources holding only their legal neighbours (#1524, #1547).
+ * @type {{refused: Array.<{name: string, content: string, subsets: object,
+ *   place: Array.<number>}>, kept: Array.<{name: string, content: string,
+ *   subsets: object}>}}
  */
 const CHARACTERS = yaml.parsedFromFile(
   path.resolve(__dirname, 'resources', 'malformed', 'characters.yaml'),
@@ -510,20 +511,26 @@ describe('xsl-validator', function() {
       )
     })
   })
-  CHARACTERS.refused.forEach(({name, content, place}) => {
+  CHARACTERS.refused.forEach(({name, content, subsets, place}) => {
     it(name, function() {
       assert.deepStrictEqual(
-        validate([{file: 'c.xsl', content}]).defects
+        validate([{
+          file: 'c.xsl', content,
+          subsets: new Map(Object.entries(subsets ?? {})),
+        }]).defects
           .map((defect) => [defect.name, defect.line, defect.pos]),
         [['malformed-stylesheet', ...place]],
         'a character XML forbids is not reported where it stands',
       )
     })
   })
-  CHARACTERS.kept.forEach(({name, content}) => {
+  CHARACTERS.kept.forEach(({name, content, subsets}) => {
     it(name, function() {
       assert.deepStrictEqual(
-        validate([{file: 'k.xsl', content}]).defects, [],
+        validate([{
+          file: 'k.xsl', content,
+          subsets: new Map(Object.entries(subsets ?? {})),
+        }]).defects, [],
         'a character XML admits is reported as malformed',
       )
     })

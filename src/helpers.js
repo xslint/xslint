@@ -22,7 +22,8 @@ const {DOMParser} = require('@xmldom/xmldom')
 const {GAP, WHITESPACE} = require('./tokens')
 const {staticOf} = require('./expressions')
 const {
-  NAMED, chartered, complaint, notated, outlawed, parted, offsetAt, textOf,
+  NAMED, PARAMETERIZED, chartered, complaint, contraband, outlawed, parted,
+  offsetAt, textOf,
 } = require('./source')
 const {delimited, escaped} = require('./fixes')
 
@@ -258,7 +259,7 @@ const absentOf = function(file, str) {
  */
 const inlined = function(str, subsets) {
   const parameters = parametersOf(str)
-  return str.replace(/%([A-Za-z_][\w.-]*);/g,
+  return str.replace(PARAMETERIZED,
     (whole, name) => subsets.get(parameters.get(name)) ?? whole)
 }
 
@@ -896,11 +897,11 @@ const xmlFromString = function(str, subsets = new Map()) {
   const loose = external(text)
   const charter = chartered(text)
   try {
-    const held = text.search(charter.held)
-    if (held >= 0) {
-      throw refusal(complaint(
-        text, held, `character ${notated(text, held)}`,
-        `is one XML ${charter.version} forbids`))
+    const parameters = parametersOf(text)
+    const found = contraband(
+      text, charter, (name) => subsets.get(parameters.get(name)) ?? '')
+    if (found.at >= 0) {
+      throw refusal(complaint(text, found.at, found.what, found.why))
     }
     const doc = documentOf(text)
     const refused = forbidden(
