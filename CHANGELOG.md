@@ -14,6 +14,13 @@ publication date only; detailed notes begin with the Unreleased section.
   subset declares it or a file a parameter entity brings in does. A missing
   module spelled that way now draws `broken-href`, as xsltproc and Saxon
   refuse to load it, and a present one stays silent (#1554).
+- Judge each stylesheet a document embeds apart in `leaking-result-namespace`
+  and `redundant-namespace-declarations`, with the declarations made on it and
+  on every element holding it. A prefix an embedded `xsl:stylesheet` declares
+  now draws either check. A prefix list a host spells in the XSLT namespace no
+  longer hides a leak, nor makes deleting a namespace the output carries look
+  safe, and a host prefix leaking into one of two embedded roots gets the
+  exclusion on that root (#1537).
 - Stop a run from dying with a stack trace on a `.gitignore` it may not read,
   such as one whose mode is `000`. The run warns and names the file, reads its
   directory as though that file named nothing, and lints every stylesheet under

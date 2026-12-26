@@ -1,10 +1,11 @@
 # Leaking result namespace
 
 A literal result element copies every namespace in scope into the result, so a
-prefix declared only for the stylesheet's logic (`xs` for `as="xs:integer"`, a
-prefix for your own functions) is serialized onto output elements that never
-use it. List the prefix in `exclude-result-prefixes` on the stylesheet root:
-expressions still use it, and the output no longer carries it.
+prefix declared only for the stylesheet's logic (`xs` for `as="xs:integer"`)
+is serialized onto output elements that never use it. List the prefix in
+`exclude-result-prefixes` on the stylesheet root, the embedded `xsl:stylesheet`
+even where its host declares the prefix: expressions still use it, and the
+output no longer carries it.
 
 Incorrect:
 
