@@ -69,6 +69,36 @@ const rootsOf = function(xsl) {
 }
 
 /**
+ * The roots a processor compiles a document from: each one `rootsOf` gives,
+ * or the document element of a simplified stylesheet (#1537).
+ * @param {Document} xsl - Parsed document
+ * @return {Array.<Element>} - Each root, one at least
+ */
+const scopesOf = function(xsl) {
+  let scopes = rootsOf(xsl)
+  if (scopes.length === 0) {
+    scopes = [xsl.documentElement]
+  }
+  return scopes
+}
+
+/**
+ * The elements whose namespace declarations are in scope at a root: the root
+ * itself and each element holding it, as a host holds an embedded stylesheet
+ * (#1537).
+ * @param {Element} root - The stylesheet root
+ * @return {Array.<Element>} - Each one, the outermost first
+ */
+const lineageOf = function(root) {
+  let lineage = []
+  for (let node = root; node.nodeType === node.ELEMENT_NODE;
+    node = node.parentNode) {
+    lineage = [node].concat(lineage)
+  }
+  return lineage
+}
+
+/**
  * Whether the element is data a processor never instantiates: a non-XSLT
  * child of the nearest XSLT root, as a `doc:doc` block (#1006), or within one,
  * an `xsl:import-schema` schema (#1174), or what a host holds outside its
@@ -336,12 +366,14 @@ module.exports = {
   documentary,
   extensionsOf,
   instructed,
+  lineageOf,
   literal,
   qualifies,
   qualifying,
   readOf,
   recordsOf,
   rootsOf,
+  scopesOf,
   unfolded,
   spelled,
 }

@@ -8,8 +8,8 @@ const {called} = require('../calls')
 const {metaOf, suppressed} = require('../checks')
 const {deletion, standsAt} = require('../fixes')
 const {
-  blanked, carried, qualifies, qualifying, readOf, recordsOf, spelled,
-  unfolded,
+  blanked, carried, lineageOf, qualifies, qualifying, readOf, recordsOf,
+  scopesOf, spelled, unfolded,
 } = require('../literals')
 const {logger} = require('../logger')
 const {
@@ -452,11 +452,11 @@ const introspective = function(xsl, elements) {
 }
 
 /**
- * Lint the corpus for prefixes the stylesheet declares and uses nowhere, each
- * with the fix that deletes it unless the output carries it (#1174), and none
- * where the document is `introspective`. The span to cut is read by
- * `deletion`, so either delimiter and any gap around the `=` is deleted rather
- * than declined (#594); where it stands is read the same way (#681).
+ * Lint the corpus for prefixes declared on a root `scopesOf` gives, or on an
+ * element holding one (#1537), and used nowhere, each with the fix `deletion`
+ * cuts unless the output carries what that element holds (#1174), and none
+ * where the document is `introspective`. Where one stands is read the same
+ * way (#594, #681).
  * @param {Array.<{file: string, content: string, xsl: Document,
  *  data: Array.<Element>, pruned: Array.<Element>}>} corpus - Parsed
  *  stylesheets
@@ -472,9 +472,10 @@ const lintByNamespace = function(corpus, suppressions = []) {
       const elements = Array.from(xsl.getElementsByTagName('*'))
       const written = elements.concat(unfolded(data))
       const read = readOf(expressionsOf(xsl), written)
-      const output = carried(elements)
       const excluded = unfolded(pruned)
-      let unused = Array.from(xsl.documentElement.attributes)
+      const owners = new Set(scopesOf(xsl).flatMap(lineageOf))
+      let unused = elements.filter((element) => owners.has(element))
+        .flatMap((owner) => Array.from(owner.attributes))
         .filter((attribute) =>
           idle(written, read, declared(attribute.name), excluded))
       if (unused.length > 0 && introspective(xsl, elements)) {
@@ -490,7 +491,8 @@ const lintByNamespace = function(corpus, suppressions = []) {
           line: where.line,
           pos: where.pos,
         }
-        if (!output || attribute.value === XSLT) {
+        if (!carried(unfolded([attribute.ownerElement])) ||
+          attribute.value === XSLT) {
           defect.fix = deletion(attribute, content)
         }
         defects.push(defect)

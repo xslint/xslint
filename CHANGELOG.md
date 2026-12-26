@@ -9,6 +9,12 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Judge each stylesheet a document embeds apart in `leaking-result-namespace`
+  and `redundant-namespace-declarations`, with the declarations made on it and
+  on every element holding it. A prefix an embedded `xsl:stylesheet` declares
+  now draws either check, a host's `xsl:exclude-result-prefixes` no longer
+  hides a leak, and a host prefix leaking into one of two embedded roots gets
+  the exclusion on that root (#1537).
 - Read top-level data by the nearest XSLT root, so a stylesheet embedded in
   another document, as `<?xml-stylesheet href="#s"?>` names one, has data of
   its own. A data element there, and what its host holds outside the

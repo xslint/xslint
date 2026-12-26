@@ -113,6 +113,15 @@ const APPLIED = [
   },
   {
     name: [
+      'should delete a redundant namespace declaration of an embedded',
+      'stylesheet with --fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'redundant-namespace-declarations-embedded.xsl',
+    after: 'redundant-namespace-declarations-embedded.fixed.xsl',
+  },
+  {
+    name: [
       'should drop the redundant leading slashes of a match with',
       '--fix-suggestions',
     ].join(' '),
@@ -410,6 +419,24 @@ const APPLIED = [
     flag: '--fix-suggestions',
     before: 'leaking-result-namespace-simplified.xsl',
     after: 'leaking-result-namespace-simplified.fixed.xsl',
+  },
+  {
+    name: [
+      'should exclude a leaking prefix on the embedded stylesheet with',
+      '--fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'leaking-result-namespace-embedded.xsl',
+    after: 'leaking-result-namespace-embedded.fixed.xsl',
+  },
+  {
+    name: [
+      'should exclude each leaking prefix on the embedded stylesheet it leaks',
+      'from with --fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'leaking-result-namespace-embedded-roots.xsl',
+    after: 'leaking-result-namespace-embedded-roots.fixed.xsl',
   },
   {
     name: [
