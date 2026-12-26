@@ -447,10 +447,10 @@ const GENERAL = new RegExp([
 ].join(''), 'u')
 
 /**
- * A run of subset pieces, read from where its `lastIndex` stands.
+ * One subset piece, read from where its `lastIndex` stands.
  * @type {RegExp}
  */
-const RUN = new RegExp(`(?:${MARKUP})*`, 'suy')
+const PIECE = new RegExp(MARKUP, 'suy')
 
 /**
  * The opening of a conditional section, read from where its `lastIndex`
@@ -508,86 +508,105 @@ const skipped = function(text, from) {
 }
 
 /**
- * Binds each entity a run of pieces declares that no declaration before it
- * bound, a parameter entity reference binding those the file or literal its
- * first declaration binds it to declares. A comment, an instruction, or a
- * literal no reference expands declares nothing, and a parameter entity
- * expands once, every name it declares being bound by then (#1570).
- * @param {string} run - The run of pieces
+ * Binds each entity a declaration piece declares that no declaration before
+ * it bound: a general entity to its value, or to none where an external
+ * identifier declares it, and a parameter entity to the file or literal it
+ * brings. A comment or an instruction declares nothing (#1570).
+ * @param {RegExpMatchArray} piece - A piece matched by `MARKUP`
  * @param {{parameters: Map.<string, object>, generals: Map.<string, object>,
  *  expanded: Set.<string>}} bound - What is bound so far, filled in place
  * @param {function(string): string} brought - The text of a system literal
  */
-const declare = function(run, bound, brought) {
-  for (const piece of run.matchAll(PIECES)) {
-    const {kind, body, parameter} = piece.groups
-    if (kind === 'ENTITY') {
-      const general = GENERAL.exec(body)
-      if (general && !bound.generals.has(general.groups.name)) {
-        bound.generals.set(general.groups.name, general.groups)
-      }
-      for (const {groups} of body.matchAll(SYSTEM)) {
-        let text = groups.double ?? groups.single
-        if (groups.external) {
-          text = brought(text)
-        }
-        if (!bound.parameters.has(groups.name)) {
-          bound.parameters.set(
-            groups.name, {text: text, external: Boolean(groups.external)})
-        }
-      }
+const declare = function(piece, bound, brought) {
+  const {kind, body} = piece.groups
+  if (kind === 'ENTITY') {
+    const general = GENERAL.exec(body)
+    if (general && !bound.generals.has(general.groups.name)) {
+      bound.generals.set(general.groups.name, general.groups)
     }
-    if (bound.parameters.has(parameter) && !bound.expanded.has(parameter)) {
-      bound.expanded.add(parameter)
-      const {text, external} = bound.parameters.get(parameter)
-      let nested = brought
-      if (external) {
-        nested = () => ''
+    for (const {groups} of body.matchAll(SYSTEM)) {
+      let text = groups.double ?? groups.single
+      if (groups.external) {
+        text = brought(text)
       }
-      bind(parted(text).text, bound, nested)
+      if (!bound.parameters.has(groups.name)) {
+        bound.parameters.set(
+          groups.name, {text: text, external: Boolean(groups.external)})
+      }
     }
   }
 }
 
 /**
- * Binds what a text declares, as `declare` binds a run, reading an included
- * section in place and skipping an ignored one, until a piece that is neither
- * or a close no section is open for. A file a nested system literal names is
- * relative to the file declaring it, so it brings nothing here (#1570).
- * @param {string} text - The subset, or a text a parameter entity brings
+ * Where a frame reads on past what stands at its offset: a declaration, a
+ * section opening, or a close, an included section counted open on its frame
+ * and an ignored one skipped, or below zero where none stands there.
+ * @param {{text: string, at: number, open: number}} frame - Where reading is
+ * @param {object} bound - What is bound so far, as `declare` fills it
+ * @return {number} - Offset reading goes on from
+ */
+const past = function(frame, bound) {
+  SECTION.lastIndex = frame.at
+  const section = SECTION.exec(frame.text)
+  let next = -1
+  if (section) {
+    const word = section.groups.keyword ??
+      bound.parameters.get(section.groups.parameter)?.text ?? ''
+    if (KEYWORDS.included.test(word)) {
+      frame.open++
+      next = frame.at + section[0].length
+    }
+    if (KEYWORDS.ignored.test(word)) {
+      next = skipped(frame.text, frame.at + section[0].length)
+    }
+  } else if (frame.open > 0 && frame.text.startsWith(']]>', frame.at)) {
+    frame.open--
+    next = frame.at + ']]>'.length
+  }
+  return next
+}
+
+/**
+ * Binds what a text declares piece by piece, a parameter entity reference
+ * reading the text it brings first, once, every name it declares being bound
+ * by then. Each text is a frame on one stack, read until `past` stops, so no
+ * chain nests a call, and a system literal inside a brought file, relative to
+ * that file, brings nothing (#1570).
+ * @param {string} text - The subset
  * @param {object} bound - What is bound so far, as `declare` fills it
  * @param {function(string): string} brought - The text of a system literal
  */
 const bind = function(text, bound, brought) {
-  let at = 0
-  let open = 0
-  let reading = true
-  while (reading) {
-    RUN.lastIndex = at
-    const run = RUN.exec(text)[0]
-    declare(run, bound, brought)
-    at += run.length
-    SECTION.lastIndex = at
-    const section = SECTION.exec(text)
+  const frames = [{text: text, at: 0, open: 0, brought: brought}]
+  while (frames.length > 0) {
+    const frame = frames.at(-1)
+    PIECE.lastIndex = frame.at
+    const piece = PIECE.exec(frame.text)
     let next = -1
-    if (section) {
-      const word = section.groups.keyword ??
-        bound.parameters.get(section.groups.parameter)?.text ?? ''
-      if (KEYWORDS.included.test(word)) {
-        open++
-        next = at + section[0].length
+    let nested = []
+    if (piece) {
+      next = frame.at + piece[0].length
+      declare(piece, bound, frame.brought)
+      const {parameter} = piece.groups
+      if (bound.parameters.has(parameter) && !bound.expanded.has(parameter)) {
+        bound.expanded.add(parameter)
+        const {text: inside, external} = bound.parameters.get(parameter)
+        let read = frame.brought
+        if (external) {
+          read = () => ''
+        }
+        nested = [{text: parted(inside).text, at: 0, open: 0, brought: read}]
       }
-      if (KEYWORDS.ignored.test(word)) {
-        next = skipped(text, at + section[0].length)
-      }
-    } else if (open > 0 && text.startsWith(']]>', at)) {
-      open--
-      next = at + ']]>'.length
     }
-    reading = next >= 0
-    if (reading) {
-      at = next
+    if (!piece) {
+      next = past(frame, bound)
     }
+    if (next >= 0) {
+      frame.at = next
+    } else {
+      frames.pop()
+    }
+    nested.forEach((one) => frames.push(one))
   }
 }
 

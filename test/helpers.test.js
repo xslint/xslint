@@ -182,6 +182,42 @@ const BOUND = [
 ]
 
 /**
+ * Entity files nesting twenty thousand levels deep, each generated whole and
+ * declaring `sum` as `7` at the bottom: included sections, and a chain of
+ * parameter entities each naming the next, declared from the bottom up or,
+ * as xsltproc and Saxon refuse, from the top down (#1570).
+ * @type {Array.<{shape: string, entities: function(): string}>}
+ */
+const DEEP = [
+  {
+    shape: 'included sections nest twenty thousand deep',
+    entities: () => [
+      '<![INCLUDE['.repeat(20000),
+      '<!ENTITY sum "7">',
+      ']]>'.repeat(20000),
+    ].join(''),
+  },
+  {
+    shape: 'a chain of twenty thousand parameter entities is declared up',
+    entities: () => [
+      `<!ENTITY % a20000 "<!ENTITY sum '7'>">`,
+      ...[...Array(19999).keys()].map(
+        (index) => `<!ENTITY % a${19999 - index} "%a${20000 - index};">`),
+      '%a1;',
+    ].join('\n'),
+  },
+  {
+    shape: 'a chain of twenty thousand parameter entities is declared down',
+    entities: () => [
+      ...[...Array(19999).keys()].map(
+        (index) => `<!ENTITY % a${index + 1} "%a${index + 2};">`),
+      `<!ENTITY % a20000 "<!ENTITY sum '7'>">`,
+      '%a1;',
+    ].join('\n'),
+  },
+]
+
+/**
  * Stylesheets whose `sum` a declaration xslint cannot place gives: one in a
  * file a nested system literal names relative to the file declaring it, which
  * `subsetsOf` never reads, and one after a section no keyword switches, which
@@ -374,28 +410,24 @@ describe('helpers', function() {
         'did not stop expanding a parameter entity that names itself',
       )
     })
-  it('reads a file nesting twenty thousand included sections', function() {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-'))
-    const file = path.join(dir, 'sheet.xsl')
-    fs.copyFileSync(
-      path.resolve(
-        __dirname, 'resources', 'entities',
-        'declared-in-an-included-section.xsl'),
-      file)
-    fs.writeFileSync(
-      path.join(dir, 'included.ent'),
-      [
-        '<![INCLUDE['.repeat(20000),
-        '<!ENTITY sum "7">',
-        ']]>'.repeat(20000),
-      ].join(''))
-    const content = fs.readFileSync(file, 'utf-8')
-    assert.equal(
-      xml.parsedFromString(content, subsetsOf(file, content))
-        .getElementsByTagName('xsl:value-of')[0].getAttribute('select'),
-      '7',
-      'did not read an entity file whose included sections nest deep',
-    )
+  DEEP.forEach(({shape, entities}) => {
+    it(`reads an entity file where ${shape}`, function() {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-'))
+      const file = path.join(dir, 'sheet.xsl')
+      fs.copyFileSync(
+        path.resolve(
+          __dirname, 'resources', 'entities',
+          'declared-in-an-included-section.xsl'),
+        file)
+      fs.writeFileSync(path.join(dir, 'included.ent'), entities())
+      const content = fs.readFileSync(file, 'utf-8')
+      assert.equal(
+        xml.parsedFromString(content, subsetsOf(file, content))
+          .getElementsByTagName('xsl:value-of')[0].getAttribute('select'),
+        '7',
+        'did not read an entity file whose declarations nest deep',
+      )
+    })
   })
   LEFT.forEach(({shape, file}) => {
     it(`leaves the entity standing where ${shape}`, function() {
