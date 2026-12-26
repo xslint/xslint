@@ -240,6 +240,20 @@ const shut = function(element) {
 }
 
 /**
+ * Whether a prefix list on the element or an ancestor up to the nearest XSLT
+ * root keeps a prefix out of what the element copies, naming it or `#all`,
+ * a literal result element's own `xsl:exclude-result-prefixes` among them
+ * (#1561).
+ * @param {Element} element - Element to test
+ * @param {string} prefix - Prefix to look for
+ * @return {boolean} - True when the element copies no namespace of the prefix
+ */
+const withheld = function(element, prefix) {
+  return along(element, (node) => listOf(node, 'exclude-result-prefixes')
+    .some((token) => [prefix, '#all'].includes(token)))
+}
+
+/**
  * Whether the output carries the namespaces the root declares: a literal
  * result element copies every one in scope that `#all` does not exclude, so
  * deleting one that names nothing still changes what the stylesheet writes.
@@ -379,5 +393,6 @@ module.exports = {
   rootsOf,
   scopesOf,
   unfolded,
+  withheld,
   spelled,
 }
