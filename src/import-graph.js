@@ -6,7 +6,9 @@
 const fs = require('fs')
 const path = require('path')
 const {attributeOf, staticOf} = require('./expressions')
-const {declaredEntities, inlined, substituted} = require('./helpers')
+const {
+  DOCUMENT, declaredEntities, inlined, substituted,
+} = require('./helpers')
 const {parsedOf} = require('./source')
 const {GAP, WHITESPACE} = require('./tokens')
 
@@ -217,10 +219,10 @@ const RELATIVE = new RegExp(
 
 /**
  * The relative hrefs a stylesheet writes that no file stands behind, read
- * relative to it, by the value it parses to with the entities it and its
- * subsets declare, or the literal a shadow quotes, so `gone&#46;xsl` names
- * `gone.xsl` (#1545) and `&lost;` what it stands for (#1554). A URL, an
- * absolute path and a `plugin:` URI are a catalog's to resolve (#209).
+ * relative to it, by the value it parses to, or the literal a shadow quotes,
+ * so `gone&#46;xsl` names `gone.xsl` (#1545) and `&lost;` what it and its
+ * subsets declare it as, as far as `DOCUMENT` lets its hrefs grow (#1554). A
+ * URL, an absolute path and a `plugin:` URI are a catalog's to resolve (#209).
  * @param {string} file - Path of the stylesheet
  * @param {string} str - XML source
  * @param {Map.<string, string>} subsets - System literals to the text they name
@@ -228,17 +230,21 @@ const RELATIVE = new RegExp(
  */
 const absentOf = function(file, str, subsets) {
   const entities = declaredEntities(inlined(str, subsets))
+  let left = DOCUMENT
   return new Set(
     [...str.matchAll(HREF)]
-      .flatMap((match) => parsedOf(
-        substituted(match[2] ?? match[3], entities).value,
-      ).map((value) => {
-        let href = value
-        if (match[1]) {
-          href = staticOf(value)
-        }
-        return href
-      }))
+      .flatMap((match) => {
+        const {value, grown} =
+          substituted(match[2] ?? match[3], entities, left)
+        left -= grown
+        return parsedOf(value).map((parsed) => {
+          let href = parsed
+          if (match[1]) {
+            href = staticOf(parsed)
+          }
+          return href
+        })
+      })
       .filter((href) => RELATIVE.test(href))
       .filter((href) => {
         const whole = path.resolve(path.dirname(file), href)

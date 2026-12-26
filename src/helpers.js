@@ -387,7 +387,7 @@ const affordable = function(growth, left) {
  * @return {{value: string, spans: Array.<Array.<number>>, grown: number}} -
  *  The value built, its spans, and the characters it gained
  */
-const substituted = function(value, entities, left = CEILING) {
+const substituted = function(value, entities, left) {
   const spans = []
   let grown = 0
   const built = value.replace(REFERENCE, (whole, name, index) => {
@@ -942,6 +942,7 @@ module.exports = {
   allFilesFrom,
   brought,
   declaredEntities,
+  DOCUMENT,
   inlined,
   SEALED,
   slashed,

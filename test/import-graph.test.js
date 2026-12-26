@@ -163,6 +163,16 @@ const ABSENT = [
       'which lets one stylesheet exhaust the run (#1044, #1554)',
     ].join(' '),
   },
+  {
+    name: 'names no href past what the entities of one document may add',
+    file: 'flooded.xsl',
+    absent: ['lol'.repeat(2 * 10 ** 4)],
+    why: [
+      'expanded the hrefs of one stylesheet past what its entities may add',
+      'to the whole document, which lets a file of hrefs each under the cap',
+      'exhaust the run (#1044, #1554)',
+    ].join(' '),
+  },
 ]
 
 describe('import-graph', function() {
