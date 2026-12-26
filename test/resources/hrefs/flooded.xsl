@@ -27,11 +27,8 @@
   <xsl:include href="&lol4;&lol4;"/>
   <xsl:include href="&lol4;&lol4;"/>
   <xsl:include href="&lol4;&lol4;"/>
-  <xsl:include href="&lol4;&lol4;"/>
-  <xsl:include href="&lol4;&lol4;"/>
-  <xsl:include href="&lol4;&lol4;"/>
-  <xsl:include href="&lol4;&lol4;"/>
   <xsl:include href="&lol4;-z9.xsl"/>
+  <xsl:include href="&lol4;&lol4;-y8.xsl"/>
   <xsl:template match="/">
     <xsl:value-of select="."/>
   </xsl:template>

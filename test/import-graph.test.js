@@ -166,11 +166,12 @@ const ABSENT = [
   {
     name: 'names no href past what the entities of one document may add',
     file: 'flooded.xsl',
-    absent: ['lol'.repeat(2 * 10 ** 4)],
+    absent: [`${'lol'.repeat(10 ** 4)}-z9.xsl`, 'lol'.repeat(2 * 10 ** 4)],
     why: [
-      'expanded the hrefs of one stylesheet past what its entities may add',
-      'to the whole document, which lets a file of hrefs each under the cap',
-      'exhaust the run (#1044, #1554)',
+      'held the hrefs of one stylesheet to other than what its entities may',
+      'add to the whole document, so a file of hrefs each under the cap',
+      'exhausts the run or a missing module within it goes unread (#1044,',
+      '#1554)',
     ].join(' '),
   },
 ]
