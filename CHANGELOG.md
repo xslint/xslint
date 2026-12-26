@@ -16,7 +16,9 @@ publication date only; detailed notes begin with the Unreleased section.
   1:1; it is now reported as `malformed-stylesheet` where the byte stands.
   Such a byte, or a control character such as U+0001, in a file a parameter
   entity brings in is reported at the `%name;` that brings the file in, where
-  it used to lint clean or stand at the entity reference (#1547).
+  it used to lint clean or stand at the entity reference. A file opening with
+  a UTF-16 byte order mark or declaring an encoding other than UTF-8 is left
+  unchecked there (#1547).
 - Stop a run from dying with a stack trace on a `.gitignore` it may not read,
   such as one whose mode is `000`. The run warns and names the file, reads its
   directory as though that file named nothing, and lints every stylesheet under

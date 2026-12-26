@@ -407,6 +407,19 @@ const literalsOf = function(piece, from) {
 }
 
 /**
+ * The opening of a file a UTF-8 read garbles: a UTF-16 byte order mark, as
+ * `textOf` reads it, or a text declaration naming another encoding.
+ * @type {RegExp}
+ * @todo #1445:30min Chart every file a parameter entity brings in, dropping
+ *  `FOREIGN`, once `subsetsOf` decodes such a file by its text declaration as
+ *  #1514 does, so a Latin-1 or UTF-16 entity file is read for what it holds.
+ */
+const FOREIGN = new RegExp([
+  '^(?:[\\uDCFE\\uDCFF]\\uFFFD|\\uFEFF?<\\?xml',
+  `${GAP}[^?]*encoding${GAP}*=${GAP}*(["'])(?!utf-8["'])[^"']*\\1)`,
+].join(''), 'i')
+
+/**
  * The first character a text holds as itself that its XML version forbids.
  * @param {string} text - The document's text, or a file it brings in
  * @param {object} charter - What the document's XML version keeps out
@@ -457,7 +470,10 @@ const declared = function(subset, from, charter, brought) {
     }
     if (found === CLEAN && parameter) {
       const file = brought(systems.get(parameter) ?? '')
-      let inside = typed(file, charter)
+      let inside = CLEAN
+      if (!FOREIGN.test(file)) {
+        inside = typed(file, charter)
+      }
       if (inside === CLEAN) {
         inside = declared(
           EXTERNAL.exec(file).groups.subset, 0, charter, () => '')

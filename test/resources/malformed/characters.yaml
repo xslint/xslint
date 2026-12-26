@@ -114,6 +114,10 @@ refused:
     content: "<!DOCTYPE a [\n<!ENTITY % ents SYSTEM \"a.ent\">\n<!ENTITY % ents SYSTEM \"b.ent\">\n%ents;\n]>\n<a/>"
     subsets: {a.ent: "<!ENTITY e \"x\x01y\">", b.ent: "<!ENTITY e \"x\">"}
     place: [ 4, 1 ]
+  - name: should report a control character a parameter entity brings in from a file declaring UTF-8
+    content: "<!DOCTYPE a [\n<!ENTITY % ents SYSTEM \"e.ent\">\n%ents;\n]>\n<a/>"
+    subsets: {e.ent: "\uFEFF<?xml version='1.0' encoding='utf-8'?>\n<!ENTITY e \"x\x01y\">"}
+    place: [ 3, 1 ]
   - name: should report a reference in an entity value once where the entity is used
     content: "<!DOCTYPE a [<!ENTITY e \"x&#1;y\">]>\n<a>&e;</a>"
     place: [ 1, 27 ]
@@ -261,3 +265,14 @@ kept:
   - name: should keep a control character in a file a processing instruction in the subset declares and references
     content: "<!DOCTYPE a [\n<?pi <!ENTITY % p SYSTEM \"bad.ent\"> %p;?>\n]>\n<a/>"
     subsets: {bad.ent: "<!ENTITY e \"x\x01y\">"}
+  - name: should keep a file a parameter entity brings in that declares Latin-1 and holds a byte past ASCII
+    content: "<!DOCTYPE a [\n<!ENTITY % ents SYSTEM \"e.ent\">\n%ents;\n]>\n<a/>"
+    subsets: {e.ent: "<?xml encoding=\"ISO-8859-1\"?>\n<!ENTITY e \"\uDCE9t\uFFFD\">"}
+  - name: should keep a file a parameter entity brings in that opens with a UTF-16 byte order mark
+    content: "<!DOCTYPE a [\n<!ENTITY % ents SYSTEM \"e.ent\">\n%ents;\n]>\n<a/>"
+    subsets:
+      e.ent: "\uDCFF\uFFFD<\0?\0x\0m\0l\0 \0e\0n\0c\0o\0d\0i\0n\0g\0=\0\"\0U\0T\0F\0-\01\06\0\"\0?\0>\0\n\0<\0!\0E\0N\0T\0I\0T\0Y\0 \0e\0 \0\"\0x\0\"\0>\0"
+  - name: should keep a file a parameter entity brings in that opens with a big-endian UTF-16 byte order mark
+    content: "<!DOCTYPE a [\n<!ENTITY % ents SYSTEM \"e.ent\">\n%ents;\n]>\n<a/>"
+    subsets:
+      e.ent: "\uDCFE\uFFFD\0<\0?\0x\0m\0l\0 \0e\0n\0c\0o\0d\0i\0n\0g\0=\0\"\0U\0T\0F\0-\01\06\0\"\0?\0>\0\n\0<\0!\0E\0N\0T\0I\0T\0Y\0 \0e\0 \0\"\0x\0\"\0>"
