@@ -37,6 +37,6 @@ Correct:
 ```
 
 A literal result element, a simplified stylesheet's root among them, spells it
-`xsl:exclude-result-prefixes`, covering that element and its content alone.
-A prefix the output writes in a value or text, as `type="xs:string"` in a
-generated schema, stays declared.
+`xsl:exclude-result-prefixes`, for itself and its content alone. Any prefix
+bound to a URI excludes it, so one written in a value or text, as
+`type="xs:string"`, stays declared.

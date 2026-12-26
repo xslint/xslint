@@ -2371,7 +2371,6 @@ xsl/roundtrip/dbk2ooo.xsl:162:5 unused-function-template-parameter
 xsl/roundtrip/dbk2ooo.xsl:173:5 unused-function-template-parameter
 xsl/roundtrip/dbk2pages.xsl:1:1 missing-id-in-stylesheet
 xsl/roundtrip/dbk2pages.xsl:1:1 too-many-templates
-xsl/roundtrip/dbk2pages.xsl:3:3 leaking-result-namespace suggestion "doc rnd xi d"
 xsl/roundtrip/dbk2pages.xsl:6:3 redundant-namespace-declarations
 xsl/roundtrip/dbk2pages.xsl:26:3 broken-href
 xsl/roundtrip/dbk2pages.xsl:269:5 unused-function-template-parameter
@@ -2389,7 +2388,6 @@ xsl/roundtrip/dbk2pages.xsl:380:5 unused-function-template-parameter
 xsl/roundtrip/dbk2pages.xsl:381:5 unused-function-template-parameter
 xsl/roundtrip/dbk2wordml.xsl:1:1 missing-id-in-stylesheet
 xsl/roundtrip/dbk2wordml.xsl:1:1 too-many-templates
-xsl/roundtrip/dbk2wordml.xsl:3:3 leaking-result-namespace suggestion "doc d"
 xsl/roundtrip/dbk2wordml.xsl:5:3 redundant-namespace-declarations
 xsl/roundtrip/dbk2wordml.xsl:6:3 redundant-namespace-declarations
 xsl/roundtrip/dbk2wordml.xsl:10:3 redundant-namespace-declarations

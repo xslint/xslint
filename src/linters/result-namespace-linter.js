@@ -100,21 +100,37 @@ const outputs = function(elements) {
 const TEXTS = [3, 4]
 
 /**
- * What the result spells beyond the names `outputs` reads: the values of each
- * voiced literal result element's own attributes and the text each voiced
- * element holds, with the expressions they carry blanked out. So
- * `type="tei:para"` writes its prefix into the output, `{xs:string(.)}` not.
+ * The prefixes declared on an element or an ancestor, the ones a name it
+ * spells may carry.
+ * @param {Element} element - Element to read
+ * @return {Array.<string>} - Each prefix in scope, a rebound one repeated
+ */
+const scopeOf = function(element) {
+  return lineageOf(element).flatMap((node) => Array.from(node.attributes))
+    .map((attribute) => declared(attribute.name)).filter(Boolean)
+}
+
+/**
+ * The namespace URIs the result spells beyond the names `outputs` reads, in
+ * the values of each voiced literal result element's own attributes and the
+ * text each voiced element holds, expressions blanked out: each prefix in
+ * scope `named` finds, resolved where it stands (#1569). So `type="tei:para"`
+ * writes the URI of `tei`, `{xs:string(.)}` none.
  * @param {Map.<Node, Array.<object>>} records - The records of each node
  * @param {Array.<Element>} elements - Every element of the document
- * @return {Array.<string>} - The texts the result receives
+ * @return {Set.<string>} - The URIs the result needs bound
  */
 const written = function(records, elements) {
-  return elements.filter((element) => voiced(element)).flatMap((element) =>
-    Array.from(element.attributes).filter((attribute) => literal(element) &&
-      attribute.namespaceURI !== XSLT && !attribute.name.startsWith('xmlns'))
+  return new Set(elements.filter((element) => voiced(element))
+    .flatMap((element) => Array.from(element.attributes)
+      .filter((attribute) => literal(element) &&
+        attribute.namespaceURI !== XSLT && !attribute.name.startsWith('xmlns'))
       .concat(Array.from(element.childNodes)
-        .filter((node) => TEXTS.includes(node.nodeType))),
-  ).map((node) => blanked(node, records))
+        .filter((node) => TEXTS.includes(node.nodeType)))
+      .map((node) => blanked(node, records))
+      .flatMap((text) => scopeOf(element)
+        .filter((prefix) => named(prefix).test(text))
+        .map((prefix) => element.lookupNamespaceURI(prefix)))))
 }
 
 /**
@@ -217,11 +233,11 @@ const exclusion = function(root, prefix, content) {
 }
 
 /**
- * The declarations in scope at a root that leak into what it writes, made on
- * the root or an element holding it, the one nearest the root binding its
- * prefix (#1537). One leaks when it binds no XSLT URI (#1075), a literal
- * result element copies it unexcluded (#1561), and it is no extension prefix,
- * absent from the result, yet used anywhere in the document.
+ * The declarations in scope at a root leaking into what it writes, on the root
+ * or a host, the one nearest the root binding its prefix (#1537). One leaks
+ * when it binds no XSLT URI (#1075), a literal result element copies its URI
+ * unexcluded (#1561), no written text names a prefix bound to it (#1569), and
+ * it is no extension prefix, absent from the result, yet used in the document.
  * @param {Element} root - The stylesheet root
  * @param {Document} xsl - The document it stands in
  * @param {Array.<Element>} data - A copy of each top-level data element
@@ -230,7 +246,7 @@ const exclusion = function(root, prefix, content) {
 const leakingAt = function(root, xsl, data) {
   const elements = unfolded([root])
   const copying = elements.filter((element) => literal(element) &&
-    !withheld(element, '#all'))
+    !withheld(element))
   let leaking = []
   if (!textual(elements) && copying.length > 0) {
     const extension = extensionsOf(elements)
@@ -248,8 +264,8 @@ const leakingAt = function(root, xsl, data) {
         const prefix = declared(attribute.name)
         return prefix && prefix !== 'xml' && attribute.value !== XSLT &&
           !extension.has(prefix) && !output.has(prefix) &&
-          copying.some((element) => !withheld(element, prefix)) &&
-          !texts.some((text) => named(prefix).test(text)) &&
+          copying.some((element) => !withheld(element, attribute.value)) &&
+          !texts.has(attribute.value) &&
           used(scanned, read, prefix)
       })
   }

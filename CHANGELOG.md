@@ -24,6 +24,13 @@ publication date only; detailed notes begin with the Unreleased section.
   now keeps it, so `&sum;` draws `malformed-stylesheet` in an attribute, as both
   processors refuse it, and in content too, where they read the file, as issue
   #1578 tracks (#1570).
+- Match exclusions by namespace URI in `leaking-result-namespace`, as XSLT
+  does. A prefix list, or `#default`, naming another prefix bound to the same
+  URI now counts as excluding a declaration, so it no longer draws the check.
+  A declaration whose URI the output writes under another prefix, as
+  `type="g:x"` with `e` and `g` bound to one URI, is no longer reported, since
+  excluding `e` withholds `g` too and the suggested fix left `g:x` unbound
+  (#1569).
 - Bind a parameter entity to its first declaration, as XML does, and read no
   entity file that a declaration inside a comment names. A subset declaring one
   parameter entity twice, inline first, or again in a comment had its entities

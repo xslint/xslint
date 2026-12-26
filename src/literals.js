@@ -240,19 +240,37 @@ const shut = function(element) {
 }
 
 /**
+ * The namespace URI a prefix list token stands for at the element listing it:
+ * the default namespace for `#default`, else the one its prefix binds there,
+ * null where it binds none.
+ * @param {Element} element - The element holding the list
+ * @param {string} token - A token of the list
+ * @return {?string} - The namespace URI, or null
+ */
+const resolved = function(element, token) {
+  let prefix = token
+  if (token === '#default') {
+    prefix = ''
+  }
+  return element.lookupNamespaceURI(prefix)
+}
+
+/**
  * Whether a prefix list on the element or an ancestor up to the nearest XSLT
- * root names a token, or hides its tokens behind a 3.0 shadow attribute, which
- * withholds all a scan knows of (#1561). Below 2.0 only the list on a root
- * counts, since xsltproc reads none on another element (#1174).
+ * root names `#all`, or a token bound there to the namespace URI (#1569), or
+ * hides its tokens behind a 3.0 shadow attribute, which withholds all a scan
+ * knows of (#1561). Below 2.0 only the list on a root counts, since xsltproc
+ * reads none on another element (#1174).
  * @param {Element} element - Element to test
- * @param {string} token - Prefix, or `#all`, to look for
+ * @param {string} uri - Namespace URI to look for, none to ask of `#all` alone
  * @return {boolean} - True when the element copies no namespace it names
  */
-const withheld = function(element, token) {
+const withheld = function(element, uri = undefined) {
   return along(element, (node) =>
     ((!known(node, 'exclude-result-prefixes') &&
       since(versionOf(node), '3.0')) ||
-      spelled(node, 'exclude-result-prefixes').includes(token)) &&
+      spelled(node, 'exclude-result-prefixes').some((token) =>
+        token === '#all' || resolved(node, token) === uri)) &&
     (xslt(node, ROOTS) || node === node.ownerDocument.documentElement ||
       since(versionOf(node), '2.0')))
 }
