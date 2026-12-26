@@ -16,6 +16,13 @@ publication date only; detailed notes begin with the Unreleased section.
   `lost` stands for. An expression or a text holding `&amp;x;` reads the
   text `&x;`, and an escaped reference beside one to an external subset
   nobody read is no longer dropped with it (#1565).
+- Match exclusions by namespace URI in `leaking-result-namespace`, as XSLT
+  does. A prefix list, or `#default`, naming another prefix bound to the same
+  URI now counts as excluding a declaration, so it no longer draws the check.
+  A declaration whose URI the output writes under another prefix, as
+  `type="g:x"` with `e` and `g` bound to one URI, is no longer reported, since
+  excluding `e` withholds `g` too and the suggested fix left `g:x` unbound
+  (#1569).
 - Bind a parameter entity to its first declaration, as XML does, and read no
   entity file that a declaration inside a comment names. A subset declaring one
   parameter entity twice, inline first, or again in a comment had its entities

@@ -164,6 +164,7 @@ const UNFORMATTED = [
   'namespace-packs/spaced-namespace-declarations.yaml',
   'redundant-boolean-call-packs/no-break-space-before-the-bracket.yaml',
   'redundant-double-negation-packs/no-break-space-before-the-bracket.yaml',
+  'result-namespace-packs/prefix-an-alias-writes-in-an-xsl-text-in-xslt-1-stays.yaml',
   'result-namespace-packs/prefix-ending-another-names-nothing.yaml',
   'result-namespace-packs/prefix-in-a-text-value-template-leaks.yaml',
   'string-length-packs/no-break-space-before-the-bracket.yaml',
