@@ -20,9 +20,9 @@ Correct:
 ```
 
 A prefix is used by a name it qualifies, even under `use-when="false()"`, a
-prefix list, `xsl:namespace-alias`, or a script naming it. None is reported
-where any may serve at run time: `xsl:evaluate` without `namespace-context`, an
-extension evaluate, `document('')` reading namespaces, or a computed name that
-`key` and kin, a cast to `xs:QName`, or a value template like `error-code`
-expands. Where a literal result element copies the namespace, unexcluded by
-`#all` since 2.0, removal changes the output.
+prefix list, `xsl:namespace-alias`, a script, or text like `p:Server` the
+output or data holds. None is reported where any may serve at run time:
+`xsl:evaluate` without `namespace-context`, an extension evaluate,
+`document('')` reading namespaces, or a name `key` and kin, an `xs:QName` cast,
+or `error-code` computes. Where a literal result element copies it unexcluded
+by `#all` since 2.0, removal changes the output.

@@ -330,6 +330,65 @@ const blanked = function(node, records) {
 }
 
 /**
+ * What finds a prefix qualifying a name in text: a use `qualifying` finds,
+ * followed by the first character of a name or the `*` of a wildcard, so
+ * neither `Note: see` nor `http://x` spells a prefix.
+ * @param {string} prefix - Prefix to look for
+ * @return {RegExp} - The pattern of its use
+ */
+const named = function(prefix) {
+  return new RegExp(`${qualifying(prefix).source}(?=[\\p{L}\\p{Nl}_*])`, 'u')
+}
+
+/**
+ * The instructions whose own text the result receives as written, beside a
+ * literal result element: an `xsl:text`, and the content of an `xsl:element`
+ * or an `xsl:attribute`.
+ * @type {Array.<string>}
+ */
+const VOICED = ['text', 'element', 'attribute']
+
+/**
+ * The instructions whose content never reaches the result as markup: a message
+ * goes to the processor, an assertion's to the error it raises, and a comment
+ * or a processing instruction holds text no namespace binds.
+ * @type {Array.<string>}
+ */
+const MUTED = ['message', 'assert', 'comment', 'processing-instruction']
+
+/**
+ * Whether an element's own text reaches the result as written: a literal
+ * result element or an instruction `VOICED` names, inside no instruction
+ * `MUTED` names.
+ * @param {Element} element - Element to test
+ * @return {boolean} - True when what it says reaches the result
+ */
+const voiced = function(element) {
+  let heard = literal(element) ||
+    (element.namespaceURI === XSLT && VOICED.includes(element.localName))
+  for (let node = element; heard && node.nodeType === node.ELEMENT_NODE;
+    node = node.parentNode) {
+    heard = !(node.namespaceURI === XSLT && MUTED.includes(node.localName))
+  }
+  return heard
+}
+
+/**
+ * The text and CDATA sections each element holds, with the expressions they
+ * carry blanked out, where a qualified name needs its prefix bound as much as
+ * in a value: the text of a voiced element, and of data (#1562).
+ * @param {Map.<Node, Array.<object>>} records - The records of each node
+ * @param {Array.<Element>} elements - The elements to read
+ * @return {Array.<string>} - Each text they hold
+ */
+const spoken = function(records, elements) {
+  return elements.flatMap((element) => Array.from(element.childNodes))
+    .filter((node) => [node.TEXT_NODE, node.CDATA_SECTION_NODE]
+      .includes(node.nodeType))
+    .map((node) => blanked(node, records))
+}
+
+/**
  * Every element of top-level data as written, before the XSL validator
  * hollowed it, where the two namespace checks read the prefixes it spells:
  * a processor reads none of its values, but `document('')` may (#1316). What
@@ -372,12 +431,15 @@ module.exports = {
   instructed,
   lineageOf,
   literal,
+  named,
   qualifies,
   qualifying,
   readOf,
   recordsOf,
   rootsOf,
   scopesOf,
+  spoken,
   unfolded,
   spelled,
+  voiced,
 }

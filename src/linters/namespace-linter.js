@@ -8,8 +8,8 @@ const {called} = require('../calls')
 const {metaOf, suppressed} = require('../checks')
 const {deletion, standsAt} = require('../fixes')
 const {
-  blanked, carried, lineageOf, qualifies, qualifying, readOf, recordsOf,
-  scopesOf, spelled, unfolded,
+  blanked, carried, lineageOf, named, qualifies, qualifying, readOf,
+  recordsOf, scopesOf, spelled, spoken, unfolded, voiced,
 } = require('../literals')
 const {logger} = require('../logger')
 const {
@@ -128,18 +128,22 @@ const bound = function(elements, prefix) {
 /**
  * Whether a prefix is used anywhere in the document: by a name it `bound`s,
  * a qualified name inside an expression or a literal it holds, the text of a
- * value no expression covers, or a prefix list naming it.
+ * value no expression covers, a name `named` finds in what an element says,
+ * or a prefix list naming it.
  * @param {Array.<Element>} elements - Every element of the document
- * @param {{streams: Array.<Array>, texts: Array.<string>}} read - What the
- *  document says, as {@link readOf} reads it
+ * @param {{streams: Array.<Array>, texts: Array.<string>,
+ *  prose: Array.<string>}} read - What the document says, as {@link readOf}
+ *  and {@link said} read it
  * @param {string} prefix - Prefix to look for
  * @return {boolean} - True when the prefix is used
  */
 const used = function(elements, read, prefix) {
   const pattern = qualifying(prefix)
+  const name = named(prefix)
   return bound(elements, prefix) ||
     elements.some((element) => listed(element).includes(prefix)) ||
     read.texts.some((text) => pattern.test(text)) ||
+    read.prose.some((text) => name.test(text)) ||
     read.streams.some((tokens) => qualifies(tokens, prefix, pattern))
 }
 
@@ -148,8 +152,9 @@ const used = function(elements, read, prefix) {
  * being bound whether declared or not, and no element a `use-when` excludes
  * names, since the parser reads it all the same (#1499).
  * @param {Array.<Element>} elements - Every element of the document
- * @param {{streams: Array.<Array>, texts: Array.<string>}} read - What the
- *  document says, as {@link readOf} reads it
+ * @param {{streams: Array.<Array>, texts: Array.<string>,
+ *  prose: Array.<string>}} read - What the document says, as {@link used}
+ *  reads it
  * @param {?string} prefix - The prefix it binds, or null for no declaration
  * @param {Array.<Element>} pruned - Every element excluded, as written
  * @return {boolean} - True when the declaration names nothing
@@ -452,6 +457,22 @@ const introspective = function(xsl, elements) {
 }
 
 /**
+ * The text where a reader resolves a qualified name against the namespaces
+ * in scope: what a voiced element writes into the result, what an element
+ * holding a root says around it, and what top-level data and a host keep
+ * beside it say, as written (#1316, #1562).
+ * @param {Array.<object>} founds - The records `expressionsOf` yields
+ * @param {Array.<Element>} elements - Every element of the document
+ * @param {Set.<Element>} owners - Each root and each element holding one
+ * @param {Array.<Element>} data - A copy of each top-level data element
+ * @return {Array.<string>} - Each text to scan
+ */
+const said = function(founds, elements, owners, data) {
+  return spoken(recordsOf(founds), elements.filter((element) =>
+    owners.has(element) || voiced(element)).concat(unfolded(data)))
+}
+
+/**
  * Lint the corpus for prefixes declared on a root `scopesOf` gives, or on an
  * element holding one (#1537), and used nowhere, each with the fix `deletion`
  * cuts unless the output carries what that element holds (#1174), and none
@@ -471,9 +492,13 @@ const lintByNamespace = function(corpus, suppressions = []) {
     for (const {file, content, xsl, data, pruned} of corpus) {
       const elements = Array.from(xsl.getElementsByTagName('*'))
       const written = elements.concat(unfolded(data))
-      const read = readOf(expressionsOf(xsl), written)
-      const excluded = unfolded(pruned)
+      const founds = expressionsOf(xsl)
       const owners = new Set(scopesOf(xsl).flatMap(lineageOf))
+      const read = {
+        ...readOf(founds, written),
+        prose: said(founds, elements, owners, data),
+      }
+      const excluded = unfolded(pruned)
       let unused = elements.filter((element) => owners.has(element))
         .flatMap((owner) => Array.from(owner.attributes))
         .filter((attribute) =>
