@@ -10,11 +10,13 @@ publication date only; detailed notes begin with the Unreleased section.
 ## Unreleased
 
 - Read `xsl:exclude-result-prefixes` on a literal result element, and the plain
-  attribute on an XSLT element below the root since 2.0, in
-  `leaking-result-namespace`. A prefix now leaks only through a literal result
-  element that copies it, one that neither it nor an ancestor up to the root
-  excludes, so an exclusion written on the element that needs it no longer
-  draws the check (#1561).
+  attribute on an XSLT element below the root, in `leaking-result-namespace`
+  from 2.0 on, since xsltproc reads neither in a 1.0 stylesheet. A prefix now
+  leaks only through a literal result element that copies it, one that neither
+  it nor an ancestor up to the root excludes, so an exclusion written on the
+  element that needs it no longer draws the check. A list a shadow attribute
+  hides counts as excluding every prefix, since no scan knows what the shadow
+  holds (#1561).
 - Judge each stylesheet a document embeds apart in `leaking-result-namespace`
   and `redundant-namespace-declarations`, with the declarations made on it and
   on every element holding it. A prefix an embedded `xsl:stylesheet` declares

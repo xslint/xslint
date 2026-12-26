@@ -241,16 +241,19 @@ const shut = function(element) {
 
 /**
  * Whether a prefix list on the element or an ancestor up to the nearest XSLT
- * root keeps a prefix out of what the element copies, naming it or `#all`,
- * a literal result element's own `xsl:exclude-result-prefixes` among them
- * (#1561).
+ * root names a token, or hides its tokens behind a shadow attribute, which
+ * withholds all a scan knows of (#1561). Below 2.0 only the list on a root
+ * counts, since xsltproc reads none on another element (#1174).
  * @param {Element} element - Element to test
- * @param {string} prefix - Prefix to look for
- * @return {boolean} - True when the element copies no namespace of the prefix
+ * @param {string} token - Prefix, or `#all`, to look for
+ * @return {boolean} - True when the element copies no namespace it names
  */
-const withheld = function(element, prefix) {
-  return along(element, (node) => listOf(node, 'exclude-result-prefixes')
-    .some((token) => [prefix, '#all'].includes(token)))
+const withheld = function(element, token) {
+  return along(element, (node) =>
+    (!known(node, 'exclude-result-prefixes') ||
+      spelled(node, 'exclude-result-prefixes').includes(token)) &&
+    (xslt(node, ROOTS) || node === node.ownerDocument.documentElement ||
+      since(versionOf(node), '2.0')))
 }
 
 /**
