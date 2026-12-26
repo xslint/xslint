@@ -135,13 +135,16 @@ const restored = function(decoder) {
 
 /**
  * US-ASCII, which has no character past 0x7F, so such a byte reads as the
- * replacement character the parser refuses. `TextDecoder` reads its labels
+ * lone surrogate U+DC80 to U+DCFF naming it, which the parse refuses where it
+ * stands, as `textOf` reads one UTF-8 cannot. `TextDecoder` reads its labels
  * as windows-1252.
  * @type {{text: function(Buffer): string, bytes: function(string): Buffer}}
  */
 const ASCII = {
-  text: (bytes) => bytes.toString('latin1')
-    .replace(/[\u0080-\u00FF]/g, '\ufffd'),
+  text: (bytes) => bytes.toString('latin1').replace(
+    /[\u0080-\u00FF]/g,
+    (character) => String.fromCharCode(0xDC00 + character.charCodeAt(0)),
+  ),
   bytes: (text) => Buffer.from(text, 'latin1'),
 }
 
@@ -152,6 +155,30 @@ const ASCII = {
 const NAMED = new Map(
   ['us-ascii', 'ascii', 'ansi_x3.4-1968'].map((label) => [label, ASCII]),
 )
+
+/**
+ * The text a `TextDecoder` reads off bytes, refusing a byte its encoding
+ * cannot read, which a lenient read would turn into a replacement character
+ * the parse accepts.
+ * @param {string} file - Path of the file
+ * @param {string} label - The name of the encoding
+ * @return {function(Buffer): string} - The read
+ */
+const strict = function(file, label) {
+  const decoder = new TextDecoder(label, {ignoreBOM: true, fatal: true})
+  return (bytes) => {
+    let text
+    try {
+      text = decoder.decode(bytes)
+    } catch {
+      throw Object.assign(
+        new Error(`File ${file} holds a byte its encoding ${label} cannot read`),
+        {reason: `a byte in it being one its encoding ${label} cannot read`},
+      )
+    }
+    return text
+  }
+}
 
 /**
  * The encoding a `TextDecoder` knows by a label. It keeps a byte order mark
@@ -181,7 +208,7 @@ const decoding = function(file, label) {
     encoding = restored(decoder)
   } else {
     encoding = {
-      text: READINGS[decoder.encoding] ?? ((bytes) => decoder.decode(bytes)),
+      text: READINGS[decoder.encoding] ?? strict(file, label),
       bytes: SPELLINGS[decoder.encoding] ?? bytewise(charactersOf(decoder)),
     }
   }
@@ -238,14 +265,20 @@ const encoded = function(file, text) {
 }
 
 /**
- * Whether the encoding a file is in can spell a text, so that the bytes read
- * as the same text again.
+ * Whether the encoding a file is in can spell a text, so that the bytes read,
+ * and read as the same text again.
  * @param {string} file - Path of the file
  * @param {string} text - The text
  * @return {boolean} - Whether it can
  */
 const holds = function(file, text) {
-  return decoded(file, encoded(file, text)) === text
+  let held
+  try {
+    held = decoded(file, encoded(file, text)) === text
+  } catch {
+    held = false
+  }
+  return held
 }
 
 module.exports = {contentsOf, decoded, encoded, holds}

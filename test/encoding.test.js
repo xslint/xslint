@@ -165,7 +165,7 @@ describe('encoding', function() {
       spelled: (sheet) => Buffer.from(sheet, 'latin1'),
     })
     assert.equal(
-      decoded(file), text.replace('é', '\ufffd'), 'reads a byte ASCII lacks',
+      decoded(file), text.replace('é', '\uDCE9'), 'reads a byte ASCII lacks',
     )
   })
   it('cannot hold a character past 0x7F in a US-ASCII stylesheet', function() {
@@ -180,6 +180,31 @@ describe('encoding', function() {
         CAFE.replace('"UTF-8"', '"US-ASCII"'),
       ),
       'holds a character ASCII has no byte for',
+    )
+  })
+  it('should refuse a byte Shift_JIS cannot read', function() {
+    assert.throws(
+      () => decoded(saved({
+        declared: '"Shift_JIS"',
+        mark: '',
+        spelled: (sheet) => Buffer.from(sheet, 'latin1'),
+        sheet: CAFE.replace('é', '\u0081'),
+      }).file),
+      /holds a byte its encoding Shift_JIS cannot read/,
+    )
+  })
+  it('cannot hold a replacement character in a Shift_JIS stylesheet', function() {
+    assert.ok(
+      !holds(
+        saved({
+          declared: '"Shift_JIS"',
+          mark: '',
+          spelled: (sheet) => Buffer.from(sheet, 'latin1'),
+          sheet: CAFE.replace('é', 'e'),
+        }).file,
+        CAFE.replace('"UTF-8"', '"Shift_JIS"').replace('é', '\uFFFD'),
+      ),
+      'holds a replacement character Shift_JIS spells as a lone lead byte',
     )
   })
   it('names the encoding it cannot decode', function() {

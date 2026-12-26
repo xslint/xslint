@@ -213,6 +213,20 @@ describe('helpers', function() {
       'crashed on an entity file that exists but cannot be opened (#1503)',
     )
   })
+  it('reads a parameter entity file in the encoding it declares', function() {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-'))
+    const src = path.resolve(__dirname, 'resources', 'entities')
+    const file = path.join(dir, 'sheet.xsl')
+    const text = fs.readFileSync(path.join(src, 'declared.ent'), 'utf-8')
+      .replace('"UTF-8"', '"ISO-8859-1"')
+    fs.copyFileSync(path.join(src, 'behind-a-parameter-entity.xsl'), file)
+    fs.writeFileSync(path.join(dir, 'shared.ent'), Buffer.from(text, 'latin1'))
+    assert.deepEqual(
+      subsetsOf(file, fs.readFileSync(file, 'utf-8')),
+      new Map([['shared.ent', text]]),
+      'read a Latin-1 entity file as UTF-8, past its text declaration (#1445)',
+    )
+  })
   it('binds the first of two declarations of one entity', function() {
     const file = path.resolve(
       __dirname, 'resources', 'entities', 'declared-twice.xsl')

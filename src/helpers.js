@@ -298,10 +298,10 @@ const UNBOUND = 'NamespaceError: prefix is non-null and namespace is null'
 
 /**
  * The one warning `@xmldom/xmldom` raises over a text XML allows: a U+FFFD in
- * it, which stands only where the file writes one, `textOf` reading a byte
- * UTF-8 cannot as a surrogate instead. Its other warnings are attribute faults
- * it repairs (#574), so the level alone cannot pass this one, and only its
- * message, matched whole, tells it apart (#1547).
+ * it, which stands only where the file writes one, a byte its encoding cannot
+ * read being a surrogate or a refusal instead. Its other warnings are
+ * attribute faults it repairs (#574), so the level alone cannot pass this
+ * one, and only its message, matched whole, tells it apart (#1547).
  * @type {string}
  */
 const REPLACED = 'Unicode replacement character detected, source encoding issues?'

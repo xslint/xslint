@@ -757,6 +757,64 @@ describe('xslint', function() {
       'warns of one entity file once for every sheet naming it (#1445)',
     )
   })
+  it('should refuse a byte past 0x7F in a US-ASCII stylesheet and leave it unfixed', function() {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-'))
+    const file = path.join(dir, 'ascii.xsl')
+    const bytes = Buffer.from(
+      fs.readFileSync(
+        path.join(__dirname, 'resources', 'encoding', 'cafe.xsl'), 'utf-8',
+      ).replace('"UTF-8"', '"US-ASCII"'),
+      'latin1',
+    )
+    fs.writeFileSync(file, bytes)
+    const printed = runXslint(['--preset', 'all', '--fix', dir])
+    const after = fs.readFileSync(file)
+    fs.rmSync(dir, {recursive: true, force: true})
+    assert.ok(
+      printed.includes(`${file}(8:18)`) &&
+        printed.includes('(malformed-stylesheet)') && after.equals(bytes),
+      [
+        'a byte past 0x7F in a US-ASCII stylesheet read as a replacement',
+        'character the parse accepts, so it linted clean and a fix wrote 0xFD',
+        'over it (#1445)',
+      ].join(' '),
+    )
+  })
+  it('should read an entity file in the encoding it declares', function() {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-'))
+    const entities = path.join(__dirname, 'resources', 'entities')
+    const sheet = fs.readFileSync(
+      path.join(entities, 'behind-a-replacement-character.xsl'), 'utf-8',
+    )
+    const entity = fs.readFileSync(path.join(entities, 'declared.ent'), 'utf-8')
+    const sixteen = entity.replace('"UTF-8"', '"UTF-16"')
+    const spellings = [
+      ['latin', Buffer.from(entity.replace('"UTF-8"', '"ISO-8859-1"'), 'latin1')],
+      ['little', Buffer.from(`\uFEFF${sixteen}`, 'utf16le')],
+      ['big', Buffer.from(`\uFEFF${sixteen}`, 'utf16le').swap16()],
+      ['unmarked-little', Buffer.from(sixteen, 'utf16le')],
+      ['unmarked-big', Buffer.from(sixteen, 'utf16le').swap16()],
+    ]
+    for (const [name, bytes] of spellings) {
+      fs.writeFileSync(path.join(dir, `${name}.ent`), bytes)
+      fs.writeFileSync(
+        path.join(dir, `${name}.xsl`), sheet.replace('replacement', name),
+      )
+    }
+    const printed = runXslint(['--preset', 'all', dir])
+    fs.rmSync(dir, {recursive: true, force: true})
+    assert.deepStrictEqual(
+      printed.split('\n').filter(
+        (line) => line.includes('malformed-stylesheet') ||
+          line.includes('Processed files'),
+      ),
+      ['[INFO] Processed files: 5'],
+      [
+        'an entity file in Latin-1 or UTF-16 was read as UTF-8, so the sheet',
+        'bringing it in was refused as malformed (#1445)',
+      ].join(' '),
+    )
+  })
   it('should report the defects of a stylesheet a fix may not write', function() {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-'))
     const shut = path.join(dir, 'shut.xsl')
