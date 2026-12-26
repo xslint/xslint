@@ -16,6 +16,15 @@ publication date only; detailed notes begin with the Unreleased section.
   `type="g:x"` with `e` and `g` bound to one URI, is no longer reported, since
   excluding `e` withholds `g` too and the suggested fix left `g:x` unbound
   (#1569).
+- Count a qualified name like `p:Server` as a use of its prefix in
+  `redundant-namespace-declarations` where it stands in text: in a literal
+  result element, an instruction such as `xsl:when`, `xsl:if` or
+  `xsl:variable`, a template, top-level data or the host of an embedded
+  stylesheet. Text in `xsl:message`, `xsl:assert`, `xsl:comment` and
+  `xsl:processing-instruction` still counts for nothing. A SOAP fault code no
+  longer draws advice to delete the namespace it needs, and a `doc:doc` block
+  no longer has its prefix deleted. A colon no name follows, as in `Note: see`
+  or `http://x`, still spells no prefix (#1562).
 - Read `xsl:exclude-result-prefixes` on a literal result element, and the plain
   attribute on an XSLT element below the root, in `leaking-result-namespace`
   from 2.0 on, since xsltproc reads neither in a 1.0 stylesheet. A prefix now
