@@ -17,6 +17,15 @@ publication date only; detailed notes begin with the Unreleased section.
   Such a byte, or a control character such as U+0001, in a file a parameter
   entity brings in is reported at the `%name;` that brings the file in, where
   it used to lint clean or stand at the entity reference (#1547).
+- Read top-level data by the nearest XSLT root, so a stylesheet embedded in
+  another document, as `<?xml-stylesheet href="#s"?>` names one, has data of
+  its own. A data element there, and what its host holds outside the
+  stylesheet, no longer draws `unknown-xslt-attribute`,
+  `undefined-named-template`, `undefined-template-parameter`,
+  `missing-template-parameter`, `undefined-key`, `undefined-attribute-set`,
+  `undefined-variable`, `unimported-function-call`, or a declarative check on
+  the XSLT it holds. `leaking-result-namespace` reads `exclude-result-prefixes`
+  off the embedded root too, and suggests adding a prefix there (#1531).
 - Report a stylesheet holding a character XML forbids as
   `malformed-stylesheet`, at that character: a NUL or another control
   character below U+0020 other than a tab or a line break, a noncharacter

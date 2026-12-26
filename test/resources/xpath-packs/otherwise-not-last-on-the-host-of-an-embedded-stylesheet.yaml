@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: otherwise-not-last
+found:
+  amount: 1
+  positions: [ [ 13, 9 ] ]
+input: |-
+  <?xml version="1.0"?>
+  <?xml-stylesheet type="text/xsl" href="#s"?>
+  <doc xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+    <xsl:otherwise/>
+    <xsl:when test="1"/>
+    <xsl:choose>
+      <xsl:otherwise/>
+      <xsl:when test="1"/>
+    </xsl:choose>
+    <xsl:stylesheet xml:id="s" version="3.0">
+      <xsl:template match="/">
+        <xsl:choose>
+          <xsl:otherwise>
+            <out/>
+          </xsl:otherwise>
+          <xsl:when test="1">
+            <out/>
+          </xsl:when>
+        </xsl:choose>
+      </xsl:template>
+    </xsl:stylesheet>
+  </doc>

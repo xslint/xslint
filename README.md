@@ -292,8 +292,9 @@ expression parses, then linters run over what passed, one file at a time or
 across every stylesheet you lint together. They read a stylesheet as a
 processor compiles it, so XSLT inside top-level data, such as an `xd:doc`
 example, or inside the inline schema of an `xsl:import-schema` draws no
-report. The [check catalog][checks] lists every check with its motive and
-examples, and the [guide to how xslint checks][stages] describes the stages.
+report, in a stylesheet standing alone or embedded in another document. The
+[check catalog][checks] lists every check with its motive and examples, and
+the [guide to how xslint checks][stages] describes the stages.
 
 ## Programmatic use
 

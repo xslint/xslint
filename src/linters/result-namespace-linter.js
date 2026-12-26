@@ -8,7 +8,7 @@ const {metaOf, suppressed} = require('../checks')
 const {standsAt, substitution} = require('../fixes')
 const {
   blanked, extensionsOf, literal, qualifies, qualifying, readOf, recordsOf,
-  unfolded,
+  rootsOf, unfolded,
 } = require('../literals')
 const {logger} = require('../logger')
 const {GAPS} = require('../tokens')
@@ -265,9 +265,9 @@ const exclusion = function(root, prefix, content) {
 /**
  * Lint the corpus for prefixes declared on the stylesheet, used only in its
  * logic, and copied into the output by a literal result element. A prefix
- * leaks when it binds no XSLT URI (#1075), is not excluded (nor `#all`), is no
- * extension prefix, is absent from the result, yet is used somewhere.
- * Where it stands is asked of the source, by `standsAt` (#681).
+ * leaks when it binds no XSLT URI (#1075), no root excludes it (#1531), nor
+ * `#all`, it is no extension prefix, absent from the result, yet used
+ * somewhere. Where it stands is asked of the source, by `standsAt` (#681).
  * @param {Array.<{file: string, content: string, xsl: Document,
  *  data: Array.<Element>}>} corpus - Parsed stylesheets
  * @param {Array.<string>} suppressions - Array of suppressed checks
@@ -280,11 +280,12 @@ const lintByResultNamespace = function(corpus, suppressions = []) {
   if (!suppressed(CHECK, suppressions)) {
     for (const {file, content, xsl, data} of corpus) {
       const root = xsl.documentElement
+      const roots = rootsOf(xsl)
+      const target = roots[0] ?? root
       const elements = Array.from(xsl.getElementsByTagName('*'))
       const extension = extensionsOf(elements)
-      const excluded = new Set(
-        (prefixes(root, 'exclude-result-prefixes')?.value ?? '').split(GAPS),
-      )
+      const excluded = new Set([root].concat(roots).flatMap((one) =>
+        (prefixes(one, 'exclude-result-prefixes')?.value ?? '').split(GAPS)))
       const leaks = !excluded.has('#all') &&
         !textual(elements) &&
         elements.some((element) => literal(element))
@@ -313,8 +314,8 @@ const lintByResultNamespace = function(corpus, suppressions = []) {
           file: file,
           line: where.line,
           pos: where.pos,
-          ...(leaking.length === 1 && spelling(root) &&
-            {fix: exclusion(root, declared(attribute.name), content)}),
+          ...(leaking.length === 1 && roots.length < 2 && spelling(target) &&
+            {fix: exclusion(target, declared(attribute.name), content)}),
         })
       }
     }
