@@ -36,6 +36,41 @@ const saved = function(row) {
 }
 
 /**
+ * Encodings beside UTF-8 and US-ASCII, each with a character that leaves its
+ * spelling unreadable and the lone surrogate the read puts in its place: one
+ * naming the byte the unreadable sequence opens with, so the parse refuses it
+ * where it stands (#1445).
+ * @type {Array.<{name: string, declared: string, mark: string,
+ *  spelled: function(string): Buffer, flaw: string, surrogate: string}>}
+ */
+const FLAWED = [
+  {
+    name: 'Shift_JIS',
+    declared: '"Shift_JIS"',
+    mark: '',
+    spelled: (text) => Buffer.from(text, 'latin1'),
+    flaw: '\u0081',
+    surrogate: '\uDC81',
+  },
+  {
+    name: 'ISO-8859-3',
+    declared: '"ISO-8859-3"',
+    mark: '',
+    spelled: (text) => Buffer.from(text, 'latin1'),
+    flaw: '\u00A5',
+    surrogate: '\uDCA5',
+  },
+  {
+    name: 'UTF-16',
+    declared: '"UTF-16"',
+    mark: '\uFEFF',
+    spelled: (text) => Buffer.from(text, 'utf16le'),
+    flaw: '\uD800',
+    surrogate: '\uDC00',
+  },
+]
+
+/**
  * Encodings a processor reads a stylesheet in, each with the byte order mark
  * it opens with and the bytes it spells a text in. A UTF-16 file names its
  * byte order in the mark alone, so each order takes a row, and a declaration
@@ -182,16 +217,19 @@ describe('encoding', function() {
       'holds a character ASCII has no byte for',
     )
   })
-  it('should refuse a byte Shift_JIS cannot read', function() {
-    assert.throws(
-      () => decoded(saved({
-        declared: '"Shift_JIS"',
-        mark: '',
-        spelled: (sheet) => Buffer.from(sheet, 'latin1'),
-        sheet: CAFE.replace('é', '\u0081'),
-      }).file),
-      /holds a byte its encoding Shift_JIS cannot read/,
-    )
+  FLAWED.forEach((row) => {
+    it(`should read a byte ${row.name} cannot read as a lone surrogate`, function() {
+      const {file, text} = saved({
+        declared: row.declared,
+        mark: row.mark,
+        spelled: row.spelled,
+        sheet: CAFE.replace('é', row.flaw),
+      })
+      assert.equal(
+        decoded(file), text.replace(row.flaw, row.surrogate),
+        `reads a byte ${row.name} cannot read as a character the parse accepts`,
+      )
+    })
   })
   it('cannot hold a replacement character in a Shift_JIS stylesheet', function() {
     assert.ok(

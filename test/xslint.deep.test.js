@@ -780,6 +780,45 @@ describe('xslint', function() {
       ].join(' '),
     )
   })
+  it('should refuse a byte its encoding cannot read where it stands', function() {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-'))
+    const cafe = fs.readFileSync(
+      path.join(__dirname, 'resources', 'encoding', 'cafe.xsl'), 'utf-8',
+    )
+    const spellings = [
+      ['sjis.xsl', 'Shift_JIS', '\u0081', 'latin1', ''],
+      ['iso3.xsl', 'ISO-8859-3', '\u00A5', 'latin1', ''],
+      ['utf16.xsl', 'UTF-16', '\uD800', 'utf16le', '\uFEFF'],
+    ]
+    for (const [name, label, flaw, spelling, mark] of spellings) {
+      fs.writeFileSync(
+        path.join(dir, name),
+        Buffer.from(
+          `${mark}${cafe.replace('"UTF-8"', `"${label}"`).replace('é', flaw)}`,
+          spelling,
+        ),
+      )
+    }
+    const ran = spawnXslint(['--preset', 'all', dir])
+    fs.rmSync(dir, {recursive: true, force: true})
+    assert.deepStrictEqual(
+      {
+        status: ran.status,
+        places: `${ran.stdout}${ran.stderr}`.split('\n')
+          .filter((line) => line.endsWith('(malformed-stylesheet)'))
+          .map((line) => /[\w-]+\.xsl\(\d+:\d+\)/.exec(line)[0])
+          .sort(),
+      },
+      {
+        status: 1,
+        places: ['iso3.xsl(8:18)', 'sjis.xsl(8:18)', 'utf16.xsl(8:18)'],
+      },
+      [
+        'a stylesheet holding a byte its encoding cannot read was left unread',
+        'with a warning, so the run passed it clean (#1445)',
+      ].join(' '),
+    )
+  })
   it('should read an entity file in the encoding it declares', function() {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-'))
     const entities = path.join(__dirname, 'resources', 'entities')
