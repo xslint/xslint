@@ -371,6 +371,18 @@ const systemsOf = function(pieces) {
 }
 
 /**
+ * The system literal each parameter entity the internal subset of a text
+ * declares is bound to, as `systemsOf` binds it, a leading byte order mark
+ * held aside, so no file a later or a commented declaration names is read.
+ * @param {string} text - Source text
+ * @return {Map.<string, string>} - Parameter entity names to system literals
+ */
+const systemsIn = function(text) {
+  return systemsOf(
+    [...(PROLOG.exec(parted(text).text).groups.subset ?? '').matchAll(PIECES)])
+}
+
+/**
  * A numeric character reference, the text between its `&` and `;` captured.
  * @type {RegExp}
  */
@@ -489,4 +501,5 @@ module.exports = {
   character,
   parsedOf,
   skip,
+  systemsIn,
 }

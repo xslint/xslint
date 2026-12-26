@@ -9,6 +9,11 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Bind a parameter entity to its first declaration, as XML does, and read no
+  entity file that a declaration inside a comment names. A subset declaring one
+  parameter entity twice, inline first, or again in a comment had its entities
+  expanded from the last file named, and drew a false `invalid-xpath-expression`
+  where xsltproc and Saxon read the first (#1559).
 - Stop a run from dying with a stack trace on a `.gitignore` it may not read,
   such as one whose mode is `000`. The run warns and names the file, reads its
   directory as though that file named nothing, and lints every stylesheet under

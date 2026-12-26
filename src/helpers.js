@@ -23,7 +23,7 @@ const {GAP, WHITESPACE} = require('./tokens')
 const {staticOf} = require('./expressions')
 const {
   NAMED, chartered, contraband, outlawed, parsedOf, parted, offsetAt,
-  placeAt,
+  placeAt, systemsIn,
 } = require('./source')
 const {delimited, escaped} = require('./fixes')
 
@@ -155,40 +155,17 @@ const declaredEntities = function(str) {
 }
 
 /**
- * A parameter entity declared external, `<!ENTITY % name SYSTEM "file">` or
- * its `PUBLIC` spelling, capturing the name and the system literal.
- * @type {RegExp}
- */
-const PARAMETER = new RegExp(
-  [
-    `<!ENTITY${GAP}+%${GAP}+([A-Za-z_][\\w.-]*)${GAP}+`,
-    `(?:SYSTEM|PUBLIC${GAP}+(?:"[^"]*"|'[^']*'))${GAP}+`,
-    `(?:"([^"]*)"|'([^']*)')`,
-  ].join(''), 'g')
-
-/**
- * The external parameter entities the source declares, by name, each mapped
- * to the system literal naming the file its declarations stand in.
- * @param {string} str - XML source
- * @return {Map.<string, string>} - Parameter entity names to system literals
- */
-const parametersOf = function(str) {
-  return new Map([...str.matchAll(PARAMETER)]
-    .map((match) => [match[1], match[2] ?? match[3]]))
-}
-
-/**
  * The files the external parameter entities of a stylesheet name, read
- * relative to it by the system literal naming each, which DocBook-XSL needs
- * (#1010). A file that is not there, or that the run cannot open, is left out
- * (#1503).
+ * relative to it by the system literal of the declaration binding each, which
+ * DocBook-XSL needs (#1010, #1559). A file that is not there, or that the run
+ * cannot open, is left out (#1503).
  * @param {string} file - Path of the stylesheet
  * @param {string} str - XML source
  * @return {Map.<string, string>} - System literals to the text they name
  */
 const subsetsOf = function(file, str) {
   const subsets = new Map()
-  for (const literal of parametersOf(str).values()) {
+  for (const literal of [...systemsIn(str).values()].filter(Boolean)) {
     const whole = path.resolve(path.dirname(file), literal)
     if (fs.existsSync(whole) && fs.statSync(whole).isFile()) {
       try {
@@ -257,9 +234,9 @@ const absentOf = function(file, str) {
  * @return {string} - The source, its parameter entities read in
  */
 const inlined = function(str, subsets) {
-  const parameters = parametersOf(str)
+  const systems = systemsIn(str)
   return str.replace(/%([A-Za-z_][\w.-]*);/g,
-    (whole, name) => subsets.get(parameters.get(name)) ?? whole)
+    (whole, name) => subsets.get(systems.get(name)) ?? whole)
 }
 
 /**
