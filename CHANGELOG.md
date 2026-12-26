@@ -20,6 +20,21 @@ publication date only; detailed notes begin with the Unreleased section.
   leaking namespace, the check offers no exclusion, since a variable may carry
   that text out through another variable or a loop, and a select may write
   the literal, as `select="'e:x'"` (#1577).
+- Read a general entity only from a declaration the internal subset makes, or
+  one a parameter entity reference brings in from the file or literal its
+  first declaration binds it to. A declaration inside a comment, a processing
+  instruction, or the literal of a parameter entity no reference expands, or
+  an earlier declaration binds, no longer gives `&sum;` its value. Each drew a
+  false `invalid-xpath-expression` where xsltproc and Saxon read the first live
+  declaration. A file a parameter entity brings is read through its
+  conditional sections, an `INCLUDE` one read and an `IGNORE` one skipped,
+  whether a keyword or a parameter entity names it, so a declaration an ignored
+  section holds no longer draws a false `invalid-xpath-expression`. A system
+  literal inside that file names no file the run reads, since it is relative to
+  the file. An external entity declared before an inline one of the same name
+  now keeps it, so `&sum;` draws `malformed-stylesheet` in an attribute, as both
+  processors refuse it, and in content too, where they read the file, as issue
+  #1578 tracks (#1570).
 - Expand a declared entity only where the source spells its reference, never
   behind an escaped `&`. An href such as `&amp;lost;`, `&#38;lost;` or
   `&#x26;lost;` names a file called `&lost;`, as xsltproc and Saxon read it,
