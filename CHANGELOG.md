@@ -15,6 +15,18 @@ publication date only; detailed notes begin with the Unreleased section.
   literal result element outside it copies the namespace, as Saxon writes it
   there. A list naming another prefix bound to the same URI keeps the
   namespace out too, so it no longer draws the check (#1566).
+- Withhold the fix that deletes an element or an attribute, in
+  `redundant-import`, `redundant-namespace-declarations`,
+  `using-disable-output-escaping`, `mode-or-priority-without-match` and
+  `variable-or-param-with-select-and-content`, where the span it cuts holds a
+  reference to an entity the internal subset declares. The report stays. Such
+  a fix carried a value spelling `undefined`, as
+  `<xsl:include href="undefined"/>` for an `href="&mod;"`, which `--fix` then
+  refused as text the file no longer held (#1556).
+- Read the declarations of a file a parameter entity brings in past the byte
+  order mark it opens with, in UTF-8 or UTF-16. Such a file declaring
+  `<!ENTITY e "x&#1;y">` linted clean where xsltproc refuses it, and now draws
+  `malformed-stylesheet` as the same file without the mark does (#1580).
 - Read the text an `xsl:if`, `xsl:when`, `xsl:otherwise`, `xsl:for-each`, a
   named template or a written variable holds as written in
   `leaking-result-namespace`, as `redundant-namespace-declarations` already
