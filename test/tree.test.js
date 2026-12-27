@@ -29,24 +29,33 @@ const SHEET = xml.parsedFromString(
 )
 
 /**
- * Variables of that stylesheet, each with which of its child nodes to start
- * from, the text that node stands in once a processor has stripped the
- * comments and merged what they parted, and the offsets into it of the line
- * feeds a character reference spells: a CDATA section is text spelled another
- * way, an element ends the run, and a node partway in reads the whole of it.
- * @type {Array.<[string, number, string, Array.<number>]>}
+ * Variables of a fixture, each with a child node to start from, the text it
+ * stands in once a processor strips the comments and merges what they parted,
+ * and the line feeds a character reference spells there: a CDATA section is
+ * text spelled another way, an element ends the run, and a node partway in
+ * reads the whole of it (#1551).
+ * @type {Array.<[Array.<string>, string, number, string, Array.<number>]>}
  */
 const RUNS = [
-  ['fifteen', 0, 'gamma', []],
-  ['sixteen', 0, 'delta', []],
-  ['twenty-two', 0, 'iota\n  ', []],
-  ['twenty-two', 2, 'iota\n  ', []],
-  ['twenty-three', 0, 'lambdanu\n  ', []],
-  ['twenty-three', 1, 'lambdanu\n  ', []],
-  ['twenty-four', 0, 'mu\r', []],
-  ['twenty-five', 0, '\nxi\npi\n\n  ', [0, 3, 6]],
-  ['twenty-five', 2, '\nxi\npi\n\n  ', [0, 3, 6]],
-  ['twenty-six', 0, 'rho&\u{1F600}\n', [6]],
+  [['selectors', 'candidates.xsl'], 'fifteen', 0, 'gamma', []],
+  [['selectors', 'candidates.xsl'], 'sixteen', 0, 'delta', []],
+  [['selectors', 'candidates.xsl'], 'twenty-two', 0, 'iota\n  ', []],
+  [['selectors', 'candidates.xsl'], 'twenty-two', 2, 'iota\n  ', []],
+  [['selectors', 'candidates.xsl'], 'twenty-three', 0, 'lambdanu\n  ', []],
+  [['selectors', 'candidates.xsl'], 'twenty-three', 1, 'lambdanu\n  ', []],
+  [['selectors', 'candidates.xsl'], 'twenty-four', 0, 'mu\r', []],
+  [
+    ['entities', 'line-feeds-spelled-in-a-text.xsl'], 'one', 0,
+    '\nxi\npi\n\n  ', [0, 3, 6],
+  ],
+  [
+    ['entities', 'line-feeds-spelled-in-a-text.xsl'], 'one', 2,
+    '\nxi\npi\n\n  ', [0, 3, 6],
+  ],
+  [
+    ['entities', 'line-feeds-spelled-in-a-text.xsl'], 'two', 0,
+    'rho&\u{1F600}\n', [6],
+  ],
 ]
 
 describe('tree', function() {
@@ -65,11 +74,17 @@ describe('tree', function() {
       ].join(' '),
     )
   })
-  RUNS.forEach(([name, index, text, spelled]) => {
-    it(`reads the run of text child ${index} of ${name} stands in`, function() {
+  RUNS.forEach(([fixture, name, index, text, spelled]) => {
+    it(`reads the run of text child ${index} of ${name} in ${fixture.join('/')} stands in`, function() {
       assert.deepStrictEqual(
         runOf(
-          Array.from(SHEET.getElementsByTagNameNS(XSLT, 'variable'))
+          Array.from(
+            xml.parsedFromString(
+              fs.readFileSync(
+                path.resolve(__dirname, 'resources', ...fixture), 'utf-8',
+              ),
+            ).getElementsByTagNameNS(XSLT, 'variable'),
+          )
             .find((one) => one.getAttribute('name') === name)
             .childNodes.item(index),
         ),
