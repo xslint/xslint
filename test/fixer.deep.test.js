@@ -590,6 +590,16 @@ const APPLIED = [
     after: 'text-outside-xsl-text-across-lines.fixed.xsl',
   },
   {
+    name: [
+      'should wrap loose text spelling no line ending of its own in the',
+      'endings of a CRLF file',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    ending: '\r\n',
+    before: 'text-outside-xsl-text-spelling-no-ending.xsl',
+    after: 'text-outside-xsl-text-spelling-no-ending.fixed.xsl',
+  },
+  {
     name: 'should apply a suggestion with --fix-suggestions',
     flag: '--fix-suggestions',
     before: 'using-disable-output-escaping.xsl',

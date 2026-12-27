@@ -25,6 +25,14 @@ const {STANDARD} = require('./xpath')
 const OLDEST = KNOWN[0]
 
 /**
+ * The first line ending a text spells, in any of the three spellings the
+ * `ENDINGS` of `src/source.js` numbers lines by. Unlike that one it stops at
+ * the first match, so asking it of a whole file costs no list of every ending.
+ * @type {RegExp}
+ */
+const ENDING = new RegExp(ENDINGS.source)
+
+/**
  * The node kinds character data is written in: a text node, and the CDATA
  * section that is a text node spelled another way. A census of what an element
  * holds counts both, and an edit wraps only the first — `nodeValue` for a
@@ -296,18 +304,19 @@ const booleanConstant = function(node, content) {
 }
 
 /**
- * The line ending a text node spells first in the source, or `\n` where it
- * spells none. The parser hands the node over with every ending made `\n`, so
- * a fix writing that value back writes this one in its place, or a CRLF file
- * comes out with mixed endings (#1527).
+ * The line ending a text node spells first in the source, else the first the
+ * file spells, else `\n`. The parser hands the node over with every ending,
+ * and every `&#10;`, made `\n`, so a fix writing that value back writes this
+ * one in its place, or a CRLF file comes out with mixed endings (#1527).
  * @param {Node} text - The text node
  * @param {string} content - Raw source text of the file it stands in
  * @return {string} - The ending its source spells
  */
 const ending = function(text, content) {
   const at = offsetAt(content, text.lineNumber, text.columnNumber)
-  return content.slice(at, content.indexOf('<', at)).match(ENDINGS)?.[0] ??
-    '\n'
+  return [content.slice(at, content.indexOf('<', at)), content, '\n']
+    .map((source) => source.match(ENDING))
+    .find(Boolean)[0]
 }
 
 /**
