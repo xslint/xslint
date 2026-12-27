@@ -17,6 +17,10 @@ publication date only; detailed notes begin with the Unreleased section.
   a fix carried a value spelling `undefined`, as
   `<xsl:include href="undefined"/>` for an `href="&mod;"`, which `--fix` then
   refused as text the file no longer held (#1556).
+- Read the declarations of a file a parameter entity brings in past the byte
+  order mark it opens with, in UTF-8 or UTF-16. Such a file declaring
+  `<!ENTITY e "x&#1;y">` linted clean where xsltproc refuses it, and now draws
+  `malformed-stylesheet` as the same file without the mark does (#1580).
 - Read the text an `xsl:if`, `xsl:when`, `xsl:otherwise`, `xsl:for-each`, a
   named template or a written variable holds as written in
   `leaking-result-namespace`, as `redundant-namespace-declarations` already
