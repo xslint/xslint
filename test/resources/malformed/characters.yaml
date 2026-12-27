@@ -176,6 +176,16 @@ refused:
     subsets:
       d.ent: "<!ENTITY % x SYSTEM \"x.ent\">\n%x;\n<!ENTITY e \"&#xFFFE;\">"
     place: [ 1, 58 ]
+  - name: should report a reference a brought file declares behind a byte order mark
+    content: "<!DOCTYPE a [\n  <!ENTITY % d SYSTEM \"d.ent\">\n  %d;\n]>\n<a>&e;</a>"
+    subsets:
+      d.ent: "\uFEFF<!ENTITY e \"x&#1;y\">"
+    place: [ 3, 3 ]
+  - name: should report a reference a brought UTF-16 file declares behind its byte order mark
+    content: "<!DOCTYPE a [\n  <!ENTITY % d SYSTEM \"d.ent\">\n  %d;\n]>\n<a>&e;</a>"
+    subsets:
+      d.ent: "\uFEFF<?xml version=\"1.0\" encoding=\"UTF-16\"?>\n<!ENTITY e \"x&#1;y\">"
+    place: [ 3, 3 ]
 kept:
   - name: should keep a tab, a line feed and a carriage return standing as themselves
     content: "<a b=\"\t\">x\ty\nz\r\nw</a>"
@@ -231,6 +241,10 @@ kept:
     content: "<?xml version=\"1.1\"?>\n<!DOCTYPE a [<!ENTITY e \"&#1;\"><!ATTLIST a b CDATA \"&#x1F;\">]>\n<a>&e;</a>"
   - name: should keep an entity declaration written in a comment of the element tree
     content: "<a><!-- <!DOCTYPE a [<!ENTITY e \"&#1;\">]> --></a>"
+  - name: should keep a reference to a tab a brought file declares behind a byte order mark
+    content: "<!DOCTYPE a [\n  <!ENTITY % d SYSTEM \"d.ent\">\n  %d;\n]>\n<a>&e;</a>"
+    subsets:
+      d.ent: "\uFEFF<!ENTITY e \"x&#9;y\">"
   - name: should keep a forbidden reference in a file a parameter entity names but never brings
     content: "<!DOCTYPE a [<!ENTITY % d SYSTEM \"d.ent\">]>\n<a/>"
     subsets:
