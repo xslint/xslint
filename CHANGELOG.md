@@ -9,6 +9,11 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Read a general entity whose name goes past ASCII, such as `été`, by any
+  name XML admits: where it is declared, where a value references it, and
+  where an `&` must open a reference. `&été;` drew a false
+  `malformed-stylesheet` where xsltproc and Saxon expand it, and an expression
+  holding one an unread subset declares is now skipped as unresolved (#1576).
 - Read the text an `xsl:if`, `xsl:when`, `xsl:otherwise`, `xsl:for-each`, a
   named template or a written variable holds as written in
   `leaking-result-namespace`, as `redundant-namespace-declarations` already

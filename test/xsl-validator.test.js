@@ -48,6 +48,11 @@ const KEPT = [
     content: '<!DOCTYPE a [<!ENTITY sc-name "x">]>\n<a>&sc-name;</a>',
   },
   {
+    name: 'should keep a stylesheet whose entity name goes past ASCII',
+    file: 'wide.xsl',
+    content: '<!DOCTYPE a [<!ENTITY été "x">]>\n<a>&été;</a>',
+  },
+  {
     name: 'should keep a stylesheet whose dotted entity comes from a DTD',
     file: 'inherited.xsl',
     content: [
@@ -343,6 +348,11 @@ const EXPAND = [
       '<!DOCTYPE a [<!ENTITY lc.set "\'abc\'">]>\n',
       '<a t="translate(.,&lc.set;,X)"/>',
     ].join(''),
+    expected: 'translate(.,\'abc\',X)',
+  },
+  {
+    name: 'should expand an entity whose name goes past ASCII',
+    content: '<!DOCTYPE a [<!ENTITY été "\'abc\'">]>\n<a t="translate(.,&été;,X)"/>',
     expected: 'translate(.,\'abc\',X)',
   },
   {

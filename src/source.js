@@ -442,7 +442,7 @@ const systemsIn = function(text) {
  * @type {RegExp}
  */
 const GENERAL = new RegExp([
-  `^${GAP}+(?<name>[A-Za-z_][\\w.-]*)${GAP}+`,
+  `^${GAP}+(?<name>${NAMING})${GAP}+`,
   `(?:"(?<double>[^"]*)"|'(?<single>[^']*)')?`,
 ].join(''), 'u')
 

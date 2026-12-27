@@ -19,7 +19,7 @@
 const fs = require('fs')
 const path = require('path')
 const {DOMParser} = require('@xmldom/xmldom')
-const {GAP} = require('./tokens')
+const {GAP, NAMING} = require('./tokens')
 const {contentsOf, decoded} = require('./encoding')
 const {
   NAMED, chartered, complaint, contraband, generalsIn, genuine, outlawed,
@@ -31,7 +31,7 @@ const {delimited, escaped} = require('./fixes')
  * A reference to a general entity, `&name;`, as it survives in a parsed value.
  * @type {RegExp}
  */
-const REFERENCE = /&([A-Za-z_][\w.-]*);/g
+const REFERENCE = new RegExp(`&(${NAMING});`, 'gu')
 
 /**
  * The names of the general entities a text references.
@@ -673,7 +673,7 @@ const fromFile = function(type, fromString) {
  * must reach an entity by.
  * @type {RegExp}
  */
-const OPENS = /^&(?:([A-Za-z_][\w.-]*)|(#[0-9]+|#x[0-9A-Fa-f]+));/
+const OPENS = new RegExp(`^&(?:(${NAMING})|(#[0-9]+|#x[0-9A-Fa-f]+));`, 'u')
 
 /**
  * The one string XML reserves outright: `]]>` marks the end of a CDATA section
