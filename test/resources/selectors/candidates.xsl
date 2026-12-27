@@ -64,4 +64,7 @@
   <xsl:variable name="twenty-three"><![CDATA[lambda]]>nu
   </xsl:variable>
   <xsl:variable name="twenty-four">mu&#13;</xsl:variable>
+  <xsl:variable name="twenty-five">&#10;xi<!-- omicron -->&#xA;pi&#10;
+  </xsl:variable>
+  <xsl:variable name="twenty-six">rho&amp;&#x1F600;&#10;</xsl:variable>
 </xsl:stylesheet>

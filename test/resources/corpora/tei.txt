@@ -1777,7 +1777,6 @@ html/html_core.xsl:638:70 redundant-whitespace fix ""
 html/html_core.xsl:660:9 setting-value-of-variable-incorrectly
 html/html_core.xsl:701:60 redundant-whitespace fix " "
 html/html_core.xsl:778:75 redundant-whitespace fix ""
-html/html_core.xsl:803:15 text-outside-xsl-text suggestion "<xsl:text>Print.\n</xsl:text>"
 html/html_core.xsl:871:9 setting-value-of-variable-incorrectly
 html/html_core.xsl:919:68 redundant-whitespace fix ""
 html/html_core.xsl:1082:5 use-choose-without-otherwise
@@ -2053,7 +2052,6 @@ latex/latex_core.xsl:116:55 redundant-whitespace fix " "
 latex/latex_core.xsl:218:36 redundant-whitespace fix " "
 latex/latex_core.xsl:270:6 use-choose-without-otherwise
 latex/latex_core.xsl:288:10 use-choose-without-otherwise
-latex/latex_core.xsl:367:7 text-outside-xsl-text suggestion "<xsl:text>\\hspace{1em}\\hfill\\linebreak\n</xsl:text>"
 latex/latex_core.xsl:452:10 redundant-whitespace fix " "
 latex/latex_core.xsl:453:10 redundant-whitespace fix " "
 latex/latex_core.xsl:454:10 redundant-whitespace fix " "
@@ -2186,7 +2184,6 @@ markdown/tei-to-markdown.xsl:178:9 unused-function-template-parameter
 markdown/tei-to-markdown.xsl:184:9 unused-function-template-parameter
 markdown/tei-to-markdown.xsl:185:9 unused-function-template-parameter
 markdown/tei-to-markdown.xsl:186:9 unused-function-template-parameter
-markdown/tei-to-markdown.xsl:238:13 text-outside-xsl-text suggestion "<xsl:text>\n*</xsl:text>"
 markdown/tei-to-markdown.xsl:269:7 unabbreviated-axis fix ""
 markdown/tei-to-markdown.xsl:275:7 unabbreviated-axis fix ""
 mediawiki/mediawiki-to-tei.xsl:1:1 missing-id-in-stylesheet

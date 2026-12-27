@@ -22,8 +22,8 @@ const {DOMParser} = require('@xmldom/xmldom')
 const {GAP} = require('./tokens')
 const {contentsOf, decoded} = require('./encoding')
 const {
-  NAMED, chartered, complaint, contraband, generalsIn, genuine, outlawed,
-  parted, stretch, systemsIn,
+  NAMED, character, chartered, complaint, contraband, generalsIn, genuine,
+  outlawed, parted, stretch, systemsIn,
 } = require('./source')
 const {delimited, escaped} = require('./fixes')
 
@@ -445,6 +445,75 @@ const spelledAt = function(node, offset) {
 }
 
 /**
+ * Every text node a character reference spells a line feed in, mapped to the
+ * offsets into its value of each such line feed. The parser decodes `&#10;`
+ * into the line feed a typed break leaves, so only the source tells the two
+ * apart (#1551).
+ * @type {WeakMap.<Node, Array.<number>>}
+ */
+const FEEDS = new WeakMap()
+
+/**
+ * The offsets into a text node's value of the line feeds a character
+ * reference spells there, none where the source types every one.
+ * @param {Node} node - A text node
+ * @return {Array.<number>} - Offsets into its value, in order
+ */
+const feedsOf = function(node) {
+  return FEEDS.get(node) ?? []
+}
+
+/**
+ * The offsets into a value of the line feeds the source it was read from
+ * spells as a character reference. A source holding an entity reference
+ * decodes to something other than the value, its replacement being no
+ * character a walk of the raw text reads, and so spells none.
+ * @param {string} source - The run of source a text node spans
+ * @param {string} value - The value the parser read from it
+ * @return {Array.<number>} - Offsets into the value, in order
+ */
+const spelling = function(source, value) {
+  const read = []
+  let offsets = []
+  let width = 0
+  for (let at = 0; at < source.length;) {
+    const [char, next] = character(source, at)
+    if (char === '\n' && source[at] === '&') {
+      offsets = offsets.concat([width])
+    }
+    read.push(char)
+    width += char?.length ?? 0
+    at = next
+  }
+  let found = []
+  if (read.join('') === value) {
+    found = offsets
+  }
+  return found
+}
+
+/**
+ * Record, for every text node of the subtree whose value holds a line feed
+ * and whose source holds a character reference, the line feeds a reference
+ * spells in its value.
+ * @param {Node} node - Node whose subtree to read
+ * @param {string} str - XML source
+ */
+const fed = function(node, str) {
+  for (let kid = node.firstChild; kid; kid = kid.nextSibling) {
+    if (kid.nodeType === 3 && kid.nodeValue.includes('\n')) {
+      const run = stretch(str, kid, true)
+      const source = str.slice(run.at, str.indexOf(run.stop, run.at))
+      if (source.includes('&#')) {
+        FEEDS.set(kid, spelling(source, kid.nodeValue))
+      }
+    } else if (kid.nodeType === 1) {
+      fed(kid, str)
+    }
+  }
+}
+
+/**
  * The node put in place of another, standing where it stands in the file, as
  * brought or written by an entity as the other is (#1316).
  * @param {Node} node - Node to place
@@ -814,6 +883,7 @@ const xmlFromString = function(str, subsets = new Map()) {
     if (entities.size || loose) {
       expand(doc.documentElement, entities, text, DOCUMENT)
     }
+    fed(doc.documentElement, text)
     return doc
   } catch (err) {
     throw refusal({
@@ -874,6 +944,7 @@ module.exports = {
   brought,
   declaredEntities,
   DOCUMENT,
+  feedsOf,
   SEALED,
   slashed,
   spelledAt,

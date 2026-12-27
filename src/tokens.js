@@ -144,13 +144,26 @@ const BROKEN = new RegExp(`^${GAP}*\n|\n${GAP}*$`)
 
 /**
  * Whether a text written into an instruction leaks layout: it holds
- * something besides whitespace, and a line break stands in its opening or
- * closing gap. Text with none is written exactly as typed (#1452).
- * @param {string} text - The text, merged across what parted it in the source
+ * something besides whitespace, and a typed line break stands in its opening
+ * or closing gap. Text with none is written exactly as typed, and a line feed
+ * spelled as a character reference is one its author meant to write, so it
+ * stays in the gap as a space would and breaks nothing (#1452, #1551).
+ * @param {{text: string, spelled: Array.<number>}} run - The text, merged
+ *  across what parted it in the source, and the offsets of its spelled feeds
  * @return {boolean} - Whether it carries a line break it never meant to write
  */
-const loose = function(text) {
-  return normalized(text) !== '' && BROKEN.test(text)
+const loose = function(run) {
+  let typed = run.text
+  if (run.spelled.length > 0) {
+    typed = run.text.split('').map((char, at) => {
+      let kept = char
+      if (run.spelled.includes(at)) {
+        kept = ' '
+      }
+      return kept
+    }).join('')
+  }
+  return normalized(typed) !== '' && BROKEN.test(typed)
 }
 
 /**
