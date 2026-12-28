@@ -15,6 +15,9 @@ publication date only; detailed notes begin with the Unreleased section.
   read the file in, and it now stands for content nobody read. The same
   reference in an attribute value, or one to an `NDATA` entity anywhere, is
   still refused, as both processors refuse it (#1578).
+- Write the line endings of the text the `text-outside-xsl-text` fix wraps in
+  `xsl:text` as the source spells them. In a CRLF file the wrapped text came
+  out with bare LF endings, leaving the file with mixed ones (#1527).
 - Read a general entity whose name goes past ASCII, such as `été`, by any
   name XML admits: where it is declared, where a value references it, and
   where an `&` must open a reference. `&été;` drew a false

@@ -11,6 +11,7 @@ const {
 const {expressionsOf} = require('./attributes')
 const {calls, gathered, isValid, raised, tokensOf} = require('./syntax')
 const {holding} = require('./tree')
+const {ENDINGS, offsetAt} = require('./source')
 const {normalized} = require('./tokens')
 const {STANDARD} = require('./xpath')
 
@@ -22,6 +23,14 @@ const {STANDARD} = require('./xpath')
  * @type {string}
  */
 const OLDEST = KNOWN[0]
+
+/**
+ * The first line ending a text spells, in any of the three spellings the
+ * `ENDINGS` of `src/source.js` numbers lines by. Unlike that one it stops at
+ * the first match, so asking it of a whole file costs no list of every ending.
+ * @type {RegExp}
+ */
+const ENDING = new RegExp(ENDINGS.source)
 
 /**
  * The node kinds character data is written in: a text node, and the CDATA
@@ -295,15 +304,32 @@ const booleanConstant = function(node, content) {
 }
 
 /**
+ * The line ending a text node spells first in the source, else the first the
+ * file spells, else `\n`. The parser hands the node over with every ending,
+ * and every `&#10;`, made `\n`, so a fix writing that value back writes this
+ * one in its place, or a CRLF file comes out with mixed endings (#1527).
+ * @param {Node} text - The text node
+ * @param {string} content - Raw source text of the file it stands in
+ * @return {string} - The ending its source spells
+ */
+const ending = function(text, content) {
+  const at = offsetAt(content, text.lineNumber, text.columnNumber)
+  return [content.slice(at, content.indexOf('<', at)), content, '\n']
+    .map((source) => source.match(ENDING))
+    .find(Boolean)[0]
+}
+
+/**
  * Fix for `text-outside-xsl-text`: wrap the literal text in `xsl:text`, under
  * the prefix the document binds to XSLT and withheld where it binds none, the
  * way `missingVersion` reads one (#976). One edit resolves the defect only
  * where it holds one text node and no CDATA section, even a blank one, which
  * left outside the wrap is stripped rather than merged into the text (#993).
  * @param {Element} node - The instruction element holding the loose text
+ * @param {string} content - Raw source text of the file it stands in
  * @return {?object} - The fix, or null
  */
-const textOutsideXslText = function(node) {
+const textOutsideXslText = function(node, content) {
   const held = Array.from(node.childNodes).filter(
     (child) => child.nodeType === CHARACTERS.cdata ||
       child.nodeType === CHARACTERS.text && child.nodeValue.trim() !== '',
@@ -317,7 +343,10 @@ const textOutsideXslText = function(node) {
       value: held[0].nodeValue,
       replacement:
         [
-          `<${prefix}:text>${escaped(held[0].nodeValue)}`,
+          `<${prefix}:text>`,
+          escaped(held[0].nodeValue).split('\n').join(
+            ending(held[0], content),
+          ),
           `</${prefix}:text>`,
         ].join(''),
     }
