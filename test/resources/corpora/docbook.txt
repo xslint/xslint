@@ -2503,10 +2503,6 @@ xsl/tools/xsl/build/fix-params-ns.xsl:1:1 missing-id-in-stylesheet
 xsl/tools/xsl/build/fix-params-ns.xsl:28:5 not-creating-element-correctly
 xsl/tools/xsl/build/fix-params-ns.xsl:34:5 not-creating-element-correctly
 xsl/tools/xsl/build/html2roff.xsl:2:1 missing-id-in-stylesheet
-xsl/tools/xsl/build/html2roff.xsl:43:5 text-outside-xsl-text suggestion "<xsl:text>\n.\n</xsl:text>"
-xsl/tools/xsl/build/html2roff.xsl:47:5 text-outside-xsl-text suggestion "<xsl:text>.sp\n</xsl:text>"
-xsl/tools/xsl/build/html2roff.xsl:48:5 text-outside-xsl-text suggestion "<xsl:text>.nf\n</xsl:text>"
-xsl/tools/xsl/build/html2roff.xsl:53:5 text-outside-xsl-text suggestion "<xsl:text>.fi\n</xsl:text>"
 xsl/tools/xsl/build/id-to-xmlid.xsl:1:1 missing-id-in-stylesheet
 xsl/tools/xsl/build/identity.xsl:1:1 missing-id-in-stylesheet
 xsl/tools/xsl/build/jref2refsect1.xsl:2:1 missing-id-in-stylesheet

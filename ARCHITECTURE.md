@@ -62,7 +62,7 @@ element or its innermost ancestor declaring one: `version` (or `_version`) on an
 XSLT element other than `xsl:output`, `xsl:version` on any other element.
 
 `src/xpath.js` registers eight selector functions: `xslint:normalize-space` (XML's whitespace),
-`xslint:loose` (a line break at a text edge), `xslint:version`, `xslint:origin`, `xslint:attribute`
+`xslint:loose` (a typed line break at a text edge), `xslint:version`, `xslint:origin`, `xslint:attribute`
 (either spelling), `xslint:name`, `xslint:conditional` and `xslint:plainly-conditional`.
 
 ## Checks
@@ -257,7 +257,7 @@ then the wider, wins, and `settled` re-lints and fixes again, ten passes at most
 | `src/xsl-version.js` | `versionOf`, `numbered`, `originOf` and `since`; `ELEMENTS`, `CONTENT`, `LITERALS`, `SHARED` and `FUNCTIONS`, what each version defines, read through `rowsOf`, `accepts`, `required` and `admits` |
 | `src/conditions.js` | `excluded`, `conditional` and `plainly`: whether a `use-when` drops an element surely, may, or may on a processor before 3.0 |
 | `src/tree.js` | One walk per document: `walked`, `named`, `attributed`, `ranked`, `holding`; `runOf`, the text a text node stands in |
-| `src/literals.js` | `spelled`, `extensionsOf`, `rootsOf`, `scopesOf`, `lineageOf`, `documentary`, `unfolded`, `PROXY`, `literal`, `withheld`, `carried`, `qualifying`, `qualifies`, `quoted`, `named`, `recordsOf`, `blanked`, `readOf`, `audible` and `spoken`: how a prefix list is spelled and read, which elements are a document's XSLT roots, embedded ones among them, which a processor compiles each from and which declare the namespaces in scope at one, which are data no processor instantiates and what stands in for code there, which copy the namespaces in scope into the output, which namespace URI a list on one or its ancestors withholds, whether any copies unexcluded, and where a prefix qualifies a name in an expression's tokens in an attribute value with its expressions blanked out, or in the text an element holds outside a message or a comment |
+| `src/literals.js` | `spelled`, `rootsOf`, `scopesOf`, `lineageOf`, `documentary`, `unfolded`, `PROXY`, `literal`, `withheld`, `extended`, `carried`, `qualifying`, `qualifies`, `quoted`, `named`, `recordsOf`, `blanked`, `readOf`, `audible` and `spoken`: how a prefix list is spelled and read, which elements are a document's XSLT roots, embedded ones among them, which a processor compiles each from and which declare the namespaces in scope at one, which are data no processor instantiates and what stands in for code there, which copy the namespaces in scope into the output, which namespace URI an exclusion or extension list on one or its ancestors withholds, whether any copies unexcluded, and where a prefix qualifies a name in an expression's tokens in an attribute value with its expressions blanked out, or in the text an element holds outside a message or a comment |
 | `src/roots.js` | `roots`, `entries`, `wholeOf`, `toppedOf`, `surely` and `doubtful`: the root templates, the modules a transformation starts at through what they pull in, the whole tree each one reaches, the tree each module nothing pulls in reaches, and what of a tree a processor surely compiles |
 | `src/comparisons.js` | `comparedToZero`: a call compared with `0` or `1` |
 | `src/booleans.js` | `coerced` and `unwrapped`: where only an effective boolean value is taken |
@@ -271,7 +271,7 @@ then the wider, wins, and `settled` re-lints and fixes again, ten passes at most
 | `src/fixes.js` | Fix builders over the raw source: `deletion`, `substitution`, `excision`, `standsAt` |
 | `src/fixer.js` | Applies fixes to source: decode-walk, verify, end to start, in passes until they settle; `written` lands them, warning of a file whose write the system refuses |
 | `src/xpath.js` | The fontoxpath environment: `PREFIXES`, the evaluator, `satisfies`, `compiles`, the `xslint:` functions |
-| `src/helpers.js` | XML and YAML parsing, `slashed`, `compared`, file recursion skipping `.git` and `node_modules` and handing a directory it may not list to its caller |
+| `src/helpers.js` | XML and YAML parsing, `feedsOf` (the line feeds a character reference spells), `slashed`, `compared`, file recursion skipping `.git` and `node_modules` and handing a directory it may not list to its caller |
 | `src/encoding.js` | `decoded`, `encoded`, `holds` and `contentsOf`: a file read in the encoding its byte order mark or declaration names, and written back in it, or left unread with a warning |
 | `src/resources/checks.json` | Every check as a run reads it; generated, never edited |
 | `src/logger.js` | 4-level logger; `leveled`, the level the quiet flag and an explicit level resolve to |

@@ -8,6 +8,7 @@ const {expressionsOf} = require('../attributes')
 const {defect, suppressed} = require('../checks')
 const {kinds} = require('../resources/checks.json')
 const {logger} = require('../logger')
+const {NAMING} = require('../tokens')
 
 /**
  * Name of the check reporting an expression no version of the language admits,
@@ -49,7 +50,7 @@ const META = {
  * false positive over a resolution gap.
  * @type {RegExp}
  */
-const UNRESOLVED = /&[A-Za-z_][\w.-]*;/
+const UNRESOLVED = new RegExp(`&${NAMING};`, 'u')
 
 /**
  * Validate every Xpath expression in the corpus, splitting the valid ones out

@@ -1,0 +1,40 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: text-outside-xsl-text
+# A line feed spelled as a character reference is one the author meant to
+# write, so text whose only break at an edge is `&#10;` or `&#xA;` draws
+# nothing, at one edge or both, beside a comment or a CDATA section the run
+# merges over, or under `xsl:element`. A typed line break beside the
+# reference, in the same gap, still leaks the indentation after it, and so
+# does one closing text an entity reference opens.
+found:
+  amount: 5
+  positions:
+    [ [ 14, 5 ], [ 16, 5 ], [ 18, 5 ], [ 20, 5 ], [ 22, 5 ] ]
+input: |-
+  <?xml version="1.0"?>
+  <!DOCTYPE xsl:stylesheet [
+  <!ENTITY dash "-">
+  ]>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0" id="s">
+    <xsl:output method="text"/>
+    <xsl:template match="/">
+      <xsl:if test="@alpha">Print.&#10;</xsl:if>
+      <xsl:if test="@bravo">&#10;.&#10;</xsl:if>
+      <xsl:if test="@charlie">&#xA;one&#10;two&#x0a;three&#010;</xsl:if>
+      <xsl:if test="@delta">tight<!-- echo -->&#10;</xsl:if>
+      <xsl:if test="@foxtrot"><![CDATA[split]]>&#10;</xsl:if>
+      <xsl:element name="xsl:text">.nf&#10;</xsl:element>
+      <xsl:if test="@golf">typed&#10;
+      </xsl:if>
+      <xsl:if test="@hotel">&#10;
+        leading</xsl:if>
+      <xsl:if test="@india">tight<!-- juliet -->&#10;
+      </xsl:if>
+      <xsl:if test="@kilo"><![CDATA[split]]>
+        &#10;</xsl:if>
+      <xsl:if test="@lima">&dash;&#10;mike
+      </xsl:if>
+    </xsl:template>
+  </xsl:stylesheet>

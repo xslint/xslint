@@ -15,6 +15,8 @@
  * anything, where a bucket standing in document order needs neither.
  */
 
+const {feedsOf} = require('./helpers')
+
 /**
  * The kind of node an attribute is, which is the one kind of the three below a
  * selector reaches by an axis of its own.
@@ -83,10 +85,11 @@ const SPANNED = TEXTUAL.concat([7, 8])
 /**
  * The text a text node or CDATA section stands in as a processor reads the
  * stylesheet, joined with the text and CDATA beside it across any comment or
- * processing instruction between, and empty for any other node. An element
- * ends the run (#1452).
+ * processing instruction between, and empty for any other node, beside the
+ * offsets into it of the line feeds a character reference spells. An element
+ * ends the run (#1452, #1551).
  * @param {Node} node - A node of a stylesheet
- * @return {string} - The run of text it stands in
+ * @return {{text: string, spelled: Array.<number>}} - The run it stands in
  */
 const runOf = function(node) {
   let first = node
@@ -99,13 +102,17 @@ const runOf = function(node) {
       last = last.nextSibling
     }
   }
-  const parts = []
+  let text = ''
+  let spelled = []
   for (let one = first; one !== last.nextSibling; one = one.nextSibling) {
     if (TEXTUAL.includes(one.nodeType)) {
-      parts.push(one.nodeValue)
+      spelled = spelled.concat(
+        feedsOf(one).map((offset) => offset + text.length),
+      )
+      text = `${text}${one.nodeValue}`
     }
   }
-  return parts.join('')
+  return {text: text, spelled: spelled}
 }
 
 /**
