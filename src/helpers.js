@@ -410,7 +410,8 @@ const BROUGHT = new WeakSet()
 const WRITTEN = new WeakMap()
 
 /**
- * Every node of the file `expand` leaves holding a reference the source spells.
+ * Every node `expand` leaves where a reference the source spells stands, and
+ * every node read out of a text holding one (#1573).
  * @type {WeakSet.<Node>}
  */
 const UNRESOLVED = new WeakSet()
@@ -427,14 +428,12 @@ const brought = function(node) {
 
 /**
  * Whether a reference undeclared, reaching itself or past the cap stands in the
- * node: one `expand` left there, or any in the text of a node entities brought.
- * `&amp;x;` spells none, so its `&x;` leaves a node of the file out (#1573).
+ * node, as `expand` left it. `&amp;x;` spells none, so its `&x;` does not.
  * @param {Node} node - An attribute or a text node
  * @return {boolean} - True when a reference stands in it
  */
 const unresolved = function(node) {
-  return UNRESOLVED.has(node) ||
-    (brought(node) && referenced(node.nodeValue).length > 0)
+  return UNRESOLVED.has(node) && referenced(node.nodeValue).length > 0
 }
 
 /**
@@ -569,9 +568,7 @@ const twinned = function(node, at) {
  * @return {Node} - The same node, placed
  */
 const placed = function(node, at) {
-  BROUGHT.add(node)
-  node.lineNumber = at.lineNumber
-  node.columnNumber = at.columnNumber
+  BROUGHT.add(twinned(node, at))
   for (let index = 0; node.attributes && index < node.attributes.length;
     index++) {
     placed(node.attributes.item(index), at)
@@ -617,6 +614,9 @@ const grafted = function(text, at) {
 const standing = function(text, entities, str, left) {
   const {text: built, grown, held} = markup(
     text.nodeValue, entities, genuine(str, text, true), left)
+  if (held) {
+    UNRESOLVED.add(text)
+  }
   const nodes = grafted(built, text)
   if (nodes.length === 1 && nodes[0].nodeType === 3) {
     text.nodeValue = nodes[0].nodeValue
@@ -625,9 +625,6 @@ const standing = function(text, entities, str, left) {
       text.parentNode.insertBefore(node, text)
     }
     text.parentNode.removeChild(text)
-  }
-  if (held) {
-    UNRESOLVED.add(text)
   }
   return left - grown
 }
