@@ -648,14 +648,13 @@ const generalsIn = function(text, brought) {
  * The general entities the internal subset of a text binds to an external
  * parsed entity, its first declaration naming an external identifier and no
  * `NDATA`, as `boundIn` reads them. Content may reference one, read from a
- * file this run never opens, where an attribute value may not (#1578).
+ * file this run never opens, where an attribute value may not (#1578). No
+ * file a parameter entity names is read: `external` accepts that text whole.
  * @param {string} text - Source text
- * @param {function(string): string} brought - The text of the file a system
- *  literal names, empty where none was read
  * @return {Set.<string>} - General entity names
  */
-const externalsIn = function(text, brought) {
-  return new Set([...boundIn(text, brought)]
+const externalsIn = function(text) {
+  return new Set([...boundIn(text, () => '')]
     .filter(([, {external, unparsed}]) => external && !unparsed)
     .map(([name]) => name))
 }

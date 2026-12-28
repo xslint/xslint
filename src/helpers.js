@@ -872,15 +872,15 @@ const forbidden = function(str, node, reaches, charter) {
  */
 const xmlFromString = function(str, subsets = new Map()) {
   const {text} = parted(str)
-  const brought = (literal) => subsets.get(literal) ?? ''
   const declared = {
     entities: declaredEntities(text, subsets),
     loose: external(text),
-    outside: externalsIn(text, brought),
+    outside: externalsIn(text),
   }
   const charter = chartered(text)
   try {
-    const found = contraband(text, charter, brought)
+    const found = contraband(
+      text, charter, (literal) => subsets.get(literal) ?? '')
     if (found.at >= 0) {
       throw refusal(complaint(text, found.at, found.what, found.why))
     }

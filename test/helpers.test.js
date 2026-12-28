@@ -255,10 +255,6 @@ const OUTSIDE = [
     shape: 'an inline declaration of its name follows',
     file: 'external-first-in-a-text.xsl',
   },
-  {
-    shape: 'the file a parameter entity brings declares it',
-    file: 'external-behind-a-parameter-entity.xsl',
-  },
 ]
 
 /**
