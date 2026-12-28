@@ -22,8 +22,8 @@ const {DOMParser} = require('@xmldom/xmldom')
 const {GAP, NAMING} = require('./tokens')
 const {contentsOf, decoded} = require('./encoding')
 const {
-  NAMED, character, chartered, complaint, contraband, generalsIn, genuine,
-  outlawed, parted, stretch, systemsIn,
+  NAMED, chartered, complaint, contraband, externalsIn, generalsIn, genuine,
+  outlawed, parted, spelling, stretch, systemsIn,
 } = require('./source')
 const {delimited, escaped} = require('./fixes')
 
@@ -487,35 +487,6 @@ const feedsOf = function(node) {
 }
 
 /**
- * The offsets into a value of the line feeds the source it was read from
- * spells as a character reference. A source holding an entity reference
- * decodes to something other than the value, its replacement being no
- * character a walk of the raw text reads, and so spells none.
- * @param {string} source - The run of source a text node spans
- * @param {string} value - The value the parser read from it
- * @return {Array.<number>} - Offsets into the value, in order
- */
-const spelling = function(source, value) {
-  const read = []
-  let offsets = []
-  let width = 0
-  for (let at = 0; at < source.length;) {
-    const [char, next] = character(source, at)
-    if (char === '\n' && source[at] === '&') {
-      offsets = offsets.concat([width])
-    }
-    read.push(char)
-    width += char?.length ?? 0
-    at = next
-  }
-  let found = []
-  if (read.join('') === value) {
-    found = offsets
-  }
-  return found
-}
-
-/**
  * Record, for every text node of the subtree whose value holds a line feed
  * and whose source holds a character reference, the line feeds a reference
  * spells in its value.
@@ -782,16 +753,20 @@ const OPENS = new RegExp(`^&(?:(${NAMING})|(#[0-9]+|#x[0-9A-Fa-f]+));`, 'u')
 const CLOSE = ']]>'
 
 /**
- * Whether the document reaches an entity of that name: one of XML's five
- * predefined ones, one its internal subset declares, or any name at all where
- * an external subset nobody read is in play.
+ * Whether the document reaches an entity of that name from where a reference
+ * stands: one of XML's five predefined ones, one its internal subset declares
+ * inline, any name at all where an external subset nobody read is in play, or
+ * in content alone, one an external identifier declares (#1578).
  * @param {string} name - The name a reference spells
- * @param {Map.<string, string>} entities - Entities declared inline
- * @param {boolean} loose - Whether an external subset is in play
+ * @param {boolean} data - Whether the reference stands in character data
+ * @param {{entities: Map.<string, string>, loose: boolean,
+ *  outside: Set.<string>}} declared - Entities declared inline, whether an
+ *  external subset is in play, and the entities declared external
  * @return {boolean} - True when a reference by that name resolves
  */
-const entitled = function(name, entities, loose) {
-  return loose || entities.has(name) || Object.hasOwn(NAMED, name)
+const entitled = function(name, data, declared) {
+  return declared.loose || declared.entities.has(name) ||
+    Object.hasOwn(NAMED, name) || data && declared.outside.has(name)
 }
 
 /**
@@ -803,7 +778,8 @@ const entitled = function(name, entities, loose) {
  * @param {string} str - XML source
  * @param {number} at - Offset to weigh
  * @param {boolean} data - Whether the run is character data
- * @param {function(string): boolean} reaches - Whether a name resolves
+ * @param {function(string, boolean): boolean} reaches - Whether a name
+ *  resolves in character data, or else in an attribute value
  * @param {{version: string, referenced: RegExp}} charter - What the
  *  document's XML version keeps out behind a reference
  * @return {object} - The complaint, or `SOUND` when there is none
@@ -815,7 +791,7 @@ const amiss = function(str, at, data, reaches, charter) {
     if (!opens) {
       found = complaint(
         str, at, 'ampersand', 'opens no entity or character reference')
-    } else if (opens[1] && !reaches(opens[1])) {
+    } else if (opens[1] && !reaches(opens[1], data)) {
       found = complaint(
         str, at, `entity "${opens[1]}"`,
         'is declared nowhere this document reaches')
@@ -839,7 +815,8 @@ const amiss = function(str, at, data, reaches, charter) {
  * @param {string} str - XML source
  * @param {Node} node - The attribute or text node spanning the run
  * @param {boolean} data - Whether the run is character data
- * @param {function(string): boolean} reaches - Whether a name resolves
+ * @param {function(string, boolean): boolean} reaches - Whether a name
+ *  resolves in character data, or else in an attribute value
  * @param {object} charter - What the document's XML version keeps out
  * @return {object} - The complaint, or `SOUND` when there is none
  */
@@ -861,7 +838,8 @@ const strayed = function(str, node, data, reaches, charter) {
  * `walked`'s, which drops the namespace declarations (#691, #877).
  * @param {string} str - XML source
  * @param {Node} node - The document, or a node within it
- * @param {function(string): boolean} reaches - Whether a name resolves
+ * @param {function(string, boolean): boolean} reaches - Whether a name
+ *  resolves in character data, or else in an attribute value
  * @param {object} charter - What the document's XML version keeps out
  * @return {object} - The complaint, or `SOUND` when there is none
  */
@@ -895,8 +873,11 @@ const forbidden = function(str, node, reaches, charter) {
  */
 const xmlFromString = function(str, subsets = new Map()) {
   const {text} = parted(str)
-  const entities = declaredEntities(text, subsets)
-  const loose = external(text)
+  const declared = {
+    entities: declaredEntities(text, subsets),
+    loose: external(text),
+    outside: externalsIn(text),
+  }
   const charter = chartered(text)
   try {
     const found = contraband(
@@ -906,12 +887,12 @@ const xmlFromString = function(str, subsets = new Map()) {
     }
     const doc = documentOf(text)
     const refused = forbidden(
-      text, doc, (name) => entitled(name, entities, loose), charter)
+      text, doc, (name, data) => entitled(name, data, declared), charter)
     if (refused.reason) {
       throw refusal(refused)
     }
-    if (entities.size || loose) {
-      expand(doc.documentElement, entities, text, DOCUMENT)
+    if (declared.entities.size || declared.loose || declared.outside.size) {
+      expand(doc.documentElement, declared.entities, text, DOCUMENT)
     }
     fed(doc.documentElement, text)
     return doc

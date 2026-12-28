@@ -16,6 +16,12 @@ publication date only; detailed notes begin with the Unreleased section.
   A reference the source spells is still skipped when no declaration this run
   read resolves it, when it reaches itself, or when it passes the bound on
   what entities may add. The corpora snapshots do not change (#1573).
+- Accept a reference in content to a general entity an external identifier
+  declares, such as `<!ENTITY sum SYSTEM "seven.txt">` read as `&sum;` inside
+  `xsl:text`. It drew a false `malformed-stylesheet` where xsltproc and Saxon
+  read the file in, and it now stands for content nobody read. The same
+  reference in an attribute value, or one to an `NDATA` entity anywhere, is
+  still refused, as both processors refuse it (#1578).
 - Write the line endings of the text the `text-outside-xsl-text` fix wraps in
   `xsl:text` as the source spells them. In a CRLF file the wrapped text came
   out with bare LF endings, leaving the file with mixed ones (#1527).

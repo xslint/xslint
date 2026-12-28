@@ -261,6 +261,35 @@ const genuine = function(str, node, data) {
 }
 
 /**
+ * The offsets into a value of the line feeds the source it was read from
+ * spells as a character reference. A source holding an entity reference
+ * decodes to something other than the value, its replacement being no
+ * character a walk of the raw text reads, and so spells none.
+ * @param {string} source - The run of source a text node spans
+ * @param {string} value - The value the parser read from it
+ * @return {Array.<number>} - Offsets into the value, in order
+ */
+const spelling = function(source, value) {
+  const read = []
+  let offsets = []
+  let width = 0
+  for (let at = 0; at < source.length;) {
+    const [char, next] = character(source, at)
+    if (char === '\n' && source[at] === '&') {
+      offsets = offsets.concat([width])
+    }
+    read.push(char)
+    width += char?.length ?? 0
+    at = next
+  }
+  let found = []
+  if (read.join('') === value) {
+    found = offsets
+  }
+  return found
+}
+
+/**
  * A character outside the Char production of XML 1.0.
  * @type {RegExp}
  */
@@ -437,13 +466,15 @@ const systemsIn = function(text) {
 
 /**
  * What a general entity declaration holds, its name captured, then the value
- * it is declared with inline, the quotes left out, which one declared by an
- * external identifier lacks.
+ * it is declared with inline, the quotes left out, or the external identifier
+ * declaring it, captured with the `NDATA` keyword where one makes it unparsed.
  * @type {RegExp}
  */
 const GENERAL = new RegExp([
   `^${GAP}+(?<name>${NAMING})${GAP}+`,
-  `(?:"(?<double>[^"]*)"|'(?<single>[^']*)')?`,
+  `(?:"(?<double>[^"]*)"|'(?<single>[^']*)'`,
+  `|(?<external>SYSTEM|PUBLIC${GAP}+(?:${QUOTED}))${GAP}+(?:${QUOTED})`,
+  `(?<unparsed>${GAP}+NDATA)?)?`,
 ].join(''), 'u')
 
 /**
@@ -611,9 +642,25 @@ const bind = function(text, bound, brought) {
 }
 
 /**
+ * The general entities the internal subset of a text declares, each mapped to
+ * what its first declaration captures by `GENERAL`, read as a processor reads
+ * the subset, `bind` says how, a leading byte order mark held aside.
+ * @param {string} text - Source text
+ * @param {function(string): string} brought - The text of the file a system
+ *  literal names, empty where none was read
+ * @return {Map.<string, object>} - General entity names to their declarations
+ */
+const boundIn = function(text, brought) {
+  const bound = {
+    parameters: new Map(), generals: new Map(), expanded: new Set(),
+  }
+  bind(PROLOG.exec(parted(text).text).groups.subset ?? '', bound, brought)
+  return bound.generals
+}
+
+/**
  * The general entities the internal subset of a text declares inline, each
- * mapped to the value its first declaration gives it, read as a processor
- * reads the subset, `bind` says how, a leading byte order mark held aside.
+ * mapped to the value its first declaration gives it, as `boundIn` reads them.
  * One an external identifier declares first is bound, so no later value is.
  * @param {string} text - Source text
  * @param {function(string): string} brought - The text of the file a system
@@ -621,13 +668,24 @@ const bind = function(text, bound, brought) {
  * @return {Map.<string, string>} - General entity names to their values
  */
 const generalsIn = function(text, brought) {
-  const bound = {
-    parameters: new Map(), generals: new Map(), expanded: new Set(),
-  }
-  bind(PROLOG.exec(parted(text).text).groups.subset ?? '', bound, brought)
-  return new Map([...bound.generals]
+  return new Map([...boundIn(text, brought)]
     .map(([name, {double, single}]) => [name, double ?? single])
     .filter(([, value]) => value !== undefined))
+}
+
+/**
+ * The general entities the internal subset of a text binds to an external
+ * parsed entity, its first declaration naming an external identifier and no
+ * `NDATA`, as `boundIn` reads them. Content may reference one, read from a
+ * file this run never opens, where an attribute value may not (#1578). No
+ * file a parameter entity names is read: `external` accepts that text whole.
+ * @param {string} text - Source text
+ * @return {Set.<string>} - General entity names
+ */
+const externalsIn = function(text) {
+  return new Set([...boundIn(text, () => '')]
+    .filter(([, {external, unparsed}]) => external && !unparsed)
+    .map(([name]) => name))
 }
 
 /**
@@ -823,6 +881,7 @@ module.exports = {
   chartered,
   complaint,
   contraband,
+  externalsIn,
   generalsIn,
   outlawed,
   parted,
@@ -831,6 +890,7 @@ module.exports = {
   character,
   genuine,
   parsedOf,
+  spelling,
   stretch,
   skip,
   systemsIn,
