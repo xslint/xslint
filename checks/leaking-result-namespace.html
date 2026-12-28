@@ -115,9 +115,9 @@
 <h1>Leaking result namespace</h1>
 <p>A literal result element copies every namespace in scope into the result, so a
 prefix only the stylesheet&#39;s logic uses (<code>xs</code> in <code>as=&quot;xs:integer&quot;</code>) lands on
-output elements that never use it. List the prefix in <code>exclude-result-prefixes</code>
-on the stylesheet root, the embedded <code>xsl:stylesheet</code> even where its host
-declares the prefix: expressions still use it, and the output drops it.</p>
+output that never uses it. List it in <code>exclude-result-prefixes</code> on the
+stylesheet root, the embedded <code>xsl:stylesheet</code> even where its host declares
+it: expressions still use it, and the output drops it.</p>
 <p>Incorrect:</p>
 <pre><code class="language-xsl">&lt;xsl:stylesheet version=&quot;2.0&quot;
   xmlns:xsl=&quot;http://www.w3.org/1999/XSL/Transform&quot;
@@ -143,9 +143,9 @@ declares the prefix: expressions still use it, and the output drops it.</p>
 &lt;/xsl:stylesheet&gt;
 </code></pre>
 <p>A literal result element, a simplified stylesheet&#39;s root among them, spells it
-<code>xsl:exclude-result-prefixes</code>, for itself and its content alone. Any prefix
-bound to a URI excludes it, so one written in a value or text, as
-<code>&lt;xsl:if&gt;xs:string&lt;/xsl:if&gt;</code>, stays declared.</p>
+<code>xsl:exclude-result-prefixes</code>, for itself and its content alone, as with
+<code>xsl:extension-element-prefixes</code>. Any prefix bound to a URI excludes it, so one
+written in a value or text, as <code>&lt;xsl:if&gt;xs:string&lt;/xsl:if&gt;</code>, stays declared.</p>
 
   </div>
 </body>
