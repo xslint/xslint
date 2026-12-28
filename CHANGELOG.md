@@ -9,6 +9,12 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Accept a reference in content to a general entity an external identifier
+  declares, such as `<!ENTITY sum SYSTEM "seven.txt">` read as `&sum;` inside
+  `xsl:text`. It drew a false `malformed-stylesheet` where xsltproc and Saxon
+  read the file in, and it now stands for content nobody read. The same
+  reference in an attribute value, or one to an `NDATA` entity anywhere, is
+  still refused, as both processors refuse it (#1578).
 - Read a general entity whose name goes past ASCII, such as `été`, by any
   name XML admits: where it is declared, where a value references it, and
   where an `&` must open a reference. `&été;` drew a false

@@ -437,13 +437,15 @@ const systemsIn = function(text) {
 
 /**
  * What a general entity declaration holds, its name captured, then the value
- * it is declared with inline, the quotes left out, which one declared by an
- * external identifier lacks.
+ * it is declared with inline, the quotes left out, or the external identifier
+ * declaring it, captured with the `NDATA` keyword where one makes it unparsed.
  * @type {RegExp}
  */
 const GENERAL = new RegExp([
   `^${GAP}+(?<name>${NAMING})${GAP}+`,
-  `(?:"(?<double>[^"]*)"|'(?<single>[^']*)')?`,
+  `(?:"(?<double>[^"]*)"|'(?<single>[^']*)'`,
+  `|(?<external>SYSTEM|PUBLIC${GAP}+(?:${QUOTED}))${GAP}+(?:${QUOTED})`,
+  `(?<unparsed>${GAP}+NDATA)?)?`,
 ].join(''), 'u')
 
 /**
@@ -611,9 +613,25 @@ const bind = function(text, bound, brought) {
 }
 
 /**
+ * The general entities the internal subset of a text declares, each mapped to
+ * what its first declaration captures by `GENERAL`, read as a processor reads
+ * the subset, `bind` says how, a leading byte order mark held aside.
+ * @param {string} text - Source text
+ * @param {function(string): string} brought - The text of the file a system
+ *  literal names, empty where none was read
+ * @return {Map.<string, object>} - General entity names to their declarations
+ */
+const boundIn = function(text, brought) {
+  const bound = {
+    parameters: new Map(), generals: new Map(), expanded: new Set(),
+  }
+  bind(PROLOG.exec(parted(text).text).groups.subset ?? '', bound, brought)
+  return bound.generals
+}
+
+/**
  * The general entities the internal subset of a text declares inline, each
- * mapped to the value its first declaration gives it, read as a processor
- * reads the subset, `bind` says how, a leading byte order mark held aside.
+ * mapped to the value its first declaration gives it, as `boundIn` reads them.
  * One an external identifier declares first is bound, so no later value is.
  * @param {string} text - Source text
  * @param {function(string): string} brought - The text of the file a system
@@ -621,13 +639,25 @@ const bind = function(text, bound, brought) {
  * @return {Map.<string, string>} - General entity names to their values
  */
 const generalsIn = function(text, brought) {
-  const bound = {
-    parameters: new Map(), generals: new Map(), expanded: new Set(),
-  }
-  bind(PROLOG.exec(parted(text).text).groups.subset ?? '', bound, brought)
-  return new Map([...bound.generals]
+  return new Map([...boundIn(text, brought)]
     .map(([name, {double, single}]) => [name, double ?? single])
     .filter(([, value]) => value !== undefined))
+}
+
+/**
+ * The general entities the internal subset of a text binds to an external
+ * parsed entity, its first declaration naming an external identifier and no
+ * `NDATA`, as `boundIn` reads them. Content may reference one, read from a
+ * file this run never opens, where an attribute value may not (#1578).
+ * @param {string} text - Source text
+ * @param {function(string): string} brought - The text of the file a system
+ *  literal names, empty where none was read
+ * @return {Set.<string>} - General entity names
+ */
+const externalsIn = function(text, brought) {
+  return new Set([...boundIn(text, brought)]
+    .filter(([, {external, unparsed}]) => external && !unparsed)
+    .map(([name]) => name))
 }
 
 /**
@@ -822,6 +852,7 @@ module.exports = {
   chartered,
   complaint,
   contraband,
+  externalsIn,
   generalsIn,
   outlawed,
   parted,

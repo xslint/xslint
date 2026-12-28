@@ -236,6 +236,49 @@ const LEFT = [
 ]
 
 /**
+ * Stylesheets whose `sum` an external identifier declares and whose text
+ * references it as `[&sum;]`, which reads back as the brackets alone, the
+ * content of a file nobody read, where xsltproc and Saxon-HE 12.5 print
+ * `[seven]` (#1578).
+ * @type {Array.<{shape: string, file: string}>}
+ */
+const OUTSIDE = [
+  {
+    shape: 'a system identifier declares it',
+    file: 'external-in-a-text.xsl',
+  },
+  {
+    shape: 'a public identifier declares it',
+    file: 'external-by-a-public-identifier-in-a-text.xsl',
+  },
+  {
+    shape: 'an inline declaration of its name follows',
+    file: 'external-first-in-a-text.xsl',
+  },
+  {
+    shape: 'the file a parameter entity brings declares it',
+    file: 'external-behind-a-parameter-entity.xsl',
+  },
+]
+
+/**
+ * Stylesheets referencing an entity declared by an external identifier where
+ * XML refuses it, as xsltproc and Saxon-HE 12.5 both do: an external one in an
+ * attribute value, and an unparsed one anywhere (#1578).
+ * @type {Array.<{name: string, file: string}>}
+ */
+const BARRED = [
+  {
+    name: 'refuses an external entity an attribute value references',
+    file: 'external-in-an-attribute.xsl',
+  },
+  {
+    name: 'refuses an unparsed entity a text references',
+    file: 'unparsed-in-a-text.xsl',
+  },
+]
+
+/**
  * Stylesheets referencing `lol9` of `laughing.xsl` more often than one value
  * or one document may grow by, each paired with what is read back once the
  * rest are left standing. Each resolves to sixty thousand characters, so
@@ -424,6 +467,30 @@ describe('helpers', function() {
         'did not stop expanding a parameter entity that names itself',
       )
     })
+  OUTSIDE.forEach(({shape, file}) => {
+    it(`reads an external entity a text references where ${shape}`,
+      function() {
+        const where = path.resolve(__dirname, 'resources', 'entities', file)
+        const content = fs.readFileSync(where, 'utf-8')
+        assert.equal(
+          xml.parsedFromString(content, subsetsOf(where, content))
+            .getElementsByTagName('xsl:text')[0].textContent,
+          '[]',
+          'did not read an external entity in content as a file nobody read',
+        )
+      })
+  })
+  BARRED.forEach(({name, file}) => {
+    it(name, function() {
+      const where = path.resolve(__dirname, 'resources', 'entities', file)
+      const content = fs.readFileSync(where, 'utf-8')
+      assert.throws(
+        () => xml.parsedFromString(content, subsetsOf(where, content)),
+        /entity "sum"/,
+        'accepted a reference XML forbids to an entity an external identifier declares',
+      )
+    })
+  })
   DEEP.forEach(({shape, entities}) => {
     it(`reads an entity file where ${shape}`, function() {
       const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-'))
