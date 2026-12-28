@@ -333,24 +333,26 @@ const affordable = function(growth, left) {
  * @param {number} left - Characters the document may still gain
  * @param {Set.<number>} opens - Offsets where a reference the source spells
  *  opens, or every one where the value is the literal the source spells
- * @return {{value: string, spans: Array.<Array.<number>>, grown: number}} -
- *  The value built, its spans, and the characters it gained
+ * @return {{value: string, spans: Array.<Array.<number>>, grown: number,
+ *  held: boolean}} - The value, its spans, its gain, whether a reference stands
  */
 const substituted = function(value, entities, left, opens = undefined) {
   const spans = []
   let grown = 0
+  let held = false
   const built = value.replace(REFERENCE, (whole, name, index) => {
     let text = whole
+    const spelt = opens?.has(index) ?? true
     const growth = (entities.get(name) ?? whole).length - whole.length
-    if ((opens?.has(index) ?? true) && entities.has(name) &&
-      affordable(grown + growth, left)) {
+    if (spelt && entities.has(name) && affordable(grown + growth, left)) {
       text = entities.get(name)
       spans.push([index + grown, text.length])
       grown += growth
     }
+    held = held || (spelt && referenced(text).length > 0)
     return text
   })
-  return {value: built, spans: spans, grown: grown}
+  return {value: built, spans: spans, grown: grown, held: held}
 }
 
 /**
@@ -363,26 +365,30 @@ const substituted = function(value, entities, left, opens = undefined) {
  * @param {Set.<number>} opens - Offsets where a reference the source spells
  *  opens
  * @param {number} left - Characters the document may still gain
- * @return {{text: string, grown: number}} - The value as markup, and what the
- *   replacements added to it
+ * @return {{text: string, grown: number, held: boolean}} - The value as
+ *   markup, what replacements added, and whether a reference stands (#1573)
  */
 const markup = function(value, entities, opens, left) {
   let built = ''
   let at = 0
   let grown = 0
+  let held = false
   for (const match of value.matchAll(REFERENCE)) {
     built += escaped(value.slice(at, match.index))
+    const spelt = opens.has(match.index)
     const growth = (entities.get(match[1]) ?? '').length - match[0].length
-    if (opens.has(match.index) && entities.has(match[1]) &&
-      affordable(grown + growth, left)) {
+    if (spelt && entities.has(match[1]) && affordable(grown + growth, left)) {
       built += entities.get(match[1])
       grown += growth
-    } else if (entities.has(match[1]) || !opens.has(match.index)) {
+      held = held || referenced(entities.get(match[1]))
+        .some((name) => !Object.hasOwn(NAMED, name))
+    } else if (entities.has(match[1]) || !spelt) {
       built += escaped(match[0])
+      held = held || spelt
     }
     at = match.index + match[0].length
   }
-  return {text: `${built}${escaped(value.slice(at))}`, grown: grown}
+  return {text: `${built}${escaped(value.slice(at))}`, grown: grown, held: held}
 }
 
 /**
@@ -404,6 +410,12 @@ const BROUGHT = new WeakSet()
 const WRITTEN = new WeakMap()
 
 /**
+ * Every node of the file `expand` leaves holding a reference the source spells.
+ * @type {WeakSet.<Node>}
+ */
+const UNRESOLVED = new WeakSet()
+
+/**
  * Whether an entity brought the node whole, so that no line of its file spells
  * any of it and its place is where the reference stands.
  * @param {Node} node - Node to weigh
@@ -411,6 +423,18 @@ const WRITTEN = new WeakMap()
  */
 const brought = function(node) {
   return BROUGHT.has(node)
+}
+
+/**
+ * Whether a reference undeclared, reaching itself or past the cap stands in the
+ * node: one `expand` left there, or any in the text of a node entities brought.
+ * `&amp;x;` spells none, so its `&x;` leaves a node of the file out (#1573).
+ * @param {Node} node - An attribute or a text node
+ * @return {boolean} - True when a reference stands in it
+ */
+const unresolved = function(node) {
+  return UNRESOLVED.has(node) ||
+    (brought(node) && referenced(node.nodeValue).length > 0)
 }
 
 /**
@@ -515,7 +539,7 @@ const fed = function(node, str) {
 
 /**
  * The node put in place of another, standing where it stands in the file, as
- * brought or written by an entity as the other is (#1316).
+ * brought, written or left unresolved by an entity as the other is (#1316).
  * @param {Node} node - Node to place
  * @param {Node} at - Node it stands in for
  * @return {Node} - The same node, placed
@@ -528,6 +552,9 @@ const twinned = function(node, at) {
   }
   if (WRITTEN.has(at)) {
     WRITTEN.set(node, WRITTEN.get(at))
+  }
+  if (UNRESOLVED.has(at)) {
+    UNRESOLVED.add(node)
   }
   return node
 }
@@ -588,7 +615,7 @@ const grafted = function(text, at) {
  * @return {number} - Characters the document may gain after it
  */
 const standing = function(text, entities, str, left) {
-  const {text: built, grown} = markup(
+  const {text: built, grown, held} = markup(
     text.nodeValue, entities, genuine(str, text, true), left)
   const nodes = grafted(built, text)
   if (nodes.length === 1 && nodes[0].nodeType === 3) {
@@ -598,6 +625,9 @@ const standing = function(text, entities, str, left) {
       text.parentNode.insertBefore(node, text)
     }
     text.parentNode.removeChild(text)
+  }
+  if (held) {
+    UNRESOLVED.add(text)
   }
   return left - grown
 }
@@ -617,10 +647,13 @@ const standing = function(text, entities, str, left) {
 const expand = function(node, entities, str, left) {
   let rest = left
   if (node.nodeType === 2 && node.nodeValue.includes('&')) {
-    const {value, spans, grown} = substituted(
+    const {value, spans, grown, held} = substituted(
       node.nodeValue, entities, rest, genuine(str, node, false))
     if (spans.length > 0) {
       WRITTEN.set(node, spans)
+    }
+    if (held) {
+      UNRESOLVED.add(node)
     }
     node.nodeValue = value
     node.value = value
@@ -951,6 +984,7 @@ module.exports = {
   subsetsOf,
   substituted,
   twinned,
+  unresolved,
   unwritten,
   xml: {
     parsedFromFile: fromFile('XML', xmlFromString),

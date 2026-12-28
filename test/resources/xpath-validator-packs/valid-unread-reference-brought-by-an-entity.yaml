@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: invalid-xpath-expression
+found:
+  amount: 0
+  positions: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <!DOCTYPE xsl:stylesheet SYSTEM "unread.dtd" [
+  <!ENTITY instruction '<xsl:value-of select="&unread; = 1"/>'>
+  <!ENTITY loop "count(&loop;)">
+  ]>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+    <xsl:template match="/" expand-text="yes">
+      &instruction;
+      <p>{&loop;}</p>
+    </xsl:template>
+  </xsl:stylesheet>

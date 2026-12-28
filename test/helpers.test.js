@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-const {subsetsOf, xml, yaml} = require('../src/helpers')
+const {subsetsOf, unresolved, xml, yaml} = require('../src/helpers')
 const assert = require('assert')
 const fs = require('fs')
 const path = require('path')
@@ -310,6 +310,70 @@ const ESCAPED = [
   },
 ]
 
+/**
+ * Stylesheets whose expansion leaves a node holding `&name;`, each paired with
+ * how to reach it and whether a reference the source spells still stands
+ * there, unread, reaching itself or past the cap, or only an escaped `&`
+ * spells it (#1573).
+ * @type {Array.<{name: string, file: string, read: function(Document): Node,
+ *  expected: boolean}>}
+ */
+const STANDING = [
+  {
+    name: 'marks an attribute holding a reference to a subset nobody read',
+    file: 'escaped-beside-an-unread-reference-in-an-attribute.xsl',
+    read: (doc) => doc.getElementsByTagName('xsl:value-of')[1]
+      .getAttributeNode('select'),
+    expected: true,
+  },
+  {
+    name: 'marks an attribute holding a reference reaching itself',
+    file: 'cyclic.xsl',
+    read: (doc) => doc.getElementsByTagName('xsl:value-of')[0]
+      .getAttributeNode('select'),
+    expected: true,
+  },
+  {
+    name: 'marks an attribute whose references outgrow the cap',
+    file: 'laughing-in-an-attribute.xsl',
+    read: (doc) => doc.getElementsByTagName('xsl:value-of')[0]
+      .getAttributeNode('select'),
+    expected: true,
+  },
+  {
+    name: 'marks a text whose references outgrow the cap',
+    file: 'laughing-in-a-text.xsl',
+    read: (doc) => doc.getElementsByTagName('xsl:text')[0].firstChild,
+    expected: true,
+  },
+  {
+    name: 'marks an attribute an entity brought holding a reference',
+    file: 'unread-reference-brought-by-an-entity.xsl',
+    read: (doc) => doc.getElementsByTagName('xsl:value-of')[0]
+      .getAttributeNode('select'),
+    expected: true,
+  },
+  {
+    name: 'leaves an attribute whose reference the source escapes unmarked',
+    file: 'escaped-beside-an-unread-reference-in-an-attribute.xsl',
+    read: (doc) => doc.getElementsByTagName('xsl:value-of')[0]
+      .getAttributeNode('select'),
+    expected: false,
+  },
+  {
+    name: 'leaves a text whose reference the source escapes unmarked',
+    file: 'escaped-beside-an-unread-reference.xsl',
+    read: (doc) => doc.getElementsByTagName('xsl:text')[0].firstChild,
+    expected: false,
+  },
+  {
+    name: 'leaves a text escaping a reference beside an expanded one unmarked',
+    file: 'escaped-beside-a-reference-in-a-text.xsl',
+    read: (doc) => doc.getElementsByTagName('xsl:text')[0].firstChild,
+    expected: false,
+  },
+]
+
 describe('helpers', function() {
   it('refuses to parse a file that does not exist', function() {
     assert.throws(() => xml.parsedFromFile(path.join(os.tmpdir(), 'no.xml')))
@@ -512,6 +576,19 @@ describe('helpers', function() {
         read(xml.parsedFromString(content, subsetsOf(where, content))),
         expected,
         'read a reference the source escapes as the entity it names',
+      )
+    })
+  })
+  STANDING.forEach(({name, file, read, expected}) => {
+    it(name, function() {
+      const where = path.resolve(__dirname, 'resources', 'entities', file)
+      const content = fs.readFileSync(where, 'utf-8')
+      assert.equal(
+        unresolved(
+          read(xml.parsedFromString(content, subsetsOf(where, content))),
+        ),
+        expected,
+        'told a reference left standing apart from an escaped ampersand wrongly',
       )
     })
   })

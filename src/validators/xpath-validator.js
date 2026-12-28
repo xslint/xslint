@@ -8,7 +8,7 @@ const {expressionsOf} = require('../attributes')
 const {defect, suppressed} = require('../checks')
 const {kinds} = require('../resources/checks.json')
 const {logger} = require('../logger')
-const {NAMING} = require('../tokens')
+const {unresolved} = require('../helpers')
 
 /**
  * Name of the check reporting an expression no version of the language admits,
@@ -43,21 +43,11 @@ const META = {
 }
 
 /**
- * A reference to an entity left unresolved in a parsed expression — one
- * declared in a DTD never read, reaching itself, or past what entities may
- * add (#1044). Such an expression cannot be validated (`&` is not an XPath
- * operator), so it is neither reported nor kept: reporting it would be a
- * false positive over a resolution gap.
- * @type {RegExp}
- */
-const UNRESOLVED = new RegExp(`&${NAMING};`, 'u')
-
-/**
  * Validate every Xpath expression in the corpus, splitting the valid ones out
  * for the expression linters to consume from the rest, which become defects.
  * Every expression means every one `expressionsOf` yields (#589), and what this
  * hands on is the whole of what those linters are staged over (#750). A refusal
- * the version in force is the whole cause of is reported apart (#631, #925).
+ * the version causes is reported apart (#631, #925), an `unresolved` one not.
  * @param {Array.<{file: string, content: string, xsl: Document}>} corpus -
  *  Parsed stylesheets
  * @param {Array.<string>} suppressions - Array of suppressed checks
@@ -77,7 +67,7 @@ const validate = function(corpus, suppressions = []) {
       const reading = parseOf(found)
       if (reading.fault === '') {
         expressions.push({source: source, found: found})
-      } else if (UNRESOLVED.test(found.node.nodeValue)) {
+      } else if (unresolved(found.node)) {
         skipped++
       } else {
         let check = MALFORMED

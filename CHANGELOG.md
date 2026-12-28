@@ -9,6 +9,13 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Judge an expression whose `&` the source escapes as written. A
+  `select="&amp;x;"`, or the same spelled `&#38;x;` or `&#x26;x;`, was
+  skipped with an INFO line as if `&x;` were an entity nobody resolved, so
+  `invalid-xpath-expression` stayed silent where xsltproc and Saxon refuse it.
+  A reference the source spells is still skipped when no declaration this run
+  read resolves it, when it reaches itself, or when it passes the bound on
+  what entities may add. The corpora snapshots do not change (#1573).
 - Read a general entity whose name goes past ASCII, such as `été`, by any
   name XML admits: where it is declared, where a value references it, and
   where an `&` must open a reference. `&été;` drew a false

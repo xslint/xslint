@@ -271,7 +271,7 @@ then the wider, wins, and `settled` re-lints and fixes again, ten passes at most
 | `src/fixes.js` | Fix builders over the raw source: `deletion`, `substitution`, `excision`, `standsAt` |
 | `src/fixer.js` | Applies fixes to source: decode-walk, verify, end to start, in passes until they settle; `written` lands them, warning of a file whose write the system refuses |
 | `src/xpath.js` | The fontoxpath environment: `PREFIXES`, the evaluator, `satisfies`, `compiles`, the `xslint:` functions |
-| `src/helpers.js` | XML and YAML parsing, `feedsOf` (the line feeds a character reference spells), `slashed`, `compared`, file recursion skipping `.git` and `node_modules` and handing a directory it may not list to its caller |
+| `src/helpers.js` | XML and YAML parsing, `feedsOf` (the line feeds a character reference spells), `unresolved` (a node holding a reference the source spells and no expansion replaced), `slashed`, `compared`, file recursion skipping `.git` and `node_modules` and handing a directory it may not list to its caller |
 | `src/encoding.js` | `decoded`, `encoded`, `holds` and `contentsOf`: a file read in the encoding its byte order mark or declaration names, and written back in it, or left unread with a warning |
 | `src/resources/checks.json` | Every check as a run reads it; generated, never edited |
 | `src/logger.js` | 4-level logger; `leveled`, the level the quiet flag and an explicit level resolve to |
