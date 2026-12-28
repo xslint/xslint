@@ -193,6 +193,18 @@ describe('fixer', function() {
       'X',
     )
   })
+  it('should keep the last text a file can take', function() {
+    const sources = [{file: 'a.xsl', content: 'step 1'}]
+    const linted = chaining(['step 1', 'step 2', 'step 3'])
+    assert.equal(
+      settled(
+        sources, linted(sources), linted, false,
+        (file, content) => content !== 'step 3',
+      ).contents.get('a.xsl'),
+      'step 2',
+      'writes a text the file cannot take',
+    )
+  })
   it('cannot count as applied a fix that brings a file back', function() {
     assert.equal(
       settling('ab', chaining(['ab', 'cd', 'ab'])).applied.length, 1,

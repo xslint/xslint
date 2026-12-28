@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: undefined-variable
+found:
+  amount: 3
+  positions: [ [ 11, 20 ], [ 12, 31 ], [ 13, 13 ] ]
+  fixes: [ null, null, null ]
+input: |-
+  <?xml version="1.0"?>
+  <?xml-stylesheet type="text/xsl" href="#s"?>
+  <doc xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:doc="urn:doc">
+    <xsl:stylesheet xml:id="s" version="3.0">
+      <doc:example href="{$base}" xsl:expand-text="yes">
+        <xsl:variable name="shown" select="$hidden"/>
+        <p title="{$untitled}">{$shown}{$nowhere}</p>
+        <xsl:value-of select="$listed"/>
+      </doc:example>
+      <xsl:template match="/" expand-text="yes">
+        <out title="{$title}">
+          <xsl:value-of select="$wanted"/>
+          <p>{$caption}</p>
+        </out>
+      </xsl:template>
+    </xsl:stylesheet>
+  </doc>

@@ -5,18 +5,18 @@
 
 /*
  * Every job granted the scope its own steps write with, and left the scope
- * they read with. A reporter whose token cannot write is a gate heard by
- * nobody: both nightlies and `deps-sentinel.yml` died that way (#826, #856),
- * and a job's `permissions:` revokes every scope it leaves out, so `WRITES`
- * and `READS` hold each action, and each `gh` command on the workflow's own
- * token, to the scope it needs, red from both sides (#860). Each reporter
- * names a label of its own, so two schedules never pool in one issue (#884).
- * The `up` job must reach every version the README pins (#897), each stamp
- * exactly one placeholder in `src/version.js` (#917), every release-notes
- * command names a title (#919), and the suite runs before the stamp (#946).
+ * they read with: a reporter whose token cannot write is heard by nobody
+ * (#826, #856), so `WRITES` and `READS` hold each action, and each `gh`
+ * command on the workflow's own token, to the scope it needs, red from both
+ * sides (#860). Each reporter names a label of its own, so two schedules never
+ * pool in one issue (#884). The `up` job must reach every version the README
+ * pins (#897), each stamp exactly one placeholder in `src/version.js` (#917),
+ * every release-notes command names a title (#919), the suite runs before the
+ * stamp (#946), and every `curl` fails on an HTTP error where its shell sees
+ * it, from a URL pinned to a release (#1523).
  */
 
-const {GAP, WHITESPACE} = require('../src/tokens')
+const {GAP, GAPS, WHITESPACE} = require('../src/tokens')
 const {allFilesFrom, yaml} = require('../src/helpers')
 const {CHECKOUT} = require('./guides')
 const path = require('path')
@@ -428,6 +428,98 @@ const RELEASED = RELEASE.jobs.release.steps.map((step) => ({
   stamps: stamps(step.run ?? ''),
 }))
 
+/**
+ * One `curl` command, by name or by a path ending in it, up to the list
+ * operator, closing parenthesis or line end that ends it, with the `<(`, `$(`
+ * or backtick it stands in and the rest of its line. A failed download in a
+ * substitution expands to an empty script, and a bare `run:` sets no
+ * `pipefail`, so either way the step can stay green.
+ * @type {RegExp}
+ */
+const FETCHING = new RegExp(
+  [
+    `((?:[<$][(]|\`)${GAP}*)?((?<![^${WHITESPACE}(|;&\`])`,
+    `(?:[^${WHITESPACE}(|;&\`]*/)?curl(?![^${WHITESPACE}])`,
+    '[^\n|;&)]*)(?=([^\n]*))',
+  ].join(''),
+  'g',
+)
+
+/**
+ * A pipe, any `|` but the two of `||`. It is looked for anywhere on the rest
+ * of a curl's line, quoted or not: an `&` in a URL or a `2>&1` ends the
+ * command early, and a guard reading a quoted `|` as a pipe errs red (#1523).
+ * @type {RegExp}
+ */
+const PIPE = /(?<![|])[|](?![|])/
+
+/**
+ * A script with every `$NAME` and `${NAME}` its `env` binds spelled out, so a
+ * URL built from a version variable reads as the URL the runner fetches.
+ * @param {string} script - What the step runs
+ * @param {object} env - What the workflow, the job and the step bind, merged
+ * @return {string} - The script, each bound variable replaced by its value
+ */
+const expanded = function(script, env) {
+  return script.replaceAll(
+    /\$(?:\{([A-Za-z_][A-Za-z0-9_]*)\}|([A-Za-z_][A-Za-z0-9_]*))/g,
+    (whole, braced, bare) => String(env[braced ?? bare] ?? whole),
+  )
+}
+
+/**
+ * Every `curl` command a workflow step runs, as its words, whether a process
+ * or command substitution runs it or a pipe follows it on its line, and its
+ * job. A continuation is joined first, so a wrapped flag reads as the
+ * argument.
+ * @type {Array.<{where: string, words: Array.<string>, substituted: boolean,
+ *   piped: boolean}>}
+ */
+const FETCHES = allFilesFrom(WORKFLOWS)
+  .filter((file) => file.endsWith('.yml'))
+  .flatMap((file) => {
+    const workflow = yaml.parsedFromFile(file)
+    return Object.entries(workflow.jobs).flatMap(
+      (entry) => (entry[1].steps ?? []).flatMap((step) => Array.from(
+        expanded(
+          (step.run ?? '').replaceAll('\\\n', ' '),
+          {...workflow.env, ...entry[1].env, ...step.env},
+        ).matchAll(FETCHING),
+      ).map((found) => ({
+        where: `${path.basename(file)}:${entry[0]}`,
+        words: found[2].trim().split(GAPS),
+        substituted: found[1] !== undefined,
+        piped: PIPE.test(found[3]),
+      }))),
+    )
+  })
+
+/**
+ * A bundle of short flags holding `-f` ahead of any flag taking a value, which
+ * swallows the rest of the word, as `-A` does in `-Afirefox`. The letters are
+ * every short `curl` option `curl --help all` lists with an argument.
+ * @type {RegExp}
+ */
+const BUNDLED = /^-[^-AbcCdDeEFhHKmoPQrtTuUwxXyYz]*f/
+
+/**
+ * Whether one word of a `curl` command makes an HTTP error fail it, alone or
+ * bundled with other short flags, as `-fsSL` does.
+ * @param {string} word - One word of the command
+ * @return {boolean} - Whether it is `--fail`, `--fail-with-body` or a bundle
+ *   holding `-f`
+ */
+const failing = function(word) {
+  return ['--fail', '--fail-with-body'].includes(word) || BUNDLED.test(word)
+}
+
+/**
+ * A URL naming a release or a commit: three dotted numbers, or forty hex
+ * digits, either of which stays put where a branch such as `main` moves.
+ * @type {RegExp}
+ */
+const PINNED_AT = /[0-9]+[.][0-9]+[.][0-9]+|[0-9a-f]{40}/
+
 describe('workflows', function() {
   it('grants every job the scope its own steps write with', function() {
     assert.deepEqual(
@@ -678,4 +770,67 @@ describe('workflows', function() {
         ].join(' '),
       )
     })
+
+  it('finds every curl command the actionlint workflow runs', function() {
+    assert.notDeepStrictEqual(
+      FETCHES.filter((one) => one.where === 'actionlint.yml:actionlint'),
+      [],
+      [
+        'cannot read a curl in the workflow that downloads actionlint, so the',
+        'three gates below weigh nothing and stay green over any download',
+        '(#1523)',
+      ].join(' '),
+    )
+  })
+
+  it('fails every curl a workflow runs on an HTTP error', function() {
+    assert.deepStrictEqual(
+      FETCHES.filter((one) => !one.words.some(failing))
+        .map((one) => `${one.where}: ${one.words.join(' ')}`),
+      [],
+      [
+        'cannot fetch with curl and no --fail, an error page then reaching',
+        'the next command as if it were the file asked for (#1523)',
+      ].join(' '),
+    )
+  })
+
+  it('runs no curl inside a substitution', function() {
+    assert.deepStrictEqual(
+      FETCHES.filter((one) => one.substituted)
+        .map((one) => `${one.where}: ${one.words.join(' ')}`),
+      [],
+      [
+        'cannot run curl inside a process or command substitution, whose exit',
+        'status no shell checks, so a failed download reads as an empty',
+        'script that succeeds (#1523)',
+      ].join(' '),
+    )
+  })
+
+  it('pipes no curl into another command', function() {
+    assert.deepStrictEqual(
+      FETCHES.filter((one) => one.piped)
+        .map((one) => `${one.where}: ${one.words.join(' ')}`),
+      [],
+      [
+        'cannot pipe curl into another command, a run with no pipefail',
+        'judging the step by that command alone, so a failed download reads',
+        'as empty input that succeeds (#1523)',
+      ].join(' '),
+    )
+  })
+
+  it('pins every URL a workflow fetches with curl to a release', function() {
+    assert.deepStrictEqual(
+      FETCHES.flatMap((one) => one.words)
+        .map((word) => word.replaceAll(/^["']|["']$/g, ''))
+        .filter((word) => /^https?:/.test(word) && !PINNED_AT.test(word)),
+      [],
+      [
+        'cannot fetch from a URL naming no release or commit, a branch such as',
+        'main changing what the step runs under every pull request (#1523)',
+      ].join(' '),
+    )
+  })
 })

@@ -17,9 +17,9 @@
 
 const path = require('path')
 const fs = require('fs')
-const {
-  absentOf, allFilesFrom, compared, slashed, subsetsOf,
-} = require('./helpers')
+const {allFilesFrom, compared, slashed, subsetsOf} = require('./helpers')
+const {absentOf} = require('./import-graph')
+const {contentsOf, decoded, holds} = require('./encoding')
 const {ignoring} = require('./gitignore')
 const {parted} = require('./source')
 const {SUGGESTION, suppressed} = require('./checks')
@@ -89,8 +89,8 @@ const {lintByBareName, names: bareNameChecks} =
   require('./linters/bare-name-linter')
 const {lintByFormat, names: formatChecks} =
   require('./linters/xpath-format-linter')
-const {fixed, settled} = require('./fixer')
-const {logger, levels} = require('./logger')
+const {fixed, settled, written} = require('./fixer')
+const {logger, leveled} = require('./logger')
 const {reporterOf} = require('./reporters')
 const {configFrom, optioned} = require('./config')
 const {directivesFrom, suppresses, unused} = require('./directives')
@@ -497,33 +497,22 @@ const reaching = function(patterns, base) {
  * either says.
  * @param {string} pth - Path to a stylesheet or a directory holding some
  * @param {object} reach - What the exclusions have reached, from `reaching`
+ * @param {function(string, Error)} shut - Told of each directory the system
+ *  refuses to list, which the walk then passes over (#1525)
+ * @param {function(string, Error)} refused - Told of each ignore file the
+ *  system refuses to read, whose rules the walk then goes without (#1536)
  * @return {Array.<string>} - Paths of the stylesheets found
  */
-const sheets = function(pth, reach) {
+const sheets = function(pth, reach, shut, refused) {
   let files = [pth].filter((file) => suffixed(file))
   if (fs.statSync(pth).isDirectory()) {
     reach.walking()
-    const ignored = ignoring(pth)
+    const ignored = ignoring(pth, refused)
     files = allFilesFrom(
-      pth, (dir) => reach.directory(dir) || ignored.directory(dir),
+      pth, (dir) => reach.directory(dir) || ignored.directory(dir), shut,
     ).filter((file) => suffixed(file) && !ignored.file(file))
   }
   return files
-}
-
-/**
- * The log level a quiet flag and an explicit level resolve to: quiet forces
- * warnings-only, otherwise the explicit level, otherwise info.
- * @param {boolean|null|undefined} quiet - Whether to drop informational logs
- * @param {string|null|undefined} level - Explicit level, if any
- * @return {string} - The level to set
- */
-const leveled = function(quiet, level) {
-  let chosen = level ?? levels.INFO
-  if (quiet) {
-    chosen = levels.WARNING
-  }
-  return chosen
 }
 
 /**
@@ -760,6 +749,12 @@ const settingsOf = function(from, flags = {}) {
 const stylesheetsOf = function(pths, settings) {
   const reach = reaching(settings.exclude, settings.base)
   const problems = []
+  const shut = (dir, error) => problems.push(
+    `Directory ${dir} was not read, the system refusing it with ${error.code}`,
+  )
+  const refused = (file, error) => problems.push(
+    `File ${file} was not read, the system refusing it with ${error.code}`,
+  )
   let stylesheets = []
   for (const pth of pths.map((named) => path.resolve(process.cwd(), named))) {
     if (!fs.existsSync(pth)) {
@@ -772,14 +767,23 @@ const stylesheetsOf = function(pths, settings) {
         ].join(' '),
       )
     } else {
-      stylesheets = [...stylesheets, ...sheets(pth, reach)]
+      stylesheets = [...stylesheets, ...sheets(pth, reach, shut, refused)]
     }
   }
-  stylesheets = [...new Set(stylesheets)].filter((file) => !reach.file(file))
+  const kept = [...new Set(stylesheets)].filter((file) => !reach.file(file))
+  const unread = new Set(
+    kept.filter(
+      (file) => !fs.existsSync(file) || !fs.statSync(file).isFile(),
+    ),
+  )
+  stylesheets = kept.filter((file) => !unread.has(file))
   return {
     stylesheets: stylesheets,
     problems: [
-      ...problems,
+      ...new Set(problems),
+      ...[...unread].map(
+        (file) => `File ${file} was not read, a stylesheet being a regular file`,
+      ),
       ...reach.unreached().map(
         (pattern) => `Exclusion '${pattern}' in configuration excluded nothing`,
       ),
@@ -802,11 +806,12 @@ const stylesheetsOf = function(pths, settings) {
  *  absent: Set.<string>}} - The source `lint` takes
  */
 const sourceOf = function(file, content) {
+  const subsets = subsetsOf(file, content)
   return {
     file: file,
     content: content,
-    subsets: subsetsOf(file, content),
-    absent: absentOf(file, content),
+    subsets: subsets,
+    absent: absentOf(file, content, subsets),
   }
 }
 
@@ -875,30 +880,35 @@ module.exports = function xslint(pths, options) {
   const found = stylesheetsOf(pths, settings)
   found.problems.forEach((problem) => logger.warn(problem))
   logger.debug(`Found ${found.stylesheets.length} stylesheets to process`)
-  const sources = found.stylesheets.map(
-    (stylesheet) => sourceOf(stylesheet, fs.readFileSync(stylesheet, 'utf-8')),
-  )
+  const sources = logger.distinct(() => found.stylesheets.flatMap(
+    (stylesheet) => contentsOf(stylesheet).map(
+      (content) => sourceOf(stylesheet, content),
+    ),
+  ))
   const staged = {...settings, walked: found.walked}
   const drawn = lint(sources, staged)
   let reported = drawn
   if (fixing) {
-    const {contents, applied, remaining} = settled(
-      sources,
-      drawn,
-      (current) => lint(
-        current.map((source) => sourceOf(source.file, source.content)), staged,
-      ),
-      options.fixSuggestions,
+    const linted = (current) => lint(
+      current.map((source) => sourceOf(source.file, source.content)), staged,
     )
-    for (const [file, content] of contents) {
-      if (!options.fixDryRun) {
-        fs.writeFileSync(file, content)
-      }
+    const {contents, applied, remaining} = settled(
+      sources, drawn, linted, options.fixSuggestions, holds,
+    )
+    let stood = contents
+    if (!options.fixDryRun) {
+      stood = written(contents)
     }
-    if (applied.length > 0) {
-      logger.info(`Fixed ${applied.length} defects in ${contents.size} files`)
+    const landed = applied.filter((defect) => stood.has(defect.file))
+    if (landed.length > 0) {
+      logger.info(`Fixed ${landed.length} defects in ${stood.size} files`)
     }
     reported = remaining
+    if (stood.size < contents.size) {
+      reported = logger.muted(() => linted(sources.map((source) => ({
+        file: source.file, content: stood.get(source.file) ?? source.content,
+      }))))
+    }
   } else {
     const auto = reported.filter(
       (defect) => defect.fix && !defect.fix.suggestion,
@@ -938,7 +948,7 @@ module.exports = function xslint(pths, options) {
       reported, {counts: earlier, base: path.dirname(ledger)},
     ).fresh.concat(lapses)
   }
-  logger.info(`Processed files: ${found.stylesheets.length}`)
+  logger.info(`Processed files: ${sources.length}`)
   if (reported.length > 0) {
     logger.info(`Defects found: ${reported.length}`)
   } else {
@@ -961,6 +971,7 @@ module.exports.settingsOf = settingsOf
 module.exports.ranOf = ranOf
 module.exports.stylesheetsOf = stylesheetsOf
 module.exports.sourceOf = sourceOf
+module.exports.decoded = decoded
 module.exports.baselined = baselined
 module.exports.ledgerOf = ledgerOf
 module.exports.PRESETS = PRESETS

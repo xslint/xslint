@@ -22,7 +22,8 @@ const {
 } = require('fontoxpath')
 const {nameOf, saidOf} = require('./expressions')
 const {conditional, plainly} = require('./conditions')
-const {normalized} = require('./tokens')
+const {loose, normalized} = require('./tokens')
+const {runOf} = require('./tree')
 const {numbered, originOf} = require('./xsl-version')
 
 /**
@@ -66,6 +67,18 @@ registerCustomXPathFunction(
   {namespaceURI: FUNCTIONS, localName: 'normalize-space'},
   ['xs:string?'], 'xs:string',
   (context, text) => normalized(text ?? ''),
+)
+
+/**
+ * `xslint:loose`, whether the text a node stands in holds something besides
+ * whitespace with a line break in the gap opening or closing it, read across
+ * the CDATA sections and comments a processor merges it over. Text with no
+ * such break is written exactly as typed (#1452).
+ */
+registerCustomXPathFunction(
+  {namespaceURI: FUNCTIONS, localName: 'loose'},
+  ['node()'], 'xs:boolean',
+  (context, node) => loose(runOf(node)),
 )
 
 /**

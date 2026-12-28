@@ -6,6 +6,7 @@
 /*
  * `walked`, `named`, `attributed` and `holding` — one pass over a document,
  * remembered against it, and the axis every served selector comes off.
+ * `runOf` reads the text a text node stands in once comments are stripped.
  * `named` buckets each element twice, once under its own name and once under
  * its namespace beside `EVERY`, which no local name is, so `//xsl:*` is a
  * bucket the walk already holds (#811). That second key has to be the walk's
@@ -13,6 +14,8 @@
  * union by rank reads every XSLT element before a predicate has narrowed
  * anything, where a bucket standing in document order needs neither.
  */
+
+const {feedsOf} = require('./helpers')
 
 /**
  * The kind of node an attribute is, which is the one kind of the three below a
@@ -63,6 +66,53 @@ const holding = function(node) {
     where = held(node)
   }
   return where
+}
+
+/**
+ * Node kinds that hold text: a text node and a CDATA section.
+ * @type {Array.<number>}
+ */
+const TEXTUAL = [3, 4]
+
+/**
+ * Node kinds one run of a stylesheet's text spans: its text, and the comments
+ * and processing instructions a processor strips before merging the text
+ * either side of them into one node.
+ * @type {Array.<number>}
+ */
+const SPANNED = TEXTUAL.concat([7, 8])
+
+/**
+ * The text a text node or CDATA section stands in as a processor reads the
+ * stylesheet, joined with the text and CDATA beside it across any comment or
+ * processing instruction between, and empty for any other node, beside the
+ * offsets into it of the line feeds a character reference spells. An element
+ * ends the run (#1452, #1551).
+ * @param {Node} node - A node of a stylesheet
+ * @return {{text: string, spelled: Array.<number>}} - The run it stands in
+ */
+const runOf = function(node) {
+  let first = node
+  let last = node
+  if (TEXTUAL.includes(node.nodeType)) {
+    while (SPANNED.includes(first.previousSibling?.nodeType)) {
+      first = first.previousSibling
+    }
+    while (SPANNED.includes(last.nextSibling?.nodeType)) {
+      last = last.nextSibling
+    }
+  }
+  let text = ''
+  let spelled = []
+  for (let one = first; one !== last.nextSibling; one = one.nextSibling) {
+    if (TEXTUAL.includes(one.nodeType)) {
+      spelled = spelled.concat(
+        feedsOf(one).map((offset) => offset + text.length),
+      )
+      text = `${text}${one.nodeValue}`
+    }
+  }
+  return {text: text, spelled: spelled}
 }
 
 /**
@@ -246,5 +296,6 @@ module.exports = {
   holding,
   named,
   ranked,
+  runOf,
   walked,
 }

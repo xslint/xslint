@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: redundant-namespace-declarations
+found:
+  amount: 1
+  positions: [ [ 4, 12 ] ]
+  fixes: [ null ]
+input: |-
+  <?xml version="1.0"?>
+  <?xml-stylesheet type="text/xsl" href="#s"?>
+  <doc xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+    <section xmlns:z="urn:z">
+      <xsl:stylesheet xml:id="s" version="3.0">
+        <xsl:template match="/">
+          <out/>
+        </xsl:template>
+      </xsl:stylesheet>
+    </section>
+  </doc>

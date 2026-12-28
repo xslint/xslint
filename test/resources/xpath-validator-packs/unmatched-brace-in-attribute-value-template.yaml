@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: invalid-xpath-expression
+found:
+  amount: 9
+  positions: [ [ 4, 41 ], [ 4, 17 ], [ 4, 51 ], [ 5, 38 ], [ 5, 17 ], [ 5, 19 ], [ 5, 25 ], [ 6, 25 ], [ 7, 29 ] ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">
+    <xsl:template match="/">
+      <out open="a{concat(@b, 'c'" lone="d}e" shut="{'}'" kept="f{{g}}h{'}'}i}}"/>
+      <out many="j}k}{@l}m}" left="{@n}}" doubled="{@o}}}"/>
+      <xsl:element name="p{local-name()">
+        <xsl:attribute name="q}r">s</xsl:attribute>
+      </xsl:element>
+    </xsl:template>
+  </xsl:stylesheet>

@@ -1,0 +1,48 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: broken-href
+found:
+  amount: 12
+  positions:
+    - [ 0, 3, 3 ]
+    - [ 0, 4, 3 ]
+    - [ 0, 5, 3 ]
+    - [ 0, 6, 3 ]
+    - [ 0, 7, 3 ]
+    - [ 0, 8, 3 ]
+    - [ 0, 9, 3 ]
+    - [ 0, 10, 3 ]
+    - [ 0, 11, 3 ]
+    - [ 0, 13, 3 ]
+    - [ 0, 14, 3 ]
+    - [ 0, 16, 3 ]
+  fixes: [ null, null, null, null, null, null, null, null, null, null, null, null ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:import href=" lead-a1.xsl"/>
+      <xsl:import href="trail-b2.xsl "/>
+      <xsl:include href=" both-c3.xsl "/>
+      <xsl:include href="&#9;tab-d4.xsl"/>
+      <xsl:include href="line-e5.xsl&#10;"/>
+      <xsl:include href="my lib-f6.xsl"/>
+      <xsl:include href="  deep / under / x-g7.xsl  "/>
+      <xsl:include _href="{' quoted-h8.xsl'}"/>
+      <xsl:include href="wrapped-p4.xsl
+        "/>
+      <xsl:include href="&#10;lead-r6.xsl"/>
+      <xsl:include xml:base="lib/" href=" based-q5.xsl "/>
+      <xsl:include href="clean-j9.xsl"/>
+      <xsl:include href="mod&#xA0;x-s7.xsl"/>
+      <xsl:include href="my%20lib-k1.xsl"/>
+      <xsl:include _href="{$root} /x-m2.xsl"/>
+      <xsl:include href=" "/>
+      <xsl:include href="&#9;&#10; "/>
+      <xsl:include href=" dropped-n3.xsl" use-when="false()"/>
+      <xsl:param name="root" static="yes" select="'lib'"/>
+      <xsl:template match="/">
+        <xsl:value-of select="."/>
+      </xsl:template>
+    </xsl:stylesheet>

@@ -459,6 +459,7 @@ module.exports = {
   ranScript,
   walkedWith,
   runXslint,
+  spawnXslint,
   xslintStatus,
   xslintStreams,
   xslintUnread,

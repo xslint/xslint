@@ -5,7 +5,7 @@
 -->
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:my" version="3.0">
   <xsl:variable name="1st" select="'digit'"/>
-  <xsl:template match="gamma"/>
+  <xsl:template match="gamma" _version="{'two'}"/>
   <xsl:template name="alpha">
     <xsl:variable name="a" select="'one'"/>
     <xsl:choose>
@@ -26,7 +26,8 @@
     <xsl:sequence select="'five'"/>
   </xsl:function>
   <xsl:template match="beta">
-    <xsl:variable name="b" select="'six'"/>
+    <xsl:variable name="b" select="'six'" version="2,0"/>
+    <out xsl:version="later"/>
     <xsl:variable name="2nd" select="'digit'"/>
   </xsl:template>
 </xsl:stylesheet>

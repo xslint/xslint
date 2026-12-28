@@ -3,8 +3,10 @@
  * SPDX-License-Identifier: MIT
  */
 
-const {graphOf, importsOf, superseded} = require('../src/import-graph')
-const {xml} = require('../src/helpers')
+const {
+  absentOf, graphOf, importsOf, superseded,
+} = require('../src/import-graph')
+const {subsetsOf, xml} = require('../src/helpers')
 const fs = require('fs')
 const path = require('path')
 const assert = require('assert')
@@ -90,6 +92,90 @@ const TWINS = [
   },
 ]
 
+/**
+ * Stylesheets beside `hrefs/modules/present.xsl`, each with the hrefs it
+ * writes that `absentOf` must find no file behind, sorted, and why a miss
+ * matters.
+ * @type {Array.<{name: string, file: string, absent: Array.<string>,
+ *  why: string}>}
+ */
+const ABSENT = [
+  {
+    name: 'names the relative hrefs that stand for no file beside the stylesheet',
+    file: 'importing.xsl',
+    absent: ['lost-w4.xsl', 'modules', 'modules/vanished-7q.xsl'],
+    why: [
+      'cannot tell the relative hrefs naming no file from the ones naming',
+      'a file, a URL, an absolute path, a plugin, a fragment or a',
+      'backslashed path, which a catalog or a processor may resolve',
+      'elsewhere (#209)',
+    ].join(' '),
+  },
+  {
+    name: 'names the href a shadow quotes where no file stands behind it',
+    file: 'shadowed.xsl',
+    absent: ['gone-m3.xsl'],
+    why: [
+      'cannot read a braced literal in a _href as the href it quotes,',
+      'so the module it names goes unreported or its braces are (#209)',
+    ].join(' '),
+  },
+  {
+    name: 'names the hrefs a character reference spells as they parse',
+    file: 'referenced.xsl',
+    absent: [
+      'amp&r-z1.xsl', 'gone.xsl', 'lapsed-t8.xsl', 'modules/faded-v2.xsl',
+    ],
+    why: [
+      'cannot read an href spelled with a character reference as the value',
+      'it parses to, so a missing module goes unreported, a present one is',
+      'reported, or a fragment is looked up on disk (#1545)',
+    ].join(' '),
+  },
+  {
+    name: 'names no href an entity spells where its module stands on disk',
+    file: 'entitled.xsl',
+    absent: [],
+    why: [
+      'named an href spelled with an entity the raw text cannot place, which',
+      'no import parses to, so a present module reads as a missing one (#1545)',
+    ].join(' '),
+  },
+  {
+    name: 'names the hrefs a declared entity spells as they expand',
+    file: 'declared.xsl',
+    absent: [
+      'faded-q1.xsl', 'modules/ebbed-p5.xsl', 'modules/waned-j4.xsl',
+      'remote-h6.xsl',
+    ],
+    why: [
+      'cannot read an href spelled with an entity the internal subset or a',
+      'file it brings declares as the value it expands to, so a missing',
+      'module goes unreported (#1554)',
+    ].join(' '),
+  },
+  {
+    name: 'names no href whose entities would outgrow the cap',
+    file: 'swollen.xsl',
+    absent: [],
+    why: [
+      'expanded an href past the cap a declared entity may grow a value by,',
+      'which lets one stylesheet exhaust the run (#1044, #1554)',
+    ].join(' '),
+  },
+  {
+    name: 'names no href past what the entities of one document may add',
+    file: 'flooded.xsl',
+    absent: [`${'lol'.repeat(10 ** 4)}-z9.xsl`, 'lol'.repeat(2 * 10 ** 4)],
+    why: [
+      'held the hrefs of one stylesheet to other than what its entities may',
+      'add to the whole document, so a file of hrefs each under the cap',
+      'exhausts the run or a missing module within it goes unread (#1044,',
+      '#1554)',
+    ].join(' '),
+  },
+]
+
 describe('import-graph', function() {
   it('resolves an absolute href from the filesystem root', function() {
     const root = path.resolve(path.sep, 'repo')
@@ -152,6 +238,17 @@ describe('import-graph', function() {
         Array.from(superseded(corpus, importsOf(corpus))),
         spent,
         `the templates superseded did not come to ${spent} for ${title}`,
+      )
+    })
+  })
+  ABSENT.forEach(({name, file, absent, why}) => {
+    it(name, function() {
+      const where = path.resolve(__dirname, 'resources', 'hrefs', file)
+      const content = fs.readFileSync(where, 'utf-8')
+      assert.deepEqual(
+        [...absentOf(where, content, subsetsOf(where, content))].sort(),
+        absent,
+        why,
       )
     })
   })

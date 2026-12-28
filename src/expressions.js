@@ -71,8 +71,9 @@ const closing = function(template, from) {
 /**
  * The expressions an attribute value template encloses in braces, each carrying
  * the offset it starts at inside the value and its own text. A doubled brace is
- * an escaped brace and encloses nothing; a brace that never closes ends the
- * scan, since the value is then output text to its end.
+ * an escaped brace and encloses nothing. An unmatched brace, a `{` that never
+ * closes or a lone `}`, is carried from where it stands, so the grammar
+ * refuses it as every processor does (#1495).
  * @param {string} template - The attribute value
  * @return {Array.<{offset: number, value: string}>} - The expressions found
  */
@@ -80,15 +81,21 @@ const enclosed = function(template) {
   const found = []
   let at = 0
   while (at < template.length) {
-    if (template[at] === '{' && template[at + 1] === '{') {
+    const pair = template.slice(at, at + 2)
+    if (pair === '{{' || pair === '}}') {
       at += 2
     } else if (template[at] === '{') {
-      const close = closing(template, at + 1)
+      let close = closing(template, at + 1)
+      let start = at + 1
       if (close < 0) {
-        break
+        close = template.length
+        start = at
       }
-      found.push({offset: at + 1, value: template.slice(at + 1, close)})
+      found.push({offset: start, value: template.slice(start, close)})
       at = close + 1
+    } else if (template[at] === '}') {
+      found.push({offset: at, value: '}'})
+      at++
     } else {
       at++
     }

@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+# An href spelling a reference behind `&amp;`, `&#38;` or `&#x26;` names a
+# file called by that reference, as xsltproc and Saxon-HE 12.5 read it, while
+# the one spelling `&lost;` itself names the file the entity stands for (#1565).
+pack: broken-href
+absent: [ '&lost;', '&gone;', '&faded;' ]
+found:
+  amount: 3
+  positions: [ [ 0, 8, 3 ], [ 0, 9, 3 ], [ 0, 10, 3 ] ]
+  fixes: [ null, null, null ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <!DOCTYPE xsl:stylesheet [
+    <!ENTITY lost "here-k2.xsl">
+    <!ENTITY gone "there-m4.xsl">
+    <!ENTITY faded "near-p7.xsl">
+    ]>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:include href="&amp;lost;"/>
+      <xsl:include href="&#38;gone;"/>
+      <xsl:include href="&#x26;faded;"/>
+      <xsl:include href="&lost;"/>
+      <xsl:template match="/">
+        <xsl:value-of select="."/>
+      </xsl:template>
+    </xsl:stylesheet>

@@ -134,6 +134,39 @@ const normalized = function(text) {
 }
 
 /**
+ * A line break in the gap that opens a text or the one that closes it, where
+ * a processor keeps the break and the indentation beside it. A carriage
+ * return the parser leaves standing came from a character reference, so it
+ * is spelled on purpose and counts for no break (#1452).
+ * @type {RegExp}
+ */
+const BROKEN = new RegExp(`^${GAP}*\n|\n${GAP}*$`)
+
+/**
+ * Whether a text written into an instruction leaks layout: it holds
+ * something besides whitespace, and a typed line break stands in its opening
+ * or closing gap. Text with none is written exactly as typed, and a line feed
+ * spelled as a character reference is one its author meant to write, so it
+ * stays in the gap as a space would and breaks nothing (#1452, #1551).
+ * @param {{text: string, spelled: Array.<number>}} run - The text, merged
+ *  across what parted it in the source, and the offsets of its spelled feeds
+ * @return {boolean} - Whether it carries a line break it never meant to write
+ */
+const loose = function(run) {
+  let typed = run.text
+  if (run.spelled.length > 0) {
+    typed = run.text.split('').map((char, at) => {
+      let kept = char
+      if (run.spelled.includes(at)) {
+        kept = ' '
+      }
+      return kept
+    }).join('')
+  }
+  return normalized(typed) !== '' && BROKEN.test(typed)
+}
+
+/**
  * Quote characters that open a string literal.
  * @type {string}
  */
@@ -366,6 +399,14 @@ const NAMED = /[\p{L}\p{N}\p{M}_.:·‿⁀-]/u
  * @type {RegExp}
  */
 const STARTS = /[\p{L}_]/u
+
+/**
+ * An XML `Name` as a pattern to build a regular expression with the `u` flag:
+ * a letter, `_` or `:` to open it, then any character `NAMED` holds, so an
+ * entity called `été` or `db:x` is read as XML reads it (#1559).
+ * @type {string}
+ */
+const NAMING = `(?:${STARTS.source}|:)${NAMED.source}*`
 
 /**
  * Whether one part of a name is an NCName: it holds something, opens the way a
@@ -800,6 +841,7 @@ module.exports = {
   GLUES,
   TOKENS,
   NAMED,
+  NAMING,
   OPAQUE,
   TRIVIA,
   AXIS_KINDS,
@@ -807,5 +849,6 @@ module.exports = {
   GAP,
   GAPS,
   normalized,
+  loose,
   unquoted,
 }

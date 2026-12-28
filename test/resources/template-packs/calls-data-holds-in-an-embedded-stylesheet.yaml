@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: undefined-named-template
+found:
+  amount: 1
+  positions: [ [ 13, 7 ] ]
+  fixes: [ null ]
+input: |-
+  <?xml version="1.0"?>
+  <?xml-stylesheet type="text/xsl" href="#s"?>
+  <doc xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:doc="urn:doc">
+    <xsl:stylesheet xml:id="s" version="2.0">
+      <doc:example>
+        <xsl:call-template name="example"/>
+        <doc:nested>
+          <xsl:call-template name="nested"/>
+        </doc:nested>
+      </doc:example>
+      <xsl:template match="/">
+        <out/>
+        <xsl:call-template name="missing"/>
+      </xsl:template>
+    </xsl:stylesheet>
+    <doc:host>
+      <xsl:call-template name="hosted"/>
+    </doc:host>
+  </doc>

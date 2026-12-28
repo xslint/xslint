@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: redundant-namespace-declarations
+# A literal cast spells its prefix, a local name holds none, a cast to another
+# type or to a QName of another namespace, instance of and treat as resolve
+# nothing, and neither a colon fixed before a single name, a value template
+# taking no name, a list no expression adds a prefixed name to, a data type, a
+# JSON node method nor a literal result element of the same name expands one,
+# so the unused foo is reported (#1513).
+found:
+  amount: 1
+  positions: [ [ 2, 128 ] ]
+  fixes: [ "" ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:my="urn:my" xmlns:foo="urn:foo" version="3.0" exclude-result-prefixes="#all">
+    <xsl:param name="code"/>
+    <xsl:template match="/">
+      <xsl:value-of select="'my:a' cast as xs:QName, local-name() cast as xs:QName, $code cast as xs:string, $code castable as xs:integer"/>
+      <xsl:value-of select="$code cast as my:QName, $code instance of xs:QName, $code treat as xs:string"/>
+      <xsl:result-document format="my:{$code}" href="{$code}" method="json" json-node-output-method="{$code}" cdata-section-elements="{local-name()}">
+        <xsl:message error-code="{local-name()}">stop</xsl:message>
+        <xsl:assert test="true()" error-code="my:{$code}"/>
+        <xsl:for-each select="*">
+          <xsl:sort select="." data-type="{$code}"/>
+          <xsl:number format="{$code}"/>
+        </xsl:for-each>
+        <my:result-document format="{$code}" method="{$code}" suppress-indentation="{$code}"/>
+      </xsl:result-document>
+    </xsl:template>
+  </xsl:stylesheet>

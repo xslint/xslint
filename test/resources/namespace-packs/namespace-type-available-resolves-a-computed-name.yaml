@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: redundant-namespace-declarations
+# type-available expands the lexical name it is given against the namespaces
+# in scope, so the foo a computed one may name is kept (#1479).
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:foo="urn:foo" version="2.0">
+    <xsl:output method="text"/>
+    <xsl:param name="type"/>
+    <xsl:template match="/">
+      <xsl:value-of select="for $name in tokenize($type, ' ') return type-available($name)"/>
+    </xsl:template>
+  </xsl:stylesheet>

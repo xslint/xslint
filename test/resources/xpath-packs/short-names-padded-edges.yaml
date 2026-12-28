@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+# A processor strips the gaps at the edges of a name before it reads one, so
+# " i " is one character long and " " none at all (#1500).
+pack: short-names
+found:
+  amount: 7
+  positions: [ [ 14, 5, missing-or-empty-name ], [ 4, 3 ], [ 5, 3 ], [ 8, 3 ], [ 9, 5 ], [ 10, 5 ], [ 11, 5 ] ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:my" version="2.0" id="style1">
+    <xsl:output encoding="UTF-8" method="xml"/>
+    <xsl:param name=" p " select="0"/>
+    <xsl:function name=" my:f ">
+      <xsl:sequence select="1"/>
+    </xsl:function>
+    <xsl:template name="&#9;t&#10;">
+      <xsl:variable name=" i " select="1"/>
+      <xsl:variable name="&#9;j&#10;" select="2"/>
+      <xsl:variable name=" my:k " select="3"/>
+      <xsl:variable name=" item " select="4"/>
+      <xsl:variable name=" my:key " select="5"/>
+      <xsl:variable name=" " select="6"/>
+      <xsl:value-of select="$p + my:f() + $i + $j + $my:k + $item + $my:key"/>
+    </xsl:template>
+  </xsl:stylesheet>

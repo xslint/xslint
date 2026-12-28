@@ -4,9 +4,13 @@
  */
 
 const {validate} = require('../src/validators/xsl-validator')
+const {GAP} = require('../src/tokens')
+const {yaml} = require('../src/helpers')
 const {kinds} = require('../src/resources/checks.json')
 const {XMLSerializer} = require('@xmldom/xmldom')
 const assert = require('assert')
+const fs = require('fs')
+const path = require('path')
 
 /**
  * Sources whose content is well-formed enough to stay in the corpus.
@@ -42,6 +46,11 @@ const KEPT = [
     name: 'should keep a stylesheet whose entity name holds a hyphen',
     file: 'hyphened.xsl',
     content: '<!DOCTYPE a [<!ENTITY sc-name "x">]>\n<a>&sc-name;</a>',
+  },
+  {
+    name: 'should keep a stylesheet whose entity name goes past ASCII',
+    file: 'wide.xsl',
+    content: '<!DOCTYPE a [<!ENTITY été "x">]>\n<a>&été;</a>',
   },
   {
     name: 'should keep a stylesheet whose dotted entity comes from a DTD',
@@ -342,6 +351,11 @@ const EXPAND = [
     expected: 'translate(.,\'abc\',X)',
   },
   {
+    name: 'should expand an entity whose name goes past ASCII',
+    content: '<!DOCTYPE a [<!ENTITY été "\'abc\'">]>\n<a t="translate(.,&été;,X)"/>',
+    expected: 'translate(.,\'abc\',X)',
+  },
+  {
     name: 'should expand a declared entity and leave an unresolvable one alone',
     content: [
       '<!DOCTYPE a [<!ENTITY lc \'abc\'> <!ENTITY % x SYSTEM "x.ent">]>\n',
@@ -425,7 +439,77 @@ const GRAFTED = [
   },
 ]
 
+/**
+ * Sources holding characters outside the Char production of the XML version
+ * they declare, as themselves or as a reference, in their text or in a literal
+ * of their document type declaration, each refused one beside the line and
+ * column of that character, and sources holding only their legal neighbours,
+ * each with the files its parameter entities name, if any (#1524, #1540).
+ * @type {{refused: Array.<{name: string, content: string, subsets: object,
+ *   place: Array.<number>}>, kept: Array.<{name: string, content: string,
+ *   subsets: object}>}}
+ */
+const CHARACTERS = yaml.parsedFromFile(
+  path.resolve(__dirname, 'resources', 'malformed', 'characters.yaml'),
+)
+
+/**
+ * Top-level elements as the corpus holds them, each a fixture, the place of
+ * the element among the root's, and what it keeps: of data, an inline schema
+ * among it, what the static phase reads and the names binding a prefix, and
+ * of an extension declaration a 1.0 processor compiles, everything (#1316,
+ * #1477).
+ * @type {Array.<{name: string, fixture: string, index: number, kept: string}>}
+ */
+const HOLLOWED = yaml.parsedFromFile(
+  path.resolve(__dirname, 'resources', 'top-level-data', 'hollowed.yaml'),
+)
+
+/**
+ * A top-level element of a fixture under `test/resources` as the corpus holds
+ * it, written without the namespace declarations a serializer adds and the
+ * whitespace between its tags.
+ * @param {string} fixture - The fixture file
+ * @param {number} index - The place of the element among the root's
+ * @return {string} - What of it the corpus keeps
+ */
+const keptOf = function(fixture, index) {
+  const [{xsl}] = validate([{
+    file: fixture,
+    content: fs.readFileSync(
+      path.resolve(__dirname, 'resources', fixture), 'utf-8',
+    ),
+  }]).corpus
+  return new XMLSerializer().serializeToString(
+    Array.from(xsl.documentElement.childNodes)
+      .filter((child) => child.nodeType === child.ELEMENT_NODE)[index],
+  ).replaceAll(/ xmlns:[\w-]+="[^"]*"/gu, '').replaceAll(new RegExp(`>${GAP}+<`, 'gu'), '><')
+}
+
 describe('xsl-validator', function() {
+  HOLLOWED.forEach(({name, fixture, index, kept}) => {
+    it(name, function() {
+      assert.equal(
+        keptOf(fixture, index), kept,
+        'a top-level element does not keep what a processor reads of it',
+      )
+    })
+  })
+  it('should hand on a top-level data element as written', function() {
+    const [{data}] = validate([{
+      file: 'hollowed.xsl',
+      content: fs.readFileSync(
+        path.resolve(__dirname, 'resources', 'top-level-data', 'hollowed.xsl'),
+        'utf-8',
+      ),
+    }]).corpus
+    assert.equal(
+      new XMLSerializer().serializeToString(data[4])
+        .replaceAll(/ xmlns:[\w-]+="[^"]*"/gu, ''),
+      '<doc:link xlink:href="{$link}"/>',
+      'a top-level data element does not reach the corpus as written',
+    )
+  })
   KEPT.forEach(({name, file, content}) => {
     it(name, function() {
       assert.equal(validate([{file, content}]).corpus[0].file, file)
@@ -435,6 +519,28 @@ describe('xsl-validator', function() {
     it(name, function() {
       assert.equal(
         validate([{file, content}]).defects[0].name, 'malformed-stylesheet',
+      )
+    })
+  })
+  CHARACTERS.refused.forEach(({name, content, place, subsets = {}}) => {
+    it(name, function() {
+      assert.deepStrictEqual(
+        validate([{
+          file: 'c.xsl', content, subsets: new Map(Object.entries(subsets)),
+        }]).defects
+          .map((defect) => [defect.name, defect.line, defect.pos]),
+        [['malformed-stylesheet', ...place]],
+        'a character XML forbids is not reported where it stands',
+      )
+    })
+  })
+  CHARACTERS.kept.forEach(({name, content, subsets = {}}) => {
+    it(name, function() {
+      assert.deepStrictEqual(
+        validate([{
+          file: 'k.xsl', content, subsets: new Map(Object.entries(subsets)),
+        }]).defects, [],
+        'a character XML admits is reported as malformed',
       )
     })
   })

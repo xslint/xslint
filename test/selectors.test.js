@@ -360,7 +360,7 @@ const MERGING = xml.parsedFromString(
 )
 
 /**
- * Unions the door is judged on against the engine: the three checks written
+ * Unions the door is judged on against the engine: the five checks written
  * as one, plus two buckets that interleave, one entered twice under
  * different tails, a branch written twice, one that finds nothing, and a
  * fourth whose version floor answers nothing at 3.0. The last three set a
@@ -372,6 +372,7 @@ const MERGED = [
   kinds.xpath['element-newer-than-xslt-version'].xpath,
   kinds.xpath['name-starts-with-numeric'].xpath,
   kinds.xpath['when-or-otherwise-outside-choose'].xpath,
+  kinds.xpath['malformed-version-in-stylesheet'].xpath,
   '//xsl:variable | //xsl:template',
   '//xsl:template[@name] | //xsl:template[@match]',
   '//xsl:template[@name] | //xsl:template[@name]',
@@ -399,13 +400,11 @@ const DISTRIBUTING = xml.parsedFromString(
 /**
  * Unions wearing one predicate outside their brackets, which is `(A | B)[P]`
  * and answers what `A[P] | B[P]` answers, a predicate distributing over a set.
- * The first is the check the shape was found in; the rest carry two attribute
- * arms, two element arms, an arm answering nothing, and an outer predicate
- * standing behind an inner one.
+ * They carry two attribute arms, two element arms, an arm answering nothing,
+ * and an outer predicate standing behind an inner one.
  * @type {Array.<string>}
  */
 const DISTRIBUTED = [
-  kinds.xpath['malformed-version-in-stylesheet'].xpath,
   '(//xsl:template | //xsl:variable)[@name]',
 ].concat(AXES.distributed)
 
@@ -508,6 +507,8 @@ const CANDIDATES = [
   'xslint:normalize-space(.) = ""',
   'xslint:normalize-space(.) = "gamma"',
   'string-length(xslint:normalize-space(.)) = 5',
+  'text()[xslint:loose(.)]', 'not(text()[xslint:loose(.)])',
+  'xslint:loose(.)',
   'comment()', 'not(comment())', 'node()', 'processing-instruction()',
   'descendant::text()', 'count(node()) = count(text())',
   [

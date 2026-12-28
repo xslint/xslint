@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: unreachable-function
+found:
+  amount: 2
+  positions: [ [ 6, 3 ], [ 3, 3, unused-function ] ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:f="urn:f" version="3.0">
+    <xsl:function name="f:lonely">
+      <xsl:sequence select="f:inner()"/>
+    </xsl:function>
+    <xsl:function name="f:inner">
+      <xsl:sequence select="1"/>
+    </xsl:function>
+    <xsl:function name="f:reached">
+      <xsl:sequence select="f:inner() + 2" _select="f:deep()"/>
+    </xsl:function>
+    <xsl:function name="f:deep">
+      <xsl:sequence select="3"/>
+    </xsl:function>
+    <xsl:template match="/">
+      <xsl:value-of select="f:inner()" _select="f:reached()"/>
+    </xsl:template>
+  </xsl:stylesheet>

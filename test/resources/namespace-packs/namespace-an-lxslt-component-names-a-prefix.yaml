@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: redundant-namespace-declarations
+# Xalan reads its component under the older lxslt namespace too, so chem is
+# used (#1471).
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:lxslt="http://xml.apache.org/xslt" xmlns:chem="urn:chemists" version="1.0">
+    <lxslt:component prefix="chem" functions="mass">
+      <lxslt:script lang="javascript">function mass(atom) { return 2; }</lxslt:script>
+    </lxslt:component>
+    <xsl:template match="/">
+      <result/>
+    </xsl:template>
+  </xsl:stylesheet>

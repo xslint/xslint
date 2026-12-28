@@ -1,0 +1,40 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: unused-named-template
+found:
+  amount: 2
+  positions: [ [ 7, 3 ], [ 16, 3 ] ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:t="urn:t" version="3.0">
+    <xsl:param name="which" static="yes" select="'t:spare'"/>
+    <xsl:template name="t:plain" _name="t:renamed">
+      <done/>
+    </xsl:template>
+    <xsl:template name="t:shown" _name="t:hidden">
+      <dead/>
+    </xsl:template>
+    <xsl:template name="t:shown">
+      <live/>
+    </xsl:template>
+    <xsl:template _name="t:shadowed">
+      <done/>
+    </xsl:template>
+    <xsl:template _name="t:lonely">
+      <dead/>
+    </xsl:template>
+    <xsl:template name="t:worked" _name="{$which}">
+      <spare/>
+    </xsl:template>
+    <xsl:template name="t:entry" _name="xsl:initial-template">
+      <entry/>
+    </xsl:template>
+    <xsl:template match="/">
+      <out>
+        <xsl:call-template name="t:renamed"/>
+        <xsl:call-template _name="t:shadowed"/>
+        <xsl:call-template name="t:shown"/>
+      </out>
+    </xsl:template>
+  </xsl:stylesheet>

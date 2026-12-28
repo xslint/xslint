@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: broken-href
+absent: [ faded-q1.xsl, modules/waned-j4.xsl, dropped-d9.xsl ]
+found:
+  amount: 4
+  positions: [ [ 0, 11, 3 ], [ 0, 13, 3 ], [ 0, 14, 3 ], [ 0, 15, 3 ] ]
+  fixes: [ null, null, null, null ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <!DOCTYPE xsl:stylesheet [
+    <!ENTITY lost "faded-q1.xsl">
+    <!ENTITY dir "modules">
+    <!ENTITY kept "present-m5.xsl">
+    <!ENTITY gap "mod b2.xsl">
+    <!ENTITY bar "pipe|c3.xsl">
+    <!ENTITY dropped "dropped-d9.xsl">
+    ]>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:import href="&lost;"/>
+      <xsl:import href="&kept;"/>
+      <xsl:include href="&dir;/waned-j4.xsl"/>
+      <xsl:include href="&gap;"/>
+      <xsl:include href="&bar;"/>
+      <xsl:include href="&dropped;" use-when="false()"/>
+      <xsl:template match="/">
+        <xsl:value-of select="."/>
+      </xsl:template>
+    </xsl:stylesheet>

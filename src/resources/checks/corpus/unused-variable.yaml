@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
 # SPDX-License-Identifier: MIT
 ---
-declaration: //xsl:variable[@name]
+declaration: //xsl:variable[string-length(xslint:attribute(., 'name')) > 0]
 usage: //@*
 reference: variable
 scoped: true

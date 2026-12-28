@@ -3,8 +3,10 @@
  * SPDX-License-Identifier: MIT
  */
 
+const fs = require('fs')
 const {character, offsetAt, parted} = require('./source')
 const {logger} = require('./logger')
+const {encoded} = require('./encoding')
 
 /**
  * The raw offset just past the source that decodes to `value` starting at
@@ -148,11 +150,15 @@ const PASSES = 10
  * @param {function(Array.<{file: string, content: string}>): Array.<object>}
  *  linted - What linting a set of rewritten sources finds
  * @param {boolean} suggestions - Whether to also apply the suggestions
+ * @param {function(string, string): boolean} writable - Whether a file can
+ *  take a text, which its encoding may have no byte for
  * @return {{contents: Map.<string, string>, applied: Array.<object>,
  *  remaining: Array.<object>}} - The rewritten content by file, the defects
  *  every pass applied, and what linting the last content found
  */
-const settled = function(sources, defects, linted, suggestions) {
+const settled = function(
+  sources, defects, linted, suggestions, writable = () => true,
+) {
   const held = new Map(
     sources.map((source) => [source.file, new Set([source.content])]),
   )
@@ -183,6 +189,11 @@ const settled = function(sources, defects, linted, suggestions) {
             'would bring back text it held before',
           ].join(' '),
         )
+      } else if (!writable(file, content)) {
+        stopped.add(file)
+        logger.warn(
+          `Left ${file} unfixed, as its encoding cannot spell the text a fix leaves`,
+        )
       }
     }
     fresh = [...pass.contents.keys()].filter((file) => !stopped.has(file))
@@ -205,7 +216,30 @@ const settled = function(sources, defects, linted, suggestions) {
   return {contents: contents, applied: applied, remaining: remaining}
 }
 
+/**
+ * The rewritten stylesheets that reached the disk. A write that throws, as on
+ * a file whose mode keeps it read only, costs a warning and that file alone,
+ * which keeps the text it held.
+ * @param {Map.<string, string>} contents - The rewritten content by file
+ * @return {Map.<string, string>} - The same, less every file left unwritten
+ */
+const written = function(contents) {
+  return new Map(
+    [...contents].filter(([file, content]) => {
+      let wrote = true
+      try {
+        fs.writeFileSync(file, encoded(file, content))
+      } catch (error) {
+        logger.warn(`File ${file} was not written, the system refusing it with ${error.code}`)
+        wrote = false
+      }
+      return wrote
+    }),
+  )
+}
+
 module.exports = {
   fixed,
   settled,
+  written,
 }

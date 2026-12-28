@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: attribute-newer-than-xslt-version
+found:
+  amount: 2
+  positions: [ [ 8, 37 ], [ 9, 23 ] ]
+  fixes: [ null, null ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="two">
+    <xsl:template match="/">
+      <out xsl:use-when="true()"/>
+      <item xsl:version="three" xsl:type="xs:string"/>
+      <xsl:value-of use-when="true()" select="."/>
+    </xsl:template>
+    <xsl:template name="kept" version="1.0">
+      <row xsl:use-when="true()"/>
+    </xsl:template>
+  </xsl:stylesheet>

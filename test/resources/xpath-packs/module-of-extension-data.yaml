@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: stylesheet-has-no-templates
+found:
+  amount: 1
+  positions: [ [ 2, 1 ] ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:date="http://exslt.org/dates-and-times" xmlns:msxsl="urn:schemas-microsoft-com:xslt" xmlns:saxon="http://saxon.sf.net/" version="1.0" id="style1" extension-element-prefixes="date msxsl saxon">
+    <date:month-lengths>
+      <date:month>31</date:month>
+    </date:month-lengths>
+    <msxsl:assembly name="System.Chemistry"/>
+    <saxon:doctype/>
+  </xsl:stylesheet>

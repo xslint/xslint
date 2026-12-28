@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: redundant-namespace-declarations
+# Asking whether a computed name is castable to xs:QName resolves its prefix
+# against the namespaces in scope, so dropping foo flips the answer with no
+# error. A 2.0 sheet runs so on a 3.0 processor, and a pattern asks it too
+# (#1513).
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:foo="urn:foo" version="2.0" exclude-result-prefixes="#all">
+    <xsl:output method="text"/>
+    <xsl:param name="code"/>
+    <xsl:template match="*[$code castable as xs:QName]">ok</xsl:template>
+  </xsl:stylesheet>

@@ -7,10 +7,15 @@ const {expressionsOf, whole} = require('../attributes')
 const {called} = require('../calls')
 const {metaOf, suppressed} = require('../checks')
 const {deletion, standsAt} = require('../fixes')
-const {carried, spelled} = require('../literals')
+const {
+  blanked, carried, lineageOf, named, qualifies, qualifying, readOf,
+  recordsOf, scopesOf, spelled, spoken, unfolded,
+} = require('../literals')
 const {logger} = require('../logger')
-const {calls, gathered, isValid, parseOf, stringOf} = require('../syntax')
-const {NAMED, TOKENS} = require('../tokens')
+const {
+  FUNCTIONS, SCHEMA, calls, casts, gathered, isValid, parseOf, stringOf,
+} = require('../syntax')
+const {GAPS, TOKENS} = require('../tokens')
 const {XSLT} = require('../xsl-version')
 
 /**
@@ -62,11 +67,29 @@ const LISTS = ['exclude-result-prefixes', 'extension-element-prefixes']
 const ALIASES = ['stylesheet-prefix', 'result-prefix']
 
 /**
+ * The elements binding a script's functions to the namespace one bare prefix
+ * resolves to, each as its namespace, its local name, and the attribute naming
+ * the prefix: the XSLT 1.1 draft's script, the one MSXML, EXSLT and Saxon under
+ * both its namespaces each spell, and Xalan's component under its namespace
+ * and the older one it still reads (#1471).
+ * @type {Array.<[string, string, string]>}
+ */
+const SCRIPTS = [
+  [XSLT, 'script', 'implements-prefix'],
+  ['urn:schemas-microsoft-com:xslt', 'script', 'implements-prefix'],
+  ['http://saxon.sf.net/', 'script', 'implements-prefix'],
+  ['http://icl.com/saxon', 'script', 'implements-prefix'],
+  ['http://exslt.org/functions', 'script', 'implements-prefix'],
+  ['http://xml.apache.org/xalan', 'component', 'prefix'],
+  ['http://xml.apache.org/xslt', 'component', 'prefix'],
+]
+
+/**
  * The prefixes an element names bare. The spelling depends on what the element
  * is: on an XSLT element a prefix list stands unprefixed, while on a literal
  * result element it is `xsl:exclude-result-prefixes`, an unprefixed one there
- * being text bound for the result tree. `#default` and `#all` bind no prefix,
- * so they match nothing here.
+ * being text bound for the result tree. A script of `SCRIPTS` spells its prefix
+ * in a plain attribute. `#default` and `#all` bind no prefix, matching nothing.
  * @param {Element} element - The element to read
  * @return {Array.<string>} - The tokens its prefix lists hold
  */
@@ -75,124 +98,70 @@ const listed = function(element) {
   if (element.namespaceURI === XSLT && element.localName === 'namespace-alias') {
     names = ALIASES
   }
-  return names.flatMap((name) => spelled(element, name))
-}
-
-/**
- * What finds a prefix qualifying a name in a text: the prefix and its colon,
- * with no name character in front unless an axis ends there, so `tei:y` is no
- * use of `i` while `child::tei:y` is one of `tei`, and no second colon behind,
- * so an axis is no use of a prefix spelled like it (#999).
- * @param {string} prefix - Prefix to look for
- * @return {RegExp} - The pattern of its use
- */
-const qualifying = function(prefix) {
-  return new RegExp(
-    `(?:(?<!${NAMED.source})|(?<=::))${prefix.replaceAll('.', '\\.')}:(?!:)`, 'u',
+  return names.flatMap((name) => spelled(element, name)).concat(
+    SCRIPTS.filter(([uri, local]) => element.namespaceURI === uri &&
+      element.localName === local)
+      .flatMap(([, , name]) =>
+        (element.getAttribute(name) || '').split(GAPS).filter(Boolean)),
   )
 }
 
 /**
- * The kinds a qualified name is lexed as, a prefixed function standing
- * before its bracket being one of its own.
- * @type {Array.<string>}
- */
-const NAMES = [TOKENS.NAME, TOKENS.USER_FUNCTION]
-
-/**
- * The kinds holding a literal, whose text names a prefix as surely as a step
- * does in `function-available('ext:name')`, and is read as text for it.
- * @type {Array.<string>}
- */
-const LITERALS = [TOKENS.STRING, TOKENS.UNCLOSED]
-
-/**
- * Whether a token stream qualifies a name with a prefix: a name spelled with
- * it, a wildcard it opens (`tei:*`, lexed as three tokens), or a literal
- * holding it. The lexer decides where a name begins, so `last()-tei:x` uses
- * `tei` where a scan of the text reads the `-` as part of a name (#1041).
- * @param {Array.<{type: string, value: string}>} tokens - Lexed expression
+ * Whether an element or an attribute of one is named with a prefix, which the
+ * parser binds whether a processor compiles the element or not; a namespace
+ * declaration names nothing.
+ * @param {Array.<Element>} elements - The elements to read
  * @param {string} prefix - Prefix to look for
- * @param {RegExp} pattern - The pattern of its use in a text
- * @return {boolean} - True when the prefix is used
+ * @return {boolean} - True when a name spells the prefix
  */
-const qualifies = function(tokens, prefix, pattern) {
-  return tokens.some((token, index) =>
-    (NAMES.includes(token.type) && token.value.startsWith(`${prefix}:`)) ||
-    (token.type === TOKENS.NAME && token.value === prefix &&
-      tokens[index + 1]?.type === TOKENS.COLON &&
-      tokens[index + 2]?.type === TOKENS.MULTI) ||
-    (LITERALS.includes(token.type) && pattern.test(token.value)),
-  )
-}
-
-/**
- * What a document says outside its elements' names and prefix lists, read
- * once for every prefix it declares: the tokens of each expression it carries,
- * and each attribute value with those expressions blanked out of it — a
- * QName-valued `mode` or `as`, the text around a template's braces — which is
- * scanned as text, as every value was until #1041.
- * @param {Document} xsl - The document to read
- * @param {Array.<Element>} elements - Every element of the document
- * @return {{streams: Array.<Array>, texts: Array.<string>}} - What to scan
- */
-const readOf = function(xsl, elements) {
-  const records = new Map()
-  for (const found of expressionsOf(xsl)) {
-    records.set(found.node, (records.get(found.node) ?? []).concat([found]))
-  }
-  return {
-    streams: expressionsOf(xsl).map((found) => parseOf(found).tokens),
-    texts: elements.flatMap((element) => Array.from(element.attributes))
-      .filter((attribute) =>
-        !declared(attribute.name) && attribute.name !== 'xmlns')
-      .map((attribute) => (records.get(attribute) ?? []).reduce(
-        (value, found) => [
-          value.slice(0, found.start),
-          ' '.repeat(found.expression.length),
-          value.slice(found.start + found.expression.length),
-        ].join(''),
-        attribute.value,
-      )),
-  }
-}
-
-/**
- * Whether a prefix is used anywhere in the document — by an element name, an
- * attribute name, a qualified name inside an expression or a literal it
- * holds, the text of a value no expression covers, or a prefix list naming
- * it; a namespace declaration itself is not usage.
- * @param {Array.<Element>} elements - Every element of the document
- * @param {{streams: Array.<Array>, texts: Array.<string>}} read - What the
- *  document says, as {@link readOf} reads it
- * @param {string} prefix - Prefix to look for
- * @return {boolean} - True when the prefix is used
- */
-const used = function(elements, read, prefix) {
+const bound = function(elements, prefix) {
   const qualifier = `${prefix}:`
-  const pattern = qualifying(prefix)
   return elements.some((element) =>
     element.nodeName.startsWith(qualifier) ||
-      listed(element).includes(prefix) ||
       Array.from(element.attributes).some(
         (attribute) =>
           !declared(attribute.name) && attribute.name.startsWith(qualifier),
       ),
-  ) || read.texts.some((text) => pattern.test(text)) ||
+  )
+}
+
+/**
+ * Whether a prefix is used anywhere in the document: by a name it `bound`s,
+ * a qualified name inside an expression or a literal it holds, the text of a
+ * value no expression covers, a name `named` finds in what an element says,
+ * or a prefix list naming it.
+ * @param {Array.<Element>} elements - Every element of the document
+ * @param {{streams: Array.<Array>, texts: Array.<string>,
+ *  prose: Array.<string>}} read - What the document says, as {@link readOf}
+ *  and {@link said} read it
+ * @param {string} prefix - Prefix to look for
+ * @return {boolean} - True when the prefix is used
+ */
+const used = function(elements, read, prefix) {
+  const pattern = qualifying(prefix)
+  const name = named(prefix)
+  return bound(elements, prefix) ||
+    elements.some((element) => listed(element).includes(prefix)) ||
+    read.texts.some((text) => pattern.test(text)) ||
+    read.prose.some((text) => name.test(text)) ||
     read.streams.some((tokens) => qualifies(tokens, prefix, pattern))
 }
 
 /**
  * Whether a declaration binds a prefix nothing in the document uses, `xml`
- * being bound whether declared or not.
+ * being bound whether declared or not, and no element a `use-when` excludes
+ * names, since the parser reads it all the same (#1499).
  * @param {Array.<Element>} elements - Every element of the document
- * @param {{streams: Array.<Array>, texts: Array.<string>}} read - What the
- *  document says, as {@link readOf} reads it
+ * @param {{streams: Array.<Array>, texts: Array.<string>,
+ *  prose: Array.<string>}} read - What the document says, as {@link used}
+ *  reads it
  * @param {?string} prefix - The prefix it binds, or null for no declaration
+ * @param {Array.<Element>} pruned - Every element excluded, as written
  * @return {boolean} - True when the declaration names nothing
  */
-const idle = function(elements, read, prefix) {
-  return prefix !== null && prefix !== 'xml' && !used(elements, read, prefix)
+const idle = function(elements, read, prefix, pruned) {
+  return prefix !== null && prefix !== 'xml' &&
+    !used(elements, read, prefix) && !bound(pruned, prefix)
 }
 
 /**
@@ -211,10 +180,12 @@ const EVALUATING = [
 
 /**
  * The standard functions that ask an element which namespaces it holds, as
- * the `namespace::` axis does.
+ * the `namespace::` axis does, or resolve a name against them.
  * @type {Array.<string>}
  */
-const INSPECTING = ['in-scope-prefixes', 'namespace-uri-for-prefix']
+const INSPECTING = [
+  'in-scope-prefixes', 'namespace-uri-for-prefix', 'resolve-QName',
+]
 
 /**
  * The two spellings of the attribute giving `xsl:evaluate` the element whose
@@ -267,33 +238,246 @@ const inspecting = function(found) {
 }
 
 /**
+ * The standard functions whose value names no prefix whatever they are
+ * given: a local name, an identifier, or an integer.
+ * @type {Array.<string>}
+ */
+const PLAIN = [
+  'local-name', 'generate-id', 'count', 'position', 'last', 'string-length',
+]
+
+/**
+ * The kinds of node making a number, a date, a time or a duration, none of
+ * which opens with a prefix.
+ * @type {Array.<string>}
+ */
+const ARITHMETIC = ['sum', 'product', 'unary']
+
+/**
+ * Whether a node's value names no prefix: a number, a string with no colon,
+ * what `ARITHMETIC` makes, a call of `PLAIN`, or a conditional each branch of
+ * which, or a bracket or path the last part of which, is one too.
+ * @param {{node: Node, expression: string, pattern: boolean}} found - Record
+ * @param {object} node - A node of its tree
+ * @return {boolean} - True when the value names no prefix
+ */
+const plain = function(found, node) {
+  const outcomes = {
+    conditional: node.children.slice(1),
+    parenthesized: node.children.slice(-1),
+    path: node.children.slice(-1),
+  }[node.kind] ?? []
+  return (node.kind === 'literal' &&
+      !(stringOf(found, node) ?? '').includes(':')) ||
+    ARITHMETIC.includes(node.kind) ||
+    PLAIN.some((local) => calls(found, node, local)) ||
+    (outcomes.length > 0 &&
+      outcomes.every((outcome) => plain(found, outcome)))
+}
+
+/**
+ * The functions expanding a lexical name they are handed as a string against
+ * the namespaces in scope where they are named, each as its namespace, its
+ * local name, and the place of the argument holding the name.
+ * @type {Array.<[string, string, number]>}
+ */
+const RESOLVING = [
+  [FUNCTIONS, 'function-available', 0],
+  [FUNCTIONS, 'element-available', 0],
+  [FUNCTIONS, 'type-available', 0],
+  [FUNCTIONS, 'system-property', 0],
+  [FUNCTIONS, 'key', 0],
+  [FUNCTIONS, 'format-number', 2],
+  [FUNCTIONS, 'format-date', 3],
+  [FUNCTIONS, 'format-time', 3],
+  [FUNCTIONS, 'format-dateTime', 3],
+  [FUNCTIONS, 'accumulator-before', 0],
+  [FUNCTIONS, 'accumulator-after', 0],
+  [SCHEMA, 'QName', 0],
+]
+
+/**
+ * The arguments a node `called` keys hands its function: a static call's
+ * own, the left of an arrow before those in its brackets, and none for a
+ * named reference, which is handed them only where it is called.
+ * @param {{node: Node, expression: string, pattern: boolean}} found - Record
+ * @param {object} node - The node `called` keys the call at
+ * @return {Array.<object>} - The nodes of the arguments, in order
+ */
+const handed = function(found, node) {
+  return gathered(found, ['arrow'])
+    .filter((arrow) => arrow.children[1] === node)
+    .map((arrow) => [arrow.children[0]].concat(arrow.children.slice(2)))
+    .concat([node.children])[0]
+}
+
+/**
+ * Whether a node names outright a function no row of `RESOLVING` holds: a
+ * `QName` call handed its namespace and a lexical name as two strings, and
+ * no more, the local name being what follows any colon in the second.
+ * @param {{node: Node, expression: string, pattern: boolean}} found - Record
+ * @param {object} node - A node of its tree
+ * @return {boolean} - True when the name it builds is known and resolves none
+ */
+const outright = function(found, node) {
+  const strings = node.children.map((part) => stringOf(found, part))
+  return calls(found, node, 'QName') && strings.length === 2 &&
+    strings.every((string) => string !== null) &&
+    !RESOLVING.some(([uri, local]) => uri === strings[0] &&
+      local === strings[1].slice(strings[1].indexOf(':') + 1))
+}
+
+/**
+ * Whether a record hands a function of `RESOLVING` a name it computes, which
+ * no literal spells and which may hold a prefix, or names one by a reference
+ * reading a name, or by a `function-lookup` not naming `outright` another
+ * function, each bound to the namespaces in scope where it is named.
+ * @param {{node: Node, expression: string, pattern: boolean}} found - Record
+ * @return {boolean} - True when a name resolves against the namespaces in scope
+ */
+const resolving = function(found) {
+  return called(found, parseOf(found)).some(({key, node}) =>
+    (key.startsWith(`{${FUNCTIONS}}function-lookup#`) &&
+      !handed(found, node).slice(0, 1)
+        .some((name) => outright(found, name))) ||
+    RESOLVING.some(([uri, local, at]) =>
+      key.startsWith(`{${uri}}${local}#`) &&
+        at < Number(key.slice(key.lastIndexOf('#') + 1)) &&
+        handed(found, node).slice(at, at + 1).every((name) =>
+          name.kind !== 'literal' && !plain(found, name))))
+}
+
+/**
+ * Whether a record casts a name it computes to `xs:QName`, or asks whether it
+ * is castable to one, which expands the name against the namespaces in scope.
+ * A literal is read by the text scan, and a value `plain` names no prefix.
+ * @param {{node: Node, expression: string, pattern: boolean}} found - Record
+ * @return {boolean} - True when a cast resolves a name it computes
+ */
+const casting = function(found) {
+  return gathered(found, ['cast', 'castable']).some((node) =>
+    casts(found, node, 'QName') && node.children[0].kind !== 'literal' &&
+      !plain(found, node.children[0]))
+}
+
+/**
+ * The two spellings of the attribute giving `xsl:element` or `xsl:attribute`
+ * the namespace of the name it computes, which no other element takes.
+ * @type {Array.<string>}
+ */
+const NAMESPACES = ['namespace', '_namespace']
+
+/**
+ * The value templates of XSLT elements holding one lexical name, expanded at
+ * run time against the namespaces in scope, each as the element's local name
+ * and the attribute's: the name `xsl:element` and `xsl:attribute` compute,
+ * the format and method of `xsl:result-document`, and an error code.
+ * @type {Array.<[string, string]>}
+ */
+const NAMING = [
+  ['element', 'name'],
+  ['attribute', 'name'],
+  ['result-document', 'format'],
+  ['result-document', 'method'],
+  ['message', 'error-code'],
+  ['assert', 'error-code'],
+]
+
+/**
+ * The value templates of XSLT elements holding a list of lexical names, each
+ * expanded as `NAMING` says: the elements `xsl:result-document` serializes.
+ * @type {Array.<[string, string]>}
+ */
+const LISTING = [
+  ['result-document', 'cdata-section-elements'],
+  ['result-document', 'suppress-indentation'],
+]
+
+/**
+ * Whether a record stands in an attribute a row of the table names, in the
+ * plain spelling or the shadow one overruling it.
+ * @param {Array.<[string, string]>} table - `NAMING` or `LISTING`
+ * @param {{node: Node}} found - Record
+ * @return {boolean} - True when a row names its attribute
+ */
+const among = function(table, found) {
+  const owner = found.node.ownerElement
+  return table.some(([local, name]) =>
+    found.node.nodeName.replace(/^_/, '') === name &&
+      owner.namespaceURI === XSLT && owner.localName === local)
+}
+
+/**
+ * Whether a record builds the prefix of a name a value template expands on an
+ * element with no `namespace`: it stands before a colon, the first of a single
+ * name or its own in a list, or its value may name a prefix, unless a colon
+ * spelled before it in a single name fixes one, which the text scan reads.
+ * @param {{node: Node, start: number, expression: string}} found - Record
+ * @param {Map.<Node, Array.<object>>} records - The records of each node
+ * @return {boolean} - True when the record decides a prefix at run time
+ */
+const naming = function(found, records) {
+  let named = false
+  if ((among(NAMING, found) || among(LISTING, found)) &&
+    !NAMESPACES.some((name) => found.node.ownerElement.hasAttribute(name))) {
+    const value = blanked(found.node, records)
+    const colon = value.indexOf(':')
+    const open = !plain(found, parseOf(found).tree)
+    named = found.start < colon || (colon < 0 && open)
+    if (among(LISTING, found)) {
+      named = open || value.slice(found.start + found.expression.length)
+        .split(GAPS)[0].includes(':')
+    }
+  }
+  return named
+}
+
+/**
  * Whether the document reads at run time the namespaces it declares, so one
  * nothing spells may still resolve a name: an `xsl:evaluate` with no
  * `namespace-context`, which only a 3.0 processor runs whatever the version,
- * a record `evaluating` holds for, or a `reflexive` call beside a record
- * `inspecting` namespace nodes. A record that does not parse reads nothing.
+ * a record `evaluating`, `resolving`, `casting` or `naming`, or a `reflexive`
+ * call beside one `inspecting` namespace nodes. One not parsing reads nothing.
  * @param {Document} xsl - The document to read
  * @param {Array.<Element>} elements - Every element of the document
  * @return {boolean} - True when the namespaces in scope are read
  */
 const introspective = function(xsl, elements) {
   const records = expressionsOf(xsl).filter(isValid)
+  const index = recordsOf(expressionsOf(xsl))
   return elements.some((element) => element.namespaceURI === XSLT &&
       element.localName === 'evaluate' &&
       !CONTEXTS.some((name) => element.hasAttribute(name))) ||
     records.some(evaluating) ||
+    records.some(resolving) ||
+    records.some(casting) ||
+    records.some((found) => naming(found, index)) ||
     (records.some((found) => gathered(found, ['call'])
       .some((node) => reflexive(found, node))) && records.some(inspecting))
 }
 
 /**
- * Lint the corpus for prefixes the stylesheet declares and uses nowhere, each
- * with the fix that deletes it unless the output carries it (#1174), and none
- * where the document is `introspective`. The span to cut is read by
- * `deletion`, so either delimiter and any gap around the `=` is deleted rather
- * than declined (#594); where it stands is read the same way (#681).
- * @param {Array.<{file: string, content: string, xsl: Document}>} corpus -
- *  Parsed stylesheets
+ * The text where a reader resolves a qualified name against the namespaces
+ * in scope: what the stylesheet and its host say, and what top-level data and
+ * a host keep beside it say, as written, as `spoken` reads them (#1316, #1562).
+ * @param {Array.<object>} founds - The records `expressionsOf` yields
+ * @param {Array.<Element>} elements - Every element of the document
+ * @param {Array.<Element>} data - A copy of each top-level data element
+ * @return {Array.<string>} - Each text to scan
+ */
+const said = function(founds, elements, data) {
+  return spoken(recordsOf(founds), elements.concat(unfolded(data)))
+}
+
+/**
+ * Lint the corpus for prefixes declared on a root `scopesOf` gives, or on an
+ * element holding one (#1537), and used nowhere, each with the fix `deletion`
+ * cuts unless the output carries what that element holds (#1174), and none
+ * where the document is `introspective`. Where one stands is read the same
+ * way (#594, #681).
+ * @param {Array.<{file: string, content: string, xsl: Document,
+ *  data: Array.<Element>, pruned: Array.<Element>}>} corpus - Parsed
+ *  stylesheets
  * @param {Array.<string>} suppressions - Array of suppressed checks
  * @return {{name: string, severity: string, message: string, file: string,
  *  line: number, pos: number, fix: object}[]} - Defects found
@@ -302,12 +486,20 @@ const lintByNamespace = function(corpus, suppressions = []) {
   logger.debug(`Namespace linting started`)
   const defects = []
   if (!suppressed(CHECK, suppressions)) {
-    for (const {file, content, xsl} of corpus) {
+    for (const {file, content, xsl, data, pruned} of corpus) {
       const elements = Array.from(xsl.getElementsByTagName('*'))
-      const read = readOf(xsl, elements)
-      const output = carried(elements)
-      let unused = Array.from(xsl.documentElement.attributes)
-        .filter((attribute) => idle(elements, read, declared(attribute.name)))
+      const written = elements.concat(unfolded(data))
+      const founds = expressionsOf(xsl)
+      const read = {
+        ...readOf(founds, written),
+        prose: said(founds, elements, data),
+      }
+      const excluded = unfolded(pruned)
+      const owners = new Set(scopesOf(xsl).flatMap(lineageOf))
+      let unused = elements.filter((element) => owners.has(element))
+        .flatMap((owner) => Array.from(owner.attributes))
+        .filter((attribute) =>
+          idle(written, read, declared(attribute.name), excluded))
       if (unused.length > 0 && introspective(xsl, elements)) {
         unused = []
       }
@@ -321,7 +513,8 @@ const lintByNamespace = function(corpus, suppressions = []) {
           line: where.line,
           pos: where.pos,
         }
-        if (!output || attribute.value === XSLT) {
+        if (!carried(unfolded([attribute.ownerElement])) ||
+          attribute.value === XSLT) {
           defect.fix = deletion(attribute, content)
         }
         defects.push(defect)

@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: redundant-namespace-declarations
+# Two strings handed to a function other than QName say nothing of the name
+# it builds, here function-available, so the lookup keeps foo (#1479).
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:my="urn:my" xmlns:foo="urn:foo" version="3.0">
+    <xsl:output method="text"/>
+    <xsl:param name="name"/>
+    <xsl:function name="my:standard">
+      <xsl:param name="stem"/>
+      <xsl:param name="suffix"/>
+      <xsl:sequence select="QName('http://www.w3.org/2005/xpath-functions', $stem || $suffix)"/>
+    </xsl:function>
+    <xsl:template match="/">
+      <xsl:value-of select="function-lookup(my:standard('function-', 'available'), 1)($name)"/>
+    </xsl:template>
+  </xsl:stylesheet>

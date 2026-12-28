@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
 # SPDX-License-Identifier: MIT
 ---
-declaration: //xsl:template[not(@match) and not(@_match)][@name][not(ends-with(@name, ':initial-template'))]
+declaration: //xsl:template[not(@match) and not(@_match)][string-length(xslint:attribute(., 'name')) > 0][not(ends-with(xslint:attribute(., 'name'), ':initial-template'))]
 usage: //xsl:call-template/@name | //xsl:call-template/@_name
 severity: warning
 preset: all

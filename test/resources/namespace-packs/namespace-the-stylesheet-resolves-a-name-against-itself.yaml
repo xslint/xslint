@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: redundant-namespace-declarations
+# resolve-QName expands a name against the namespaces of the element it is
+# handed, here the stylesheet read through document(''), so foo is kept
+# (#1479).
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:foo="urn:foo" version="3.0">
+    <xsl:output method="text"/>
+    <xsl:param name="name"/>
+    <xsl:template match="/">
+      <xsl:value-of select="namespace-uri-from-QName(resolve-QName($name, document('')/*))"/>
+    </xsl:template>
+  </xsl:stylesheet>

@@ -1,0 +1,48 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: unused-function
+found:
+  amount: 1
+  positions: [ [ 0, 27, 3 ] ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:f="urn:f" version="3.0">
+      <xsl:function name=" f:padded ">
+        <xsl:param name="text"/>
+        <xsl:sequence select="$text"/>
+      </xsl:function>
+      <xsl:function name="&#9;f:tabbed&#10;">
+        <xsl:param name="text"/>
+        <xsl:sequence select="$text"/>
+      </xsl:function>
+      <xsl:function name=" f:thrice">
+        <xsl:param name="text"/>
+        <xsl:sequence select="$text"/>
+      </xsl:function>
+      <xsl:function name=" Q{urn:f}braced ">
+        <xsl:param name="text"/>
+        <xsl:sequence select="$text"/>
+      </xsl:function>
+      <xsl:function name="f:tight">
+        <xsl:param name="text"/>
+        <xsl:sequence select="$text"/>
+      </xsl:function>
+      <xsl:function name=" f:unparsed ">
+        <xsl:param name="text"/>
+        <xsl:sequence select="$text"/>
+      </xsl:function>
+      <xsl:function name=" f:dead ">
+        <xsl:param name="text"/>
+        <xsl:sequence select="$text"/>
+      </xsl:function>
+      <xsl:template match="/">
+        <xsl:value-of select="f:padded('a')"/>
+        <xsl:value-of select="concat('b', 'c' => f:tabbed())"/>
+        <xsl:value-of select="f:thrice('d'), f:thrice('e'), f:thrice('f')"/>
+        <xsl:value-of select="f:braced('g')"/>
+        <xsl:value-of select="f:tight('h')"/>
+        <xsl:value-of select="f:unparsed('i', 'j') +"/>
+      </xsl:template>
+    </xsl:stylesheet>

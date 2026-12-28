@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: unused-variable
+found:
+  amount: 4
+  positions: [ [ 0, 4, 5 ], [ 0, 6, 5 ], [ 0, 7, 5 ], [ 1, 4, 5 ] ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+      <xsl:template match="/">
+        <xsl:variable name="dead" select="1"/>
+        <xsl:variable name="live" select="2"/>
+        <xsl:variable name="buried" select="3"/>
+        <xsl:variable name="named" select="'n'"/>
+        <xsl:variable name="kept" select="4"/>
+        <xsl:variable name="both" select="5"/>
+        <xsl:variable name="shown" select="6"/>
+        <out>
+          <xsl:value-of select="$dead" _select="$live"/>
+          <xsl:value-of select="concat($buried, substring($buried, $buried), 'x')" _select="7"/>
+          <xsl:element name="{$named}" _name="e"/>
+          <xsl:value-of select="$kept"/>
+          <xsl:value-of select="$both" _select="$both + 1"/>
+          <p xsl:expand-text="yes">{$shown}</p>
+        </out>
+      </xsl:template>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="2.0">
+      <xsl:template match="/">
+        <xsl:variable name="older" select="1"/>
+        <xsl:variable name="newer" select="2"/>
+        <xsl:value-of select="$older" _select="$newer"/>
+      </xsl:template>
+    </xsl:stylesheet>

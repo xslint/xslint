@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-const {character, offsetAt, placeAt, skip} = require('../src/source')
+const {character, offsetAt, placeAt, skip, textOf} = require('../src/source')
 const assert = require('assert')
 
 /**
@@ -107,7 +107,52 @@ const ENDINGS = [
   {name: 'a CRLF pair', content: 'ab\r\ncde\r\nf', offset: 6},
 ]
 
+/**
+ * Bytes a file holds, in hexadecimal, paired with the text they read as: a
+ * written U+FFFD as itself, and the first byte UTF-8 cannot read as the lone
+ * surrogate naming it, which no XML document may hold (#1547).
+ * @type {Array.<{name: string, bytes: string, text: string}>}
+ */
+const DECODINGS = [
+  {
+    name: 'reads characters past ASCII as themselves',
+    bytes: '3cc3a9e282ac3e', text: '<\u00E9\u20AC>',
+  },
+  {
+    name: 'keeps the byte order mark a file opens with',
+    bytes: 'efbbbf3c613e', text: '\uFEFF<a>',
+  },
+  {
+    name: 'reads three written replacement characters as themselves',
+    bytes: '78efbfbdefbfbd79efbfbd', text: 'x\uFFFD\uFFFDy\uFFFD',
+  },
+  {
+    name: 'reads a byte UTF-8 cannot read as the surrogate naming it',
+    bytes: '3c613e78e93c2f613e', text: '<a>x\uDCE9</a>',
+  },
+  {
+    name: 'reads the first byte UTF-8 cannot read behind a written one',
+    bytes: 'c3a9efbfbd78ff79', text: '\u00E9\uFFFDx\uDCFFy',
+  },
+  {
+    name: 'reads half a written replacement character as its first byte',
+    bytes: '78efbf79', text: 'x\uDCEFy',
+  },
+  {
+    name: 'reads a sequence the file ends inside as its first byte',
+    bytes: '78e282', text: 'x\uDCE2',
+  },
+]
+
 describe('source', function() {
+  DECODINGS.forEach((one) => {
+    it(one.name, function() {
+      assert.equal(
+        textOf(Buffer.from(one.bytes, 'hex')), one.text,
+        'the bytes of a file did not read as the text they spell',
+      )
+    })
+  })
   CHARACTERS.forEach((one) => {
     it(one.name, function() {
       assert.deepStrictEqual(

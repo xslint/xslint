@@ -9,6 +9,7 @@ const {conditional} = require('../conditions')
 const {excision} = require('../fixes')
 const {importsOf, graphOf} = require('../import-graph')
 const {logger} = require('../logger')
+const {GAP, WHITESPACE} = require('../tokens')
 
 /**
  * Name of the cycle check.
@@ -33,6 +34,25 @@ const BROKEN = 'broken-href'
  * @type {string}
  */
 const XML = 'http://www.w3.org/XML/1998/namespace'
+
+/**
+ * An href holding a gap beside some other character. No URI reference holds
+ * one, so xsltproc and Saxon 12 refuse it while Saxon 9.1 escapes it, and the
+ * check answers to the strictest (#1544). One of gaps alone is empty to
+ * `missing-or-empty-href`.
+ * @type {RegExp}
+ */
+const SPACED = new RegExp(`^(?=.*[^${WHITESPACE}])(?=.*${GAP})`, 's')
+
+/**
+ * A character past the gaps that no URI reference holds anywhere and no
+ * processor escapes: any other space or control, or an ASCII delimiter RFC
+ * 3986 leaves out, the brackets an IPv6 host holds aside. xsltproc, Saxon 9.1
+ * and Saxon 12 all refuse it, where both Saxons load others past ASCII, such
+ * as `é` (#1545).
+ * @type {RegExp}
+ */
+const STRAY = new RegExp(`(?![${WHITESPACE}])[\\p{Z}\\p{Cc}"<>^\`{|}]`, 'u')
 
 /**
  * Metadata of the three checks, keyed by name.
@@ -250,6 +270,22 @@ const byRedundancy = function(corpus) {
 }
 
 /**
+ * Whether no element from the import up to the root answers the test.
+ * @param {Element} node - The `xsl:import`/`xsl:include` element
+ * @param {function(Element): boolean} test - What an element must not hold
+ * @return {boolean} - True when none holds it
+ */
+const unmarked = function(node, test) {
+  let element = node
+  let answer = true
+  while (answer && element.nodeType === 1) {
+    answer = !test(element)
+    element = element.parentNode
+  }
+  return answer
+}
+
+/**
  * Whether the href of an import resolves against its own file and is sure to
  * be loaded: no `xml:base` on it or above it moves where it points, and no
  * `use-when` there may drop it, a module one processor never reads being one
@@ -258,20 +294,27 @@ const byRedundancy = function(corpus) {
  * @return {boolean} - True when a missing module is a fault
  */
 const settled = function(node) {
-  let element = node
-  let answer = true
-  while (answer && element.nodeType === 1) {
-    answer = !element.hasAttributeNS(XML, 'base') && !conditional(element)
-    element = element.parentNode
-  }
-  return answer
+  return unmarked(node, (element) => element.hasAttributeNS(XML, 'base') ||
+    conditional(element))
+}
+
+/**
+ * Whether a character no URI holds in the href of an import is a fault: no
+ * `use-when` on it or above it may drop it, while an `xml:base` moves where the
+ * href points and leaves it no URI all the same (#1544, #1545).
+ * @param {Element} node - The `xsl:import`/`xsl:include` element
+ * @return {boolean} - True when every processor reads the href
+ */
+const read = function(node) {
+  return unmarked(node, conditional)
 }
 
 /**
  * Defects for `broken-href` — every `xsl:import`/`xsl:include` whose href the
- * caller found no file behind. The disk is read before `lint`, by whoever
- * hands it the sources, so a run reading none reports none (#209). A defect
- * names the file as the caller spelled it, never as `importsOf` normalized it.
+ * caller found no file behind, or which holds a character no URI holds (#1544,
+ * #1545). The disk is read before `lint`, by its caller, so a run reading none
+ * reports only those (#209). A defect names the file as the caller spelled it,
+ * never as `importsOf` normalized it.
  * @param {Array.<{file: string, xsl: Document, absent: Set}>} corpus -
  *  Parsed stylesheets, each with the hrefs no file stands behind
  * @return {Array.<object>} - Defects found
@@ -279,8 +322,9 @@ const settled = function(node) {
 const byAbsence = function(corpus) {
   const sources = spelled(corpus)
   return importsOf(corpus)
-    .filter(({file, href, node}) => sources.get(file).absent?.has(href) &&
-      settled(node))
+    .filter(({file, href, node}) =>
+      sources.get(file).absent?.has(href) && settled(node) ||
+      (SPACED.test(href) || STRAY.test(href)) && read(node))
     .map(({file, node}) => defect(BROKEN, sources.get(file).file, node))
 }
 

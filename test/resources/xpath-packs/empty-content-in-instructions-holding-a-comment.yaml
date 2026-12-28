@@ -3,8 +3,8 @@
 ---
 pack: empty-content-in-instructions
 found:
-  amount: 4
-  positions: [ [ 5, 5 ], [ 9, 7 ], [ 15, 5 ], [ 22, 5, text-outside-xsl-text ] ]
+  amount: 3
+  positions: [ [ 5, 5 ], [ 9, 7 ], [ 15, 5 ] ]
 input: |-
   <?xml version="1.0"?>
   <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0" id="style1">

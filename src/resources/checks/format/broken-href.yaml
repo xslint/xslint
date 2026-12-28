@@ -3,4 +3,4 @@
 ---
 severity: error
 preset: recommended
-message: "The @href names no file on disk, so no processor will load this stylesheet. Point it at the module, or restore the file."
+message: "The @href names no file every processor can load, so the stylesheet fails to compile. Point it at the module, escaping any space as %20, or restore the file."

@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+# A processor takes the _name and ignores the name beside it, so file0 calls
+# the f:x its own computed _name declares and runs.
+pack: unimported-function-call
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:f="urn:f" version="3.0">
+      <xsl:param name="n" static="yes" select="'f:x'"/>
+      <xsl:function name="f:x" _name="{$n}">
+        <xsl:sequence select="1"/>
+      </xsl:function>
+      <xsl:template match="/">
+        <out>
+          <xsl:sequence select="f:x()"/>
+        </out>
+      </xsl:template>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:f="urn:f" version="3.0">
+      <xsl:function name="f:x">
+        <xsl:sequence select="2"/>
+      </xsl:function>
+      <xsl:template match="/"/>
+    </xsl:stylesheet>

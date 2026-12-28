@@ -1178,14 +1178,18 @@ describe('conformance', function() {
     }
   })
   it('spells the decimal a version is in one place only', function() {
-    assert.ok(
-      yaml.parsedFromFile(
+    const patterns = [
+      ...yaml.parsedFromFile(
         path.join(CHECKS, 'xpath', 'malformed-version-in-stylesheet.yaml'),
-      ).xpath.includes(DECIMAL.source),
+      ).xpath.matchAll(/matches\([^']*'([^']*)'/g),
+    ].map((one) => one[1])
+    assert.ok(
+      patterns.length > 0 &&
+        patterns.every((pattern) => pattern === DECIMAL.source),
       [
-        'malformed-version-in-stylesheet writes its own xs:decimal pattern rather',
-        'than the DECIMAL of src/xsl-version.js, so the check and the reader',
-        'it reports for can disagree on what a version is',
+        'malformed-version-in-stylesheet writes its own xs:decimal pattern in',
+        'some arm rather than the DECIMAL of src/xsl-version.js, so the check',
+        'and the reader it reports for can disagree on what a version is',
       ].join(' '),
     )
   })

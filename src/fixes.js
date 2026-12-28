@@ -25,22 +25,26 @@ const opens = function(content, at) {
 
 /**
  * The text a raw span decodes to, walked the way `src/fixer.js` walks it, so a
- * value taken from the source is the value read back there. A named entity
- * decodes to its character and a line ending to the `\n` a parser makes of it,
- * letting the span of a wrapped attribute match. A numeric or unknown entity
- * decodes to nothing either walk expresses, so the fix is declined.
+ * value taken from the source is the value read back there. A reference reads
+ * as its character and a line ending as the `\n` a parser makes of it. A span
+ * crossing a reference no walk can place, an entity the internal subset
+ * declares among them, decodes to nothing, so its fix is withheld (#1556).
  * @param {string} content - Raw source text
  * @param {number} from - Zero-based offset to read from
  * @param {number} to - Zero-based offset to stop at
- * @return {string} - The decoded text of the span
+ * @return {(string|undefined)} - The decoded text of the span, or nothing
  */
 const decoded = function(content, from, to) {
-  let text = ''
+  const read = []
   let raw = from
   while (raw < to) {
     const [char, next] = character(content, raw)
-    text += char
+    read.push(char)
     raw = next
+  }
+  let text = undefined
+  if (!read.includes(undefined)) {
+    text = read.join('')
   }
   return text
 }
@@ -87,21 +91,22 @@ const standsAt = function(attribute, content) {
  * gap further than {@link standsAt}, or two attributes would close up.
  * @param {Node} attribute - The attribute node to delete
  * @param {string} content - Raw source text of the file it stands in
- * @return {{line: number, col: number, value: string, replacement: string}} -
- *  The fix
+ * @return {({line: number, col: number, value: string,
+ *  replacement: string}|undefined)} - The fix, or nothing where the span
+ *  crosses a reference no walk can place
  */
 const deletion = function(attribute, content) {
   const quote = offsetAt(content, attribute.lineNumber, attribute.columnNumber)
   const start = opens(content, named(attribute, content))
-  const where = placeAt(content, start)
-  return {
-    line: where.line,
-    col: where.pos,
-    value: decoded(
-      content, start, content.indexOf(content[quote], quote + 1) + 1,
-    ),
-    replacement: '',
+  const value = decoded(
+    content, start, content.indexOf(content[quote], quote + 1) + 1,
+  )
+  let fix = undefined
+  if (value !== undefined) {
+    const where = placeAt(content, start)
+    fix = {line: where.line, col: where.pos, value: value, replacement: ''}
   }
+  return fix
 }
 
 /**
@@ -191,7 +196,7 @@ const lined = function(content, at, past) {
  * @param {string} content - Raw source text of the file it stands in
  * @return {({line: number, col: number, value: string,
  *  replacement: string}|undefined)} - The fix, or nothing where the element
- *  holds more than gap
+ *  holds more than gap or its span decodes to nothing
  */
 const excision = function(element, content) {
   const at = offsetAt(content, element.lineNumber, element.columnNumber)
@@ -207,12 +212,10 @@ const excision = function(element, content) {
   let cut
   if (past > 0) {
     const {from, to} = lined(content, at, past)
-    const where = placeAt(content, from)
-    cut = {
-      line: where.line,
-      col: where.pos,
-      value: decoded(content, from, to),
-      replacement: '',
+    const value = decoded(content, from, to)
+    if (value !== undefined) {
+      const where = placeAt(content, from)
+      cut = {line: where.line, col: where.pos, value: value, replacement: ''}
     }
   }
   return cut

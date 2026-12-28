@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: unused-named-template
+found:
+  amount: 1
+  positions: [ [ 3, 3 ] ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:t="urn:t" version="3.0">
+    <xsl:template name="t:ignored">
+      <dead/>
+    </xsl:template>
+    <xsl:template name="t:renamed">
+      <live/>
+    </xsl:template>
+    <xsl:template name="t:plain">
+      <plain/>
+    </xsl:template>
+    <xsl:template name="t:quoted">
+      <quoted/>
+    </xsl:template>
+    <xsl:template match="/">
+      <out>
+        <xsl:call-template name="t:ignored" _name="t:renamed"/>
+        <xsl:call-template name="t:plain"/>
+        <xsl:call-template name="t:ignored" _name="{'t:quoted'}"/>
+      </out>
+    </xsl:template>
+  </xsl:stylesheet>

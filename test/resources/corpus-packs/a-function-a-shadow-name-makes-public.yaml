@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: unused-function
+options:
+  public: [ "f:*" ]
+found:
+  amount: 1
+  positions: [ [ 6, 3 ] ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:f="urn:f" xmlns:t="urn:f" version="3.0">
+    <xsl:function _name="f:hook">
+      <xsl:sequence select="1"/>
+    </xsl:function>
+    <xsl:function _name="t:hidden">
+      <xsl:sequence select="2"/>
+    </xsl:function>
+    <xsl:function>
+      <xsl:sequence select="3"/>
+    </xsl:function>
+    <xsl:template match="/"/>
+  </xsl:stylesheet>

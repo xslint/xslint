@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: redundant-namespace-declarations
+# The parser binds every prefix an element excluded by use-when names, so r,
+# a, e and xs stay; neither an expression nor a prefix list a processor never
+# compiles keeps q, which is reported (#1499).
+found:
+  amount: 1
+  positions: [ [ 8, 3 ] ]
+  fixes: [ "" ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+    xmlns:r="urn:r"
+    xmlns:a="urn:a"
+    xmlns:e="urn:e"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:q="urn:q"
+    version="3.0">
+    <xsl:import-schema use-when="false()">
+      <xs:schema targetNamespace="urn:t"/>
+    </xsl:import-schema>
+    <xsl:template match="/" use-when="false()">
+      <xsl:if test="true()">
+        <r:out/>
+      </xsl:if>
+    </xsl:template>
+    <xsl:template match="/">
+      <out a:b="1" xsl:use-when="0"/>
+      <xsl:if test="true()" _use-when="''">
+        <e:out/>
+      </xsl:if>
+      <xsl:sequence select="q:f(), q:g(q:h())" use-when="()" exclude-result-prefixes="q"/>
+      <xsl:sequence select="1"/>
+    </xsl:template>
+  </xsl:stylesheet>

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-const {escaped, substitution} = require('../src/fixes')
+const {deletion, escaped, excision, substitution} = require('../src/fixes')
 const {xml} = require('../src/helpers')
 const {walked} = require('../src/tree')
 const path = require('path')
@@ -20,6 +20,19 @@ const assert = require('assert')
 const CONTENT = fs.readFileSync(
   path.resolve(
     __dirname, 'resources', 'fix', 'entity-in-a-rewritten-value.xsl',
+  ),
+  'utf-8',
+)
+
+/**
+ * A stylesheet whose internal subset declares the entities an `href` and a
+ * `disable-output-escaping` are spelled through, so a span read off the source
+ * for either crosses a reference no walk of the raw text can place (#1556).
+ * @type {string}
+ */
+const DECLARED = fs.readFileSync(
+  path.resolve(
+    __dirname, 'resources', 'fix', 'a-declared-entity-in-a-cut-span.xsl',
   ),
   'utf-8',
 )
@@ -148,5 +161,26 @@ describe('fixes', function() {
         ].join(' '),
       )
     })
+  })
+  it('withholds the cut of an element spelled through a declared entity', function() {
+    assert.equal(
+      excision(
+        xml.parsedFromString(DECLARED).getElementsByTagName('xsl:include')[0],
+        DECLARED,
+      ),
+      undefined,
+      'a cut across a reference nobody can place cannot be offered as a fix',
+    )
+  })
+  it('withholds the deletion of an attribute spelled through a declared entity', function() {
+    assert.equal(
+      deletion(
+        xml.parsedFromString(DECLARED).getElementsByTagName('xsl:text')[0]
+          .getAttributeNode('disable-output-escaping'),
+        DECLARED,
+      ),
+      undefined,
+      'a deletion across a reference nobody can place cannot be offered as a fix',
+    )
   })
 })

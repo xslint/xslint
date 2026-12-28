@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: redundant-namespace-declarations
+# A QName handed one string, which no processor compiles, names no function
+# outright, so the lookup is read as it would be with a computed name and the
+# scan does not trip over the missing local name (#1479).
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:foo="urn:foo" version="3.0">
+    <xsl:output method="text"/>
+    <xsl:param name="name"/>
+    <xsl:template match="/">
+      <xsl:value-of select="function-lookup(QName('function-available'), 1)($name)"/>
+    </xsl:template>
+  </xsl:stylesheet>

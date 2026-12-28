@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+# A processor strips the gaps at the edges of a function's name, so a padded
+# declaration answers the calls its plain name meets: the first module imports
+# nothing, and each of its calls fails, while the second calls its own.
+pack: unimported-function-call
+found:
+  amount: 3
+  positions:
+    - [ 0, 5, 29 ]
+    - [ 0, 5, 36 ]
+    - [ 0, 5, 43 ]
+  fixes: [ null, null, null ]
+inputs:
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:f="urn:f" version="3.0">
+      <xsl:template match="/">
+        <out>
+          <xsl:sequence select="f:y(), f:z(), f:y()"/>
+        </out>
+      </xsl:template>
+    </xsl:stylesheet>
+  - |-
+    <?xml version="1.0"?>
+    <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:f="urn:f" version="3.0">
+      <xsl:function name=" f:y ">
+        <xsl:sequence select="1"/>
+      </xsl:function>
+      <xsl:function name="&#9;f:z&#10;">
+        <xsl:sequence select="2"/>
+      </xsl:function>
+      <xsl:template match="/">
+        <out>
+          <xsl:sequence select="f:y(), f:z()"/>
+        </out>
+      </xsl:template>
+    </xsl:stylesheet>

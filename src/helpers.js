@@ -19,16 +19,19 @@
 const fs = require('fs')
 const path = require('path')
 const {DOMParser} = require('@xmldom/xmldom')
-const {GAP, WHITESPACE} = require('./tokens')
-const {staticOf} = require('./expressions')
-const {NAMED, parted, offsetAt, placeAt} = require('./source')
+const {GAP, NAMING} = require('./tokens')
+const {contentsOf, decoded} = require('./encoding')
+const {
+  NAMED, chartered, complaint, contraband, externalsIn, generalsIn, genuine,
+  outlawed, parted, spelling, stretch, systemsIn,
+} = require('./source')
 const {delimited, escaped} = require('./fixes')
 
 /**
  * A reference to a general entity, `&name;`, as it survives in a parsed value.
  * @type {RegExp}
  */
-const REFERENCE = /&([A-Za-z_][\w.-]*);/g
+const REFERENCE = new RegExp(`&(${NAMING});`, 'gu')
 
 /**
  * The names of the general entities a text references.
@@ -129,131 +132,37 @@ const resolved = function(entities) {
 
 /**
  * The general entities the given source declares in its internal DTD subset,
- * mapped to their replacement text, resolved. `@xmldom/xmldom` never expands
- * them, so a reference stays literal in the parsed value. XML binds the first
- * of two declarations of a name, so a later one — inline behind a subset a
- * parameter entity brought, most often — is ignored rather than winning.
+ * or in the files its parameter entities bring in, mapped to their
+ * replacement text, resolved. `@xmldom/xmldom` never expands them, so a
+ * reference stays literal in the parsed value. `generalsIn` says which
+ * declaration binds a name.
  * @param {string} str - XML source
+ * @param {Map.<string, string>} subsets - System literals to the text they name
  * @return {Map.<string, string>} - Declared entity names to their values
  */
-const declaredEntities = function(str) {
-  const entities = new Map()
-  for (const match of str.matchAll(
-    new RegExp(
-      [
-        `<!ENTITY${GAP}+([A-Za-z_][\\w.-]*)${GAP}+`,
-        `(?:"([^"]*)"|'([^']*)')`,
-      ].join(''), 'g'))) {
-    if (!entities.has(match[1])) {
-      entities.set(match[1], match[2] ?? match[3])
-    }
-  }
-  return resolved(entities)
-}
-
-/**
- * A parameter entity declared external, `<!ENTITY % name SYSTEM "file">` or
- * its `PUBLIC` spelling, capturing the name and the system literal.
- * @type {RegExp}
- */
-const PARAMETER = new RegExp(
-  [
-    `<!ENTITY${GAP}+%${GAP}+([A-Za-z_][\\w.-]*)${GAP}+`,
-    `(?:SYSTEM|PUBLIC${GAP}+(?:"[^"]*"|'[^']*'))${GAP}+`,
-    `(?:"([^"]*)"|'([^']*)')`,
-  ].join(''), 'g')
-
-/**
- * The external parameter entities the source declares, by name, each mapped
- * to the system literal naming the file its declarations stand in.
- * @param {string} str - XML source
- * @return {Map.<string, string>} - Parameter entity names to system literals
- */
-const parametersOf = function(str) {
-  return new Map([...str.matchAll(PARAMETER)]
-    .map((match) => [match[1], match[2] ?? match[3]]))
+const declaredEntities = function(str, subsets) {
+  return resolved(generalsIn(str, (literal) => subsets.get(literal) ?? ''))
 }
 
 /**
  * The files the external parameter entities of a stylesheet name, read
- * relative to it wherever one is there to read, by the system literal naming
- * each. DocBook-XSL takes the entities of its index stylesheets from a
- * `../common/entities.ent`, which a processor reads and the parser does not,
- * so 211 of its expressions reached no check at all (#1010).
+ * relative to it by the system literal of the declaration binding each, which
+ * DocBook-XSL needs (#1010, #1559). A file that is not there is left out, and
+ * so is one the run cannot open (#1503) or decode (#1445), with a warning.
  * @param {string} file - Path of the stylesheet
  * @param {string} str - XML source
  * @return {Map.<string, string>} - System literals to the text they name
  */
 const subsetsOf = function(file, str) {
   return new Map(
-    [...parametersOf(str).values()]
+    [...systemsIn(str).values()]
       .map((literal) => [literal, path.resolve(path.dirname(file), literal)])
       .filter(([, whole]) => fs.existsSync(whole) &&
         fs.statSync(whole).isFile())
-      .map(([literal, whole]) => [literal, fs.readFileSync(whole, 'utf-8')]),
+      .flatMap(([literal, whole]) => contentsOf(whole).map(
+        (text) => [literal, text],
+      )),
   )
-}
-
-/**
- * An `href` or `_href` attribute, capturing the underscore a shadow carries
- * and the value either quote holds.
- * @type {RegExp}
- */
-const HREF = new RegExp(
-  [
-    `(?<![\\w:.-])(_?)href${GAP}*=${GAP}*`,
-    `(?:"([^"]*)"|'([^']*)')`,
-  ].join(''), 'g')
-
-/**
- * An href this run can resolve alone: no scheme, no leading slash, and none
- * of the characters a URI escapes or a catalog or processor reads its own way.
- * @type {RegExp}
- */
-const RELATIVE = new RegExp(
-  `^(?![A-Za-z][A-Za-z0-9+.-]*:)[^/?#%\\\\${WHITESPACE}][^?#%\\\\${WHITESPACE}]*$`,
-)
-
-/**
- * The relative hrefs a stylesheet writes that no file stands behind, read
- * relative to it, by the value as written, or the literal a shadow quotes. A
- * URL, an absolute path and a `plugin:` URI are a catalog's to resolve and
- * never named here, and a value spelled otherwise than it parses matches no
- * href a check reads (#209).
- * @param {string} file - Path of the stylesheet
- * @param {string} str - XML source
- * @return {Set.<string>} - The hrefs naming no file
- */
-const absentOf = function(file, str) {
-  return new Set(
-    [...str.matchAll(HREF)]
-      .map((match) => {
-        let href = match[2] ?? match[3]
-        if (match[1]) {
-          href = staticOf(href)
-        }
-        return href
-      })
-      .filter((href) => RELATIVE.test(href))
-      .filter((href) => {
-        const whole = path.resolve(path.dirname(file), href)
-        return !fs.existsSync(whole) || !fs.statSync(whole).isFile()
-      }),
-  )
-}
-
-/**
- * The source with every reference to an external parameter entity replaced by
- * the declarations the file it names holds, where that file was read, so the
- * entities it declares are the document's as much as the inline ones are.
- * @param {string} str - XML source
- * @param {Map.<string, string>} subsets - System literals to the text they name
- * @return {string} - The source, its parameter entities read in
- */
-const inlined = function(str, subsets) {
-  const parameters = parametersOf(str)
-  return str.replace(/%([A-Za-z_][\w.-]*);/g,
-    (whole, name) => subsets.get(parameters.get(name)) ?? whole)
 }
 
 /**
@@ -293,6 +202,16 @@ const ENTITIES = [
 const UNBOUND = 'NamespaceError: prefix is non-null and namespace is null'
 
 /**
+ * The one warning `@xmldom/xmldom` raises over a text XML allows: a U+FFFD in
+ * it, which stands only where the file writes one, a byte its encoding cannot
+ * read being a surrogate or a refusal instead. Its other warnings are
+ * attribute faults it repairs (#574), so the level alone cannot pass this
+ * one, and only its message, matched whole, tells it apart (#1547).
+ * @type {string}
+ */
+const REPLACED = 'Unicode replacement character detected, source encoding issues?'
+
+/**
  * What a document nothing is wrong with earns: no reason at all.
  * @type {{reason: string, line: number, pos: number, namespace: boolean}}
  */
@@ -323,8 +242,8 @@ const located = function(locator) {
 
 /**
  * The document XML text spells, refusing it on any complaint the parser makes,
- * the recoverable ones included and the level not consulted (#574), an entity
- * complaint excepted as `ENTITIES` says. The parser rethrows what its handler
+ * the recoverable ones included (#574), but an entity complaint `ENTITIES`
+ * names and the warning `REPLACED` names. The parser rethrows what its handler
  * raises as a message of its own, so the first complaint is kept aside and
  * thrown once the parse gives up, where it stood (#1019).
  * @param {string} text - XML as string
@@ -339,7 +258,8 @@ const documentOf = function(text, where = located) {
     doc = new DOMParser({
       onError: (level, message, context) => {
         const reason = message.trim()
-        if (!ENTITIES.some((one) => reason.startsWith(one))) {
+        if (!ENTITIES.some((one) => reason.startsWith(one)) &&
+          !(level === 'warning' && reason === REPLACED)) {
           fault = {
             reason: reason, ...where(context.locator),
             namespace: reason.includes(UNBOUND),
@@ -352,22 +272,6 @@ const documentOf = function(text, where = located) {
     throw refusal(fault)
   }
   return doc
-}
-
-/**
- * The entity names the source spells as a reference of its own, XML's five
- * predefined ones aside. A `&name;` nobody declared and the `&amp;name;` that
- * is literal text reach a parsed value as the same characters, so what tells
- * them apart is whether the source spells that name bare anywhere (#984).
- * @param {string} str - XML source
- * @return {Set.<string>} - Names a reference in the source spells
- */
-const spelled = function(str) {
-  return new Set(
-    [...str.matchAll(REFERENCE)]
-      .map((match) => match[1])
-      .filter((name) => !Object.hasOwn(NAMED, name)),
-  )
 }
 
 /**
@@ -421,33 +325,70 @@ const affordable = function(growth, left) {
 }
 
 /**
+ * A value with every reference to a declared entity replaced by its
+ * replacement text, unless `affordable` leaves it standing or the source
+ * escapes its `&`, and the span each replacement takes in the value it builds.
+ * @param {string} value - The value, its references literal
+ * @param {Map.<string, string>} entities - Declared entity values
+ * @param {number} left - Characters the document may still gain
+ * @param {Set.<number>} opens - Offsets where a reference the source spells
+ *  opens, or every one where the value is the literal the source spells
+ * @return {{value: string, spans: Array.<Array.<number>>, grown: number,
+ *  held: boolean}} - The value, its spans, its gain, whether a reference stands
+ */
+const substituted = function(value, entities, left, opens = undefined) {
+  const spans = []
+  let grown = 0
+  let held = false
+  const built = value.replace(REFERENCE, (whole, name, index) => {
+    let text = whole
+    const spelt = opens?.has(index) ?? true
+    const growth = (entities.get(name) ?? whole).length - whole.length
+    if (spelt && entities.has(name) && affordable(grown + growth, left)) {
+      text = entities.get(name)
+      spans.push([index + grown, text.length])
+      grown += growth
+    }
+    held = held || (spelt && referenced(text).length > 0)
+    return text
+  })
+  return {value: built, spans: spans, grown: grown, held: held}
+}
+
+/**
  * The text a node holds as a parser must read it: a declared entity stands for
  * its replacement text, which is markup where it spells one, a reference this
  * run reached no declaration for stands for the content nobody read, and every
  * character around them is escaped rather than parsed a second time.
  * @param {string} value - The node's parsed value
  * @param {Map.<string, string>} entities - Declared entity values
- * @param {Set.<string>} bare - Names the source spells as a reference
+ * @param {Set.<number>} opens - Offsets where a reference the source spells
+ *  opens
  * @param {number} left - Characters the document may still gain
- * @return {{text: string, grown: number}} - The value as markup, and what the
- *   replacements added to it
+ * @return {{text: string, grown: number, held: boolean}} - The value as
+ *   markup, what replacements added, and whether a reference stands (#1573)
  */
-const markup = function(value, entities, bare, left) {
+const markup = function(value, entities, opens, left) {
   let built = ''
   let at = 0
   let grown = 0
+  let held = false
   for (const match of value.matchAll(REFERENCE)) {
     built += escaped(value.slice(at, match.index))
+    const spelt = opens.has(match.index)
     const growth = (entities.get(match[1]) ?? '').length - match[0].length
-    if (entities.has(match[1]) && affordable(grown + growth, left)) {
+    if (spelt && entities.has(match[1]) && affordable(grown + growth, left)) {
       built += entities.get(match[1])
       grown += growth
-    } else if (entities.has(match[1]) || !bare.has(match[1])) {
+      held = held || referenced(entities.get(match[1]))
+        .some((name) => !Object.hasOwn(NAMED, name))
+    } else if (entities.has(match[1]) || !spelt) {
       built += escaped(match[0])
+      held = held || spelt
     }
     at = match.index + match[0].length
   }
-  return {text: `${built}${escaped(value.slice(at))}`, grown: grown}
+  return {text: `${built}${escaped(value.slice(at))}`, grown: grown, held: held}
 }
 
 /**
@@ -469,6 +410,13 @@ const BROUGHT = new WeakSet()
 const WRITTEN = new WeakMap()
 
 /**
+ * Every node `expand` leaves where a reference the source spells stands, and
+ * every node read out of a text holding one (#1573).
+ * @type {WeakSet.<Node>}
+ */
+const UNRESOLVED = new WeakSet()
+
+/**
  * Whether an entity brought the node whole, so that no line of its file spells
  * any of it and its place is where the reference stands.
  * @param {Node} node - Node to weigh
@@ -476,6 +424,16 @@ const WRITTEN = new WeakMap()
  */
 const brought = function(node) {
   return BROUGHT.has(node)
+}
+
+/**
+ * Whether a reference undeclared, reaching itself or past the cap stands in the
+ * node, as `expand` left it. `&amp;x;` spells none, so its `&x;` does not.
+ * @param {Node} node - An attribute or a text node
+ * @return {boolean} - True when a reference stands in it
+ */
+const unresolved = function(node) {
+  return UNRESOLVED.has(node) && referenced(node.nodeValue).length > 0
 }
 
 /**
@@ -510,6 +468,68 @@ const spelledAt = function(node, offset) {
 }
 
 /**
+ * Every text node a character reference spells a line feed in, mapped to the
+ * offsets into its value of each such line feed. The parser decodes `&#10;`
+ * into the line feed a typed break leaves, so only the source tells the two
+ * apart (#1551).
+ * @type {WeakMap.<Node, Array.<number>>}
+ */
+const FEEDS = new WeakMap()
+
+/**
+ * The offsets into a text node's value of the line feeds a character
+ * reference spells there, none where the source types every one.
+ * @param {Node} node - A text node
+ * @return {Array.<number>} - Offsets into its value, in order
+ */
+const feedsOf = function(node) {
+  return FEEDS.get(node) ?? []
+}
+
+/**
+ * Record, for every text node of the subtree whose value holds a line feed
+ * and whose source holds a character reference, the line feeds a reference
+ * spells in its value.
+ * @param {Node} node - Node whose subtree to read
+ * @param {string} str - XML source
+ */
+const fed = function(node, str) {
+  for (let kid = node.firstChild; kid; kid = kid.nextSibling) {
+    if (kid.nodeType === 3 && kid.nodeValue.includes('\n')) {
+      const run = stretch(str, kid, true)
+      const source = str.slice(run.at, str.indexOf(run.stop, run.at))
+      if (source.includes('&#')) {
+        FEEDS.set(kid, spelling(source, kid.nodeValue))
+      }
+    } else if (kid.nodeType === 1) {
+      fed(kid, str)
+    }
+  }
+}
+
+/**
+ * The node put in place of another, standing where it stands in the file, as
+ * brought, written or left unresolved by an entity as the other is (#1316).
+ * @param {Node} node - Node to place
+ * @param {Node} at - Node it stands in for
+ * @return {Node} - The same node, placed
+ */
+const twinned = function(node, at) {
+  node.lineNumber = at.lineNumber
+  node.columnNumber = at.columnNumber
+  if (BROUGHT.has(at)) {
+    BROUGHT.add(node)
+  }
+  if (WRITTEN.has(at)) {
+    WRITTEN.set(node, WRITTEN.get(at))
+  }
+  if (UNRESOLVED.has(at)) {
+    UNRESOLVED.add(node)
+  }
+  return node
+}
+
+/**
  * The node, and everything under it, standing where the reference stood. An
  * entity's markup has one place in the file whatever it spells, so the nodes
  * it makes answer for that place rather than for an offset into a replacement
@@ -519,9 +539,7 @@ const spelledAt = function(node, offset) {
  * @return {Node} - The same node, placed
  */
 const placed = function(node, at) {
-  BROUGHT.add(node)
-  node.lineNumber = at.lineNumber
-  node.columnNumber = at.columnNumber
+  BROUGHT.add(twinned(node, at))
   for (let index = 0; node.attributes && index < node.attributes.length;
     index++) {
     placed(node.attributes.item(index), at)
@@ -560,12 +578,16 @@ const grafted = function(text, at) {
  * loose.
  * @param {Node} text - Text node holding at least one reference
  * @param {Map.<string, string>} entities - Declared entity values
- * @param {Set.<string>} bare - Names the source spells as a reference
+ * @param {string} str - XML source
  * @param {number} left - Characters the document may still gain
  * @return {number} - Characters the document may gain after it
  */
-const standing = function(text, entities, bare, left) {
-  const {text: built, grown} = markup(text.nodeValue, entities, bare, left)
+const standing = function(text, entities, str, left) {
+  const {text: built, grown, held} = markup(
+    text.nodeValue, entities, genuine(str, text, true), left)
+  if (held) {
+    UNRESOLVED.add(text)
+  }
   const nodes = grafted(built, text)
   if (nodes.length === 1 && nodes[0].nodeType === 3) {
     text.nodeValue = nodes[0].nodeValue
@@ -586,27 +608,20 @@ const standing = function(text, entities, bare, left) {
  * reference that brought it, unless `affordable` leaves it standing.
  * @param {Node} node - Node whose subtree to repair
  * @param {Map.<string, string>} entities - Declared entity values
- * @param {Set.<string>} bare - Names the source spells as a reference
+ * @param {string} str - XML source
  * @param {number} left - Characters the document may still gain
  * @return {number} - Characters the document may gain after this subtree
  */
-const expand = function(node, entities, bare, left) {
+const expand = function(node, entities, str, left) {
   let rest = left
   if (node.nodeType === 2 && node.nodeValue.includes('&')) {
-    const spans = []
-    let grown = 0
-    const value = node.nodeValue.replace(REFERENCE, (whole, name, index) => {
-      let text = whole
-      const growth = (entities.get(name) ?? whole).length - whole.length
-      if (entities.has(name) && affordable(grown + growth, rest)) {
-        text = entities.get(name)
-        spans.push([index + grown, text.length])
-        grown += growth
-      }
-      return text
-    })
+    const {value, spans, grown, held} = substituted(
+      node.nodeValue, entities, rest, genuine(str, node, false))
     if (spans.length > 0) {
       WRITTEN.set(node, spans)
+    }
+    if (held) {
+      UNRESOLVED.add(node)
     }
     node.nodeValue = value
     node.value = value
@@ -614,7 +629,7 @@ const expand = function(node, entities, bare, left) {
   }
   if (node.attributes) {
     for (let index = 0; index < node.attributes.length; index++) {
-      rest = expand(node.attributes.item(index), entities, bare, rest)
+      rest = expand(node.attributes.item(index), entities, str, rest)
     }
   }
   const kids = []
@@ -623,9 +638,9 @@ const expand = function(node, entities, bare, left) {
   }
   for (const kid of kids) {
     if (kid.nodeType === 3 && kid.nodeValue.includes('&')) {
-      rest = standing(kid, entities, bare, rest)
+      rest = standing(kid, entities, str, rest)
     } else if (kid.nodeType === 1) {
-      rest = expand(kid, entities, bare, rest)
+      rest = expand(kid, entities, str, rest)
     }
   }
   return rest
@@ -661,6 +676,16 @@ const sealed = function(dir, refuses) {
 }
 
 /**
+ * What a walk does with a directory it may not list when its caller names
+ * nothing: it gives up, so no script over the source tree builds from a part.
+ * @param {string} dir - Absolute path of the directory
+ * @param {Error} error - What listing it threw
+ */
+const thrown = function(dir, error) {
+  throw error
+}
+
+/**
  * Every file under a directory, recursively, in the order the entries are read
  * and with each directory's own files standing where the directory does. The
  * subtree is joined on with `flatMap` rather than spread into a `push`, which
@@ -669,16 +694,24 @@ const sealed = function(dir, refuses) {
  * @param {string} dir - Directory path
  * @param {function(string): boolean} refuses - Whether a directory is one this
  *  caller wants left shut, asked of its absolute path before it is opened
+ * @param {function(string, Error)} shut - What is done with a directory the
+ *  system refuses to list, which then holds no file (#1525)
  * @return {Array.<string>} - Every file it holds, at any depth
  */
-const allFilesFrom = function(dir, refuses = none) {
-  return fs.readdirSync(dir, {withFileTypes: true}).flatMap((entry) => {
+const allFilesFrom = function(dir, refuses = none, shut = thrown) {
+  let entries = []
+  try {
+    entries = fs.readdirSync(dir, {withFileTypes: true})
+  } catch (error) {
+    shut(dir, error)
+  }
+  return entries.flatMap((entry) => {
     const whole = path.resolve(dir, entry.name)
     let found = [whole]
     if (entry.isDirectory() && sealed(whole, refuses)) {
       found = []
     } else if (entry.isDirectory()) {
-      found = allFilesFrom(whole, refuses)
+      found = allFilesFrom(whole, refuses, shut)
     }
     return found
   })
@@ -698,19 +731,19 @@ const fromFile = function(type, fromString) {
     if (fs.statSync(path).isDirectory()) {
       throw new Error(`${type} file ${path} is directory, can't parse`)
     }
-    return fromString(fs.readFileSync(path, 'utf-8'))
+    return fromString(decoded(path))
   }
 }
 
 /**
  * A reference as it must be spelled where one opens: a named entity, whose
- * name is captured, a decimal character reference, or a hexadecimal one. An
- * `&` may stand nowhere else, so one this does not match at is a well-
- * formedness error, and a name it captures is one the document must reach an
- * entity by.
+ * name is captured first, or a decimal or hexadecimal character reference,
+ * captured second. An `&` may stand nowhere else, so one this does not match
+ * at is a well-formedness error, and a name it captures is one the document
+ * must reach an entity by.
  * @type {RegExp}
  */
-const OPENS = /^&(?:#[0-9]+|#x[0-9A-Fa-f]+|([A-Za-z_][\w.-]*));/
+const OPENS = new RegExp(`^&(?:(${NAMING})|(#[0-9]+|#x[0-9A-Fa-f]+));`, 'u')
 
 /**
  * The one string XML reserves outright: `]]>` marks the end of a CDATA section
@@ -720,59 +753,52 @@ const OPENS = /^&(?:#[0-9]+|#x[0-9A-Fa-f]+|([A-Za-z_][\w.-]*));/
 const CLOSE = ']]>'
 
 /**
- * The complaint a forbidden sequence earns, saying where in the source it
- * stands.
- * @param {string} str - XML source
- * @param {number} at - Offset the sequence begins at
- * @param {string} what - How the message should name the sequence
- * @param {string} why - What is wrong with it standing there
- * @return {{reason: string, line: number, pos: number, namespace: boolean}} -
- *  The one-sentence complaint, and where it stands
- */
-const complaint = function(str, at, what, why) {
-  const {line, pos} = placeAt(str, at)
-  return {
-    reason: `the ${what} at ${line}:${pos} ${why}`,
-    line: line, pos: pos, namespace: false,
-  }
-}
-
-/**
- * Whether the document reaches an entity of that name: one of XML's five
- * predefined ones, one its internal subset declares, or any name at all where
- * an external subset nobody read is in play.
+ * Whether the document reaches an entity of that name from where a reference
+ * stands: one of XML's five predefined ones, one its internal subset declares
+ * inline, any name at all where an external subset nobody read is in play, or
+ * in content alone, one an external identifier declares (#1578).
  * @param {string} name - The name a reference spells
- * @param {Map.<string, string>} entities - Entities declared inline
- * @param {boolean} loose - Whether an external subset is in play
+ * @param {boolean} data - Whether the reference stands in character data
+ * @param {{entities: Map.<string, string>, loose: boolean,
+ *  outside: Set.<string>}} declared - Entities declared inline, whether an
+ *  external subset is in play, and the entities declared external
  * @return {boolean} - True when a reference by that name resolves
  */
-const entitled = function(name, entities, loose) {
-  return loose || entities.has(name) || Object.hasOwn(NAMED, name)
+const entitled = function(name, data, declared) {
+  return declared.loose || declared.entities.has(name) ||
+    Object.hasOwn(NAMED, name) || data && declared.outside.has(name)
 }
 
 /**
  * The complaint the sequence standing at that offset earns, or `SOUND`
- * when it earns none. `@xmldom/xmldom` lets three stand: a bare `&`, which it
- * rewrites to `&amp;` (#574), a reference to an entity nothing declares, and a
- * `]]>` closing no section (#691) — that last one content's alone, an
- * attribute value holding one legally, not being character data.
+ * when it earns none. `@xmldom/xmldom` lets four stand: a bare `&`, which it
+ * rewrites to `&amp;` (#574), a reference to an entity nothing declares, one
+ * to a character the document's XML version forbids (#1524), and a `]]>`
+ * closing no section (#691), that last one content's alone.
  * @param {string} str - XML source
  * @param {number} at - Offset to weigh
  * @param {boolean} data - Whether the run is character data
- * @param {function(string): boolean} reaches - Whether a name resolves
+ * @param {function(string, boolean): boolean} reaches - Whether a name
+ *  resolves in character data, or else in an attribute value
+ * @param {{version: string, referenced: RegExp}} charter - What the
+ *  document's XML version keeps out behind a reference
  * @return {object} - The complaint, or `SOUND` when there is none
  */
-const amiss = function(str, at, data, reaches) {
+const amiss = function(str, at, data, reaches, charter) {
   let found = SOUND
   if (str[at] === '&') {
     const opens = OPENS.exec(str.slice(at))
     if (!opens) {
       found = complaint(
         str, at, 'ampersand', 'opens no entity or character reference')
-    } else if (opens[1] && !reaches(opens[1])) {
+    } else if (opens[1] && !reaches(opens[1], data)) {
       found = complaint(
         str, at, `entity "${opens[1]}"`,
         'is declared nowhere this document reaches')
+    } else if (opens[2] && outlawed(opens[2], charter)) {
+      found = complaint(
+        str, at, `reference "${opens[0]}"`,
+        `names a character XML ${charter.version} forbids`)
     }
   } else if (data && str.startsWith(CLOSE, at)) {
     found = complaint(
@@ -789,20 +815,17 @@ const amiss = function(str, at, data, reaches) {
  * @param {string} str - XML source
  * @param {Node} node - The attribute or text node spanning the run
  * @param {boolean} data - Whether the run is character data
- * @param {function(string): boolean} reaches - Whether a name resolves
+ * @param {function(string, boolean): boolean} reaches - Whether a name
+ *  resolves in character data, or else in an attribute value
+ * @param {object} charter - What the document's XML version keeps out
  * @return {object} - The complaint, or `SOUND` when there is none
  */
-const strayed = function(str, node, data, reaches) {
-  const opening = offsetAt(str, node.lineNumber, node.columnNumber)
-  let stop = '<'
-  let at = opening
-  if (!data) {
-    stop = str[opening]
-    at = opening + 1
-  }
+const strayed = function(str, node, data, reaches, charter) {
+  const run = stretch(str, node, data)
+  let at = run.at
   let found = SOUND
-  while (!found.reason && at < str.length && str[at] !== stop) {
-    found = amiss(str, at, data, reaches)
+  while (!found.reason && at < str.length && str[at] !== run.stop) {
+    found = amiss(str, at, data, reaches, charter)
     at += 1
   }
   return found
@@ -815,22 +838,25 @@ const strayed = function(str, node, data, reaches) {
  * `walked`'s, which drops the namespace declarations (#691, #877).
  * @param {string} str - XML source
  * @param {Node} node - The document, or a node within it
- * @param {function(string): boolean} reaches - Whether a name resolves
+ * @param {function(string, boolean): boolean} reaches - Whether a name
+ *  resolves in character data, or else in an attribute value
+ * @param {object} charter - What the document's XML version keeps out
  * @return {object} - The complaint, or `SOUND` when there is none
  */
-const forbidden = function(str, node, reaches) {
+const forbidden = function(str, node, reaches, charter) {
   let found = SOUND
   if (node.attributes) {
     for (let index = 0; !found.reason && index < node.attributes.length;
       index++) {
-      found = strayed(str, node.attributes.item(index), false, reaches)
+      found = strayed(
+        str, node.attributes.item(index), false, reaches, charter)
     }
   }
   for (let kid = node.firstChild; !found.reason && kid; kid = kid.nextSibling) {
     if (kid.nodeType === 3) {
-      found = strayed(str, kid, true, reaches)
+      found = strayed(str, kid, true, reaches, charter)
     } else if (kid.nodeType === 1) {
-      found = forbidden(str, kid, reaches)
+      found = forbidden(str, kid, reaches, charter)
     }
   }
   return found
@@ -847,18 +873,28 @@ const forbidden = function(str, node, reaches) {
  */
 const xmlFromString = function(str, subsets = new Map()) {
   const {text} = parted(str)
-  const entities = declaredEntities(inlined(text, subsets))
-  const loose = external(text)
+  const declared = {
+    entities: declaredEntities(text, subsets),
+    loose: external(text),
+    outside: externalsIn(text),
+  }
+  const charter = chartered(text)
   try {
+    const found = contraband(
+      text, charter, (literal) => subsets.get(literal) ?? '')
+    if (found.at >= 0) {
+      throw refusal(complaint(text, found.at, found.what, found.why))
+    }
     const doc = documentOf(text)
     const refused = forbidden(
-      text, doc, (name) => entitled(name, entities, loose))
+      text, doc, (name, data) => entitled(name, data, declared), charter)
     if (refused.reason) {
       throw refusal(refused)
     }
-    if (entities.size || loose) {
-      expand(doc.documentElement, entities, spelled(text), DOCUMENT)
+    if (declared.entities.size || declared.loose || declared.outside.size) {
+      expand(doc.documentElement, declared.entities, text, DOCUMENT)
     }
+    fed(doc.documentElement, text)
     return doc
   } catch (err) {
     throw refusal({
@@ -914,14 +950,19 @@ const compared = function(one, two) {
 }
 
 module.exports = {
-  absentOf,
   compared,
   allFilesFrom,
   brought,
+  declaredEntities,
+  DOCUMENT,
+  feedsOf,
   SEALED,
   slashed,
   spelledAt,
   subsetsOf,
+  substituted,
+  twinned,
+  unresolved,
   unwritten,
   xml: {
     parsedFromFile: fromFile('XML', xmlFromString),

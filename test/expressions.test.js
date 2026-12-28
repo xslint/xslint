@@ -52,9 +52,34 @@ const TEMPLATES = [
     found: [[13, '$x']],
   },
   {
-    name: 'encloses nothing when a brace never closes',
+    name: 'carries a brace that never closes with the rest of the value',
     value: 'a{count(item) = 0',
-    found: [],
+    found: [[1, '{count(item) = 0']],
+  },
+  {
+    name: 'carries a brace whose closing one stands inside a literal',
+    value: 'b{concat("}", $y)',
+    found: [[1, '{concat("}", $y)']],
+  },
+  {
+    name: 'carries a lone closing brace standing in the text',
+    value: 'c}d',
+    found: [[1, '}']],
+  },
+  {
+    name: 'carries a closing brace left over after an expression',
+    value: '{$x}}e',
+    found: [[1, '$x'], [4, '}']],
+  },
+  {
+    name: 'carries every lone closing brace in one value',
+    value: 'f}g}{$z}h}',
+    found: [[1, '}'], [3, '}'], [5, '$z'], [9, '}']],
+  },
+  {
+    name: 'reads a doubled closing brace as an escaped one',
+    value: 'i}} {$x}}}',
+    found: [[5, '$x']],
   },
   {
     name: 'encloses nothing in a value carrying no brace',

@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+# A local variable bound by content draws no report of its own (#922), yet it
+# takes its name from every variable behind it, a global or an outer local,
+# so the bare rows there names neither. A variable bound past it, and the
+# global where nothing hides it, still draw their fix (#1529).
+pack: confusing-variable-and-node
+found:
+  amount: 8
+  positions: [ [ 9, 32 ], [ 9, 39 ], [ 9, 65 ], [ 17, 27 ], [ 20, 26 ], [ 20, 33 ], [ 20, 44 ], [ 20, 52 ] ]
+  fixes: [ "$kids", "$kids", "$cells", "$kids", "$rows", "$rows", "$rows", "$cells" ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0" id="style1">
+    <xsl:output encoding="UTF-8" method="xml"/>
+    <xsl:variable name="rows" select="/objects/o"/>
+    <xsl:variable name="cells" select="/objects/o/*"/>
+    <xsl:template match="/objects">
+      <xsl:variable name="rows">v</xsl:variable>
+      <xsl:variable name="kids" select="o"/>
+      <xsl:copy-of select="rows, kids | kids, (rows)[1], rows/o | cells[1]"/>
+      <xsl:for-each select="o">
+        <xsl:variable name="kids">
+          <xsl:copy-of select="."/>
+        </xsl:variable>
+        <xsl:copy-of select="rows, kids"/>
+        <xsl:apply-templates select="kids[1]"/>
+      </xsl:for-each>
+      <xsl:value-of select="kids"/>
+    </xsl:template>
+    <xsl:template match="/objects/o">
+      <xsl:copy-of select="rows, (rows)[1] | rows/o, cells"/>
+    </xsl:template>
+  </xsl:stylesheet>

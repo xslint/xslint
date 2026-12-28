@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-const {tokenized, qualified, TOKENS} = require('../src/tokens')
+const {tokenized, qualified, loose, TOKENS} = require('../src/tokens')
 const assert = require('assert')
 
 /**
@@ -479,6 +479,38 @@ const PIECES = [
 ]
 
 /**
+ * Text an instruction may hold and the offsets of the line feeds in it a
+ * character reference spells, beside whether a typed line break stands in the
+ * gap opening or closing it. A carriage return reaches the tree only through a
+ * reference, the parser turning a typed one into a line feed, so it is
+ * written as the author spelled it and leaks nothing, as a spelled line feed.
+ * @type {Array.<[string, Array.<number>, boolean]>}
+ */
+const LOOSE = [
+  ['rtl', [], false],
+  [', ', [], false],
+  ['\ttab\t', [], false],
+  ['return\r', [], false],
+  ['\r\rreturn', [], false],
+  ['first\nsecond', [], false],
+  ['\n   \n', [], false],
+  ['', [], false],
+  ['\n    own line\n  ', [], true],
+  ['trailing\n', [], true],
+  ['\nleading', [], true],
+  [' \t\n\u00a0', [], true],
+  ['\r\n  both', [], true],
+  ['Print.\n', [6], false],
+  ['\n.\n', [0, 2], false],
+  ['\none\ntwo\nthree\n', [0, 4, 8, 14], false],
+  ['\n\n', [0], false],
+  ['typed\n\n  ', [5], true],
+  ['\n\n    leading', [0], true],
+  ['\n\t\nboth\n', [0, 7], true],
+  ['spelled\n  \n', [10], true],
+]
+
+/**
  * A random expression built from one to twelve pieces.
  * @return {string} - The generated expression
  */
@@ -492,6 +524,15 @@ const generated = function() {
 }
 
 describe('tokens', function() {
+  LOOSE.forEach(([text, spelled, verdict]) => {
+    it(`judges ${JSON.stringify(text)} spelling ${spelled} loose only where a gap holds a typed break`, function() {
+      assert.equal(
+        loose({text: text, spelled: spelled}),
+        verdict,
+        `cannot tell whether ${JSON.stringify(text)} leaks a line break`,
+      )
+    })
+  })
   it('tokenizes a run of spaces as one whitespace token', function() {
     assert.equal(
       tokenized('a  b').find((token) => token.type === TOKENS.WHITESPACE).value,

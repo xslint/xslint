@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: redundant-namespace-declarations
+# Each name in cdata-section-elements is expanded at run time, so an
+# expression after a fixed name may still name foo, which is kept (#1513).
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:bar="urn:bar" xmlns:foo="urn:foo" version="3.0">
+    <xsl:param name="tag"/>
+    <xsl:template match="/">
+      <xsl:result-document cdata-section-elements="bar:code {$tag}">
+        <xsl:element name="item" namespace="urn:foo">x</xsl:element>
+      </xsl:result-document>
+    </xsl:template>
+  </xsl:stylesheet>

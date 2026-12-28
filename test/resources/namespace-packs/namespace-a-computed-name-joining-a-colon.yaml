@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: redundant-namespace-declarations
+# A string may bring the colon itself, making the local name before it a
+# prefix, so the foo that may be is not reported (#1463).
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:foo="urn:foo" version="3.0">
+    <xsl:template match="/">
+      <xsl:element name="{local-name(*)}{':item'}"/>
+    </xsl:template>
+  </xsl:stylesheet>

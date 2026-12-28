@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: redundant-namespace-declarations
+# A prefix an expression builds before a colon in suppress-indentation is
+# expanded at run time, a local name among them, so the foo it may name is kept
+# (#1513).
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:foo="urn:foo" version="3.0">
+    <xsl:template match="/">
+      <xsl:result-document indent="yes" suppress-indentation="{local-name(*)}:item">
+        <xsl:element name="item" namespace="urn:foo">x</xsl:element>
+      </xsl:result-document>
+    </xsl:template>
+  </xsl:stylesheet>

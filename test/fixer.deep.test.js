@@ -24,6 +24,17 @@ const fixture = function(name) {
 }
 
 /**
+ * A committed fix fixture with every line ended the way a row names, or as
+ * committed where the row names no ending.
+ * @param {{ending: (string|undefined)}} row - A row
+ * @param {string} name - Fixture base name
+ * @return {string} - The fixture's content in the row's line endings
+ */
+const ended = function(row, name) {
+  return fixture(name).split('\n').join(row.ending ?? '\n')
+}
+
+/**
  * Copy the given content into a fresh temporary file, so a fixing run never
  * mutates the committed fixture, and return its path.
  * @param {string} content - Stylesheet to seed the file with
@@ -60,9 +71,10 @@ const REWRITTEN = fs
 
 /**
  * Cases where a flag rewrites the `before` fixture into the `after` one, under
- * the configuration a row names beside it, or none (#1172).
+ * the configuration a row names beside it, or none (#1172), both read in the
+ * line ending a row names (#1527).
  * @type {Array.<{name: string, flag: string, before: string, after: string,
- *  config: (string|undefined)}>}
+ *  config: (string|undefined), ending: (string|undefined)}>}
  */
 const APPLIED = [
   {
@@ -101,6 +113,24 @@ const APPLIED = [
     flag: '--fix-suggestions',
     before: 'redundant-namespace-declarations.xsl',
     after: 'redundant-namespace-declarations.fixed.xsl',
+  },
+  {
+    name: [
+      'should keep a namespace an element excluded by use-when names with',
+      '--fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'redundant-namespace-declarations-an-excluded-element-spells.xsl',
+    after: 'redundant-namespace-declarations-an-excluded-element-spells.fixed.xsl',
+  },
+  {
+    name: [
+      'should delete a redundant namespace declaration of an embedded',
+      'stylesheet with --fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'redundant-namespace-declarations-embedded.xsl',
+    after: 'redundant-namespace-declarations-embedded.fixed.xsl',
   },
   {
     name: [
@@ -404,6 +434,51 @@ const APPLIED = [
   },
   {
     name: [
+      'should exclude a leaking prefix on the embedded stylesheet with',
+      '--fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'leaking-result-namespace-embedded.xsl',
+    after: 'leaking-result-namespace-embedded.fixed.xsl',
+  },
+  {
+    name: [
+      'should exclude each leaking prefix on the embedded stylesheet it leaks',
+      'from with --fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'leaking-result-namespace-embedded-roots.xsl',
+    after: 'leaking-result-namespace-embedded-roots.fixed.xsl',
+  },
+  {
+    name: [
+      'should exclude a prefix leaking past an extension list on a host with',
+      '--fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'leaking-result-namespace-a-host-extension-list.xsl',
+    after: 'leaking-result-namespace-a-host-extension-list.fixed.xsl',
+  },
+  {
+    name: [
+      'should exclude on the root a prefix a 1.0 literal result element',
+      'excludes alone with --fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'leaking-result-namespace-a-literal-exclusion-in-xslt-1.xsl',
+    after: 'leaking-result-namespace-a-literal-exclusion-in-xslt-1.fixed.xsl',
+  },
+  {
+    name: [
+      'should exclude a prefix whose namespace another prefix names an element',
+      'with --fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'leaking-result-namespace-an-alias-names-an-element.xsl',
+    after: 'leaking-result-namespace-an-alias-names-an-element.fixed.xsl',
+  },
+  {
+    name: [
       'should rewrite a boolean-constant test to true()/false() with',
       '--fix-suggestions',
     ].join(' '),
@@ -425,6 +500,42 @@ const APPLIED = [
     flag: '--fix-suggestions',
     before: 'confusing-variable-and-node.xsl',
     after: 'confusing-variable-and-node.fixed.xsl',
+  },
+  {
+    name: [
+      'cannot prepend $ to a bare name a computed local name may veil with',
+      '--fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'a-computed-name-veiling-a-global.xsl',
+    after: 'a-computed-name-veiling-a-global.fixed.xsl',
+  },
+  {
+    name: [
+      'cannot prepend $ to a bare name a local parameter hides a variable',
+      'from with --fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'a-local-parameter-hiding-a-global.xsl',
+    after: 'a-local-parameter-hiding-a-global.fixed.xsl',
+  },
+  {
+    name: [
+      'cannot prepend $ to a bare name a variable bound by content hides a',
+      'variable from with --fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'a-content-bound-variable-hiding-a-global.xsl',
+    after: 'a-content-bound-variable-hiding-a-global.fixed.xsl',
+  },
+  {
+    name: [
+      'cannot prepend $ to a bare name a computed parameter name may veil',
+      'with --fix-suggestions',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    before: 'a-computed-name-parameter-veiling-a-global.xsl',
+    after: 'a-computed-name-parameter-veiling-a-global.fixed.xsl',
   },
   {
     name: [
@@ -470,6 +581,23 @@ const APPLIED = [
     flag: '--fix-suggestions',
     before: 'text-outside-xsl-text-under-another-prefix.xsl',
     after: 'text-outside-xsl-text-under-another-prefix.fixed.xsl',
+  },
+  {
+    name: 'should wrap loose text of a CRLF file in CRLF line endings',
+    flag: '--fix-suggestions',
+    ending: '\r\n',
+    before: 'text-outside-xsl-text-across-lines.xsl',
+    after: 'text-outside-xsl-text-across-lines.fixed.xsl',
+  },
+  {
+    name: [
+      'should wrap loose text spelling no line ending of its own in the',
+      'endings of a CRLF file',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    ending: '\r\n',
+    before: 'text-outside-xsl-text-spelling-no-ending.xsl',
+    after: 'text-outside-xsl-text-spelling-no-ending.fixed.xsl',
   },
   {
     name: 'should apply a suggestion with --fix-suggestions',
@@ -625,9 +753,51 @@ const UNCHANGED = [
     sheet: 'redundant-namespace-declarations-the-output-carries.xsl',
   },
   {
+    name: 'cannot append to an exclusion list a shadow attribute hides',
+    flag: '--fix-suggestions',
+    sheet: 'leaking-result-namespace-a-shadowed-list.xsl',
+  },
+  {
+    name: [
+      'cannot exclude a namespace another prefix bound to it writes into a',
+      'value',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    sheet: 'leaking-result-namespace-an-alias-written.xsl',
+  },
+  {
+    name: [
+      'cannot exclude a namespace whose prefix an xsl:if writes into a',
+      'value',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    sheet: 'leaking-result-namespace-written-in-an-xsl-if.xsl',
+  },
+  {
+    name: [
+      'cannot exclude a namespace whose prefix a variable spells, read through',
+      'another variable',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    sheet: 'leaking-result-namespace-written-in-a-chained-variable.xsl',
+  },
+  {
+    name: 'cannot exclude a namespace whose prefix a string literal writes',
+    flag: '--fix-suggestions',
+    sheet: 'leaking-result-namespace-written-in-a-string.xsl',
+  },
+  {
     name: 'cannot trust #all to keep a namespace out of a 1.0 output',
     flag: '--fix-suggestions',
     sheet: 'redundant-namespace-declarations-all-in-xslt-1.xsl',
+  },
+  {
+    name: [
+      'cannot trust #all on a host to keep a namespace out of the output of',
+      'the stylesheet it holds',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    sheet: 'redundant-namespace-declarations-a-host-excludes-all.xsl',
   },
   {
     name: 'cannot rewrite a literal a run behind an entity walks onto',
@@ -653,6 +823,11 @@ const UNCHANGED = [
     name: 'cannot declare 1.0 over an expression only 2.0 parses',
     flag: '--fix-suggestions',
     sheet: 'missing-version-over-a-conditional.xsl',
+  },
+  {
+    name: 'cannot declare 1.0 over an empty value template',
+    flag: '--fix-suggestions',
+    sheet: 'missing-version-over-an-empty-value-template.xsl',
   },
   {
     name: 'cannot declare 1.0 over a name test in any namespace',
@@ -1180,7 +1355,7 @@ const SEEDED = new Map(ROWS.map((row, index) => {
     YARDS.set(key, fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-fix-')))
   }
   const file = path.join(YARDS.get(key), `sheet-${index}.xsl`)
-  fs.writeFileSync(file, fixture(row.before ?? row.sheet))
+  fs.writeFileSync(file, ended(row, row.before ?? row.sheet))
   return [row, file]
 }))
 
@@ -1222,6 +1397,81 @@ const CROSS = fs
   .readdirSync(path.join(__dirname, '..', 'src', 'resources', 'checks', 'corpus'))
   .map((file) => path.basename(file, '.yaml'))
 
+/**
+ * Stylesheets saved in an encoding they declare, each beside the sheet the
+ * one run fixing them all must leave. EUC-JP reads the UTF-8 `é` as a
+ * character no one byte spells, and a fix writes the character a reference
+ * stands for, which ISO-8859-1 has no byte for past U+00FF, so both of those
+ * sheets stay as they were (#1445).
+ * @type {Array.<{name: string, label: string, before: string, after: string,
+ *  spelled: function(string): Buffer}>}
+ */
+const ENCODED = [
+  {
+    name: 'should write a fix to an ISO-8859-1 stylesheet back in ISO-8859-1',
+    label: 'ISO-8859-1',
+    before: 'encoding/cafe.xsl',
+    after: 'encoding/cafe.fixed.xsl',
+    spelled: (text) => Buffer.from(text, 'latin1'),
+  },
+  {
+    name: 'should write a fix to a UTF-16 stylesheet back in UTF-16',
+    label: 'UTF-16',
+    before: 'encoding/cafe.xsl',
+    after: 'encoding/cafe.fixed.xsl',
+    spelled: (text) => Buffer.from(`\ufeff${text}`, 'utf16le').swap16(),
+  },
+  {
+    name: 'cannot write a fix into an EUC-JP stylesheet that cannot hold it',
+    label: 'EUC-JP',
+    before: 'encoding/cafe.xsl',
+    after: 'encoding/cafe.xsl',
+    spelled: (text) => Buffer.from(text),
+  },
+  {
+    name: [
+      'cannot write a fix into an ISO-8859-1 stylesheet',
+      'as a character past U+00FF',
+    ].join(' '),
+    label: 'ISO-8859-1',
+    before: 'fix/a-reference-outside-latin-1.xsl',
+    after: 'fix/a-reference-outside-latin-1.xsl',
+    spelled: (text) => Buffer.from(text, 'latin1'),
+  },
+]
+
+/**
+ * A committed fixture as a row spells it, its declaration naming the
+ * encoding of the row.
+ * @param {{label: string, spelled: function(string): Buffer}} row - A row
+ * @param {string} name - Fixture path under `test/resources`
+ * @return {Buffer} - The bytes of the fixture in that encoding
+ */
+const transcoded = function(row, name) {
+  return row.spelled(
+    fs.readFileSync(path.resolve(__dirname, 'resources', name), 'utf-8')
+      .replace('UTF-8', row.label),
+  )
+}
+
+/**
+ * The directory the encoding rows are seeded into, which one run fixes.
+ * @type {string}
+ */
+const ENCODINGS = fs.mkdtempSync(path.join(os.tmpdir(), 'xslint-encoding-'))
+
+/**
+ * The scratch file each encoding row is seeded into, keyed by the row.
+ * @type {Map.<object, string>}
+ */
+const TRANSCODED = new Map(ENCODED.map((row, index) => {
+  const file = path.join(ENCODINGS, `sheet-${index}.xsl`)
+  fs.writeFileSync(file, transcoded(row, row.before))
+  return [row, file]
+}))
+
+runXslint(['--fix', '--preset', 'all', ENCODINGS])
+
 describe('fixer', function() {
   it('cannot let a dropped row name a cross-file check', function() {
     assert.deepEqual(
@@ -1237,7 +1487,7 @@ describe('fixer', function() {
   APPLIED.forEach((row) => {
     it(row.name, function() {
       assert.equal(
-        fs.readFileSync(SEEDED.get(row), 'utf-8'), fixture(row.after),
+        fs.readFileSync(SEEDED.get(row), 'utf-8'), ended(row, row.after),
       )
     })
   })
@@ -1340,10 +1590,19 @@ describe('fixer', function() {
       assert.deepEqual(
         Array.from(doc.getElementsByTagName('xsl:if'))
           .map((node) => node.textContent),
-        ['hello', '&', '<', 'a & b < c', 'a ]]> b', 'a \r b'],
+        ['hello', '&', '<', 'a & b < c', 'a ]]> b', 'a \r b']
+          .map((text) => `\n      ${text}\n    `),
       )
     },
   )
+  ENCODED.forEach((row) => {
+    it(row.name, function() {
+      assert.deepEqual(
+        fs.readFileSync(TRANSCODED.get(row)), transcoded(row, row.after),
+        `cannot leave the ${row.label} stylesheet as it should`,
+      )
+    })
+  })
   REWRITTEN.forEach((name) => {
     it(`cannot leave ${name} malformed`, function() {
       assert.doesNotThrow(() => xml.parsedFromString(fixture(name)))

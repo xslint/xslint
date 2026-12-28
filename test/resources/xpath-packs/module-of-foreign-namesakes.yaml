@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: stylesheet-has-no-templates
+found:
+  amount: 1
+  positions: [ [ 2, 1 ] ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:saxon="http://saxon.sf.net/" xmlns:exsl="http://exslt.org/common" xmlns:xalan="http://xml.apache.org/xalan" xmlns:icl="http://icl.com/saxon" xmlns:data="urn:example:data" version="1.0" id="style1">
+    <saxon:function name="data:mass"/>
+    <exsl:script implements-prefix="data"/>
+    <xalan:script lang="javascript"/>
+    <data:component prefix="data"/>
+    <icl:import-query href="chemists.xq"/>
+    <icl:item-type name="atom"/>
+    <icl:type-alias name="atom"/>
+    <icl:collation name="http://example.com/chemists"/>
+    <saxon:handler match="atom"/>
+    <saxon:preview mode="lab"/>
+  </xsl:stylesheet>

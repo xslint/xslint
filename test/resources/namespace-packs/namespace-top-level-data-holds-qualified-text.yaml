@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: redundant-namespace-declarations
+# The text of top-level data spells p and q as qualified names, which a reader
+# of the stylesheet through document('') resolves against the namespaces in
+# scope there, as it would a value of that data (#1316, #1562).
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:doc="urn:doc" xmlns:p="urn:p" xmlns:q="urn:q" version="3.0">
+    <doc:doc>p:Server</doc:doc>
+    <doc:doc>
+      <doc:para>Raises q:Client</doc:para>
+    </doc:doc>
+    <xsl:template match="/">
+      <xsl:element name="faultcode">
+        <xsl:value-of select="1"/>
+      </xsl:element>
+    </xsl:template>
+  </xsl:stylesheet>

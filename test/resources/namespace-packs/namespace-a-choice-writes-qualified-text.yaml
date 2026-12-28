@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: redundant-namespace-declarations
+# Each branch of the choice writes a qualified name into the fault code, which
+# carries the namespaces of p and q, so neither is reported (#1562).
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:p="urn:p" xmlns:q="urn:q" version="3.0">
+    <xsl:param name="mine" select="true()"/>
+    <xsl:template match="/">
+      <faultcode>
+        <xsl:choose>
+          <xsl:when test="$mine">p:Client</xsl:when>
+          <xsl:otherwise>q:Server, then p:Retry or q:Later</xsl:otherwise>
+        </xsl:choose>
+      </faultcode>
+    </xsl:template>
+  </xsl:stylesheet>

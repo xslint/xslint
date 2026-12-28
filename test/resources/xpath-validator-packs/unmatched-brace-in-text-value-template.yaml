@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: invalid-xpath-expression
+found:
+  amount: 4
+  positions: [ [ 4, 15 ], [ 5, 15 ], [ 5, 31 ], [ 6, 27 ] ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0" expand-text="yes">
+    <xsl:template match="/">
+      <out>open {count(*) (: never } closed</out>
+      <out>lone } brace and {@a}} left</out>
+      <out><![CDATA[section {string(@b)]]></out>
+      <out>kept {{c}} and {'}'} and d}}</out>
+      <out xsl:expand-text="no">quiet {e and } f}</out>
+    </xsl:template>
+  </xsl:stylesheet>

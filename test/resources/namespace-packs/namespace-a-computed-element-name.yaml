@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: redundant-namespace-declarations
+# A computed name with no namespace resolves its prefix against the namespaces
+# in scope, so the foo the parameter may name is not reported (#1463).
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:foo="urn:foo" version="1.0">
+    <xsl:param name="tag"/>
+    <xsl:template match="/">
+      <xsl:element name="{$tag}"/>
+    </xsl:template>
+  </xsl:stylesheet>

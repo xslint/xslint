@@ -4,22 +4,28 @@
 pack: text-outside-xsl-text
 found:
   amount: 3
-  positions: [ [ 5, 7 ], [ 10, 5 ], [ 14, 5 ] ]
+  positions: [ [ 5, 7 ], [ 12, 5 ], [ 18, 5 ] ]
 input: |-
   <?xml version="1.0"?>
   <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="2.0" id="s">
     <xsl:template match="/">
       <xsl:choose>
-        <xsl:when test="@one">&#xA0;</xsl:when>
+        <xsl:when test="@one">
+          &#xA0;
+        </xsl:when>
         <xsl:otherwise>
           <xsl:text>&#xA0;</xsl:text>
         </xsl:otherwise>
       </xsl:choose>
-      <xsl:if test="@two">&#x2028;</xsl:if>
+      <xsl:if test="@two">
+        &#x2028;
+      </xsl:if>
       <xsl:if test="@three">
         <xsl:text>&#x2028;</xsl:text>
       </xsl:if>
-      <xsl:for-each select="@four">&#x2003;</xsl:for-each>
+      <xsl:for-each select="@four">
+        &#x2003;
+      </xsl:for-each>
       <xsl:for-each select="@five">
         <xsl:text>&#x2003;</xsl:text>
       </xsl:for-each>

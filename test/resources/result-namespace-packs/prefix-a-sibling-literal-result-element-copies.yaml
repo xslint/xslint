@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: leaking-result-namespace
+found:
+  amount: 1
+  positions: [ [ 2, 66 ] ]
+  fixes: [ " exclude-result-prefixes=\"e\"" ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:e="urn:e" version="3.0">
+    <xsl:template match="/">
+      <one xsl:exclude-result-prefixes="e">
+        <xsl:value-of select="count(//e:x)"/>
+        <xsl:call-template name="two"/>
+      </one>
+    </xsl:template>
+    <xsl:template name="two">
+      <two>
+        <xsl:value-of select="count(//e:y)"/>
+      </two>
+    </xsl:template>
+  </xsl:stylesheet>

@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: redundant-namespace-declarations
+# key expands the lexical name of the key it is given against the namespaces
+# in scope, so the foo a computed one may name is kept (#1479).
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:foo="urn:foo" version="3.0">
+    <xsl:output method="text"/>
+    <xsl:param name="index"/>
+    <xsl:key name="Q{urn:foo}k" match="*" use="name()"/>
+    <xsl:template match="/">
+      <xsl:value-of select="count(key($index, 'r', /)[1])"/>
+    </xsl:template>
+  </xsl:stylesheet>

@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 Max Trunnikov
+# SPDX-License-Identifier: MIT
+---
+pack: redundant-namespace-declarations
+# A function-lookup naming function-available outright fetches it bound to the
+# namespaces in scope, whatever it is later called on (#1479).
+found:
+  amount: 0
+  positions: [ ]
+  fixes: [ ]
+input: |-
+  <?xml version="1.0"?>
+  <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:foo="urn:foo" version="3.0">
+    <xsl:output method="text"/>
+    <xsl:param name="name"/>
+    <xsl:template match="/">
+      <xsl:value-of select="function-lookup(QName('http://www.w3.org/2005/xpath-functions', 'function-available'), 1)($name)"/>
+    </xsl:template>
+  </xsl:stylesheet>
