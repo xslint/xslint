@@ -9,6 +9,13 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Count only a typed line break at the edge of text as one in
+  `text-outside-xsl-text`. Text whose only break there is spelled as a
+  character reference, such as `<xsl:if test="x">Print.&#10;</xsl:if>` or
+  `&#10;.&#10;`, is written exactly as spelled and draws nothing, where a
+  typed break beside the reference still leaks the indentation after it.
+  Text an entity reference shares keeps its line feeds counted as typed.
+  The corpora snapshots lose seven rows of this check and gain none (#1551).
 - Withhold the fix that deletes an element or an attribute, in
   `redundant-import`, `redundant-namespace-declarations`,
   `using-disable-output-escaping`, `mode-or-priority-without-match` and
