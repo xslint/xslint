@@ -448,13 +448,13 @@ contrib/xsl/xsd2db/xsd2db.xsl:7797:7 use-single-option-for-choose
 contrib/xsl/xsd2db/xsd2db.xsl:8147:7 use-choose-without-otherwise
 contrib/xsl/xsd2db/xsd2db.xsl:8425:16 use-choose-without-otherwise
 contrib/xsl/xsd2db/xsd2db.xsl:8437:16 use-choose-without-otherwise
-contrib/xsl/xsd2db/xsd2db.xsl:8486:7 text-outside-xsl-text suggestion "<xsl:text>\n         pattern\n         </xsl:text>"
-contrib/xsl/xsd2db/xsd2db.xsl:8503:7 text-outside-xsl-text suggestion "<xsl:text>\n         total no. of digits\n         </xsl:text>"
+contrib/xsl/xsd2db/xsd2db.xsl:8486:7 text-outside-xsl-text suggestion "<xsl:text>\r\n         pattern\r\n         </xsl:text>"
+contrib/xsl/xsd2db/xsd2db.xsl:8503:7 text-outside-xsl-text suggestion "<xsl:text>\r\n         total no. of digits\r\n         </xsl:text>"
 contrib/xsl/xsd2db/xsd2db.xsl:8563:7 use-choose-without-otherwise
 contrib/xsl/xsd2db/xsd2db.xsl:8594:7 use-choose-without-otherwise
-contrib/xsl/xsd2db/xsd2db.xsl:8595:10 text-outside-xsl-text suggestion "<xsl:text>\n            Whitespace policy: \n            </xsl:text>"
-contrib/xsl/xsd2db/xsd2db.xsl:8602:10 text-outside-xsl-text suggestion "<xsl:text>\n            Whitespace policy: \n            </xsl:text>"
-contrib/xsl/xsd2db/xsd2db.xsl:8609:10 text-outside-xsl-text suggestion "<xsl:text>\n            Whitespace policy: \n            </xsl:text>"
+contrib/xsl/xsd2db/xsd2db.xsl:8595:10 text-outside-xsl-text suggestion "<xsl:text>\r\n            Whitespace policy: \r\n            </xsl:text>"
+contrib/xsl/xsd2db/xsd2db.xsl:8602:10 text-outside-xsl-text suggestion "<xsl:text>\r\n            Whitespace policy: \r\n            </xsl:text>"
+contrib/xsl/xsd2db/xsd2db.xsl:8609:10 text-outside-xsl-text suggestion "<xsl:text>\r\n            Whitespace policy: \r\n            </xsl:text>"
 contrib/xsl/xsd2db/xsd2db.xsl:8629:7 use-choose-without-otherwise
 contrib/xsl/xsd2db/xsd2db.xsl:8688:4 unused-named-template
 contrib/xsl/xsd2db/xsd2db.xsl:8699:10 using-disable-output-escaping
