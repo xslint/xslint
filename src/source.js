@@ -720,7 +720,7 @@ const declared = function(subset, from, charter, brought) {
       let inside = typed(file, charter)
       if (inside === CLEAN) {
         inside = declared(
-          EXTERNAL.exec(file).groups.subset, 0, charter, () => '')
+          EXTERNAL.exec(parted(file).text).groups.subset, 0, charter, () => '')
       }
       if (inside !== CLEAN) {
         found = {

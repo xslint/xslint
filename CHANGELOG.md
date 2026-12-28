@@ -14,6 +14,31 @@ publication date only; detailed notes begin with the Unreleased section.
   where an `&` must open a reference. `&été;` drew a false
   `malformed-stylesheet` where xsltproc and Saxon expand it, and an expression
   holding one an unread subset declares is now skipped as unresolved (#1576).
+- Scope extension lists in `leaking-result-namespace` to the element carrying
+  one and its content, as XSLT does. A namespace one literal result element
+  lists in `xsl:extension-element-prefixes` now draws the check where another
+  literal result element outside it copies the namespace, as Saxon writes it
+  there. A list naming another prefix bound to the same URI keeps the
+  namespace out too, so it no longer draws the check (#1566).
+- Count only a typed line break at the edge of text as one in
+  `text-outside-xsl-text`. Text whose only break there is spelled as a
+  character reference, such as `<xsl:if test="x">Print.&#10;</xsl:if>` or
+  `&#10;.&#10;`, is written exactly as spelled and draws nothing, where a
+  typed break beside the reference still leaks the indentation after it.
+  Text an entity reference shares keeps its line feeds counted as typed.
+  The corpora snapshots lose seven rows of this check and gain none (#1551).
+- Withhold the fix that deletes an element or an attribute, in
+  `redundant-import`, `redundant-namespace-declarations`,
+  `using-disable-output-escaping`, `mode-or-priority-without-match` and
+  `variable-or-param-with-select-and-content`, where the span it cuts holds a
+  reference to an entity the internal subset declares. The report stays. Such
+  a fix carried a value spelling `undefined`, as
+  `<xsl:include href="undefined"/>` for an `href="&mod;"`, which `--fix` then
+  refused as text the file no longer held (#1556).
+- Read the declarations of a file a parameter entity brings in past the byte
+  order mark it opens with, in UTF-8 or UTF-16. Such a file declaring
+  `<!ENTITY e "x&#1;y">` linted clean where xsltproc refuses it, and now draws
+  `malformed-stylesheet` as the same file without the mark does (#1580).
 - Read the text an `xsl:if`, `xsl:when`, `xsl:otherwise`, `xsl:for-each`, a
   named template or a written variable holds as written in
   `leaking-result-namespace`, as `redundant-namespace-declarations` already
