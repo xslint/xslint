@@ -527,6 +527,18 @@ describe('helpers', function() {
         'did not stop expanding a parameter entity that names itself',
       )
     })
+  it('preserves a carriage return beside an expanded entity', function() {
+    const where = path.resolve(
+      __dirname, 'resources', 'entities', 'carriage-return.xsl',
+    )
+    const content = fs.readFileSync(where, 'utf-8')
+    assert.equal(
+      xml.parsedFromString(content, subsetsOf(where, content))
+        .getElementsByTagName('xsl:text')[0].textContent,
+      'Ex\ry',
+      'cannot normalize a referenced carriage return while expanding an entity',
+    )
+  })
   OUTSIDE.forEach(({shape, file}) => {
     it(`reads an external entity a text references where ${shape}`,
       function() {

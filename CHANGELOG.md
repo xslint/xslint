@@ -9,6 +9,8 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Fixes now escape `]]>` and preserve carriage returns in character data
+  so the resulting XML parses with the intended text (#1427).
 - Judge an expression whose `&` the source escapes as written. A
   `select="&amp;x;"`, or the same spelled `&#38;x;` or `&#x26;x;`, was
   skipped with an INFO line as if `&x;` were an entity nobody resolved, so
