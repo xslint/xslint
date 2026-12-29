@@ -9,6 +9,10 @@ publication date only; detailed notes begin with the Unreleased section.
 
 ## Unreleased
 
+- Keep each line ending of the text the `text-outside-xsl-text` fix wraps in
+  `xsl:text` as the source spells it, so text mixing CRLF and LF comes back
+  with the endings it had rather than the first one repeated throughout
+  (#1596).
 - Fixes now escape `]]>` and preserve carriage returns in character data
   so the resulting XML parses with the intended text (#1427).
 - Judge an expression whose `&` the source escapes as written. A

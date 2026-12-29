@@ -11,7 +11,7 @@ const {
 const {expressionsOf} = require('./attributes')
 const {calls, gathered, isValid, raised, tokensOf} = require('./syntax')
 const {holding} = require('./tree')
-const {ENDINGS, offsetAt} = require('./source')
+const {ENDINGS, character, offsetAt} = require('./source')
 const {normalized} = require('./tokens')
 const {STANDARD} = require('./xpath')
 
@@ -305,9 +305,9 @@ const booleanConstant = function(node, content) {
 
 /**
  * The line ending a text node spells first in the source, else the first the
- * file spells, else `\n`. The parser hands the node over with every ending,
- * and every `&#10;`, made `\n`, so a fix writing that value back writes this
- * one in its place, or a CRLF file comes out with mixed endings (#1527).
+ * file spells, else `\n`, which a line feed spelled as a character reference
+ * takes as its own: the parser hands the node over with every ending, and
+ * every `&#10;`, made `\n`, so a CRLF file came out with mixed endings (#1527).
  * @param {Node} text - The text node
  * @param {string} content - Raw source text of the file it stands in
  * @return {string} - The ending its source spells
@@ -317,6 +317,35 @@ const ending = function(text, content) {
   return [content.slice(at, content.indexOf('<', at)), content, '\n']
     .map((source) => source.match(ENDING))
     .find(Boolean)[0]
+}
+
+/**
+ * The line ending each line feed of a text node's value spells in its source
+ * span, in order. A line feed spelled as a character reference takes the
+ * fallback `ending` gives, since the source types no ending there (#1527,
+ * #1596).
+ * @param {Node} text - The text node
+ * @param {string} content - Raw source text of the file it stands in
+ * @return {Array.<string>} - One ending per line feed of its value
+ */
+const endingsOf = function(text, content) {
+  const at = offsetAt(content, text.lineNumber, text.columnNumber)
+  const stop = content.indexOf('<', at)
+  const fallback = ending(text, content)
+  const found = []
+  let raw = at
+  while (raw < stop) {
+    const [char, next] = character(content, raw)
+    if (char === '\n') {
+      let spelled = fallback
+      if (content[raw] !== '&') {
+        spelled = content.slice(raw, next)
+      }
+      found.push(spelled)
+    }
+    raw = next
+  }
+  return found
 }
 
 /**
@@ -337,6 +366,8 @@ const textOutsideXslText = function(node, content) {
   const prefix = node.lookupPrefix(XSLT)
   let fix = null
   if (held.length === 1 && held[0].nodeType === CHARACTERS.text && prefix) {
+    const lines = escaped(held[0].nodeValue).split('\n')
+    const breaks = endingsOf(held[0], content)
     fix = {
       line: held[0].lineNumber,
       col: held[0].columnNumber,
@@ -344,9 +375,9 @@ const textOutsideXslText = function(node, content) {
       replacement:
         [
           `<${prefix}:text>`,
-          escaped(held[0].nodeValue).split('\n').join(
-            ending(held[0], content),
-          ),
+          lines.map(
+            (line, index) => line + (breaks[index] ?? ''),
+          ).join(''),
           `</${prefix}:text>`,
         ].join(''),
     }
