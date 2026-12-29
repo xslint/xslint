@@ -60,7 +60,7 @@ jobs:
   report-fail:
     name: Create issue on failure
     needs: [ build, audit ]
-    if: failure() && github.event.pull_request == null
+    if: always() && github.event.pull_request == null && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
     runs-on: ubuntu-24.04
     permissions:
       issues: write
