@@ -25,13 +25,19 @@ const fixture = function(name) {
 
 /**
  * A committed fix fixture with every line ended the way a row names, or as
- * committed where the row names no ending.
- * @param {{ending: (string|undefined)}} row - A row
+ * committed where the row names no ending. A row naming a function hands the
+ * fixture to it instead, for endings no single string spells (#1596).
+ * @param {{ending: ((string|function(string): string)|undefined)}} row - A row
  * @param {string} name - Fixture base name
  * @return {string} - The fixture's content in the row's line endings
  */
 const ended = function(row, name) {
-  return fixture(name).split('\n').join(row.ending ?? '\n')
+  const text = fixture(name)
+  let spelled = text.split('\n').join(row.ending ?? '\n')
+  if (typeof row.ending === 'function') {
+    spelled = row.ending(text)
+  }
+  return spelled
 }
 
 /**
@@ -74,7 +80,8 @@ const REWRITTEN = fs
  * the configuration a row names beside it, or none (#1172), both read in the
  * line ending a row names (#1527).
  * @type {Array.<{name: string, flag: string, before: string, after: string,
- *  config: (string|undefined), ending: (string|undefined)}>}
+ *  config: (string|undefined),
+ *  ending: ((string|function(string): string)|undefined)}>}
  */
 const APPLIED = [
   {
@@ -598,6 +605,18 @@ const APPLIED = [
     ending: '\r\n',
     before: 'text-outside-xsl-text-spelling-no-ending.xsl',
     after: 'text-outside-xsl-text-spelling-no-ending.fixed.xsl',
+  },
+  {
+    name: [
+      'should wrap loose text keeping each line ending a mixed CRLF and',
+      'LF file spells',
+    ].join(' '),
+    flag: '--fix-suggestions',
+    ending: (text) => text
+      .replace(/\n/g, '\r\n')
+      .replace('two\r\n', 'two\n'),
+    before: 'text-outside-xsl-text-mixed-endings.xsl',
+    after: 'text-outside-xsl-text-mixed-endings.fixed.xsl',
   },
   {
     name: 'should apply a suggestion with --fix-suggestions',
